@@ -30,6 +30,11 @@
     - [Cards Named](#cards-named)
         - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promisecardsnamedtype)
         - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardnamedtype--undefined)
+    - [Users](#users)
+        - [`findById(username: string): Promise<UserProfileType>`](#findbyidusername-string-promiseuserprofiletype)
+        - [`search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`](#searchfilter-string-options-usersearchoptions-promiseusersearchtype)
+        - [`top(): Promise<UserTopType>`](#top-promiseusertoptype)
+        - [Decks by user](#decks-by-user)
 - [Contributing](#contributing)
 
 ## Installation
@@ -165,6 +170,60 @@ import MoxfieldApi from 'moxfield-api';
 const moxfield = new MoxfieldApi();
 
 const card = await moxfield.cardsNamed.findFirstByName('Ozai, the Phoenix King');
+```
+
+### Users
+
+#### `findById(username: string): Promise<UserProfileType>`
+
+Fetches a public user profile by its exact Moxfield user name. The profile includes follower/following/deck counts, the "user since" date, visibility settings, external sites and the full badge objects.
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const profile = await moxfield.users.findById('Au57inC');
+```
+
+Unknown users throw a `MoxfieldError` with status `404`.
+
+#### `search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`
+
+Single-page wrapper around the user search endpoint, with the same pagination metadata as deck search (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`).
+
+Moxfield rejects filters shorter than 3 characters with a `400`, so the filter is validated client-side and a `ZodError` is thrown before any request is made.
+
+```typescript
+const page = await moxfield.users.search('aur', { pageNumber: 1, pageSize: 20 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+#### `top(): Promise<UserTopType>`
+
+Fetches the public top-users payload: `topNewestUsers`, `topViewedUsers`, `topFollowedUsers` and `spotlightUser`. The first three are user summaries (`userName`, `displayName`, `profileImageUrl` when available, `badges`); the spotlight is a full profile.
+
+```typescript
+const top = await moxfield.users.top();
+
+for (const user of top.topViewedUsers) {
+  console.log(user.userName);
+}
+```
+
+#### Decks by user
+
+The users surface does not expose a decks endpoint. Use the deck search `authorUserNames` filter instead:
+
+```typescript
+const decks = await moxfield.deckSearch.searchTop({
+  authorUserNames: ['Au57inC'],
+  limit: 50,
+});
 ```
 
 ## Contributing

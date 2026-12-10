@@ -10,6 +10,7 @@
 | `deckList.export(idOrUrl, format)`                            | Fetches a deck's text export (`full`, `plaintext`, `mtga`, `mtgo`); resolves the deck first to read its `exportId` |
 | `deckSearch.search(query, options)` / `deckSearch.searchTop`  | Searches decks (optionally filtered by commander) with pagination and sort (`recent`, `mostLiked`, `mostViewed`) |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
+| `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 
 ## Internals
 
