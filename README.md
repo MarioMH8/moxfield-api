@@ -96,7 +96,7 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 | `fmt` | `string` | Format filter (e.g. `commander`, `standard`) |
 | `q` | `string` | Alias for `deckName` — Moxfield has no free-text `q` parameter, so `q` filters by deck name. Ignored when `deckName` is set |
 | `deckName` | `string` | Filter by deck name |
-| `filter` | `string` | Moxfield filter expression (e.g. `card:Sol Ring`) |
+| `filter` | `string` | Free-text filter forwarded to Moxfield (exact syntax undocumented) |
 | `board` | `string` | Restrict results to a board (e.g. `mainboard`, `commanders`) |
 | `hubName` | `string` | Filter by hub name |
 | `authorUserNames` | `string[]` | Filter by one or more author usernames |

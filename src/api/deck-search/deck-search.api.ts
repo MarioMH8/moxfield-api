@@ -30,7 +30,7 @@ const deckSearchOptionsSchema = z.object({
 	companionCardId: z.string().min(1).optional(),
 	deckName: z.string().min(1).optional(),
 	/**
-	 * Filter by an arbitrary deck filter expression understood by Moxfield.
+	 * Free-text filter forwarded to Moxfield; its exact syntax is undocumented.
 	 */
 	filter: z.string().min(1).optional(),
 	fmt: z.string().min(1).optional(),
