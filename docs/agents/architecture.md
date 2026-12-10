@@ -16,6 +16,8 @@
 | `deckSearch.search(query, options)` / `deckSearch.searchTop`  | Searches decks (optionally filtered by commander) with pagination and sort (`recent`, `mostLiked`, `mostViewed`) |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
+| `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
+| `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 
 ## Internals
 
