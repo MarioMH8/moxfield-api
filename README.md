@@ -94,19 +94,27 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 | `pageSize` | `number` | Results per page (default: `min(limit, 100)` for `searchTop`) |
 | `sfw` | `boolean` | Use `/v2/decks/search-sfw` (default `true`); set to `false` for the unfiltered endpoint |
 | `fmt` | `string` | Format filter (e.g. `commander`, `standard`) |
-| `q` | `string` | Free-text search query |
+| `q` | `string` | Alias for `deckName` — Moxfield has no free-text `q` parameter, so `q` filters by deck name. Ignored when `deckName` is set |
 | `deckName` | `string` | Filter by deck name |
+| `filter` | `string` | Moxfield filter expression (e.g. `card:Sol Ring`) |
+| `board` | `string` | Restrict results to a board (e.g. `mainboard`, `commanders`) |
 | `hubName` | `string` | Filter by hub name |
 | `authorUserNames` | `string[]` | Filter by one or more author usernames |
 | `commanderCardId` | `string` | Filter by commander card ID |
 | `cardId` | `string` | Filter by contained card ID |
 | `partnerCardId` | `string` | Filter by partner card ID |
 | `companionCardId` | `string` | Filter by companion card ID |
+| `commanderSignatureSpellCardId` | `string` | Filter by the commander's signature spell card ID |
+| `partnerSignatureSpellCardId` | `string` | Filter by the partner's signature spell card ID |
+| `includePinned` | `boolean` | Whether to include pinned decks |
+| `showIllegal` | `boolean` | Whether to include decks that are illegal in their format |
 | `sort` | `'mostLiked' \| 'mostViewed' \| 'recent'` | Convenience sort shorthand |
-| `sortType` | `'colors' \| 'comments' \| 'created' \| 'deckBracket' \| 'format' \| 'likes' \| 'updated' \| 'views'` | Sort field |
+| `sortType` | `'colors' \| 'comments' \| 'created' \| 'deckBracket' \| 'format' \| 'likes' \| 'updated' \| 'views'` | Sort field (case-insensitive) |
 | `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
 | `minBracket` | `number` | Minimum bracket filter |
 | `maxBracket` | `number` | Maximum bracket filter |
+
+> **Pagination cap:** Moxfield caps `totalResults` at `10000` for every search, so `searchTop` cannot paginate beyond that many results.
 
 ### Cards Named
 
