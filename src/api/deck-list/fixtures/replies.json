@@ -1,0 +1,48 @@
+{
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalResults": 5,
+	"totalPages": 3,
+	"data": [
+		{
+			"id": "58ag2",
+			"text": "Haven't had a real update since September. We will probably wait until end of the year/after the ban announcement for the next one to have a \"predictions\" update till the new year ",
+			"isLiked": false,
+			"likeCount": 1,
+			"replyCount": 0,
+			"isEdited": false,
+			"isDeleted": false,
+			"isModerated": false,
+			"replies": [],
+			"createdByUser": {
+				"userName": "JohnnyisCaptain",
+				"displayName": "JohnnyisCaptain",
+				"profileImageUrl": "https://assets.moxfield.net/profile/profile-5435-eaf462f4-9090-4a2b-a658-3ca4db4d310a",
+				"badges": [
+					"level-1"
+				]
+			},
+			"createdAtUtc": "2026-12-08T00:56:11.827Z",
+			"lastUpdatedAtUtc": "0001-01-01T00:00:00Z"
+		},
+		{
+			"id": "3xNoR",
+			"text": "Part of the reason why we have Selesnya Sisay as high as we do is because I manage the cEDH decklist database list for Captain Sisay and play her the most of any of my cEDH decks. In my experience and the experience of many other Captain Sisay pilots I work on the deck with, she has a very strong matchup into some of the top decks of the format, especially Kinnan and Rograkh/Thrasios because she can search the deck for Linvala, Keeper of Silence or Elesh Norn, Grand Cenobite, both of which can single handedly demolish those decks. Her tutorable suite of stax pieces with Yasharn, Implacable Earth and Karn, the Great Creator also give her tools to combat many decks in the format, and her proactive plan has gotten substantially better in this past year with the printing of Shang-Chi and Pia, Aether Ascetic, which makes Captain Sisay have more opportunities to turn the corner from shutting down opponents to comboing off instead. She isn't a popular choice for cEDH, but she's nonetheless a strong deck and she keeps gaining power with the printing of new legendary cards. She's been pretty strong in tournaments around the 50-70 entrant level all year, and she topped the Swiss and ultimately finished 5th at a large German tournament a few months ago.",
+			"isLiked": false,
+			"likeCount": 1,
+			"replyCount": 0,
+			"isEdited": false,
+			"isDeleted": false,
+			"isModerated": false,
+			"replies": [],
+			"createdByUser": {
+				"userName": "Choirboy2020",
+				"displayName": "Choirboy2020",
+				"profileImageUrl": "https://assets.moxfield.net/profile/profile-21474-def19cfe-43c9-4caf-9cf4-663508a46cd1",
+				"badges": []
+			},
+			"createdAtUtc": "2026-12-08T01:13:03.223Z",
+			"lastUpdatedAtUtc": "0001-01-01T00:00:00Z"
+		}
+	]
+}

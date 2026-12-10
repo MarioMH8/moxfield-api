@@ -8,6 +8,11 @@
 |---------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | `deckList.findById(idOrUrl)`                                  | Fetches a deck by its Moxfield ID or a full deck URL; throws "not found" for unknown decks         |
 | `deckList.export(idOrUrl, format)`                            | Fetches a deck's text export (`full`, `plaintext`, `mtga`, `mtgo`); resolves the deck first to read its `exportId` |
+| `deckList.comments(idOrUrl, options)`                         | Fetches a paginated page of deck comments, with a configurable number of inline replies            |
+| `deckList.replies(commentId, options)`                        | Fetches a paginated page of replies to a single comment                                             |
+| `deckList.history(idOrUrl, options)`                          | Fetches a paginated page of deck changes (board, card, signed quantity delta, timestamp)            |
+| `deckList.filter(idOrUrl, query)`                             | Runs a Scryfall-style query inside a deck and returns the matching card ids as a bare `string[]`     |
+| `deckList.primer(idOrUrl)`                                    | Fetches the deck primer markdown; resolves the deck first because the endpoint needs its internal `id` |
 | `deckSearch.search(query, options)` / `deckSearch.searchTop`  | Searches decks (optionally filtered by commander) with pagination and sort (`recent`, `mostLiked`, `mostViewed`) |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
