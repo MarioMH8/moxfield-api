@@ -23,7 +23,7 @@ const PricesSchema = z.object({
 	ct_foil: z.number().nullish(),
 	eur: z.number().nullish(),
 	eur_foil: z.number().nullish(),
-	lastUpdatedAtUtc: z.coerce.date(),
+	lastUpdatedAtUtc: z.coerce.date().nullish(),
 	mp: z.number().nullish(),
 	mp_etched: z.number().nullish(),
 	mp_foil: z.number().nullish(),
