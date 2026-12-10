@@ -11,7 +11,7 @@ Use the smallest command that validates the changed behavior.
 | Run integration tests   | `bun run test:integration`                         |
 | Run the complete suite  | `bun run test:all`                                 |
 | Test the API surface    | `bun test ./test/moxfield-api.test.ts`             |
-| Test the fetcher        | `bun test ./src/fetcher/retry-fetcher.test.ts`     |
+| Test the fetcher        | `bun test ./src/fetcher`                           |
 | Lint                    | `bun run lint`                                     |
 | Fix lint issues         | `bun run lint:fix`                                 |
 | Build                   | `bun run build`                                    |
@@ -20,6 +20,8 @@ Use the smallest command that validates the changed behavior.
 
 - Unit tests live next to the source in `src/` and run in CI with `bun run test`.
 - API-facing tests live in `test/` and exercise the public entry against the real Moxfield API. They are opt-in because the API can be blocked by Cloudflare from CI runners; run them with `bun run test:integration`.
+
+`test:integration` cannot be trusted from CI or datacenter IPs: Cloudflare answers those requests with an HTML `403` regardless of User-Agent (TLS fingerprint), and the old failure mode was a misleading `SyntaxError` from `response.json()`. A typed `MoxfieldError` with status `403` from such an environment means the network is blocked, not that the API contract changed.
 
 ## Before committing
 
