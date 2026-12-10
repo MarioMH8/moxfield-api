@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createZodFetcher } from 'zod-fetch';
 
-import createMoxfieldFetcher from '../../fetcher';
+import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../../fetcher';
 import type { DeckListType } from '../../schema';
 import { DeckListSchema } from '../../schema';
 import API_BASE_URL from '../base-url';
@@ -27,9 +27,37 @@ const deckListIdSchema = z.coerce
 
 		return parsed.data;
 	});
+
+const DECK_EXPORT_FORMATS = ['full', 'plaintext', 'mtga', 'mtgo'] as const;
+const deckExportFormatSchema = z.enum(DECK_EXPORT_FORMATS).describe('Deck export format');
+type DeckExportFormat = z.infer<typeof deckExportFormatSchema>;
+
 const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
+const fetchText = createMoxfieldTextFetcher();
 
 class DeckListApi {
+	/**
+	 * Exports a deck as text in one of Moxfield's built-in formats.
+	 *
+	 * Accepts a public deck id or a Moxfield deck URL, like `findById`. The deck is
+	 * resolved first because the export endpoint needs the deck's `exportId`, so
+	 * each call costs two requests. The raw `text/plain` body is returned verbatim.
+	 *
+	 * @param idOrUrl Public deck id (`oEWXWHM5eEGMmopExLWRCA`) or deck URL.
+	 * @param format `full`, `plaintext`, `mtga` or `mtgo`.
+	 * @throws {MoxfieldError} `404` for an unknown deck or a deck without an export id.
+	 */
+	async export(idOrUrl: string, format: DeckExportFormat): Promise<string> {
+		const publicId = deckListIdSchema.parse(idOrUrl);
+		const parsedFormat = deckExportFormatSchema.parse(format);
+		const deck = await this.findById(publicId);
+		const parameters = new URLSearchParams({ exportId: deck.exportId, format: parsedFormat });
+
+		return fetchText(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/export?${parameters}`, {
+			method: 'GET',
+		});
+	}
+
 	async findById(id: string): Promise<DeckListType> {
 		const parsed = deckListIdSchema.parse(id);
 
@@ -40,3 +68,4 @@ class DeckListApi {
 }
 
 export default DeckListApi;
+export type { DeckExportFormat };

@@ -23,6 +23,7 @@
 - [Documentation](#documentation)
     - [Decklist](#decklist)
         - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
+        - [`export(idOrUrl: string, format: DeckExportFormat): Promise<string>`](#exportidorl-string-format-deckexportformat-promisestring)
     - [Deck Search](#deck-search)
         - [`search(options?: DeckSearchOptions): Promise<DeckSearchType>`](#searchoptions-decksearchoptions-promisedecksearchtype)
         - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
@@ -56,6 +57,30 @@ const moxfield = new MoxfieldApi();
 
 const decklist = await moxfield.decklist.findById('https://moxfield.com/decks/oEWXWHM5eEGMmopExLWRCA'); // OR oEWXWHM5eEGMmopExLWRCA
 ```
+
+#### `export(idOrUrl: string, format: DeckExportFormat): Promise<string>`
+
+Returns a deck in one of the text formats Moxfield generates for its export/import buttons. Accepts a public deck id or a deck URL, like `findById`. The raw `text/plain` body is returned verbatim, with no parsing.
+
+The deck is resolved first because the export endpoint needs the deck's `exportId`, so each call costs two requests.
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const plaintext = await moxfield.deckList.export('https://moxfield.com/decks/oEWXWHM5eEGMmopExLWRCA', 'plaintext');
+const arena = await moxfield.deckList.export('oEWXWHM5eEGMmopExLWRCA', 'mtga');
+```
+
+| Format | Description |
+|---|---|
+| `full` | Includes set and collector number |
+| `plaintext` | Default plaintext list (`1 Card Name`) |
+| `mtga` | Magic: The Gathering Arena import format |
+| `mtgo` | Magic Online import format |
+
+An unsupported format is rejected before any request is made. An unknown deck, or a deck without an export id, throws a `MoxfieldError` with status `404`.
 
 ### Deck Search
 
