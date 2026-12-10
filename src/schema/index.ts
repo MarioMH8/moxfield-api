@@ -1,6 +1,7 @@
 export * from './affiliates';
 export * from './author';
 export * from './author-tags';
+export * from './badge';
 export * from './board';
 export * from './board-card';
 export * from './board-type';
@@ -27,5 +28,9 @@ export * from './rarity';
 export * from './set-type';
 export * from './token-mappings';
 export * from './tokens-to-cards';
+export * from './user-profile';
+export * from './user-search';
+export * from './user-summary';
+export * from './user-top';
 export * from './view-settings';
 export * from './visibility';
