@@ -24,6 +24,11 @@
     - [Decklist](#decklist)
         - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
         - [`export(idOrUrl: string, format: DeckExportFormat): Promise<string>`](#exportidorl-string-format-deckexportformat-promisestring)
+        - [`comments(idOrUrl: string, options?: DeckCommentsOptions): Promise<DeckCommentsType>`](#commentsidorl-string-options-deckcommentsoptions-promisedeckcommentstype)
+        - [`replies(commentId: string, options?: DeckCommentRepliesOptions): Promise<DeckCommentsType>`](#repliescommentid-string-options-deckcommentrepliesoptions-promisedeckcommentstype)
+        - [`history(idOrUrl: string, options?: DeckHistoryOptions): Promise<DeckHistoryType>`](#historyidorl-string-options-deckhistoryoptions-promisedeckhistorytype)
+        - [`filter(idOrUrl: string, query: string): Promise<string[]>`](#filteridorl-string-query-string-promisestring)
+        - [`primer(idOrUrl: string): Promise<DeckPrimerType>`](#primeridorl-string-promisedeckprimertype)
     - [Deck Search](#deck-search)
         - [`search(options?: DeckSearchOptions): Promise<DeckSearchType>`](#searchoptions-decksearchoptions-promisedecksearchtype)
         - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
@@ -86,6 +91,96 @@ const arena = await moxfield.deckList.export('oEWXWHM5eEGMmopExLWRCA', 'mtga');
 | `mtgo` | Magic Online import format |
 
 An unsupported format is rejected before any request is made. An unknown deck, or a deck without an export id, throws a `MoxfieldError` with status `404`.
+
+#### `comments(idOrUrl: string, options?: DeckCommentsOptions): Promise<DeckCommentsType>`
+
+Fetches one page of a deck's comments. Accepts a public deck id or a deck URL, like `findById`. The page has the same pagination shape as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`).
+
+`replyCount` controls how many replies each comment carries inline. Replies are comments themselves and are typed recursively (`DeckCommentType.replies`), but Moxfield omits the `replies` array on replies embedded this way; it is present (possibly empty) on top-level comments and on replies fetched with `replies()`.
+
+```typescript
+const page = await moxfield.deckList.comments('oEWXWHM5eEGMmopExLWRCA', {
+  pageNumber: 1,
+  pageSize: 25,
+  replyCount: 3,
+  sortDirection: 'descending',
+});
+
+for (const comment of page.data) {
+  console.log(comment.createdByUser.userName, comment.text, comment.replyCount);
+
+  const replies = comment.replies ?? [];
+  for (const reply of replies) {
+    console.log('  ↳', reply.text);
+  }
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Comments per page, 1–100 (Moxfield caps larger values at 100) |
+| `replyCount` | `number` | Replies embedded in each comment |
+| `sortDirection` | `'ascending' \| 'descending'` | Comment order |
+
+#### `replies(commentId: string, options?: DeckCommentRepliesOptions): Promise<DeckCommentsType>`
+
+Fetches one page of every reply to a single comment, with the same paginated shape as `comments`.
+
+```typescript
+const replies = await moxfield.deckList.replies('rKGXb', { pageNumber: 1, pageSize: 25 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Replies per page, 1–100 |
+
+#### `history(idOrUrl: string, options?: DeckHistoryOptions): Promise<DeckHistoryType>`
+
+Fetches one page of the deck's change history. Each entry has `boardType`, `quantityDelta` (signed: negative means removed), `cardType`, `updatedAtUtc` and a full `card` (`CardType`).
+
+```typescript
+const history = await moxfield.deckList.history('oEWXWHM5eEGMmopExLWRCA', {
+  boardFilter: 'mainboard',
+  pageNumber: 1,
+  pageSize: 50,
+});
+
+for (const entry of history.data) {
+  console.log(entry.quantityDelta, entry.card.name, entry.updatedAtUtc);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Entries per page, 1–100 |
+| `boardFilter` | `BoardTypeType` | Restrict to one board (e.g. `mainboard`, `sideboard`) |
+
+#### `filter(idOrUrl: string, query: string): Promise<string[]>`
+
+Runs a Scryfall-style query inside a deck and returns the matching card ids. The API answers with a bare `string[]`; there is no pagination. An empty (or blank) query is rejected client-side because Moxfield answers it with `400`.
+
+```typescript
+const creatureIds = await moxfield.deckList.filter('oEWXWHM5eEGMmopExLWRCA', 't:creature');
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+const creatures = Object.values(deck.boards.mainboard.cards).filter(entry => creatureIds.includes(entry.card.id));
+```
+
+#### `primer(idOrUrl: string): Promise<DeckPrimerType>`
+
+Fetches the deck primer: the author's long-form markdown plus `lastUpdatedAtUtc` and `lastUpdatedByUser`. `content` is an empty string when the deck has no primer.
+
+Accepts a public deck id or deck URL, like `findById`, but the primer endpoint is keyed by the deck's **internal** id (`DeckListType.id`). The deck is resolved first to read that id, so each call costs two requests.
+
+```typescript
+const primer = await moxfield.deckList.primer('oEWXWHM5eEGMmopExLWRCA');
+
+console.log(primer.lastUpdatedByUser.displayName);
+console.log(primer.content);
+```
 
 ### Deck Search
 

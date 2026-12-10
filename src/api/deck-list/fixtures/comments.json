@@ -1,0 +1,118 @@
+{
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalResults": 304,
+	"totalPages": 152,
+	"data": [
+		{
+			"id": "rKGXb",
+			"text": "How come selesnya Sisay is still so high up in tier? Is there some tournaments she's been in that I don't know of? Because I haven't really seen her being played, let alone top anything. Just wanna know if there's some I'm missing thanks.",
+			"isLiked": false,
+			"likeCount": 0,
+			"replyCount": 5,
+			"isEdited": true,
+			"isDeleted": false,
+			"isModerated": false,
+			"replies": [
+				{
+					"id": "XQ01A",
+					"text": "Thank you really appreciate all the info",
+					"isLiked": false,
+					"likeCount": 0,
+					"replyCount": 0,
+					"isEdited": false,
+					"isDeleted": false,
+					"isModerated": false,
+					"createdByUser": {
+						"userName": "305bloka",
+						"displayName": "305bloka",
+						"profileImageUrl": "https://assets.moxfield.net/profile/profile-221198-b6f6cfe0-ef51-41e2-8aa4-2afc8c79e446",
+						"badges": []
+					},
+					"createdAtUtc": "2026-12-08T02:11:26.753Z",
+					"lastUpdatedAtUtc": "2026-12-08T02:11:26.753Z"
+				},
+				{
+					"id": "9bqoA",
+					"text": "Here's the list I manage for the database, and it includes an extensive primer. I do need to update it, but this will be a good intro to the deck. Captain Sisay has 2 Discord servers, the Conclave which is the unified cEDH Discord for all Selesnya decks, and Sisay's Weatherlight, a server for her specifically. You will find links to both at the end of the primer. 🙂 https://moxfield.com/decks/P_HpAjOOsEW7a12ir626FA",
+					"isLiked": false,
+					"likeCount": 1,
+					"replyCount": 0,
+					"isEdited": false,
+					"isDeleted": false,
+					"isModerated": false,
+					"createdByUser": {
+						"userName": "Choirboy2020",
+						"displayName": "Choirboy2020",
+						"profileImageUrl": "https://assets.moxfield.net/profile/profile-21474-def19cfe-43c9-4caf-9cf4-663508a46cd1",
+						"badges": []
+					},
+					"createdAtUtc": "2026-12-08T02:03:27.253Z",
+					"lastUpdatedAtUtc": "2026-12-08T02:03:27.253Z"
+				}
+			],
+			"createdByUser": {
+				"userName": "305bloka",
+				"displayName": "305bloka",
+				"profileImageUrl": "https://assets.moxfield.net/profile/profile-221198-b6f6cfe0-ef51-41e2-8aa4-2afc8c79e446",
+				"badges": []
+			},
+			"createdAtUtc": "2026-12-08T00:51:22.75Z",
+			"lastUpdatedAtUtc": "2026-12-08T00:56:58.59Z"
+		},
+		{
+			"id": "bgGJ6",
+			"text": "ngl  how is ob  nix below rowan. IDK as someone who plays both i feel as though is justs stronger and ill the stuff i see makees ob nix look amazing. It might just be my meta but idk",
+			"isLiked": false,
+			"likeCount": 0,
+			"replyCount": 2,
+			"isEdited": false,
+			"isDeleted": false,
+			"isModerated": false,
+			"replies": [
+				{
+					"id": "bgGK8",
+					"text": "ah okay thanks. i guess the people iplay wth play a lot of slop so ob nix is good there,",
+					"isLiked": false,
+					"likeCount": 0,
+					"replyCount": 0,
+					"isEdited": false,
+					"isDeleted": false,
+					"isModerated": false,
+					"createdByUser": {
+						"userName": "scrub4",
+						"displayName": "scrub4",
+						"badges": []
+					},
+					"createdAtUtc": "2026-12-08T15:13:21.687Z",
+					"lastUpdatedAtUtc": "2026-12-08T15:13:21.687Z"
+				},
+				{
+					"id": "9bq9d",
+					"text": "Ob Nix is below Rowan because a few updates ago, Rowan had a conversion rate almost 5 times higher than Ob Nix (25.4% vs 5.6%). If you look on edhtop16 right now, Rowan has a 25.23% conversion rate to Ob's 12.68%. The 2 decks might ultimately be the same power level, but perhaps people are less familiar or less prepared to fight Rowan compared to Ob Nix, so she's in the more advantageous position in the meta right now.",
+					"isLiked": false,
+					"likeCount": 0,
+					"replyCount": 0,
+					"isEdited": false,
+					"isDeleted": false,
+					"isModerated": false,
+					"createdByUser": {
+						"userName": "Choirboy2020",
+						"displayName": "Choirboy2020",
+						"profileImageUrl": "https://assets.moxfield.net/profile/profile-21474-def19cfe-43c9-4caf-9cf4-663508a46cd1",
+						"badges": []
+					},
+					"createdAtUtc": "2026-12-08T06:51:57.343Z",
+					"lastUpdatedAtUtc": "2026-12-08T06:51:57.343Z"
+				}
+			],
+			"createdByUser": {
+				"userName": "scrub4",
+				"displayName": "scrub4",
+				"badges": []
+			},
+			"createdAtUtc": "2026-12-04T20:02:48.857Z",
+			"lastUpdatedAtUtc": "2026-12-04T20:02:48.857Z"
+		}
+	]
+}
