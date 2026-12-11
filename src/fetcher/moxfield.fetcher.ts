@@ -2,14 +2,73 @@ import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '
 import type { FetcherType } from './fetcher.type';
 import createRetryFetcher from './retry.fetcher';
 
-export default function createMoxfieldFetcher(fetcher: FetcherType = fetch): FetcherType {
+const MOXFIELD_USER_AGENT =
+	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const BODY_SNIPPET_LENGTH = 200;
+
+type TextFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]) => Promise<string>;
+
+type BodyReader<T> = (response: Response, body: string) => T;
+
+function bodySnippet(body: string): string {
+	const collapsed = body.replaceAll(/\s+/g, ' ').trim();
+
+	return collapsed.length > BODY_SNIPPET_LENGTH ? `${collapsed.slice(0, BODY_SNIPPET_LENGTH)}…` : collapsed;
+}
+
+function parseErrorPayload(body: string): Record<string, unknown> | undefined {
+	try {
+		const parsed: unknown = JSON.parse(body);
+
+		return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function describeErrorResponse(response: Response, body: string, payload: Record<string, unknown> | undefined): string {
+	const status = [String(response.status), response.statusText].filter(part => part !== '').join(' ');
+	const contentType = response.headers.get('content-type') ?? 'unknown';
+	const detail = typeof payload?.['error'] === 'string' ? payload['error'] : bodySnippet(body);
+
+	return `Moxfield request failed with ${status} (content-type: ${contentType})${detail === '' ? '' : `: ${detail}`}`;
+}
+
+function readJson(response: Response, body: string): unknown {
+	try {
+		return JSON.parse(body) as unknown;
+	} catch {
+		throw new MoxfieldError(response.status, describeErrorResponse(response, body, undefined));
+	}
+}
+
+function readText(_response: Response, body: string): string {
+	return body;
+}
+
+/**
+ * Builds a requester that adds the browser User-Agent, retries 429 responses and
+ * maps every unsuccessful response to the library's typed errors. `read` turns a
+ * successful body into the requested value (JSON object or raw text).
+ */
+function createRequester(fetcher: FetcherType) {
 	const retryFetcher = createRetryFetcher(fetcher);
 
-	return async function moxfieldFetcher(...arguments_: Parameters<FetcherType>): Promise<unknown> {
-		const response = await retryFetcher(...arguments_);
+	return async function request<T>(
+		read: BodyReader<T>,
+		input: Parameters<FetcherType>[0],
+		init?: Parameters<FetcherType>[1]
+	): Promise<T> {
+		const headers = new Headers(init?.headers);
+		if (!headers.has('User-Agent')) {
+			headers.set('User-Agent', MOXFIELD_USER_AGENT);
+		}
+
+		const response = await retryFetcher(input, { ...init, headers });
 
 		if (response.ok) {
-			return response.json();
+			return read(response, await response.text());
 		}
 		if (response.status === 404) {
 			throw new NotFoundMoxfieldError();
@@ -20,10 +79,35 @@ export default function createMoxfieldFetcher(fetcher: FetcherType = fetch): Fet
 			throw new RateLimitedMoxfieldError(retryAfter);
 		}
 
-		const object = (await response.json()) as object;
-		const status = 'status' in object ? Number(object.status) : undefined;
-		const error = 'error' in object ? String(object.error) : undefined;
+		const body = await response.text();
+		const payload = parseErrorPayload(body);
+		const status = typeof payload?.['status'] === 'number' ? payload['status'] : response.status;
 
-		throw new MoxfieldError(status, error);
-	} as FetcherType;
+		throw new MoxfieldError(status, describeErrorResponse(response, body, payload));
+	};
 }
+
+/**
+ * Fetcher for JSON endpoints: parses the body and rejects non-JSON responses
+ * (for example a Cloudflare HTML challenge) with a `MoxfieldError`.
+ */
+function createMoxfieldFetcher(fetcher: FetcherType = fetch): FetcherType {
+	const request = createRequester(fetcher);
+
+	return (async (...arguments_: Parameters<FetcherType>): Promise<unknown> =>
+		request(readJson, ...arguments_)) as FetcherType;
+}
+
+/**
+ * Fetcher for `text/plain` endpoints (deck exports): returns the body verbatim,
+ * without attempting to parse it as JSON, while sharing the User-Agent, retry,
+ * 404 and 429 behaviour of the JSON fetcher.
+ */
+function createMoxfieldTextFetcher(fetcher: FetcherType = fetch): TextFetcherType {
+	const request = createRequester(fetcher);
+
+	return async (input, init) => request(readText, input, init);
+}
+
+export default createMoxfieldFetcher;
+export { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT, type TextFetcherType };

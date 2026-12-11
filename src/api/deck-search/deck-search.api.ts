@@ -16,23 +16,52 @@ const SORT_TYPES = ['colors', 'comments', 'created', 'deckBracket', 'format', 'l
 
 const deckSearchOptionsSchema = z.object({
 	authorUserNames: z.array(z.string().min(1)).optional(),
+	/**
+	 * Restrict results to decks containing the card in the given board
+	 * (for example `mainboard` or `commanders`).
+	 */
+	board: z.string().min(1).optional(),
 	cardId: z.string().min(1).optional(),
 	commanderCardId: z.string().min(1).optional(),
+	/**
+	 * Filter by the commander's signature spell card ID.
+	 */
+	commanderSignatureSpellCardId: z.string().min(1).optional(),
 	companionCardId: z.string().min(1).optional(),
 	deckName: z.string().min(1).optional(),
+	/**
+	 * Free-text filter forwarded to Moxfield; its exact syntax is undocumented.
+	 */
+	filter: z.string().min(1).optional(),
 	fmt: z.string().min(1).optional(),
 	hubName: z.string().min(1).optional(),
+	/**
+	 * Whether to include pinned decks in the results. Defaults to the API's behavior.
+	 */
+	includePinned: z.boolean().optional(),
 	maxBracket: z.number().int().positive().optional(),
 	minBracket: z.number().int().positive().optional(),
 	pageNumber: z.number().int().positive().optional(),
 	pageSize: z.number().int().min(1).max(100).optional(),
 	partnerCardId: z.string().min(1).optional(),
+	/**
+	 * Filter by the partner's signature spell card ID.
+	 */
+	partnerSignatureSpellCardId: z.string().min(1).optional(),
+	/**
+	 * Alias for `deckName`: the API has no free-text `q` parameter, so `q` is sent
+	 * as `deckName` and therefore filters by deck name. Ignored when `deckName` is set.
+	 */
 	q: z.string().min(1).optional(),
 	/**
 	 * Whether to use the SFW (safe-for-work) search endpoint (`/v2/decks/search-sfw`)
 	 * instead of the unfiltered one (`/v2/decks/search`). Defaults to `true`.
 	 */
 	sfw: z.boolean().optional(),
+	/**
+	 * Whether to include decks that are not legal in their format. Defaults to the API's behavior.
+	 */
+	showIllegal: z.boolean().optional(),
 	/**
 	 * Convenience shorthand for common sort orders. Takes precedence over sortType/sortDirection.
 	 */
@@ -58,12 +87,18 @@ class DeckSearchApi {
 	/**
 	 * Single-page wrapper around the Moxfield decks search endpoint.
 	 * Returns the API response as-is, including its pagination metadata.
+	 *
+	 * `q` is an alias for `deckName` (the API does not support free-text `q`),
+	 * and `deckName` wins when both are given.
+	 *
+	 * Note: Moxfield caps `totalResults` at 10000 for every search.
 	 */
 	async search(options: DeckSearchOptions = {}): Promise<DeckSearchType> {
 		const parsed = deckSearchOptionsSchema.parse(options);
-		const { sfw = true, sort, ...rest } = parsed;
+		const { q, sfw = true, sort, ...rest } = parsed;
 		const resolved = {
 			...rest,
+			...(q !== undefined && rest.deckName === undefined && { deckName: q }),
 			...(sort !== undefined && SORT_MAP[sort]),
 		};
 
@@ -74,6 +109,8 @@ class DeckSearchApi {
 	 * Aggregates up to `limit` results across multiple pages of the search endpoint.
 	 * The returned pagination metadata describes the first page fetched; `data` contains
 	 * the aggregated, de-duplicated, truncated result set.
+	 *
+	 * Note: Moxfield caps `totalResults` at 10000, so pagination cannot go beyond it.
 	 */
 	async searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType> {
 		const parsed = deckSearchTopOptionsSchema.parse(options);
