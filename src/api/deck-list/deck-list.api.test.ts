@@ -1,7 +1,6 @@
 import { afterAll, afterEach, describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
@@ -13,6 +12,7 @@ import {
 	DeckHistorySchema,
 	DeckPrimerSchema,
 } from '../../schema';
+import { disableTestNetwork, enableTestNetwork } from '../../test-utils/network';
 import type { DeckExportFormat } from './deck-list.api';
 import commentsPayload from './fixtures/comments.json';
 import deckPayload from './fixtures/deck.json';
@@ -34,25 +34,26 @@ const HISTORY_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/history`;
 const FILTER_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/filter`;
 const PRIMER_URL = `${BASE}/v1/decks/${INTERNAL_ID}/primer`;
 
-const server = setupServer();
+const network = await enableTestNetwork();
 const seen: Request[] = [];
 
 /*
- * The server must intercept before the module evaluates: the API module builds
- * its fetcher at module scope, so a static import would capture the native fetch.
+ * The network must be enabled before the module evaluates: the API module
+ * builds its fetcher at module scope, so a static import would capture the
+ * native fetch.
  */
-server.listen({ onUnhandledRequest: 'error' });
-
 const { default: DeckListApiClass } = await import('./deck-list.api');
 
 const api = new DeckListApiClass();
 
 afterEach(() => {
-	server.resetHandlers();
+	network.resetHandlers();
 	seen.length = 0;
 });
 
-afterAll(() => server.close());
+afterAll(async () => {
+	await disableTestNetwork(network);
+});
 
 function record(request: Request): void {
 	seen.push(request);
@@ -79,7 +80,7 @@ function textResponse(body: string): Response {
 }
 
 function serveDeck(): void {
-	server.use(
+	network.use(
 		http.get(DECK_URL, ({ request }) => {
 			record(request);
 
@@ -89,7 +90,7 @@ function serveDeck(): void {
 }
 
 function serveExport(response: () => Response): void {
-	server.use(
+	network.use(
 		http.get(EXPORT_URL, ({ request }) => {
 			record(request);
 
@@ -99,7 +100,7 @@ function serveExport(response: () => Response): void {
 }
 
 function serveGet(url: string, body: JsonBodyType): void {
-	server.use(
+	network.use(
 		http.get(url, ({ request }) => {
 			record(request);
 
@@ -298,7 +299,7 @@ describe('DeckListApi.replies', () => {
 	});
 
 	it('encodes the comment id in the URL', async () => {
-		server.use(
+		network.use(
 			http.get(`${BASE}/v1/comments/:commentId/replies`, ({ request }) => {
 				record(request);
 

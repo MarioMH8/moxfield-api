@@ -1,34 +1,35 @@
 import { afterAll, afterEach, describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
 import type { DeckSearchType } from '../../schema';
+import { disableTestNetwork, enableTestNetwork } from '../../test-utils/network';
 
 const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/decks/search-sfw`;
 const SEARCH_ANY_URL = `${BASE}/v2/decks/search`;
 
-const server = setupServer();
+const network = await enableTestNetwork();
 const seen: Request[] = [];
 
 /*
- * The server must intercept before the module evaluates: the API module builds
- * its fetcher at module scope, so a static import would capture the native fetch.
+ * The network must be enabled before the module evaluates: the API module
+ * builds its fetcher at module scope, so a static import would capture the
+ * native fetch.
  */
-server.listen({ onUnhandledRequest: 'error' });
-
 const { default: DeckSearchApiClass } = await import('./deck-search.api');
 
 const api = new DeckSearchApiClass();
 
 afterEach(() => {
-	server.resetHandlers();
+	network.resetHandlers();
 	seen.length = 0;
 });
 
-afterAll(() => server.close());
+afterAll(async () => {
+	await disableTestNetwork(network);
+});
 
 const emptySearchResponse = {
 	data: [],
@@ -117,7 +118,7 @@ function serveSearch(resolve: (pageNumber: number) => JsonBodyType = () => empty
 		return jsonResponse(resolve(pageNumber));
 	};
 
-	server.use(http.get(SEARCH_URL, resolver), http.get(SEARCH_ANY_URL, resolver));
+	network.use(http.get(SEARCH_URL, resolver), http.get(SEARCH_ANY_URL, resolver));
 }
 
 describe('DeckSearchApi.search', () => {

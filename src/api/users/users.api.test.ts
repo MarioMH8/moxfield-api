@@ -1,35 +1,36 @@
 import { afterAll, afterEach, describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
+import { disableTestNetwork, enableTestNetwork } from '../../test-utils/network';
 
 const BASE = 'https://api2.moxfield.com';
 const PROFILE_URL = `${BASE}/v1/users`;
 const SEARCH_URL = `${BASE}/v2/users/search-sfw`;
 const TOP_URL = `${BASE}/v2/users/top`;
 
-const server = setupServer();
+const network = await enableTestNetwork();
 const seen: Request[] = [];
 
 /*
- * The server must intercept before the module evaluates: the API module builds
- * its fetcher at module scope, so a static import would capture the native fetch.
+ * The network must be enabled before the module evaluates: the API module
+ * builds its fetcher at module scope, so a static import would capture the
+ * native fetch.
  */
-server.listen({ onUnhandledRequest: 'error' });
-
 const { default: UsersApiClass } = await import('./users.api');
 
 const api = new UsersApiClass();
 
 afterEach(() => {
-	server.resetHandlers();
+	network.resetHandlers();
 	seen.length = 0;
 });
 
-afterAll(() => server.close());
+afterAll(async () => {
+	await disableTestNetwork(network);
+});
 
 const profilePayload = {
 	backgroundImageType: 'none',
@@ -118,7 +119,7 @@ function jsonResponse(body: JsonBodyType): Response {
 }
 
 function serveGet(url: string, body: JsonBodyType): void {
-	server.use(
+	network.use(
 		http.get(url, ({ request }) => {
 			record(request);
 
