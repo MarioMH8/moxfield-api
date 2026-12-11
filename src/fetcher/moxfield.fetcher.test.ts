@@ -1,27 +1,36 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
-import type { FetcherType } from './fetcher.type';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
-function jsonOkResponse(body: unknown): Response {
-	return Response.json(body, {
-		headers: { 'content-type': 'application/json' },
-		status: 200,
-	});
+const BASE = 'https://api2.moxfield.com';
+const DECK_URL = `${BASE}/v3/decks/all/abc`;
+const EXPORT_URL = `${BASE}/v2/decks/all/abc/export`;
+
+const server = setupServer();
+const seen: Request[] = [];
+
+function record(request: Request): void {
+	seen.push(request);
 }
 
-function htmlForbiddenResponse(): Response {
-	return new Response('<!DOCTYPE html><html><body>cloudflare</body></html>', {
-		headers: { 'content-type': 'text/html; charset=UTF-8' },
-		status: 403,
-		statusText: 'Forbidden',
-	});
+function lastRequest(): Request {
+	const request = seen.at(-1);
+	if (request === undefined) {
+		throw new TypeError('expected a recorded request');
+	}
+
+	return request;
 }
 
-function fetcherReturning(response: Response): FetcherType {
-	return (() => Promise.resolve(response)) as unknown as FetcherType;
-}
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => {
+	server.resetHandlers();
+	seen.length = 0;
+});
+afterAll(() => server.close());
 
 async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 	try {
@@ -42,13 +51,33 @@ function expectMoxfieldError(error: unknown): MoxfieldError {
 	return error;
 }
 
+function htmlResponse(body: string, status = 200, statusText?: string): Response {
+	return new HttpResponse(body, {
+		headers: { 'content-type': 'text/html; charset=UTF-8' },
+		status,
+		...(statusText !== undefined && { statusText }),
+	});
+}
+
+function textResponse(body: string): Response {
+	return new HttpResponse(body, {
+		headers: { 'content-type': 'text/plain; charset=utf-8' },
+		status: 200,
+	});
+}
+
 describe('createMoxfieldFetcher', () => {
 	it('throws a MoxfieldError with the status when Cloudflare answers with HTML', async () => {
-		const fetcher = createMoxfieldFetcher(fetcherReturning(htmlForbiddenResponse()));
+		const fetcher = createMoxfieldFetcher();
+		server.use(
+			http.get(DECK_URL, ({ request }) => {
+				record(request);
 
-		const error = await captureError(() =>
-			fetcher('https://api2.moxfield.com/v3/decks/all/abc', { method: 'GET' })
+				return htmlResponse('<!DOCTYPE html><html><body>cloudflare</body></html>', 403, 'Forbidden');
+			})
 		);
+
+		const error = await captureError(() => fetcher(DECK_URL, { method: 'GET' }));
 		const moxfieldError = expectMoxfieldError(error);
 
 		expect(error).not.toBeInstanceOf(SyntaxError);
@@ -59,24 +88,19 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('returns the parsed object for a JSON response', async () => {
-		const fetcher = createMoxfieldFetcher(fetcherReturning(jsonOkResponse({ cards: [{ id: '1q5Av' }] })));
+		const fetcher = createMoxfieldFetcher();
+		server.use(http.get(DECK_URL, () => HttpResponse.json({ cards: [{ id: '1q5Av' }] })));
 
-		const result: unknown = await fetcher('https://api2.moxfield.com/v3/cards/named?q=ozai');
+		const result: unknown = await fetcher(DECK_URL);
 
 		expect(result).toEqual({ cards: [{ id: '1q5Av' }] });
 	});
 
 	it('throws a MoxfieldError when a successful response is not JSON', async () => {
-		const fetcher = createMoxfieldFetcher(
-			fetcherReturning(
-				new Response('<html>challenge</html>', {
-					headers: { 'content-type': 'text/html' },
-					status: 200,
-				})
-			)
-		);
+		const fetcher = createMoxfieldFetcher();
+		server.use(http.get(DECK_URL, () => htmlResponse('<html>challenge</html>')));
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v3/cards/named?q=ozai'));
+		const error = await captureError(() => fetcher(DECK_URL));
 		const moxfieldError = expectMoxfieldError(error);
 
 		expect(moxfieldError.status).toBe(200);
@@ -84,20 +108,14 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('includes the API error message from a JSON error body', async () => {
-		const fetcher = createMoxfieldFetcher(
-			fetcherReturning(
-				Response.json(
-					{ error: 'boom', status: 500 },
-					{
-						headers: { 'content-type': 'application/json' },
-						status: 500,
-						statusText: 'Internal Server Error',
-					}
-				)
+		const fetcher = createMoxfieldFetcher();
+		server.use(
+			http.get(DECK_URL, () =>
+				HttpResponse.json({ error: 'boom', status: 500 }, { status: 500, statusText: 'Internal Server Error' })
 			)
 		);
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v3/cards/named?q=ozai'));
+		const error = await captureError(() => fetcher(DECK_URL));
 		const moxfieldError = expectMoxfieldError(error);
 
 		expect(moxfieldError.status).toBe(500);
@@ -105,20 +123,22 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
-		const fetcher = createMoxfieldFetcher(fetcherReturning(new Response('not found', { status: 404 })));
+		const fetcher = createMoxfieldFetcher();
+		server.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v3/decks/all/missing'));
+		const error = await captureError(() => fetcher(DECK_URL));
 
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 		expect(expectMoxfieldError(error).status).toBe(404);
 	});
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
-		const fetcher = createMoxfieldFetcher(
-			fetcherReturning(new Response('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }))
+		const fetcher = createMoxfieldFetcher();
+		server.use(
+			http.get(DECK_URL, () => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }))
 		);
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v3/decks/all/abc'));
+		const error = await captureError(() => fetcher(DECK_URL));
 
 		expect(error).toBeInstanceOf(RateLimitedMoxfieldError);
 		expect(error instanceof RateLimitedMoxfieldError ? error.retryAfter : undefined).toBe(0);
@@ -126,102 +146,101 @@ describe('createMoxfieldFetcher', () => {
 	}, 10_000);
 
 	it('sends a browser User-Agent and preserves the request options', async () => {
-		let receivedInit: RequestInit | undefined;
-		const fetcher = ((_input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]): Promise<Response> => {
-			receivedInit = init;
+		const fetcher = createMoxfieldFetcher();
+		server.use(
+			http.get(DECK_URL, ({ request }) => {
+				record(request);
 
-			return Promise.resolve(jsonOkResponse({ ok: true }));
-		}) as unknown as FetcherType;
+				return HttpResponse.json({ ok: true });
+			})
+		);
 
-		await createMoxfieldFetcher(fetcher)('https://api2.moxfield.com/v3/cards/named?q=ozai', { method: 'GET' });
+		await fetcher(DECK_URL, { method: 'GET' });
 
-		const headers = new Headers(receivedInit?.headers);
+		const request = lastRequest();
 
-		expect(receivedInit?.method).toBe('GET');
-		expect(headers.get('User-Agent')).toBe(MOXFIELD_USER_AGENT);
+		expect(request.method).toBe('GET');
+		expect(request.headers.get('user-agent')).toBe(MOXFIELD_USER_AGENT);
 		expect(MOXFIELD_USER_AGENT).toContain('Mozilla/5.0 (Macintosh');
 		expect(MOXFIELD_USER_AGENT).toContain('Chrome');
 	});
 
 	it('does not overwrite a caller-supplied User-Agent', async () => {
-		let receivedInit: RequestInit | undefined;
-		const fetcher = ((_input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]): Promise<Response> => {
-			receivedInit = init;
+		const fetcher = createMoxfieldFetcher();
+		server.use(
+			http.get(DECK_URL, ({ request }) => {
+				record(request);
 
-			return Promise.resolve(jsonOkResponse({ ok: true }));
-		}) as unknown as FetcherType;
+				return HttpResponse.json({ ok: true });
+			})
+		);
 
-		await createMoxfieldFetcher(fetcher)('https://api2.moxfield.com/v3/cards/named?q=ozai', {
-			headers: { 'User-Agent': 'custom-agent' },
-		});
+		await fetcher(DECK_URL, { headers: { 'User-Agent': 'custom-agent' } });
 
-		expect(new Headers(receivedInit?.headers).get('User-Agent')).toBe('custom-agent');
+		expect(lastRequest().headers.get('user-agent')).toBe('custom-agent');
 	});
 });
 
 describe('createMoxfieldTextFetcher', () => {
-	function textResponse(body: string, contentType = 'text/plain; charset=utf-8'): Response {
-		return new Response(body, {
-			headers: { 'content-type': contentType },
-			status: 200,
-		});
-	}
-
 	it('returns the text body verbatim without parsing it as JSON', async () => {
+		const textFetcher = createMoxfieldTextFetcher();
 		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n';
-		const fetcher = createMoxfieldTextFetcher(fetcherReturning(textResponse(body)));
+		server.use(http.get(EXPORT_URL, () => textResponse(body)));
 
-		const result = await fetcher('https://api2.moxfield.com/v2/decks/all/abc/export?format=plaintext');
+		const result = await textFetcher(EXPORT_URL);
 
 		expect(result).toBe(body);
 		expect(typeof result).toBe('string');
 	});
 
 	it('does not parse a JSON-looking body', async () => {
+		const textFetcher = createMoxfieldTextFetcher();
 		const body = '{"cards":[]}';
-		const fetcher = createMoxfieldTextFetcher(fetcherReturning(textResponse(body)));
+		server.use(http.get(EXPORT_URL, () => textResponse(body)));
 
-		expect(await fetcher('https://api2.moxfield.com/v2/decks/all/abc/export?format=full')).toBe(body);
+		expect(await textFetcher(EXPORT_URL)).toBe(body);
 	});
 
 	it('sends the browser User-Agent and preserves the request options', async () => {
-		let receivedInit: RequestInit | undefined;
-		const fetcher = ((_input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]): Promise<Response> => {
-			receivedInit = init;
+		const textFetcher = createMoxfieldTextFetcher();
+		server.use(
+			http.get(EXPORT_URL, ({ request }) => {
+				record(request);
 
-			return Promise.resolve(textResponse('ok'));
-		}) as unknown as FetcherType;
+				return textResponse('ok');
+			})
+		);
 
-		await createMoxfieldTextFetcher(fetcher)('https://api2.moxfield.com/v2/decks/all/abc/export', {
-			method: 'GET',
-		});
+		await textFetcher(EXPORT_URL, { method: 'GET' });
 
-		expect(receivedInit?.method).toBe('GET');
-		expect(new Headers(receivedInit?.headers).get('User-Agent')).toBe(MOXFIELD_USER_AGENT);
+		const request = lastRequest();
+
+		expect(request.method).toBe('GET');
+		expect(request.headers.get('user-agent')).toBe(MOXFIELD_USER_AGENT);
 	});
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
-		const fetcher = createMoxfieldTextFetcher(fetcherReturning(new Response('not found', { status: 404 })));
+		const textFetcher = createMoxfieldTextFetcher();
+		server.use(http.get(EXPORT_URL, () => new HttpResponse('not found', { status: 404 })));
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v2/decks/all/missing/export'));
+		const error = await captureError(() => textFetcher(EXPORT_URL));
 
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 		expect(expectMoxfieldError(error).status).toBe(404);
 	});
 
 	it('maps a 400 response to a MoxfieldError with the API message', async () => {
-		const fetcher = createMoxfieldTextFetcher(
-			fetcherReturning(
-				Response.json(
+		const textFetcher = createMoxfieldTextFetcher();
+		server.use(
+			http.get(EXPORT_URL, () =>
+				HttpResponse.json(
 					{ format: ['The value text is not valid for Format.'] },
-					{ headers: { 'content-type': 'application/json' }, status: 400, statusText: 'Bad Request' }
+					{ status: 400, statusText: 'Bad Request' }
 				)
 			)
 		);
 
-		const error = await captureError(() =>
-			fetcher('https://api2.moxfield.com/v2/decks/all/abc/export?format=text')
-		);
+		const error = await captureError(() => textFetcher(EXPORT_URL));
 		const moxfieldError = expectMoxfieldError(error);
 
 		expect(moxfieldError.status).toBe(400);
@@ -229,11 +248,15 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
-		const fetcher = createMoxfieldTextFetcher(
-			fetcherReturning(new Response('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }))
+		const textFetcher = createMoxfieldTextFetcher();
+		server.use(
+			http.get(
+				EXPORT_URL,
+				() => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 })
+			)
 		);
 
-		const error = await captureError(() => fetcher('https://api2.moxfield.com/v2/decks/all/abc/export'));
+		const error = await captureError(() => textFetcher(EXPORT_URL));
 
 		expect(error).toBeInstanceOf(RateLimitedMoxfieldError);
 		expect(error instanceof RateLimitedMoxfieldError ? error.retryAfter : undefined).toBe(0);
