@@ -1,15 +1,16 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, afterEach, describe, expect, it } from 'bun:test';
+import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
+import { disableTestNetwork, enableTestNetwork } from '../test-utils/network';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
 const BASE = 'https://api2.moxfield.com';
 const DECK_URL = `${BASE}/v3/decks/all/abc`;
 const EXPORT_URL = `${BASE}/v2/decks/all/abc/export`;
 
-const server = setupServer();
+const network = await enableTestNetwork();
 const seen: Request[] = [];
 
 function record(request: Request): void {
@@ -25,12 +26,13 @@ function lastRequest(): Request {
 	return request;
 }
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-	server.resetHandlers();
+	network.resetHandlers();
 	seen.length = 0;
 });
-afterAll(() => server.close());
+afterAll(async () => {
+	await disableTestNetwork(network);
+});
 
 async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 	try {
@@ -66,10 +68,14 @@ function textResponse(body: string): Response {
 	});
 }
 
+function jsonResponse(body: JsonBodyType, init?: ResponseInit): Response {
+	return HttpResponse.json(body, init);
+}
+
 describe('createMoxfieldFetcher', () => {
 	it('throws a MoxfieldError with the status when Cloudflare answers with HTML', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(
+		network.use(
 			http.get(DECK_URL, ({ request }) => {
 				record(request);
 
@@ -89,7 +95,7 @@ describe('createMoxfieldFetcher', () => {
 
 	it('returns the parsed object for a JSON response', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(http.get(DECK_URL, () => HttpResponse.json({ cards: [{ id: '1q5Av' }] })));
+		network.use(http.get(DECK_URL, () => jsonResponse({ cards: [{ id: '1q5Av' }] })));
 
 		const result: unknown = await fetcher(DECK_URL);
 
@@ -98,7 +104,7 @@ describe('createMoxfieldFetcher', () => {
 
 	it('throws a MoxfieldError when a successful response is not JSON', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(http.get(DECK_URL, () => htmlResponse('<html>challenge</html>')));
+		network.use(http.get(DECK_URL, () => htmlResponse('<html>challenge</html>')));
 
 		const error = await captureError(() => fetcher(DECK_URL));
 		const moxfieldError = expectMoxfieldError(error);
@@ -109,9 +115,9 @@ describe('createMoxfieldFetcher', () => {
 
 	it('includes the API error message from a JSON error body', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(
+		network.use(
 			http.get(DECK_URL, () =>
-				HttpResponse.json({ error: 'boom', status: 500 }, { status: 500, statusText: 'Internal Server Error' })
+				jsonResponse({ error: 'boom', status: 500 }, { status: 500, statusText: 'Internal Server Error' })
 			)
 		);
 
@@ -124,7 +130,7 @@ describe('createMoxfieldFetcher', () => {
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
+		network.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
 
 		const error = await captureError(() => fetcher(DECK_URL));
 
@@ -134,7 +140,7 @@ describe('createMoxfieldFetcher', () => {
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(
+		network.use(
 			http.get(DECK_URL, () => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }))
 		);
 
@@ -147,11 +153,11 @@ describe('createMoxfieldFetcher', () => {
 
 	it('sends a browser User-Agent and preserves the request options', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(
+		network.use(
 			http.get(DECK_URL, ({ request }) => {
 				record(request);
 
-				return HttpResponse.json({ ok: true });
+				return jsonResponse({ ok: true });
 			})
 		);
 
@@ -167,11 +173,11 @@ describe('createMoxfieldFetcher', () => {
 
 	it('does not overwrite a caller-supplied User-Agent', async () => {
 		const fetcher = createMoxfieldFetcher();
-		server.use(
+		network.use(
 			http.get(DECK_URL, ({ request }) => {
 				record(request);
 
-				return HttpResponse.json({ ok: true });
+				return jsonResponse({ ok: true });
 			})
 		);
 
@@ -185,7 +191,7 @@ describe('createMoxfieldTextFetcher', () => {
 	it('returns the text body verbatim without parsing it as JSON', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
 		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n';
-		server.use(http.get(EXPORT_URL, () => textResponse(body)));
+		network.use(http.get(EXPORT_URL, () => textResponse(body)));
 
 		const result = await textFetcher(EXPORT_URL);
 
@@ -196,14 +202,14 @@ describe('createMoxfieldTextFetcher', () => {
 	it('does not parse a JSON-looking body', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
 		const body = '{"cards":[]}';
-		server.use(http.get(EXPORT_URL, () => textResponse(body)));
+		network.use(http.get(EXPORT_URL, () => textResponse(body)));
 
 		expect(await textFetcher(EXPORT_URL)).toBe(body);
 	});
 
 	it('sends the browser User-Agent and preserves the request options', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
-		server.use(
+		network.use(
 			http.get(EXPORT_URL, ({ request }) => {
 				record(request);
 
@@ -221,7 +227,7 @@ describe('createMoxfieldTextFetcher', () => {
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
-		server.use(http.get(EXPORT_URL, () => new HttpResponse('not found', { status: 404 })));
+		network.use(http.get(EXPORT_URL, () => new HttpResponse('not found', { status: 404 })));
 
 		const error = await captureError(() => textFetcher(EXPORT_URL));
 
@@ -231,9 +237,9 @@ describe('createMoxfieldTextFetcher', () => {
 
 	it('maps a 400 response to a MoxfieldError with the API message', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
-		server.use(
+		network.use(
 			http.get(EXPORT_URL, () =>
-				HttpResponse.json(
+				jsonResponse(
 					{ format: ['The value text is not valid for Format.'] },
 					{ status: 400, statusText: 'Bad Request' }
 				)
@@ -249,7 +255,7 @@ describe('createMoxfieldTextFetcher', () => {
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
-		server.use(
+		network.use(
 			http.get(
 				EXPORT_URL,
 				() => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 })
