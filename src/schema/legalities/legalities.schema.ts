@@ -37,8 +37,9 @@ const LegalitiesValueSchema = z.union([
 	z.literal('restricted'),
 ]);
 
-const StrictLegalitiesSchema = z.partialRecord(LegalitiesFormatSchema, LegalitiesValueSchema);
+const StrictSchema = z.partialRecord(LegalitiesFormatSchema, LegalitiesValueSchema);
 
-const LegalitiesSchema = testRelaxed(StrictLegalitiesSchema, z.record(z.string(), LegalitiesValueSchema));
+const LegalitiesSchema = testRelaxed(StrictSchema, z.record(z.string(), LegalitiesValueSchema));
 
 export default LegalitiesSchema;
+export { StrictSchema };

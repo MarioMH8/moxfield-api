@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { testRelaxed } from '../../helpers';
 
-const StrictRaritySchema = z.union([
+const StrictSchema = z.union([
 	z.literal('bonus'),
 	z.literal('common'),
 	z.literal('mythic'),
@@ -11,6 +11,7 @@ const StrictRaritySchema = z.union([
 	z.literal('uncommon'),
 ]);
 
-const RaritySchema = testRelaxed(StrictRaritySchema, z.string());
+const RaritySchema = testRelaxed(StrictSchema, z.string());
 
 export default RaritySchema;
+export { StrictSchema };

@@ -1,9 +1,5 @@
-import { z } from 'zod';
-import { createZodFetcher } from 'zod-fetch';
-
-import createMoxfieldFetcher from '../../fetcher';
-import type { DeckSearchType } from '../../schema';
-import { DeckSearchSchema } from '../../schema';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { DeckSearchType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 
 const SORT_MAP = {
@@ -12,78 +8,77 @@ const SORT_MAP = {
 	recent: { sortDirection: 'descending', sortType: 'updated' },
 } as const;
 
-const SORT_TYPES = ['colors', 'comments', 'created', 'deckBracket', 'format', 'likes', 'updated', 'views'] as const;
+type DeckSearchSort = keyof typeof SORT_MAP;
+type DeckSearchSortType = 'colors' | 'comments' | 'created' | 'deckBracket' | 'format' | 'likes' | 'updated' | 'views';
+type DeckSearchSortDirection = 'ascending' | 'descending';
 
-const deckSearchOptionsSchema = z.object({
-	authorUserNames: z.array(z.string().min(1)).optional(),
+interface DeckSearchOptions {
+	authorUserNames?: string[] | undefined;
 	/**
 	 * Restrict results to decks containing the card in the given board
 	 * (for example `mainboard` or `commanders`).
 	 */
-	board: z.string().min(1).optional(),
-	cardId: z.string().min(1).optional(),
-	commanderCardId: z.string().min(1).optional(),
+	board?: string | undefined;
+	cardId?: string | undefined;
+	commanderCardId?: string | undefined;
 	/**
 	 * Filter by the commander's signature spell card ID.
 	 */
-	commanderSignatureSpellCardId: z.string().min(1).optional(),
-	companionCardId: z.string().min(1).optional(),
-	deckName: z.string().min(1).optional(),
+	commanderSignatureSpellCardId?: string | undefined;
+	companionCardId?: string | undefined;
+	deckName?: string | undefined;
 	/**
 	 * Free-text filter forwarded to Moxfield; its exact syntax is undocumented.
 	 */
-	filter: z.string().min(1).optional(),
-	fmt: z.string().min(1).optional(),
-	hubName: z.string().min(1).optional(),
+	filter?: string | undefined;
+	fmt?: string | undefined;
+	hubName?: string | undefined;
 	/**
 	 * Whether to include pinned decks in the results. Defaults to the API's behavior.
 	 */
-	includePinned: z.boolean().optional(),
-	maxBracket: z.number().int().positive().optional(),
-	minBracket: z.number().int().positive().optional(),
-	pageNumber: z.number().int().positive().optional(),
-	pageSize: z.number().int().min(1).max(100).optional(),
-	partnerCardId: z.string().min(1).optional(),
+	includePinned?: boolean | undefined;
+	maxBracket?: number | undefined;
+	minBracket?: number | undefined;
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
+	partnerCardId?: string | undefined;
 	/**
 	 * Filter by the partner's signature spell card ID.
 	 */
-	partnerSignatureSpellCardId: z.string().min(1).optional(),
+	partnerSignatureSpellCardId?: string | undefined;
 	/**
 	 * Alias for `deckName`: the API has no free-text `q` parameter, so `q` is sent
 	 * as `deckName` and therefore filters by deck name. Ignored when `deckName` is set.
 	 */
-	q: z.string().min(1).optional(),
+	q?: string | undefined;
 	/**
 	 * Whether to use the SFW (safe-for-work) search endpoint (`/v2/decks/search-sfw`)
 	 * instead of the unfiltered one (`/v2/decks/search`). Defaults to `true`.
 	 */
-	sfw: z.boolean().optional(),
+	sfw?: boolean | undefined;
 	/**
 	 * Whether to include decks that are not legal in their format. Defaults to the API's behavior.
 	 */
-	showIllegal: z.boolean().optional(),
+	showIllegal?: boolean | undefined;
 	/**
 	 * Convenience shorthand for common sort orders. Takes precedence over sortType/sortDirection.
 	 */
-	sort: z.enum(['mostLiked', 'mostViewed', 'recent']).optional(),
-	sortDirection: z.enum(['ascending', 'descending']).optional(),
-	sortType: z.enum(SORT_TYPES).optional(),
-});
+	sort?: DeckSearchSort | undefined;
+	sortDirection?: DeckSearchSortDirection | undefined;
+	sortType?: DeckSearchSortType | undefined;
+}
 
-const deckSearchTopOptionsSchema = deckSearchOptionsSchema.omit({ pageNumber: true, pageSize: true }).extend({
+interface DeckSearchTopOptions extends Omit<DeckSearchOptions, 'pageNumber' | 'pageSize'> {
 	/**
 	 * Total number of results to return, auto-paginating across multiple pages as needed.
 	 */
-	limit: z.number().int().positive(),
-	pageSize: z.number().int().min(1).max(100).optional(),
-});
-
-type DeckSearchOptions = z.input<typeof deckSearchOptionsSchema>;
-type DeckSearchTopOptions = z.input<typeof deckSearchTopOptionsSchema>;
-
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
+	limit: number;
+	pageSize?: number | undefined;
+}
 
 class DeckSearchApi {
+	constructor(private readonly reader: ResponseReader) {}
+
 	/**
 	 * Single-page wrapper around the Moxfield decks search endpoint.
 	 * Returns the API response as-is, including its pagination metadata.
@@ -94,15 +89,14 @@ class DeckSearchApi {
 	 * Note: Moxfield caps `totalResults` at 10000 for every search.
 	 */
 	async search(options: DeckSearchOptions = {}): Promise<DeckSearchType> {
-		const parsed = deckSearchOptionsSchema.parse(options);
-		const { q, sfw = true, sort, ...rest } = parsed;
+		const { q, sfw = true, sort, ...rest } = options;
 		const resolved = {
 			...rest,
 			...(q !== undefined && rest.deckName === undefined && { deckName: q }),
 			...(sort !== undefined && SORT_MAP[sort]),
 		};
 
-		return fetchWithZod(DeckSearchSchema, buildSearchUrl(resolved, sfw), { method: 'GET' });
+		return this.reader.json('deckSearchSearch', buildSearchUrl(resolved, sfw), { method: 'GET' });
 	}
 
 	/**
@@ -113,8 +107,7 @@ class DeckSearchApi {
 	 * Note: Moxfield caps `totalResults` at 10000, so pagination cannot go beyond it.
 	 */
 	async searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType> {
-		const parsed = deckSearchTopOptionsSchema.parse(options);
-		const { limit, pageSize, sfw, ...rest } = parsed;
+		const { limit, pageSize, sfw, ...rest } = options;
 
 		const perPage = pageSize ?? Math.min(limit, 100);
 		const firstResponse = await this.search({ ...rest, pageNumber: 1, pageSize: perPage, sfw });
@@ -160,5 +153,5 @@ function buildSearchUrl(parameters_: Record<string, unknown>, sfw: boolean): str
 	return `${API_BASE_URL}${path}?${parameters}`;
 }
 
-export default DeckSearchApi;
 export type { DeckSearchOptions, DeckSearchTopOptions };
+export default DeckSearchApi;

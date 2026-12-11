@@ -1,3 +1,5 @@
+import JsonReader from '../reader/json.reader';
+import type { ResponseReader } from '../reader/response-reader.type';
 import CardsNamedApi from './cards-named';
 import DeckListApi from './deck-list';
 import DeckSearchApi from './deck-search';
@@ -9,11 +11,11 @@ class MoxfieldApi {
 	readonly deckSearch: DeckSearchApi;
 	readonly users: UsersApi;
 
-	constructor() {
-		this.cardsNamed = new CardsNamedApi();
-		this.deckList = new DeckListApi();
-		this.deckSearch = new DeckSearchApi();
-		this.users = new UsersApi();
+	constructor(reader: ResponseReader = new JsonReader()) {
+		this.cardsNamed = new CardsNamedApi(reader);
+		this.deckList = new DeckListApi(reader);
+		this.deckSearch = new DeckSearchApi(reader);
+		this.users = new UsersApi(reader);
 	}
 }
 

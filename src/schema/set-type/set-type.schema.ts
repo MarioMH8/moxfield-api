@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { testRelaxed } from '../../helpers';
 
-const StrictSetTypeSchema = z.union([
+const StrictSchema = z.union([
 	z.literal('alchemy'),
 	z.literal('archenemy'),
 	z.literal('arsenal'),
@@ -29,6 +29,7 @@ const StrictSetTypeSchema = z.union([
 	z.literal('vanguard'),
 ]);
 
-const SetTypeSchema = testRelaxed(StrictSetTypeSchema, z.string());
+const SetTypeSchema = testRelaxed(StrictSchema, z.string());
 
 export default SetTypeSchema;
+export { StrictSchema };

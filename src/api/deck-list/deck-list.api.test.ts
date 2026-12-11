@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
 
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
+import StrictReader from '../../reader/strict.reader';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckListType, DeckPrimerType } from '../../schema';
 import {
 	DeckCardFilterSchema,
@@ -43,7 +44,7 @@ globalThis.fetch = ((input: RequestInfo | URL) => {
 
 const { default: DeckListApiClass } = await import('./deck-list.api');
 
-const api = new DeckListApiClass();
+const api = new DeckListApiClass(new StrictReader());
 
 const originalFindById = api.findById.bind(api);
 

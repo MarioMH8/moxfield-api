@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
 
+import StrictReader from '../../reader/strict.reader';
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
 
@@ -92,7 +93,7 @@ globalThis.fetch = ((input: RequestInfo | URL) => {
 
 const { default: UsersApiClass } = await import('./users.api');
 
-const api = new UsersApiClass();
+const api = new UsersApiClass(new StrictReader());
 
 function requestedUrl(index: number): string {
 	const url = state.requestedUrls.at(index);
