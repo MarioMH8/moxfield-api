@@ -13,7 +13,17 @@ Install the current beta explicitly when testing it:
 bun add moxfield-api@beta
 ```
 
-Snapshot releases do not modify or commit version files. They use the pending changesets to calculate a version such as `2.1.1-beta-20260828143000`. Documentation, tooling, and other changes without a changeset do not publish a beta.
+Snapshot releases do not modify or commit version files. They use the pending changesets to calculate a version such as `2.2.0-beta-20261211145144`; the calculated base comes from `snapshot.useCalculatedVersion` in `.changeset/config.json`. Documentation, tooling, and other changes without a changeset do not publish a beta.
+
+## Publishing authentication
+
+Releases publish through npm trusted publishing (OIDC). No npm token is stored in the repository.
+
+- The caller (`release.yml`) grants `id-token: write` and the reusable release workflow requests it as well; both are required.
+- Configure the trusted publisher per package on npmjs.com: **Settings → Trusted publishing → GitHub Actions**, with the account (`MarioMH8` or `hexadrop`), the repository, and workflow filename `release.yml`. Enable **`npm publish`**, not only staged publishing.
+- With `workflow_call`, npm validates the calling workflow's name, so the declared filename is `release.yml`, not the reusable workflow's path.
+- A new trusted publisher must complete its first successful publish within two days, otherwise it expires. Expired connections cannot be edited: delete and recreate them.
+- Do not add an `NPM_TOKEN` secret. Any existing token is revoked and the workflow never reads it.
 
 ## Stable release
 
