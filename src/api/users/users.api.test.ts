@@ -1,10 +1,35 @@
-import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import { afterAll, afterEach, describe, expect, it } from 'bun:test';
+import type { JsonBodyType } from 'msw';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
 
-// eslint-disable-next-line unicorn/no-unnecessary-global-this
-const originalFetch = globalThis.fetch;
+const BASE = 'https://api2.moxfield.com';
+const PROFILE_URL = `${BASE}/v1/users`;
+const SEARCH_URL = `${BASE}/v2/users/search-sfw`;
+const TOP_URL = `${BASE}/v2/users/top`;
+
+const server = setupServer();
+const seen: Request[] = [];
+
+/*
+ * The server must intercept before the module evaluates: the API module builds
+ * its fetcher at module scope, so a static import would capture the native fetch.
+ */
+server.listen({ onUnhandledRequest: 'error' });
+
+const { default: UsersApiClass } = await import('./users.api');
+
+const api = new UsersApiClass();
+
+afterEach(() => {
+	server.resetHandlers();
+	seen.length = 0;
+});
+
+afterAll(() => server.close());
 
 const profilePayload = {
 	backgroundImageType: 'none',
@@ -75,32 +100,31 @@ const topPayload = {
 	],
 } as const;
 
-const state = {
-	nextResponse: (): Response => {
-		throw new Error('unexpected request');
-	},
-	requestedUrls: [] as string[],
-};
+function record(request: Request): void {
+	seen.push(request);
+}
 
-// eslint-disable-next-line unicorn/no-global-object-property-assignment
-globalThis.fetch = ((input: RequestInfo | URL) => {
-	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-	state.requestedUrls.push(url);
-
-	return Promise.resolve(state.nextResponse());
-}) as typeof fetch;
-
-const { default: UsersApiClass } = await import('./users.api');
-
-const api = new UsersApiClass();
-
-function requestedUrl(index: number): string {
-	const url = state.requestedUrls.at(index);
-	if (url === undefined) {
-		throw new TypeError(`expected a request URL at index ${String(index)}`);
+function requestedUrl(index: number): URL {
+	const request = seen.at(index);
+	if (request === undefined) {
+		throw new TypeError(`expected a recorded request at index ${String(index)}`);
 	}
 
-	return url;
+	return new URL(request.url);
+}
+
+function jsonResponse(body: JsonBodyType): Response {
+	return HttpResponse.json(body);
+}
+
+function serveGet(url: string, body: JsonBodyType): void {
+	server.use(
+		http.get(url, ({ request }) => {
+			record(request);
+
+			return jsonResponse(body);
+		})
+	);
 }
 
 async function captureError(run: () => Promise<unknown>): Promise<unknown> {
@@ -118,24 +142,12 @@ function without(value: Record<string, unknown>, key: string): Record<string, un
 }
 
 describe('UsersApi', () => {
-	beforeEach(() => {
-		state.requestedUrls.length = 0;
-		state.nextResponse = () => {
-			throw new Error('unexpected request');
-		};
-	});
-
-	afterAll(() => {
-		// eslint-disable-next-line unicorn/no-global-object-property-assignment
-		globalThis.fetch = originalFetch;
-	});
-
 	it('parses a profile from findById', async () => {
-		state.nextResponse = () => Response.json(profilePayload);
+		serveGet(`${PROFILE_URL}/:userName`, profilePayload);
 
 		const profile: UserProfileType = await api.findById('Au57inC');
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/users/Au57inC');
+		expect(requestedUrl(0).pathname).toBe('/v1/users/Au57inC');
 		expect(profile.userName).toBe('Au57inC');
 		expect(profile.followerCount).toBe(84);
 		expect(profile.wishListVisibility).toBe('private');
@@ -146,22 +158,21 @@ describe('UsersApi', () => {
 	});
 
 	it('encodes the user name in the profile URL', async () => {
-		state.nextResponse = () => Response.json(profilePayload);
+		serveGet(`${PROFILE_URL}/:userName`, profilePayload);
 
 		await api.findById('Some User');
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/users/Some%20User');
+		expect(requestedUrl(0).pathname).toBe('/v1/users/Some%20User');
+		expect(seen.at(0)?.url).toBe(`${BASE}/v1/users/Some%20User`);
 	});
 
 	it('builds the expected search URL and paginates', async () => {
-		state.nextResponse = () => Response.json(searchPayload);
+		serveGet(SEARCH_URL, searchPayload);
 
 		const page: UserSearchType = await api.search('aur', { pageNumber: 2, pageSize: 3 });
 
-		expect(requestedUrl(0)).toBe(
-			'https://api2.moxfield.com/v2/users/search-sfw?filter=aur&pageNumber=2&pageSize=3'
-		);
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v2/users/search-sfw');
+		expect(requestedUrl(0).href).toBe(`${SEARCH_URL}?filter=aur&pageNumber=2&pageSize=3`);
+		expect(requestedUrl(0).pathname).toBe('/v2/users/search-sfw');
 		expect(page.pageNumber).toBe(2);
 		expect(page.pageSize).toBe(3);
 		expect(page.totalPages).toBe(1434);
@@ -171,11 +182,11 @@ describe('UsersApi', () => {
 	});
 
 	it('omits pagination parameters when they are not provided', async () => {
-		state.nextResponse = () => Response.json(searchPayload);
+		serveGet(SEARCH_URL, searchPayload);
 
 		await api.search('aur');
 
-		const parameters = new URL(requestedUrl(0)).searchParams;
+		const parameters = requestedUrl(0).searchParams;
 		expect(parameters.get('filter')).toBe('aur');
 		expect(parameters.has('pageNumber')).toBe(false);
 		expect(parameters.has('pageSize')).toBe(false);
@@ -186,7 +197,7 @@ describe('UsersApi', () => {
 
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toContain('at least 3 characters');
-		expect(state.requestedUrls).toHaveLength(0);
+		expect(seen).toHaveLength(0);
 	});
 
 	it('rejects an empty user name without making a request', async () => {
@@ -194,15 +205,15 @@ describe('UsersApi', () => {
 
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toContain('username must not be empty');
-		expect(state.requestedUrls).toHaveLength(0);
+		expect(seen).toHaveLength(0);
 	});
 
 	it('parses the four top-user lists, including the spotlight profile', async () => {
-		state.nextResponse = () => Response.json(topPayload);
+		serveGet(TOP_URL, topPayload);
 
 		const top: UserTopType = await api.top();
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v2/users/top');
+		expect(requestedUrl(0).pathname).toBe('/v2/users/top');
 		expect(top.topNewestUsers).toHaveLength(1);
 		expect(top.topViewedUsers[0]?.userName).toBe('WizardsOfTheCoast');
 		expect(top.topFollowedUsers[0]?.badges).toEqual(['creator', 'pro']);
