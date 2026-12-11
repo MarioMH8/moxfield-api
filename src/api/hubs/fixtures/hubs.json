@@ -1,0 +1,32 @@
+{
+	"pageNumber": 1,
+	"pageSize": 3,
+	"totalResults": 9,
+	"totalPages": 3,
+	"data": [
+		{
+			"id": 4,
+			"name": "Casual",
+			"description": "Casual decks are not meant for competitive game play.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2020-06-12T22:45:08.297Z",
+			"lastUpdatedAtUtc": "2020-06-16T03:47:14.09Z"
+		},
+		{
+			"id": 122,
+			"name": "cEDH",
+			"description": "This is a competitive Commander / EDH deck.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2023-02-20T15:50:05.303Z",
+			"lastUpdatedAtUtc": "2023-02-20T15:50:05.303Z"
+		},
+		{
+			"id": 7,
+			"name": "Combo",
+			"description": "A deck focused around winning with combos.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2020-06-16T22:50:29.61Z",
+			"lastUpdatedAtUtc": "2020-06-16T22:50:29.61Z"
+		}
+	]
+}

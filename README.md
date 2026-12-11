@@ -40,6 +40,12 @@
         - [`search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`](#searchfilter-string-options-usersearchoptions-promiseusersearchtype)
         - [`top(): Promise<UserTopType>`](#top-promiseusertoptype)
         - [Decks by user](#decks-by-user)
+    - [Hubs](#hubs)
+        - [`list(options?: HubListOptions): Promise<HubSearchType>`](#listoptions-hublistoptions-promisehubsearchtype)
+    - [Commander](#commander)
+        - [`gameChangers(): Promise<CardType[]>`](#gamechangers-promisecardtype)
+        - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
+        - [`massLandDenial(): Promise<CardType[]>`](#masslanddenial-promisecardtype)
 - [Contributing](#contributing)
 
 ## Installation
@@ -320,6 +326,65 @@ const decks = await moxfield.deckSearch.searchTop({
   limit: 50,
 });
 ```
+
+### Hubs
+
+#### `list(options?: HubListOptions): Promise<HubSearchType>`
+
+Lists the named categories a deck can belong to (`cEDH`, `Casual`, `Combo`, …) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`). Each hub has a numeric `id`, `name`, `description`, `showsInDeckList`, `createdAtUtc` and `lastUpdatedAtUtc`.
+
+`filter` is a **case-insensitive substring match** on the hub name, not an exact name: `commander` already finds `cEDH`, while `Com` finds nine hubs. An empty filter lists every hub.
+
+Listing is the only hub read — there is no endpoint to fetch a single hub (`GET /v1/hubs/{id}` answers `405`). Once you have a hub name, pass it to the deck search:
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const page = await moxfield.hubs.list({ filter: 'commander', pageNumber: 1, pageSize: 25 });
+const cedh = page.data[0];
+
+const decks = await moxfield.deckSearch.searchTop({ hubName: cedh?.name, limit: 50 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Hubs per page, 1–100 |
+| `filter` | `string` | Case-insensitive substring match on the hub name (empty = no filter) |
+
+### Commander
+
+#### `gameChangers(): Promise<CardType[]>`
+
+Fetches the Commander bracket game changer list (`GET /v1/commander/game-changers`).
+
+#### `extraTurns(): Promise<CardType[]>`
+
+Fetches the Commander bracket extra turn list (`GET /v1/commander/extra-turns`).
+
+#### `massLandDenial(): Promise<CardType[]>`
+
+Fetches the Commander bracket mass land denial list (`GET /v1/commander/mass-land-denial`).
+
+All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const gameChangers = await moxfield.commander.gameChangers();
+for (const card of gameChangers) {
+  console.log(card.name);
+}
+
+const extraTurns = await moxfield.commander.extraTurns();
+const landDenial = await moxfield.commander.massLandDenial();
+```
+
+> The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list) and is not exposed by this library.
 
 ## Contributing
 

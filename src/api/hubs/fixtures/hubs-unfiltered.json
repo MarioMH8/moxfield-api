@@ -1,0 +1,24 @@
+{
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalResults": 152,
+	"totalPages": 76,
+	"data": [
+		{
+			"id": 77,
+			"name": "+1/+1 Counters",
+			"description": "A strategy that revolves around +1/+1 counters.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2021-02-16T19:41:21.087Z",
+			"lastUpdatedAtUtc": "2021-02-16T19:41:21.087Z"
+		},
+		{
+			"id": 78,
+			"name": "-1/-1 Counters",
+			"description": "A strategy that revolves around putting -1/-1 counters on creatures.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2021-02-16T19:42:13.023Z",
+			"lastUpdatedAtUtc": "2021-02-16T19:42:13.023Z"
+		}
+	]
+}
