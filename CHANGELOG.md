@@ -1,5 +1,38 @@
 # moxfield-api
 
+## 2.2.0
+
+### Minor Changes
+
+- 0892f81: feat: add deck export
+  - `MoxfieldApi#deckList.export(idOrUrl, format)` — fetches a deck as Moxfield's text export in `full`, `plaintext`, `mtga` or `mtgo` format. Accepts a public deck id or a deck URL and returns the raw `text/plain` body. The deck is resolved first to read its `exportId`, so each call costs two requests.
+  - `createMoxfieldTextFetcher` — a `text/plain` path that shares the browser User-Agent, 429 retry and typed `MoxfieldError` handling of the JSON fetcher.
+
+- 35c0ae0: feat: add deck comments, history, card filter and primer
+  - `MoxfieldApi#deckList.comments(idOrUrl, options)` — paginated deck comments with `replyCount` inline replies, `sortDirection` and recursive `DeckCommentType.replies`.
+  - `MoxfieldApi#deckList.replies(commentId, options)` — paginated replies to a single comment.
+  - `MoxfieldApi#deckList.history(idOrUrl, options)` — paginated deck change history with `boardFilter`, signed `quantityDelta`, timestamps and a full `CardType` per entry.
+  - `MoxfieldApi#deckList.filter(idOrUrl, query)` — Scryfall-style in-deck card filter returning the matching card ids as a bare `string[]`; empty queries are rejected client-side.
+  - `MoxfieldApi#deckList.primer(idOrUrl)` — deck primer markdown, `lastUpdatedAtUtc` and `lastUpdatedByUser`; the deck is resolved first because the endpoint is keyed by the internal deck id, so each call costs two requests.
+  - New exported types: `DeckCommentType`, `DeckCommentsType`, `DeckHistoryItemType`, `DeckHistoryType`, `DeckPrimerType`, `DeckCardFilterType`, plus the matching schemas and option types.
+
+- 35e8816: feat: add `DeckSearchApi` and `CardsNamedApi`
+  - `MoxfieldApi#deckSearch.search(options)` — single-page wrapper around the Moxfield decks search endpoint with full Zod-validated options (filter by commander, format, bracket, hub, deck name, author, partner/companion/contained cards, sortable by likes/views/updates/comments/colors/format/bracket, selectable SFW/NSFW endpoint via `sfw` flag).
+  - `MoxfieldApi#deckSearch.searchTop(options)` — convenience helper that auto-paginates across multiple search pages to aggregate up to `limit` results.
+  - `MoxfieldApi#cardsNamed.findByName(q, count)` and `findFirstByName(q)` — fuzzy card-name lookup.
+
+- 18779eb: feat(users): add user lookups
+  - `MoxfieldApi#users.findById(userName)` — fetches a public user profile (`GET /v1/users/{userName}`), including badge objects, follower/deck counts and visibility settings.
+  - `MoxfieldApi#users.search(filter, { pageNumber, pageSize })` — single-page user search (`GET /v2/users/search-sfw`) with pagination metadata. The filter is validated client-side (at least 3 characters) so Moxfield's `400` is never reached.
+  - `MoxfieldApi#users.top()` — fetches the newest, most viewed and most followed users plus the spotlight profile (`GET /v2/users/top`).
+  - New Zod schemas: `BadgeSchema`, `UserProfileSchema`, `UserSummarySchema`, `UserSearchSchema`, `UserTopSchema`.
+
+### Patch Changes
+
+- 02c2a99: fix(fetcher): send a browser-like `User-Agent` by default and throw a `MoxfieldError` (with status, statusText, content-type and a short body snippet) instead of a `SyntaxError` when Moxfield or Cloudflare answers with non-JSON, for example the HTML `403` served to datacenter IPs.
+- ced24f9: Make `deckSearch` `q` filter by deck name (mapped to `deckName`) and add the missing `filter`, `board`, `commanderSignatureSpellCardId`, `partnerSignatureSpellCardId`, `includePinned`, and `showIllegal` search options.
+- b9f4fb3: fix(schema): tolerate removed `prices.lastUpdatedAtUtc` and `deckSearch` `matchedCards`/`matchTypes`; `PricesType.lastUpdatedAtUtc` widens from `Date` to `Date | null | undefined`
+
 ## 2.1.0
 
 ### Minor Changes
