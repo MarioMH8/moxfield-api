@@ -14,7 +14,16 @@ Use the smallest command that validates the changed behavior.
 | Test the fetcher        | `bun test ./src/fetcher`                           |
 | Lint                    | `bun run lint`                                     |
 | Fix lint issues         | `bun run lint:fix`                                 |
+| Regenerate schema types | `bun run types:generate`                           |
+| Check generated types   | `bun run types:check`                              |
 | Build                   | `bun run build`                                    |
+
+## Generated types
+
+`src/schema/*/*.types.ts`, `src/schema/types.ts`, `src/schema/date-keys.ts` and
+`src/schema/parity.ts` are generated from the zod schemas. Never edit them by
+hand: change the schema, run `bun run types:generate`, and commit the result.
+CI runs `types:check`, which regenerates in place and fails on any difference.
 
 ## Test layout
 

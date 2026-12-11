@@ -1,4 +1,4 @@
-import type { UserSummaryType } from '../user-summary';
+import type { UserSummaryType } from '../user-summary/user-summary.types';
 
 /**
  * A deck comment, as returned by the comments and comment-replies endpoints.
