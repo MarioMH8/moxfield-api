@@ -1,19 +1,11 @@
-import { createZodFetcher } from 'zod-fetch';
-
-import type { FetcherType } from '../../fetcher';
-import createMoxfieldFetcher from '../../fetcher';
-import type { CardType } from '../../schema';
-import { CommanderCardsSchema } from '../../schema';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { CardType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 
 type CommanderList = 'extra-turns' | 'game-changers' | 'mass-land-denial';
 
 class CommanderApi {
-	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
-
-	constructor(fetcher: FetcherType = fetch) {
-		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
-	}
+	constructor(private readonly reader: ResponseReader) {}
 
 	/**
 	 * Fetches the Commander bracket extra turn list
@@ -49,7 +41,7 @@ class CommanderApi {
 	}
 
 	private async list(list: CommanderList): Promise<CardType[]> {
-		const { cards } = await this.fetchWithZod(CommanderCardsSchema, `${API_BASE_URL}/v1/commander/${list}`, {
+		const { cards } = await this.reader.json('commanderCards', `${API_BASE_URL}/v1/commander/${list}`, {
 			method: 'GET',
 		});
 

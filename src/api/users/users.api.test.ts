@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { requests, userProfile, userSearch, userTop } from '../../../test/fixtures';
+import JsonReader from '../../reader/json.reader';
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
 import UsersApi from './users.api';
@@ -8,7 +9,7 @@ import UsersApi from './users.api';
 const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/users/search-sfw`;
 
-const api = new UsersApi();
+const api = new UsersApi(new JsonReader());
 
 function requestedUrl(index: number): URL {
 	const request = requests.at(index);

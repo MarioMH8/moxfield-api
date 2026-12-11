@@ -2,6 +2,7 @@
 
 export type ViewSettingsType = {
 	allowMultiplePrintings: boolean;
+	collectionStyle: string;
 	groupBy: string;
 	sortBy: string;
 	useMana: boolean;

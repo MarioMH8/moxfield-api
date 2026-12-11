@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
+import JsonReader from '../../reader/json.reader';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
 import {
 	DeckCardFilterSchema,
@@ -27,7 +28,7 @@ const COMMENTS_URL = `${BASE}/v1/decks/all/${PUBLIC_ID}/comments`;
 const HISTORY_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/history`;
 const FILTER_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/filter`;
 
-const api = new DeckListApi();
+const api = new DeckListApi(new JsonReader());
 
 function requestedUrl(index: number): URL {
 	const request = requests.at(index);

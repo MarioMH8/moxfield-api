@@ -4,7 +4,11 @@
  */
 const config = {
 	'*': 'bun run lint:fix',
-	'*.test.ts': 'bun run test',
+	/*
+	 * The `test/` tree is opt-in (`bun run test:integration`) and needs network
+	 * access, so the pre-commit hook only runs the unit suite.
+	 */
+	'src/**/*.test.ts': 'bun run test',
 };
 
 export default config;

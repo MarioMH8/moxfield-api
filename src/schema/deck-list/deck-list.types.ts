@@ -4,6 +4,7 @@ import type { AuthorType } from '../author/author.types';
 import type { BoardsType } from '../boards/boards.types';
 import type { CardsToTokensSchemaType } from '../cards-to-tokens/cards-to-tokens.types';
 import type { CardType } from '../card/card.types';
+import type { CheapestPrintingsType } from '../cheapest-printings/cheapest-printings.types';
 import type { ColorIdentityPercentagesType } from '../color-identity-percentages/color-identity-percentages.types';
 import type { ColorIdentityType } from '../color-identity/color-identity.types';
 import type { ColorPercentagesType } from '../color-percentages/color-percentages.types';
@@ -29,6 +30,7 @@ export type DeckListType = {
 	bookmarkCount?: number | null | undefined;
 	bracket?: number | null | undefined;
 	cardsToTokens: CardsToTokensSchemaType;
+	cheapestPrintings?: CheapestPrintingsType | null | undefined;
 	colorIdentity: ColorIdentityType[];
 	colorIdentityPercentages: ColorIdentityPercentagesType;
 	colorPercentages: ColorPercentagesType;
@@ -41,6 +43,7 @@ export type DeckListType = {
 	exportId: string;
 	folder?: FolderType | null | undefined;
 	format: string;
+	hasPrimer?: boolean | null | undefined;
 	hubs: HubType[];
 	id: string;
 	ignoreBrackets: boolean;

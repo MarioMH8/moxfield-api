@@ -27,6 +27,10 @@
 		".": {
 			"types": "./dist/moxfield-api.d.mts",
 			"import": "./dist/moxfield-api.mjs"
+		},
+		"./strict": {
+			"types": "./dist/strict.d.mts",
+			"import": "./dist/strict.mjs"
 		}
 	},
 	"scripts": {
@@ -36,15 +40,21 @@
 		"lint:ci": "eslint --cache --cache-strategy content .",
 		"lint:fix": "eslint --cache --fix .",
 		"prepare": "husky",
-		"prepublishOnly": "tsdown",
+		"prepublishOnly": "bun run types:check && tsdown",
 		"test": "bun test src",
 		"test:all": "bun test src && bun run test:integration",
 		"test:integration": "MOXFIELD_INTEGRATION=1 bun test ./test/moxfield-api.integration.ts",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"types:check": "bun run scripts/generate-types.ts --check",
+		"types:generate": "bun run scripts/generate-types.ts"
 	},
-	"dependencies": {
-		"zod": "^4.0.2",
-		"zod-fetch": "^0.1.1"
+	"peerDependencies": {
+		"zod": "^4.0.2"
+	},
+	"peerDependenciesMeta": {
+		"zod": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@changesets/cli": "3.1.0",
@@ -60,6 +70,7 @@
 		"msw": "3.0.10",
 		"node-tls-client": "2.2.1",
 		"tsdown": "0.23.8",
-		"typescript": "6.0.3"
+		"typescript": "6.0.3",
+		"zod": "^4.0.2"
 	}
 }

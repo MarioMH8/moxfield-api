@@ -23,4 +23,5 @@ export type BoardCardType = {
 	useCmcOverride: boolean;
 	useColorIdentityOverride: boolean;
 	useManaCostOverride: boolean;
+	usePrimaryTypeOverride?: boolean | null | undefined;
 };

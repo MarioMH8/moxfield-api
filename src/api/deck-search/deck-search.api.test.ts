@@ -4,6 +4,7 @@ import { http } from 'msw';
 import { deckSearchPage1, deckSearchPage2, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
+import JsonReader from '../../reader/json.reader';
 import type { DeckSearchType } from '../../schema';
 import DeckSearchApi from './deck-search.api';
 
@@ -11,7 +12,7 @@ const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/decks/search-sfw`;
 const SEARCH_ANY_URL = `${BASE}/v2/decks/search`;
 
-const api = new DeckSearchApi();
+const api = new DeckSearchApi(new JsonReader());
 
 function requestAt(index: number): Request {
 	const request = requests.at(index);

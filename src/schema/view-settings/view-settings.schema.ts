@@ -4,6 +4,7 @@ import { testStrict } from '../../helpers';
 
 const ViewSettingsSchema = z.object({
 	allowMultiplePrintings: z.boolean(),
+	collectionStyle: z.string(),
 	groupBy: z.string(),
 	sortBy: z.string(),
 	useMana: z.boolean(),

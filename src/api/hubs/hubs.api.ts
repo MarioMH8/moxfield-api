@@ -1,30 +1,20 @@
-import { z } from 'zod';
-import { createZodFetcher } from 'zod-fetch';
-
-import type { FetcherType } from '../../fetcher';
-import createMoxfieldFetcher from '../../fetcher';
-import type { HubSearchType } from '../../schema';
-import { HubSearchSchema } from '../../schema';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { HubSearchType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
+import Pagination from '../pagination';
 
-const hubListOptionsSchema = z.object({
+interface HubListOptions {
 	/**
 	 * Case-insensitive substring match on the hub name, not an exact name:
 	 * `commander` matches only `cEDH`, `Com` matches nine hubs.
 	 */
-	filter: z.string().trim().optional(),
-	pageNumber: z.number().int().positive().optional(),
-	pageSize: z.number().int().min(1).max(100).optional(),
-});
-
-type HubListOptions = z.input<typeof hubListOptionsSchema>;
+	filter?: string | undefined;
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
+}
 
 class HubsApi {
-	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
-
-	constructor(fetcher: FetcherType = fetch) {
-		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
-	}
+	constructor(private readonly reader: ResponseReader) {}
 
 	/**
 	 * Single-page wrapper around `GET /v1/hubs`. Returns the API response as-is,
@@ -39,25 +29,26 @@ class HubsApi {
 	 * `deckSearch.search({ hubName })`.
 	 */
 	async list(options: HubListOptions = {}): Promise<HubSearchType> {
-		const { filter, pageNumber, pageSize } = hubListOptionsSchema.parse(options);
+		const { filter, pageNumber, pageSize } = options;
 
 		const parameters = new URLSearchParams();
-		if (filter !== undefined && filter !== '') {
-			parameters.set('filter', filter);
+		const trimmedFilter = filter?.trim();
+		if (trimmedFilter !== undefined && trimmedFilter !== '') {
+			parameters.set('filter', trimmedFilter);
 		}
 		if (pageNumber !== undefined) {
-			parameters.set('pageNumber', String(pageNumber));
+			parameters.set('pageNumber', String(Pagination.pageNumber(pageNumber)));
 		}
 		if (pageSize !== undefined) {
-			parameters.set('pageSize', String(pageSize));
+			parameters.set('pageSize', String(Pagination.pageSize(pageSize)));
 		}
 
 		const query = parameters.toString();
 		const url = `${API_BASE_URL}/v1/hubs${query === '' ? '' : `?${query}`}`;
 
-		return this.fetchWithZod(HubSearchSchema, url, { method: 'GET' });
+		return this.reader.json('hubsList', url, { method: 'GET' });
 	}
 }
 
-export default HubsApi;
 export type { HubListOptions };
+export default HubsApi;

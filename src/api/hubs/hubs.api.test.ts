@@ -3,6 +3,7 @@ import { http } from 'msw';
 
 import { hubs, hubsFilteredByCommander, hubsUnfiltered, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
+import JsonReader from '../../reader/json.reader';
 import type { HubItemType, HubSearchType } from '../../schema';
 import { HubItemSchema, HubSearchSchema } from '../../schema';
 import HubsApi from './hubs.api';
@@ -10,7 +11,7 @@ import HubsApi from './hubs.api';
 const BASE = 'https://api2.moxfield.com';
 const HUBS_URL = `${BASE}/v1/hubs`;
 
-const api = new HubsApi();
+const api = new HubsApi(new JsonReader());
 
 function requestedUrl(index: number): URL {
 	const request = requests.at(index);

@@ -11,6 +11,8 @@ type TextFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<Fet
 
 type BodyReader<T> = (response: Response, body: string) => T;
 
+type JsonReviver = (key: string, value: unknown) => unknown;
+
 function bodySnippet(body: string): string {
 	const collapsed = body.replaceAll(/\s+/g, ' ').trim();
 
@@ -35,9 +37,9 @@ function describeErrorResponse(response: Response, body: string, payload: Record
 	return `Moxfield request failed with ${status} (content-type: ${contentType})${detail === '' ? '' : `: ${detail}`}`;
 }
 
-function readJson(response: Response, body: string): unknown {
+function readJson(response: Response, body: string, reviver?: JsonReviver): unknown {
 	try {
-		return JSON.parse(body) as unknown;
+		return JSON.parse(body, reviver) as unknown;
 	} catch {
 		throw new MoxfieldError(response.status, describeErrorResponse(response, body, undefined));
 	}
@@ -89,13 +91,15 @@ function createRequester(fetcher: FetcherType) {
 
 /**
  * Fetcher for JSON endpoints: parses the body and rejects non-JSON responses
- * (for example a Cloudflare HTML challenge) with a `MoxfieldError`.
+ * (for example a Cloudflare HTML challenge) with a `MoxfieldError`. `reviver`
+ * runs inside `JSON.parse`, which is how the entrypoint without zod rebuilds
+ * the date fields without walking the parsed object afterwards.
  */
-function createMoxfieldFetcher(fetcher: FetcherType = fetch): FetcherType {
+function createMoxfieldFetcher(fetcher: FetcherType = fetch, reviver?: JsonReviver): FetcherType {
 	const request = createRequester(fetcher);
 
 	return (async (...arguments_: Parameters<FetcherType>): Promise<unknown> =>
-		request(readJson, ...arguments_)) as FetcherType;
+		request((response, body) => readJson(response, body, reviver), ...arguments_)) as FetcherType;
 }
 
 /**
@@ -110,4 +114,4 @@ function createMoxfieldTextFetcher(fetcher: FetcherType = fetch): TextFetcherTyp
 }
 
 export default createMoxfieldFetcher;
-export { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT, type TextFetcherType };
+export { createMoxfieldTextFetcher, type JsonReviver, MOXFIELD_USER_AGENT, type TextFetcherType };
