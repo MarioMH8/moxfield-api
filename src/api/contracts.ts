@@ -1,0 +1,45 @@
+import type {
+	CardType,
+	DeckCardFilterType,
+	DeckCommentsType,
+	DeckHistoryType,
+	DeckListType,
+	DeckPrimerType,
+	DeckSearchType,
+	UserProfileType,
+	UserSearchType,
+	UserTopType,
+} from '../schema/types';
+
+/**
+ * Response type of every endpoint. Its keys are what the API classes hand to
+ * the `ResponseReader`, the only seam between the default entrypoint (parses
+ * JSON) and `moxfield-api/strict` (validates with zod).
+ */
+interface ContractMap {
+	cardsNamedFindByName: { cards: CardType[] };
+	deckListComments: DeckCommentsType;
+	deckListFilter: DeckCardFilterType;
+	deckListFindById: DeckListType;
+	deckListHistory: DeckHistoryType;
+	deckListPrimer: DeckPrimerType;
+	deckListReplies: DeckCommentsType;
+	deckSearchSearch: DeckSearchType;
+	deckSearchSearchTop: DeckSearchType;
+	usersFindById: UserProfileType;
+	usersSearch: UserSearchType;
+	usersTop: UserTopType;
+}
+
+type ContractKey = keyof ContractMap;
+
+type ContractResponse<Contract extends ContractKey> = ContractMap[Contract];
+
+/**
+ * Every contract must have exactly one schema, and the schema output must match
+ * the contract response: a missing endpoint or a mismatched schema is a
+ * compile error, not a response that reaches the caller unvalidated.
+ */
+type ContractSchemas = { [Contract in ContractKey]: { parse: (value: unknown) => ContractMap[Contract] } };
+
+export type { ContractKey, ContractResponse, ContractSchemas };

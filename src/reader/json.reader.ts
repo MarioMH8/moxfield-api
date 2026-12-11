@@ -1,0 +1,37 @@
+import type { ContractKey, ContractResponse } from '../api/contracts';
+import type { FetcherType, TextFetcherType } from '../fetcher';
+import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../fetcher';
+import DATE_KEYS from '../schema/date-keys';
+import type { ResponseReader } from './response-reader.type';
+
+/**
+ * Reader behind the default entrypoint: parses the body and trusts the schema.
+ * Moxfield timestamps are strings on the wire, so they are rebuilt into `Date`
+ * while parsing; the keys come from the schemas that declare them.
+ */
+export default class JsonReader implements ResponseReader {
+	private readonly jsonFetcher: FetcherType;
+	private readonly textFetcher: TextFetcherType;
+
+	constructor(fetcher: FetcherType = fetch) {
+		this.jsonFetcher = createMoxfieldFetcher(fetcher, (key, value) => JsonReader.reviveDate(key, value));
+		this.textFetcher = createMoxfieldTextFetcher(fetcher);
+	}
+
+	private static reviveDate(key: string, value: unknown): unknown {
+		return typeof value === 'string' && DATE_KEYS.has(key) ? new Date(value) : value;
+	}
+
+	async json<Contract extends ContractKey>(
+		_contract: Contract,
+		url: string,
+		init?: RequestInit
+	): Promise<ContractResponse<Contract>> {
+		// The contract is a compile-time promise only: this entrypoint does not validate.
+		return (await this.jsonFetcher(url, init)) as unknown as ContractResponse<Contract>;
+	}
+
+	async text(url: string, init?: RequestInit): Promise<string> {
+		return this.textFetcher(url, init);
+	}
+}

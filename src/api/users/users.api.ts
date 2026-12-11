@@ -1,35 +1,29 @@
-import { z } from 'zod';
-import { createZodFetcher } from 'zod-fetch';
-
-import createMoxfieldFetcher from '../../fetcher';
-import type { UserProfileType, UserSearchType, UserTopType } from '../../schema';
-import { UserProfileSchema, UserSearchSchema, UserTopSchema } from '../../schema';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { UserProfileType, UserSearchType, UserTopType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 
-const usernameSchema = z.string().trim().min(1, { message: 'username must not be empty' });
-
-const userSearchFilterSchema = z.string().trim().min(3, { message: 'filter must be at least 3 characters long' });
-
-const userSearchOptionsSchema = z.object({
-	pageNumber: z.number().int().positive().optional(),
-	pageSize: z.number().int().min(1).max(100).optional(),
-});
-
-type UserSearchOptions = z.input<typeof userSearchOptionsSchema>;
-
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
+interface UserSearchOptions {
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
+}
 
 class UsersApi {
+	constructor(private readonly reader: ResponseReader) {}
+
 	/**
 	 * Fetches a public user profile by its Moxfield user name.
 	 *
 	 * @param username Exact user name, for example `Au57inC`.
+	 * @throws {TypeError} When the user name is empty.
 	 * @throws {MoxfieldError} `404` for an unknown user.
 	 */
 	async findById(username: string): Promise<UserProfileType> {
-		const parsed = usernameSchema.parse(username);
+		const parsed = username.trim();
+		if (parsed === '') {
+			throw new TypeError('username must not be empty');
+		}
 
-		return fetchWithZod(UserProfileSchema, `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
+		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
 		});
 	}
@@ -39,15 +33,18 @@ class UsersApi {
 	 * Returns the API response as-is, including its pagination metadata.
 	 *
 	 * Moxfield rejects filters shorter than three characters, so the filter is
-	 * validated here and a `ZodError` is thrown before any request is made.
+	 * checked here and a `TypeError` is thrown before any request is made.
 	 *
 	 * @param filter Free-text user name filter (at least 3 characters).
 	 * @param options Pagination options.
 	 */
 	async search(filter: string, options: UserSearchOptions = {}): Promise<UserSearchType> {
-		const parsedFilter = userSearchFilterSchema.parse(filter);
-		const { pageNumber, pageSize } = userSearchOptionsSchema.parse(options);
+		const parsedFilter = filter.trim();
+		if (parsedFilter.length < 3) {
+			throw new TypeError('filter must be at least 3 characters long');
+		}
 
+		const { pageNumber, pageSize } = options;
 		const parameters = new URLSearchParams({ filter: parsedFilter });
 		if (pageNumber !== undefined) {
 			parameters.set('pageNumber', String(pageNumber));
@@ -56,7 +53,7 @@ class UsersApi {
 			parameters.set('pageSize', String(pageSize));
 		}
 
-		return fetchWithZod(UserSearchSchema, `${API_BASE_URL}/v2/users/search-sfw?${parameters}`, {
+		return this.reader.json('usersSearch', `${API_BASE_URL}/v2/users/search-sfw?${parameters}`, {
 			method: 'GET',
 		});
 	}
@@ -66,9 +63,9 @@ class UsersApi {
 	 * followed users, plus the spotlight user (a full profile).
 	 */
 	async top(): Promise<UserTopType> {
-		return fetchWithZod(UserTopSchema, `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
+		return this.reader.json('usersTop', `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
 	}
 }
 
-export default UsersApi;
 export type { UserSearchOptions };
+export default UsersApi;

@@ -2,7 +2,14 @@
 
 ## Public surfaces
 
-`src/moxfield-api.ts` is the single public entry and is bundled by `tsdown` into `dist/moxfield-api.mjs` (+ `dist/moxfield-api.d.mts`).
+`tsdown` builds **two independent entrypoints**, and `package.json` maps them:
+
+| Subpath               | Source                | Output                                              |
+|-----------------------|-----------------------|-----------------------------------------------------|
+| `moxfield-api`        | `src/moxfield-api.ts` | `dist/moxfield-api.mjs` + `dist/moxfield-api.d.mts` |
+| `moxfield-api/strict` | `src/strict.ts`       | `dist/strict.mjs` + `dist/strict.d.mts`             |
+
+Both expose the same class, methods and types:
 
 | Surface                                                       | Responsibility                                                                                     |
 |---------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
@@ -17,11 +24,64 @@
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 
-## Internals
+Each entrypoint also exports the same `MoxfieldError`, `NotFoundMoxfieldError`,
+`RateLimitedMoxfieldError`, the `ResponseReader` type and the response types.
+Schema values (`*Schema`) are **not** part of the public API.
 
-- `src/fetcher/` — fetch helpers. `createMoxfieldFetcher` adds the browser User-Agent, parses JSON and maps failures to typed errors; `createMoxfieldTextFetcher` shares that request pipeline for `text/plain` endpoints and returns the body verbatim; `retry-fetcher` retries HTTP 429 with `Retry-After`-aware backoff.
-- `zod` + `zod-fetch` validate API responses against schemas before returning typed results.
+## The reader seam
+
+`src/api/contracts.ts` names every endpoint and its response type. The API
+classes only build a URL and call `reader.json(contract, url, init)` (or
+`reader.text(url, init)`); what happens with the body is the only difference
+between the two entrypoints:
+
+- `src/reader/json.reader.ts` — parses JSON and casts to the contract type.
+  Moxfield timestamps arrive as strings, so a `JSON.parse` reviver turns the keys
+  listed in `src/schema/date-keys.ts` into `Date`.
+- `src/reader/strict.reader.ts` — parses the body against the zod schema the
+  contract maps to in `src/reader/contract-schemas.ts`. That registry is typed
+  with `ContractSchemas`, so a missing endpoint or a schema whose output does not
+  match the contract is a compile error.
+
+`src/fetcher/` holds the shared pipeline: `createMoxfieldFetcher` adds the
+browser User-Agent, parses JSON and maps failures to typed errors;
+`createMoxfieldTextFetcher` shares it for `text/plain` endpoints; `retry-fetcher`
+retries HTTP 429 with `Retry-After`-aware backoff.
+
+## Schemas and types
+
+`src/schema/<name>/` holds a zod schema plus its type. The type is **generated**
+from the schema and is the source of truth for the public API:
+
+```bash
+bun run types:generate   # rewrites the generated files
+bun run types:check      # fails when the committed files are out of date (CI)
+```
+
+`scripts/generate-types.ts` walks the zod schema tree and emits:
+
+| File                      | Content                                                         |
+|---------------------------|-----------------------------------------------------------------|
+| `src/schema/*/*.types.ts` | One literal type per schema, referencing sibling types by name   |
+| `src/schema/types.ts`     | Type-only barrel; the entrypoints import types from here         |
+| `src/schema/date-keys.ts` | Property names the default reader converts into `Date`           |
+| `src/schema/parity.ts`    | `ReturnType<typeof Schema.parse>` must equal the generated type  |
+
+`src/schema/deck-comment/deck-comment.types.ts` is hand-written: it is recursive
+and its fields carry the documentation of Moxfield's reply semantics. The parity
+file keeps it aligned.
+
+The generated files are excluded from ESLint; `types:check` owns their content.
+Types must be imported from `src/schema/types` (never from `src/schema`), because
+the schema barrel pulls the zod modules into the type graph of the default
+entrypoint.
 
 ## Build output
 
-`tsdown.config.ts` emits a single ESM bundle (`format: ['esm']`, no minification, no sourcemaps). `package.json` exposes `dist` only, with `exports['.']` pointing at the `.mjs` bundle and its `.d.mts` declaration file.
+`tsdown.config.ts` runs one build per entrypoint on purpose: a shared chunk would
+carry the zod schema declarations into the declaration file of the entrypoint
+that has no zod. The default entry must build to a `.d.mts` with no imports at
+all — `grep -c zod dist/moxfield-api.d.mts` returning `0` is the guard.
+
+`zod` is the only runtime dependency and it is declared as an **optional peer**;
+`dependencies` is empty.

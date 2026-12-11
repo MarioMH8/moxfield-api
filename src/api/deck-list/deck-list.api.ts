@@ -1,78 +1,46 @@
-import { z } from 'zod';
-import { createZodFetcher } from 'zod-fetch';
-
-import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../../fetcher';
-import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckListType, DeckPrimerType } from '../../schema';
-import {
-	BoardTypeSchema,
-	DeckCardFilterSchema,
-	DeckCommentsSchema,
-	DeckHistorySchema,
-	DeckListSchema,
-	DeckPrimerSchema,
-} from '../../schema';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type {
+	BoardTypeType,
+	DeckCardFilterType,
+	DeckCommentsType,
+	DeckHistoryType,
+	DeckListType,
+	DeckPrimerType,
+} from '../../schema/types';
 import API_BASE_URL from '../base-url';
 
 const MOXFIELD_DECK_URL_PREFIX = 'https://moxfield.com/decks/';
 const MOXFIELD_DECK_URL_PREFIX_WWW = 'https://www.moxfield.com/decks/';
-const deckListIdSchema = z.coerce
-	.string()
-	.describe('DeckList id')
-	.transform(value => {
-		const parsed = z.url().safeParse(value);
-		if (parsed.error) {
-			return value;
-		}
-		const url = parsed.data;
-		if (url.startsWith(MOXFIELD_DECK_URL_PREFIX) || url.startsWith(MOXFIELD_DECK_URL_PREFIX_WWW)) {
-			const replaced = url.replace(MOXFIELD_DECK_URL_PREFIX, '').replace(MOXFIELD_DECK_URL_PREFIX_WWW, '');
-			const split = replaced.split('/');
-
-			// eslint-disable-next-line typescript/non-nullable-type-assertion-style
-			return split.at(0) as string;
-		}
-
-		return parsed.data;
-	});
 
 const DECK_EXPORT_FORMATS = ['full', 'plaintext', 'mtga', 'mtgo'] as const;
-const deckExportFormatSchema = z.enum(DECK_EXPORT_FORMATS).describe('Deck export format');
-type DeckExportFormat = z.infer<typeof deckExportFormatSchema>;
+type DeckExportFormat = (typeof DECK_EXPORT_FORMATS)[number];
 
 const SORT_DIRECTIONS = ['ascending', 'descending'] as const;
+type DeckCommentsSortDirection = (typeof SORT_DIRECTIONS)[number];
 
-const paginationOptionsSchema = z.object({
-	pageNumber: z.number().int().positive().optional(),
-	pageSize: z.number().int().min(1).max(100).optional(),
-});
-
-const deckCommentsOptionsSchema = paginationOptionsSchema.extend({
+interface DeckCommentsOptions {
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
 	/**
 	 * How many replies each comment carries inline.
 	 */
-	replyCount: z.number().int().min(0).optional(),
-	sortDirection: z.enum(SORT_DIRECTIONS).optional(),
-});
+	replyCount?: number | undefined;
+	sortDirection?: DeckCommentsSortDirection | undefined;
+}
 
-const deckCommentRepliesOptionsSchema = paginationOptionsSchema;
+interface DeckCommentRepliesOptions {
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
+}
 
-const deckHistoryOptionsSchema = paginationOptionsSchema.extend({
+interface DeckHistoryOptions {
 	/**
 	 * Restrict the history to a single board, for example `mainboard`.
 	 */
-	boardFilter: BoardTypeSchema.optional(),
-});
-
-const commentIdSchema = z.string().trim().min(1, { message: 'comment id must not be empty' });
-
-const deckFilterQuerySchema = z.string().trim().min(1, { message: 'query must not be empty' });
-
-type DeckCommentsOptions = z.input<typeof deckCommentsOptionsSchema>;
-type DeckCommentRepliesOptions = z.input<typeof deckCommentRepliesOptionsSchema>;
-type DeckHistoryOptions = z.input<typeof deckHistoryOptionsSchema>;
-
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
-const fetchText = createMoxfieldTextFetcher();
+	boardFilter?: BoardTypeType | undefined;
+	pageNumber?: number | undefined;
+	pageSize?: number | undefined;
+}
 
 function appendPagination(
 	parameters: URLSearchParams,
@@ -93,6 +61,52 @@ function withQuery(url: string, parameters: URLSearchParams): string {
 }
 
 class DeckListApi {
+	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Turns a public deck id or a Moxfield deck URL into the public id. Anything
+	 * that is not a URL pointing at `/decks/` is forwarded unchanged.
+	 */
+	private static deckId(value: string): string {
+		if (!URL.canParse(value)) {
+			return value;
+		}
+
+		const prefix = [MOXFIELD_DECK_URL_PREFIX, MOXFIELD_DECK_URL_PREFIX_WWW].find(candidate =>
+			value.startsWith(candidate)
+		);
+		if (prefix === undefined) {
+			return value;
+		}
+
+		return value.slice(prefix.length).split('/', 1).at(0) ?? value;
+	}
+
+	private static exportFormat(format: DeckExportFormat): DeckExportFormat {
+		if (!DECK_EXPORT_FORMATS.includes(format)) {
+			throw new TypeError(`format must be one of ${DECK_EXPORT_FORMATS.join(', ')}`);
+		}
+
+		return format;
+	}
+
+	private static required(value: string, name: string): string {
+		const trimmed = value.trim();
+		if (trimmed === '') {
+			throw new TypeError(`${name} must not be empty`);
+		}
+
+		return trimmed;
+	}
+
+	private static sortDirection(direction: DeckCommentsSortDirection): DeckCommentsSortDirection {
+		if (!SORT_DIRECTIONS.includes(direction)) {
+			throw new TypeError(`sortDirection must be one of ${SORT_DIRECTIONS.join(', ')}`);
+		}
+
+		return direction;
+	}
+
 	/**
 	 * Fetches one page of a deck's comments.
 	 *
@@ -106,8 +120,8 @@ class DeckListApi {
 	 * @throws {MoxfieldError} `404` for an unknown deck.
 	 */
 	async comments(idOrUrl: string, options: DeckCommentsOptions = {}): Promise<DeckCommentsType> {
-		const publicId = deckListIdSchema.parse(idOrUrl);
-		const { pageNumber, pageSize, replyCount, sortDirection } = deckCommentsOptionsSchema.parse(options);
+		const publicId = DeckListApi.deckId(idOrUrl);
+		const { pageNumber, pageSize, replyCount, sortDirection } = options;
 
 		const parameters = new URLSearchParams();
 		appendPagination(parameters, { pageNumber, pageSize });
@@ -115,11 +129,11 @@ class DeckListApi {
 			parameters.set('replyCount', String(replyCount));
 		}
 		if (sortDirection !== undefined) {
-			parameters.set('sortDirection', sortDirection);
+			parameters.set('sortDirection', DeckListApi.sortDirection(sortDirection));
 		}
 
-		return fetchWithZod(
-			DeckCommentsSchema,
+		return this.reader.json(
+			'deckListComments',
 			withQuery(`${API_BASE_URL}/v1/decks/all/${encodeURIComponent(publicId)}/comments`, parameters),
 			{ method: 'GET' }
 		);
@@ -134,15 +148,16 @@ class DeckListApi {
 	 *
 	 * @param idOrUrl Public deck id (`oEWXWHM5eEGMmopExLWRCA`) or deck URL.
 	 * @param format `full`, `plaintext`, `mtga` or `mtgo`.
+	 * @throws {TypeError} When the format is not one of the supported ones.
 	 * @throws {MoxfieldError} `404` for an unknown deck or a deck without an export id.
 	 */
 	async export(idOrUrl: string, format: DeckExportFormat): Promise<string> {
-		const publicId = deckListIdSchema.parse(idOrUrl);
-		const parsedFormat = deckExportFormatSchema.parse(format);
+		const publicId = DeckListApi.deckId(idOrUrl);
+		const parsedFormat = DeckListApi.exportFormat(format);
 		const deck = await this.findById(publicId);
 		const parameters = new URLSearchParams({ exportId: deck.exportId, format: parsedFormat });
 
-		return fetchText(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/export?${parameters}`, {
+		return this.reader.text(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/export?${parameters}`, {
 			method: 'GET',
 		});
 	}
@@ -151,31 +166,32 @@ class DeckListApi {
 	 * Filters a deck's cards with a Scryfall-style query and returns the matching
 	 * card ids. The response is a bare `string[]`, not a paginated page.
 	 *
-	 * The query is validated client-side because Moxfield answers an empty query
+	 * The query is checked client-side because Moxfield answers an empty query
 	 * with `400`. Combine the ids with `findById` and each
 	 * `boards[board].cards[cardId]` entry to get the deck quantities for the
 	 * matching cards.
 	 *
 	 * @param idOrUrl Public deck id (`oEWXWHM5eEGMmopExLWRCA`) or deck URL.
 	 * @param query Scryfall-style query, for example `t:creature` or `cmc<=2`.
+	 * @throws {TypeError} When the query is empty.
 	 * @throws {MoxfieldError} `404` for an unknown deck.
 	 */
 	async filter(idOrUrl: string, query: string): Promise<DeckCardFilterType> {
-		const publicId = deckListIdSchema.parse(idOrUrl);
-		const parsedQuery = deckFilterQuerySchema.parse(query);
+		const publicId = DeckListApi.deckId(idOrUrl);
+		const parsedQuery = DeckListApi.required(query, 'query');
 		const parameters = new URLSearchParams({ q: parsedQuery });
 
-		return fetchWithZod(
-			DeckCardFilterSchema,
+		return this.reader.json(
+			'deckListFilter',
 			`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/filter?${parameters}`,
 			{ method: 'GET' }
 		);
 	}
 
 	async findById(id: string): Promise<DeckListType> {
-		const parsed = deckListIdSchema.parse(id);
+		const parsed = DeckListApi.deckId(id);
 
-		return fetchWithZod(DeckListSchema, `${API_BASE_URL}/v3/decks/all/${parsed}`, {
+		return this.reader.json('deckListFindById', `${API_BASE_URL}/v3/decks/all/${parsed}`, {
 			method: 'GET',
 		});
 	}
@@ -191,8 +207,8 @@ class DeckListApi {
 	 * @throws {MoxfieldError} `404` for an unknown deck.
 	 */
 	async history(idOrUrl: string, options: DeckHistoryOptions = {}): Promise<DeckHistoryType> {
-		const publicId = deckListIdSchema.parse(idOrUrl);
-		const { boardFilter, pageNumber, pageSize } = deckHistoryOptionsSchema.parse(options);
+		const publicId = DeckListApi.deckId(idOrUrl);
+		const { boardFilter, pageNumber, pageSize } = options;
 
 		const parameters = new URLSearchParams();
 		appendPagination(parameters, { pageNumber, pageSize });
@@ -200,8 +216,8 @@ class DeckListApi {
 			parameters.set('boardFilter', boardFilter);
 		}
 
-		return fetchWithZod(
-			DeckHistorySchema,
+		return this.reader.json(
+			'deckListHistory',
 			withQuery(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/history`, parameters),
 			{ method: 'GET' }
 		);
@@ -218,10 +234,10 @@ class DeckListApi {
 	 * @throws {MoxfieldError} `404` for an unknown deck.
 	 */
 	async primer(idOrUrl: string): Promise<DeckPrimerType> {
-		const publicId = deckListIdSchema.parse(idOrUrl);
+		const publicId = DeckListApi.deckId(idOrUrl);
 		const deck = await this.findById(publicId);
 
-		return fetchWithZod(DeckPrimerSchema, `${API_BASE_URL}/v1/decks/${encodeURIComponent(deck.id)}/primer`, {
+		return this.reader.json('deckListPrimer', `${API_BASE_URL}/v1/decks/${encodeURIComponent(deck.id)}/primer`, {
 			method: 'GET',
 		});
 	}
@@ -231,22 +247,29 @@ class DeckListApi {
 	 *
 	 * @param commentId Comment id, for example `rKGXb`.
 	 * @param options Pagination.
+	 * @throws {TypeError} When the comment id is empty.
 	 * @throws {MoxfieldError} `404` for an unknown comment.
 	 */
 	async replies(commentId: string, options: DeckCommentRepliesOptions = {}): Promise<DeckCommentsType> {
-		const parsedCommentId = commentIdSchema.parse(commentId);
-		const { pageNumber, pageSize } = deckCommentRepliesOptionsSchema.parse(options);
+		const parsedCommentId = DeckListApi.required(commentId, 'comment id');
+		const { pageNumber, pageSize } = options;
 
 		const parameters = new URLSearchParams();
 		appendPagination(parameters, { pageNumber, pageSize });
 
-		return fetchWithZod(
-			DeckCommentsSchema,
+		return this.reader.json(
+			'deckListReplies',
 			withQuery(`${API_BASE_URL}/v1/comments/${encodeURIComponent(parsedCommentId)}/replies`, parameters),
 			{ method: 'GET' }
 		);
 	}
 }
 
+export type {
+	DeckCommentRepliesOptions,
+	DeckCommentsOptions,
+	DeckCommentsSortDirection,
+	DeckExportFormat,
+	DeckHistoryOptions,
+};
 export default DeckListApi;
-export type { DeckCommentRepliesOptions, DeckCommentsOptions, DeckExportFormat, DeckHistoryOptions };

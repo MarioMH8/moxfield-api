@@ -1,5 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
 
+import StrictReader from '../../reader/strict.reader';
+
 // eslint-disable-next-line unicorn/no-unnecessary-global-this
 const originalFetch = globalThis.fetch;
 const requestedUrls: string[] = [];
@@ -22,7 +24,7 @@ globalThis.fetch = ((input: RequestInfo | URL) => {
 
 const { default: DeckSearchApiClass } = await import('./deck-search.api');
 
-const api = new DeckSearchApiClass();
+const api = new DeckSearchApiClass(new StrictReader());
 
 function requestedUrl(index: number): string {
 	const url = requestedUrls.at(index);
