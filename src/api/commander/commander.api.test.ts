@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import { commanderExtraTurns, commanderGameChangers, requests } from '../../../test/fixtures';
-import { network } from '../../../test/setup';
+import network from '../../../test/setup';
 import type { CardType, CommanderCardsType } from '../../schema';
 import { CardSchema, CommanderCardsSchema } from '../../schema';
 import CommanderApi from './commander.api';

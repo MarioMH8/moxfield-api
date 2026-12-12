@@ -3,7 +3,7 @@ import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
 
 import { lastRequest } from '../../test/fixtures';
-import { network } from '../../test/setup';
+import network from '../../test/setup';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 

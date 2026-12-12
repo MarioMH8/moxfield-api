@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer, requests } from '../../../test/fixtures';
-import { network } from '../../../test/setup';
+import network from '../../../test/setup';
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
 import {

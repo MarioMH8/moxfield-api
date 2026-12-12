@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import { hubs, hubsFilteredByCommander, hubsUnfiltered, requests } from '../../../test/fixtures';
-import { network } from '../../../test/setup';
+import network from '../../../test/setup';
 import type { HubItemType, HubSearchType } from '../../schema';
 import { HubItemSchema, HubSearchSchema } from '../../schema';
 import HubsApi from './hubs.api';

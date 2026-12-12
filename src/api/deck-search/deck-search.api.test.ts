@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import { deckSearchPage1, deckSearchPage2, requests } from '../../../test/fixtures';
-import { network } from '../../../test/setup';
+import network from '../../../test/setup';
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
 import type { DeckSearchType } from '../../schema';
 import DeckSearchApi from './deck-search.api';
