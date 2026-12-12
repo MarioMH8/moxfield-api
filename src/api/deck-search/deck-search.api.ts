@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createZodFetcher } from 'zod-fetch';
 
+import type { FetcherType } from '../../fetcher';
 import createMoxfieldFetcher from '../../fetcher';
 import type { DeckSearchType } from '../../schema';
 import { DeckSearchSchema } from '../../schema';
@@ -81,9 +82,13 @@ const deckSearchTopOptionsSchema = deckSearchOptionsSchema.omit({ pageNumber: tr
 type DeckSearchOptions = z.input<typeof deckSearchOptionsSchema>;
 type DeckSearchTopOptions = z.input<typeof deckSearchTopOptionsSchema>;
 
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
-
 class DeckSearchApi {
+	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
+
+	constructor(fetcher: FetcherType = fetch) {
+		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
+	}
+
 	/**
 	 * Single-page wrapper around the Moxfield decks search endpoint.
 	 * Returns the API response as-is, including its pagination metadata.
@@ -102,7 +107,7 @@ class DeckSearchApi {
 			...(sort !== undefined && SORT_MAP[sort]),
 		};
 
-		return fetchWithZod(DeckSearchSchema, buildSearchUrl(resolved, sfw), { method: 'GET' });
+		return this.fetchWithZod(DeckSearchSchema, buildSearchUrl(resolved, sfw), { method: 'GET' });
 	}
 
 	/**

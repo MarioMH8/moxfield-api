@@ -386,6 +386,32 @@ const landDenial = await moxfield.commander.massLandDenial();
 
 > The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list) and is not exposed by this library.
 
+## Running outside a browser
+
+Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
+
+Inject a transport that passes Cloudflare:
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+import { ClientIdentifier, initTLS, Session } from 'node-tls-client';
+
+await initTLS();
+const session = new Session({ clientIdentifier: ClientIdentifier.chrome_131 });
+
+const api = new MoxfieldApi({
+  fetcher: async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const headers = Object.fromEntries(new Headers(init?.headers));
+    const response = await session.get(url, { headers });
+
+    return new Response(response.body, { headers: response.headers, status: response.status });
+  },
+});
+```
+
+`node-tls-client` downloads a native binary on first use, so it is a dependency of your application, not of this package. A `curl` subprocess works too, at the cost of one process per request. The library keeps adding its `User-Agent`, retry and typed errors on top of the injected transport.
+
 ## Contributing
 
 This project uses [Bun](https://bun.sh) as a runtime, test runner and bundler.

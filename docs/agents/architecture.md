@@ -18,10 +18,12 @@
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
+| `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
 
 ## Internals
 
 - `src/fetcher/` — fetch helpers. `createMoxfieldFetcher` adds the browser User-Agent, parses JSON and maps failures to typed errors; `createMoxfieldTextFetcher` shares that request pipeline for `text/plain` endpoints and returns the body verbatim; `retry-fetcher` retries HTTP 429 with `Retry-After`-aware backoff.
+- Every API module receives the base transport in its constructor and wraps it with `createMoxfieldFetcher`, so `MoxfieldApi` can forward a custom `fetcher` to all of them.
 - `zod` + `zod-fetch` validate API responses against schemas before returning typed results.
 
 ## Build output

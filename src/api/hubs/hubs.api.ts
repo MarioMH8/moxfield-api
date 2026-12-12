@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createZodFetcher } from 'zod-fetch';
 
+import type { FetcherType } from '../../fetcher';
 import createMoxfieldFetcher from '../../fetcher';
 import type { HubSearchType } from '../../schema';
 import { HubSearchSchema } from '../../schema';
@@ -18,9 +19,13 @@ const hubListOptionsSchema = z.object({
 
 type HubListOptions = z.input<typeof hubListOptionsSchema>;
 
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
-
 class HubsApi {
+	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
+
+	constructor(fetcher: FetcherType = fetch) {
+		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
+	}
+
 	/**
 	 * Single-page wrapper around `GET /v1/hubs`. Returns the API response as-is,
 	 * including its pagination metadata.
@@ -50,7 +55,7 @@ class HubsApi {
 		const query = parameters.toString();
 		const url = `${API_BASE_URL}/v1/hubs${query === '' ? '' : `?${query}`}`;
 
-		return fetchWithZod(HubSearchSchema, url, { method: 'GET' });
+		return this.fetchWithZod(HubSearchSchema, url, { method: 'GET' });
 	}
 }
 
