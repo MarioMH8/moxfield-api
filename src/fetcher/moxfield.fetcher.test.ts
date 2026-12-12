@@ -1,38 +1,15 @@
-import { afterAll, afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
 
+import { lastRequest } from '../../test/fixtures';
+import { network } from '../../test/setup';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
-import { disableTestNetwork, enableTestNetwork } from '../test-utils/network';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
 const BASE = 'https://api2.moxfield.com';
 const DECK_URL = `${BASE}/v3/decks/all/abc`;
 const EXPORT_URL = `${BASE}/v2/decks/all/abc/export`;
-
-const network = await enableTestNetwork();
-const seen: Request[] = [];
-
-function record(request: Request): void {
-	seen.push(request);
-}
-
-function lastRequest(): Request {
-	const request = seen.at(-1);
-	if (request === undefined) {
-		throw new TypeError('expected a recorded request');
-	}
-
-	return request;
-}
-
-afterEach(() => {
-	network.resetHandlers();
-	seen.length = 0;
-});
-afterAll(async () => {
-	await disableTestNetwork(network);
-});
 
 async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 	try {
@@ -76,11 +53,9 @@ describe('createMoxfieldFetcher', () => {
 	it('throws a MoxfieldError with the status when Cloudflare answers with HTML', async () => {
 		const fetcher = createMoxfieldFetcher();
 		network.use(
-			http.get(DECK_URL, ({ request }) => {
-				record(request);
-
-				return htmlResponse('<!DOCTYPE html><html><body>cloudflare</body></html>', 403, 'Forbidden');
-			})
+			http.get(DECK_URL, () =>
+				htmlResponse('<!DOCTYPE html><html><body>cloudflare</body></html>', 403, 'Forbidden')
+			)
 		);
 
 		const error = await captureError(() => fetcher(DECK_URL, { method: 'GET' }));
@@ -153,13 +128,6 @@ describe('createMoxfieldFetcher', () => {
 
 	it('sends a browser User-Agent and preserves the request options', async () => {
 		const fetcher = createMoxfieldFetcher();
-		network.use(
-			http.get(DECK_URL, ({ request }) => {
-				record(request);
-
-				return jsonResponse({ ok: true });
-			})
-		);
 
 		await fetcher(DECK_URL, { method: 'GET' });
 
@@ -173,13 +141,6 @@ describe('createMoxfieldFetcher', () => {
 
 	it('does not overwrite a caller-supplied User-Agent', async () => {
 		const fetcher = createMoxfieldFetcher();
-		network.use(
-			http.get(DECK_URL, ({ request }) => {
-				record(request);
-
-				return jsonResponse({ ok: true });
-			})
-		);
 
 		await fetcher(DECK_URL, { headers: { 'User-Agent': 'custom-agent' } });
 
@@ -209,13 +170,6 @@ describe('createMoxfieldTextFetcher', () => {
 
 	it('sends the browser User-Agent and preserves the request options', async () => {
 		const textFetcher = createMoxfieldTextFetcher();
-		network.use(
-			http.get(EXPORT_URL, ({ request }) => {
-				record(request);
-
-				return textResponse('ok');
-			})
-		);
 
 		await textFetcher(EXPORT_URL, { method: 'GET' });
 

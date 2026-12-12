@@ -4,6 +4,6 @@ import hexadrop from '@hexadrop/eslint-config';
 export default hexadrop(
 	{},
 	{
-		ignores: ['src/api/commander/fixtures/**', 'src/api/deck-list/fixtures/**', 'src/api/hubs/fixtures/**'],
+		ignores: ['test/fixtures/**'],
 	}
 );
