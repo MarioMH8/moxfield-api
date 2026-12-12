@@ -1,7 +1,10 @@
-import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
 
+import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer, requests } from '../../../test/fixtures';
+import network from '../../../test/setup';
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
-import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckListType, DeckPrimerType } from '../../schema';
+import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
 import {
 	DeckCardFilterSchema,
 	DeckCommentSchema,
@@ -11,67 +14,48 @@ import {
 	DeckPrimerSchema,
 } from '../../schema';
 import type { DeckExportFormat } from './deck-list.api';
-import commentsPayload from './fixtures/comments.json';
-import filterPayload from './fixtures/filter.json';
-import historyPayload from './fixtures/history.json';
-import primerPayload from './fixtures/primer.json';
-import repliesPayload from './fixtures/replies.json';
+import DeckListApi from './deck-list.api';
 
-// eslint-disable-next-line unicorn/no-unnecessary-global-this
-const originalFetch = globalThis.fetch;
+const BASE = 'https://api2.moxfield.com';
 const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';
 const PUBLIC_ID = 'oEWXWHM5eEGMmopExLWRCA';
 const INTERNAL_ID = 'GoaeQ';
 const COMMENT_ID = 'rKGXb';
 
-const state = {
-	deckExportId: EXPORT_ID,
-	findByIdCalls: [] as string[],
-	nextResponse: (): Response => {
-		throw new Error('unexpected request');
-	},
-	requestedUrls: [] as string[],
-};
+const EXPORT_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/export`;
+const COMMENTS_URL = `${BASE}/v1/decks/all/${PUBLIC_ID}/comments`;
+const HISTORY_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/history`;
+const FILTER_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/filter`;
 
-// eslint-disable-next-line unicorn/no-global-object-property-assignment
-globalThis.fetch = ((input: RequestInfo | URL) => {
-	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-	state.requestedUrls.push(url);
+const api = new DeckListApi();
 
-	return Promise.resolve(state.nextResponse());
-}) as typeof fetch;
-
-const { default: DeckListApiClass } = await import('./deck-list.api');
-
-const api = new DeckListApiClass();
-
-const originalFindById = api.findById.bind(api);
-
-function resetState(): void {
-	state.requestedUrls.length = 0;
-	state.findByIdCalls = [];
-	state.deckExportId = EXPORT_ID;
-	state.nextResponse = () => {
-		throw new Error('unexpected request');
-	};
-	api.findById = originalFindById;
-}
-
-function stubDeck(deck: Partial<DeckListType>): void {
-	api.findById = (id: string) => {
-		state.findByIdCalls.push(id);
-
-		return Promise.resolve(deck as unknown as DeckListType);
-	};
-}
-
-function requestedUrl(index: number): string {
-	const url = state.requestedUrls.at(index);
-	if (url === undefined) {
-		throw new TypeError(`expected a request URL at index ${String(index)}`);
+function requestedUrl(index: number): URL {
+	const request = requests.at(index);
+	if (request === undefined) {
+		throw new TypeError(`expected a recorded request at index ${String(index)}`);
 	}
 
-	return url;
+	return new URL(request.url);
+}
+
+function textResponse(body: string): Response {
+	return new HttpResponse(body, {
+		headers: { 'content-type': 'text/plain; charset=utf-8' },
+		status: 200,
+	});
+}
+
+/*
+ *Overrides the default export handler with a specific text body.
+ */
+function serveExport(response: () => Response): void {
+	network.use(
+		http.get(EXPORT_URL, ({ request }) => {
+			requests.push(request);
+
+			return response();
+		})
+	);
 }
 
 function first<T>(values: T[]): T {
@@ -81,13 +65,6 @@ function first<T>(values: T[]): T {
 	}
 
 	return value;
-}
-
-function textResponse(body: string): Response {
-	return new Response(body, {
-		headers: { 'content-type': 'text/plain; charset=utf-8' },
-		status: 200,
-	});
 }
 
 async function captureError(run: () => Promise<unknown>): Promise<unknown> {
@@ -100,73 +77,61 @@ async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 	throw new Error('expected the call to throw');
 }
 
-function without(value: Record<string, unknown>, key: string): Record<string, unknown> {
+function without(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> {
+	if (value === undefined) {
+		throw new TypeError(`expected an object with a ${key} property`);
+	}
+
 	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
 }
 
 describe('DeckListApi.export', () => {
-	beforeEach(() => {
-		resetState();
-		stubDeck({ exportId: state.deckExportId });
-	});
-
-	afterAll(() => {
-		// eslint-disable-next-line unicorn/no-global-object-property-assignment
-		globalThis.fetch = originalFetch;
-	});
-
 	it('returns the raw text body verbatim', async () => {
 		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
-		state.nextResponse = () => textResponse(body);
+		serveExport(() => textResponse(body));
 
 		const result = await api.export(PUBLIC_ID, 'plaintext');
 
 		expect(result).toBe(body);
 		expect(typeof result).toBe('string');
+		expect(requests).toHaveLength(2);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
 	});
 
 	it('takes the exportId from the resolved deck and sends it with the format', async () => {
-		state.nextResponse = () => textResponse('export body');
-
 		await api.export(PUBLIC_ID, 'mtga');
 
-		expect(state.findByIdCalls).toEqual([PUBLIC_ID]);
-		expect(state.requestedUrls).toHaveLength(1);
-		const url = new URL(requestedUrl(0));
-		expect(url.pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
-		expect(url.searchParams.get('exportId')).toBe(EXPORT_ID);
-		expect(url.searchParams.get('format')).toBe('mtga');
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		const exported = requestedUrl(1);
+		expect(exported.pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+		expect(exported.searchParams.get('exportId')).toBe(EXPORT_ID);
+		expect(exported.searchParams.get('format')).toBe('mtga');
 	});
 
 	it('extracts the public id from a deck URL', async () => {
-		state.nextResponse = () => textResponse('export body');
-
 		await api.export(`https://moxfield.com/decks/${PUBLIC_ID}`, 'full');
 
-		expect(state.findByIdCalls).toEqual([PUBLIC_ID]);
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
-		expect(new URL(requestedUrl(0)).searchParams.get('format')).toBe('full');
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+		expect(requestedUrl(1).searchParams.get('format')).toBe('full');
 	});
 
 	it('extracts the public id from a www deck URL with a trailing slug', async () => {
-		state.nextResponse = () => textResponse('export body');
-
 		await api.export(`https://www.moxfield.com/decks/${PUBLIC_ID}/my-deck-name`, 'mtgo');
 
-		expect(state.findByIdCalls).toEqual([PUBLIC_ID]);
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
 	});
 
 	it('rejects an unsupported format before making any request', async () => {
 		const error = await captureError(() => api.export(PUBLIC_ID, 'text' as unknown as DeckExportFormat));
 
 		expect(error).toBeInstanceOf(Error);
-		expect(state.requestedUrls).toHaveLength(0);
-		expect(state.findByIdCalls).toHaveLength(0);
+		expect(requests).toHaveLength(0);
 	});
 
 	it('keeps NotFoundMoxfieldError on 404', async () => {
-		state.nextResponse = () => new Response('not found', { status: 404 });
+		serveExport(() => new HttpResponse('not found', { status: 404 }));
 
 		const error = await captureError(() => api.export(PUBLIC_ID, 'plaintext'));
 
@@ -175,7 +140,7 @@ describe('DeckListApi.export', () => {
 	});
 
 	it('keeps RateLimitedMoxfieldError on 429', async () => {
-		state.nextResponse = () => new Response('rate limited', { headers: { 'Retry-After': '0' }, status: 429 });
+		serveExport(() => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }));
 
 		const error = await captureError(() => api.export(PUBLIC_ID, 'plaintext'));
 
@@ -185,11 +150,7 @@ describe('DeckListApi.export', () => {
 });
 
 describe('DeckListApi.comments', () => {
-	beforeEach(resetState);
-
 	it('builds the comments URL with every option and parses the page', async () => {
-		state.nextResponse = () => Response.json(commentsPayload);
-
 		const page: DeckCommentsType = await api.comments(PUBLIC_ID, {
 			pageNumber: 1,
 			pageSize: 2,
@@ -197,8 +158,9 @@ describe('DeckListApi.comments', () => {
 			sortDirection: 'descending',
 		});
 
-		expect(requestedUrl(0)).toBe(
-			`https://api2.moxfield.com/v1/decks/all/${PUBLIC_ID}/comments?pageNumber=1&pageSize=2&replyCount=2&sortDirection=descending`
+		expect(requests).toHaveLength(1);
+		expect(requestedUrl(0).href).toBe(
+			`${COMMENTS_URL}?pageNumber=1&pageSize=2&replyCount=2&sortDirection=descending`
 		);
 		expect(page.pageNumber).toBe(1);
 		expect(page.pageSize).toBe(2);
@@ -218,8 +180,6 @@ describe('DeckListApi.comments', () => {
 	});
 
 	it('models inline replies without their own replies array', async () => {
-		state.nextResponse = () => Response.json(commentsPayload);
-
 		const page = await api.comments(PUBLIC_ID);
 
 		const reply = first(first(page.data).replies ?? []);
@@ -228,19 +188,15 @@ describe('DeckListApi.comments', () => {
 	});
 
 	it('omits every optional parameter by default', async () => {
-		state.nextResponse = () => Response.json(commentsPayload);
-
 		await api.comments(PUBLIC_ID);
 
-		expect(requestedUrl(0)).toBe(`https://api2.moxfield.com/v1/decks/all/${PUBLIC_ID}/comments`);
+		expect(requestedUrl(0).href).toBe(COMMENTS_URL);
 	});
 
 	it('accepts a deck URL', async () => {
-		state.nextResponse = () => Response.json(commentsPayload);
-
 		await api.comments(`https://moxfield.com/decks/${PUBLIC_ID}/my-deck`);
 
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v1/decks/all/${PUBLIC_ID}/comments`);
+		expect(requestedUrl(0).pathname).toBe(`/v1/decks/all/${PUBLIC_ID}/comments`);
 	});
 
 	it('rejects an unknown sort direction without making a request', async () => {
@@ -249,21 +205,15 @@ describe('DeckListApi.comments', () => {
 		);
 
 		expect(error).toBeInstanceOf(Error);
-		expect(state.requestedUrls).toHaveLength(0);
+		expect(requests).toHaveLength(0);
 	});
 });
 
 describe('DeckListApi.replies', () => {
-	beforeEach(resetState);
-
 	it('requests a comment page of replies and parses it', async () => {
-		state.nextResponse = () => Response.json(repliesPayload);
-
 		const page: DeckCommentsType = await api.replies(COMMENT_ID, { pageNumber: 1, pageSize: 2 });
 
-		expect(requestedUrl(0)).toBe(
-			`https://api2.moxfield.com/v1/comments/${COMMENT_ID}/replies?pageNumber=1&pageSize=2`
-		);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/comments/${COMMENT_ID}/replies?pageNumber=1&pageSize=2`);
 		expect(page.totalResults).toBe(5);
 		expect(page.totalPages).toBe(3);
 
@@ -276,11 +226,9 @@ describe('DeckListApi.replies', () => {
 	});
 
 	it('encodes the comment id in the URL', async () => {
-		state.nextResponse = () => Response.json(repliesPayload);
-
 		await api.replies('a b');
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/comments/a%20b/replies');
+		expect(requestedUrl(0).pathname).toBe('/v1/comments/a%20b/replies');
 	});
 
 	it('rejects an empty comment id without making a request', async () => {
@@ -288,25 +236,19 @@ describe('DeckListApi.replies', () => {
 
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toContain('comment id must not be empty');
-		expect(state.requestedUrls).toHaveLength(0);
+		expect(requests).toHaveLength(0);
 	});
 });
 
 describe('DeckListApi.history', () => {
-	beforeEach(resetState);
-
 	it('builds the history URL with pagination and board filter, and parses cards', async () => {
-		state.nextResponse = () => Response.json(historyPayload);
-
 		const page: DeckHistoryType = await api.history(PUBLIC_ID, {
 			boardFilter: 'mainboard',
 			pageNumber: 1,
 			pageSize: 2,
 		});
 
-		expect(requestedUrl(0)).toBe(
-			`https://api2.moxfield.com/v2/decks/all/${PUBLIC_ID}/history?pageNumber=1&pageSize=2&boardFilter=mainboard`
-		);
+		expect(requestedUrl(0).href).toBe(`${HISTORY_URL}?pageNumber=1&pageSize=2&boardFilter=mainboard`);
 		expect(page.totalResults).toBe(898);
 		expect(page.totalPages).toBe(300);
 
@@ -322,42 +264,32 @@ describe('DeckListApi.history', () => {
 	});
 
 	it('omits pagination and board filter by default', async () => {
-		state.nextResponse = () => Response.json(historyPayload);
-
 		await api.history(PUBLIC_ID);
 
-		expect(requestedUrl(0)).toBe(`https://api2.moxfield.com/v2/decks/all/${PUBLIC_ID}/history`);
+		expect(requestedUrl(0).href).toBe(HISTORY_URL);
 	});
 
 	it('accepts a deck URL', async () => {
-		state.nextResponse = () => Response.json(historyPayload);
-
 		await api.history(`https://moxfield.com/decks/${PUBLIC_ID}`);
 
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/history`);
+		expect(requestedUrl(0).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/history`);
 	});
 });
 
 describe('DeckListApi.filter', () => {
-	beforeEach(resetState);
-
 	it('returns the bare array of card ids', async () => {
-		state.nextResponse = () => Response.json(filterPayload);
-
 		const ids: DeckCardFilterType = await api.filter(PUBLIC_ID, 't:creature');
 
-		expect(requestedUrl(0)).toBe(`https://api2.moxfield.com/v2/decks/all/${PUBLIC_ID}/filter?q=t%3Acreature`);
+		expect(requestedUrl(0).href).toBe(`${FILTER_URL}?q=t%3Acreature`);
 		expect(Array.isArray(ids)).toBe(true);
 		expect(ids).toHaveLength(10);
-		expect(ids).toEqual(filterPayload);
+		expect(ids).toEqual(deckFilter);
 	});
 
 	it('trims the query before sending it', async () => {
-		state.nextResponse = () => Response.json(filterPayload);
-
 		await api.filter(PUBLIC_ID, '  t:creature  ');
 
-		expect(new URL(requestedUrl(0)).searchParams.get('q')).toBe('t:creature');
+		expect(requestedUrl(0).searchParams.get('q')).toBe('t:creature');
 	});
 
 	it('rejects an empty query without making a request', async () => {
@@ -365,23 +297,18 @@ describe('DeckListApi.filter', () => {
 
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toContain('query must not be empty');
-		expect(state.requestedUrls).toHaveLength(0);
+		expect(requests).toHaveLength(0);
 	});
 });
 
 describe('DeckListApi.primer', () => {
-	beforeEach(resetState);
-
 	it('resolves the deck and requests the primer with the internal id', async () => {
-		stubDeck({ id: INTERNAL_ID });
-		state.nextResponse = () => Response.json(primerPayload);
-
 		const primer: DeckPrimerType = await api.primer(PUBLIC_ID);
 
-		expect(state.findByIdCalls).toEqual([PUBLIC_ID]);
-		expect(state.requestedUrls).toHaveLength(1);
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
-		expect(new URL(requestedUrl(0)).pathname).not.toContain(PUBLIC_ID);
+		expect(requests).toHaveLength(2);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
+		expect(requestedUrl(1).pathname).not.toContain(PUBLIC_ID);
 		expect(primer.content.startsWith('Balance change is done.')).toBe(true);
 		expect(primer.lastUpdatedAtUtc).toBeInstanceOf(Date);
 		expect(primer.lastUpdatedByUser.userName).toBe('Au57inC');
@@ -389,19 +316,16 @@ describe('DeckListApi.primer', () => {
 	});
 
 	it('extracts the public id from a deck URL before resolving it', async () => {
-		stubDeck({ id: INTERNAL_ID });
-		state.nextResponse = () => Response.json(primerPayload);
-
 		await api.primer(`https://www.moxfield.com/decks/${PUBLIC_ID}/my-deck`);
 
-		expect(state.findByIdCalls).toEqual([PUBLIC_ID]);
-		expect(new URL(requestedUrl(0)).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
 	});
 });
 
 describe('deck extras schemas', () => {
 	it('parses a recorded comments page, including inline replies', () => {
-		const result = DeckCommentsSchema.safeParse(commentsPayload);
+		const result = DeckCommentsSchema.safeParse(deckComments);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -412,7 +336,7 @@ describe('deck extras schemas', () => {
 	});
 
 	it('accepts a reply carrying its own replies', () => {
-		const comment = first(commentsPayload.data);
+		const comment = first(deckComments.data);
 		const reply = first(comment.replies);
 
 		const result = DeckCommentSchema.safeParse({ ...comment, replies: [{ ...reply, replies: [reply] }] });
@@ -424,16 +348,16 @@ describe('deck extras schemas', () => {
 	});
 
 	it('rejects a comment missing a required field', () => {
-		const comment = first(commentsPayload.data);
+		const comment = first(deckComments.data);
 		expect(DeckCommentSchema.safeParse(without(comment, 'text')).success).toBe(false);
 	});
 
 	it('rejects a comments page missing a required field', () => {
-		expect(DeckCommentsSchema.safeParse(without(commentsPayload, 'totalPages')).success).toBe(false);
+		expect(DeckCommentsSchema.safeParse(without(deckComments, 'totalPages')).success).toBe(false);
 	});
 
 	it('parses a recorded replies page', () => {
-		const result = DeckCommentsSchema.safeParse(repliesPayload);
+		const result = DeckCommentsSchema.safeParse(commentReplies);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -442,12 +366,12 @@ describe('deck extras schemas', () => {
 	});
 
 	it('rejects a reply missing a required field', () => {
-		const reply = first(repliesPayload.data);
+		const reply = first(commentReplies.data);
 		expect(DeckCommentSchema.safeParse(without(reply, 'createdAtUtc')).success).toBe(false);
 	});
 
 	it('parses a recorded history page with full cards', () => {
-		const result = DeckHistorySchema.safeParse(historyPayload);
+		const result = DeckHistorySchema.safeParse(deckHistory);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -458,16 +382,16 @@ describe('deck extras schemas', () => {
 	});
 
 	it('rejects a history item missing a required field', () => {
-		const entry = first(historyPayload.data);
+		const entry = first(deckHistory.data);
 		expect(DeckHistoryItemSchema.safeParse(without(entry, 'quantityDelta')).success).toBe(false);
 	});
 
 	it('rejects a history page missing a required field', () => {
-		expect(DeckHistorySchema.safeParse(without(historyPayload, 'data')).success).toBe(false);
+		expect(DeckHistorySchema.safeParse(without(deckHistory, 'data')).success).toBe(false);
 	});
 
 	it('parses the filter response as a string array', () => {
-		const result = DeckCardFilterSchema.safeParse(filterPayload);
+		const result = DeckCardFilterSchema.safeParse(deckFilter);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -480,7 +404,7 @@ describe('deck extras schemas', () => {
 	});
 
 	it('parses a recorded primer', () => {
-		const result = DeckPrimerSchema.safeParse(primerPayload);
+		const result = DeckPrimerSchema.safeParse(deckPrimer);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -490,6 +414,6 @@ describe('deck extras schemas', () => {
 	});
 
 	it('rejects a primer missing a required field', () => {
-		expect(DeckPrimerSchema.safeParse(without(primerPayload, 'content')).success).toBe(false);
+		expect(DeckPrimerSchema.safeParse(without(deckPrimer, 'content')).success).toBe(false);
 	});
 });

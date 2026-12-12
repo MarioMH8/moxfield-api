@@ -1,0 +1,131 @@
+import { http } from 'msw';
+
+import API_BASE_URL from '../../src/api/base-url';
+import cardPrices from './card-prices.json';
+import commentReplies from './comment-replies.json';
+import commanderExtraTurns from './commander-extra-turns.json';
+import commanderGameChangers from './commander-game-changers.json';
+import commanderMassLandDenial from './commander-mass-land-denial.json';
+import deckComments from './deck-comments.json';
+import deckFilter from './deck-filter.json';
+import deckHistory from './deck-history.json';
+import deckList from './deck.json';
+import deckPrimer from './deck-primer.json';
+import deckSearchEmptyPage from './deck-search-empty.json';
+import deckSearchItem from './deck-search-item.json';
+import deckSearchPage1 from './deck-search-page-1.json';
+import deckSearchPage2 from './deck-search-page-2.json';
+import hubs from './hubs.json';
+import hubsFilteredByCommander from './hubs-filter-commander.json';
+import hubsUnfiltered from './hubs-unfiltered.json';
+import userProfile from './user-profile.json';
+import userSearch from './user-search.json';
+import userTop from './user-top.json';
+
+/*
+ * Every recorded Moxfield payload, plus the default MSW handlers built from
+ * them. `test/setup.ts` installs `defaultHandlers` on the shared network
+ * before the first test file is evaluated, so a test that only asserts what
+ * the library sends needs no handler of its own: the default handler answers
+ * the request (happy path) and appends it to `requests`.
+ *
+ * Tests override a handler with `network.use(...)` only for error responses
+ * (`404`, `429`, `400`) or to serve a payload other than the recorded one.
+ */
+
+const BASE_URL = API_BASE_URL;
+
+/** Plaintext body Moxfield returns for a deck export. */
+const deckExportText = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
+
+/** Requests answered by the default handlers, in call order. */
+const requests: Request[] = [];
+
+/** Last request the default handlers answered. */
+function lastRequest(): Request {
+	const request = requests.at(-1);
+	if (request === undefined) {
+		throw new TypeError('expected a recorded request');
+	}
+
+	return request;
+}
+
+/** Clears the request log. `test/setup.ts` calls it after every test. */
+function resetRequests(): void {
+	requests.length = 0;
+}
+
+function record(request: Request): void {
+	requests.push(request);
+}
+
+function jsonResponse(body: unknown): Response {
+	return Response.json(body);
+}
+
+function serve(url: string, body: unknown) {
+	return http.get(url, ({ request }) => {
+		record(request);
+
+		return jsonResponse(body);
+	});
+}
+
+function serveText(url: string, body: string) {
+	return http.get(url, ({ request }) => {
+		record(request);
+
+		return new Response(body, {
+			headers: { 'content-type': 'text/plain; charset=utf-8' },
+			status: 200,
+		});
+	});
+}
+
+const defaultHandlers = [
+	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
+	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
+	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
+	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
+	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
+	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
+	serve(`${BASE_URL}/v1/hubs`, hubs),
+	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
+	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
+	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),
+	serve(`${BASE_URL}/v2/decks/search`, deckSearchEmptyPage),
+	serve(`${BASE_URL}/v2/decks/search-sfw`, deckSearchEmptyPage),
+	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
+	serve(`${BASE_URL}/v2/users/top`, userTop),
+	serve(`${BASE_URL}/v3/decks/all/:publicId`, deckList),
+	serveText(`${BASE_URL}/v2/decks/all/:publicId/export`, deckExportText),
+];
+
+export {
+	cardPrices,
+	commentReplies,
+	commanderExtraTurns,
+	commanderGameChangers,
+	commanderMassLandDenial,
+	defaultHandlers,
+	deckComments,
+	deckExportText,
+	deckFilter,
+	deckHistory,
+	deckList,
+	deckPrimer,
+	deckSearchEmptyPage,
+	deckSearchItem,
+	deckSearchPage1,
+	deckSearchPage2,
+	hubs,
+	hubsFilteredByCommander,
+	hubsUnfiltered,
+	lastRequest,
+	requests,
+	resetRequests,
+	userProfile,
+	userSearch,
+	userTop,
+};

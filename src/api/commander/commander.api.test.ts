@@ -1,40 +1,24 @@
-import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
+import { http } from 'msw';
 
+import { commanderExtraTurns, commanderGameChangers, requests } from '../../../test/fixtures';
+import network from '../../../test/setup';
 import type { CardType, CommanderCardsType } from '../../schema';
 import { CardSchema, CommanderCardsSchema } from '../../schema';
-import extraTurnsPayload from './fixtures/extra-turns.json';
-import gameChangersPayload from './fixtures/game-changers.json';
-import massLandDenialPayload from './fixtures/mass-land-denial.json';
+import CommanderApi from './commander.api';
 
-// eslint-disable-next-line unicorn/no-unnecessary-global-this
-const originalFetch = globalThis.fetch;
+const BASE = 'https://api2.moxfield.com';
+const GAME_CHANGERS_URL = `${BASE}/v1/commander/game-changers`;
 
-const state = {
-	nextResponse: (): Response => {
-		throw new Error('unexpected request');
-	},
-	requestedUrls: [] as string[],
-};
+const api = new CommanderApi();
 
-// eslint-disable-next-line unicorn/no-global-object-property-assignment
-globalThis.fetch = ((input: RequestInfo | URL) => {
-	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-	state.requestedUrls.push(url);
-
-	return Promise.resolve(state.nextResponse());
-}) as typeof fetch;
-
-const { default: CommanderApiClass } = await import('./commander.api');
-
-const api = new CommanderApiClass();
-
-function requestedUrl(index: number): string {
-	const url = state.requestedUrls.at(index);
-	if (url === undefined) {
-		throw new TypeError(`expected a request URL at index ${String(index)}`);
+function requestedUrl(index: number): URL {
+	const request = requests.at(index);
+	if (request === undefined) {
+		throw new TypeError(`expected a recorded request at index ${String(index)}`);
 	}
 
-	return url;
+	return new URL(request.url);
 }
 
 function without(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> {
@@ -45,27 +29,13 @@ function without(value: Record<string, unknown> | undefined, key: string): Recor
 	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
 }
 
-const gameChangerCard = Object.values(gameChangersPayload.cards)[0];
+const gameChangerCard = Object.values(commanderGameChangers.cards)[0];
 
 describe('CommanderApi', () => {
-	beforeEach(() => {
-		state.requestedUrls.length = 0;
-		state.nextResponse = () => {
-			throw new Error('unexpected request');
-		};
-	});
-
-	afterAll(() => {
-		// eslint-disable-next-line unicorn/no-global-object-property-assignment
-		globalThis.fetch = originalFetch;
-	});
-
 	it('fetches the game changers from the expected path and returns a CardType[]', async () => {
-		state.nextResponse = () => Response.json(gameChangersPayload);
-
 		const cards: CardType[] = await api.gameChangers();
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/commander/game-changers');
+		expect(requestedUrl(0).pathname).toBe('/v1/commander/game-changers');
 		expect(Array.isArray(cards)).toBe(true);
 		expect(cards).toHaveLength(1);
 		expect(cards[0]?.id).toBe('LRgXv');
@@ -75,35 +45,36 @@ describe('CommanderApi', () => {
 	});
 
 	it('fetches the extra turn cards from the expected path', async () => {
-		state.nextResponse = () => Response.json(extraTurnsPayload);
-
 		const cards = await api.extraTurns();
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/commander/extra-turns');
+		expect(requestedUrl(0).pathname).toBe('/v1/commander/extra-turns');
 		expect(cards).toHaveLength(1);
 		expect(cards[0]?.name).toBe('Expropriate');
 		expect(cards[0]?.id).toBe('EZR1D');
 	});
 
 	it('fetches the mass land denial cards from the expected path', async () => {
-		state.nextResponse = () => Response.json(massLandDenialPayload);
-
 		const cards = await api.massLandDenial();
 
-		expect(new URL(requestedUrl(0)).pathname).toBe('/v1/commander/mass-land-denial');
+		expect(requestedUrl(0).pathname).toBe('/v1/commander/mass-land-denial');
 		expect(cards).toHaveLength(1);
 		expect(cards[0]?.name).toBe('Impending Disaster');
 		expect(cards[0]?.id).toBe('E6eNp');
 	});
 
 	it('drops the uniqueCardId map and keeps every card', async () => {
-		state.nextResponse = () =>
-			Response.json({
-				cards: {
-					...gameChangersPayload.cards,
-					...extraTurnsPayload.cards,
-				},
-			});
+		network.use(
+			http.get(GAME_CHANGERS_URL, ({ request }) => {
+				requests.push(request);
+
+				return Response.json({
+					cards: {
+						...commanderGameChangers.cards,
+						...commanderExtraTurns.cards,
+					},
+				});
+			})
+		);
 
 		const cards = await api.gameChangers();
 
@@ -114,7 +85,7 @@ describe('CommanderApi', () => {
 
 describe('commander schemas', () => {
 	it('parses a recorded commander payload', () => {
-		const result = CommanderCardsSchema.safeParse(gameChangersPayload);
+		const result = CommanderCardsSchema.safeParse(commanderGameChangers);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
