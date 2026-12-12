@@ -21,7 +21,7 @@ import { defaultHandlers, resetRequests } from './fixtures';
  * means a plain static `import MoxfieldApi from '../src'` already sees it.
  *
  * `MOXFIELD_INTEGRATION=1` (set by `test:integration`) skips the interception so
- * the live contract test in `test/moxfield-api.test.ts` reaches the real API.
+ * the live contract test in `test/moxfield-api.integration.ts` reaches the real API.
  */
 type TestNetwork = NetworkApi<[InterceptorSource]>;
 

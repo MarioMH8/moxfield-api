@@ -109,7 +109,7 @@ bun run test:all
 Run tests for a specific file:
 
 ```bash
-bun test ./test/moxfield-api.test.ts
+bun test ./test/moxfield-api.integration.ts
 ```
 
 ---

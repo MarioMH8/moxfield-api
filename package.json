@@ -39,7 +39,7 @@
 		"prepublishOnly": "tsdown",
 		"test": "bun test src",
 		"test:all": "bun test src && bun run test:integration",
-		"test:integration": "MOXFIELD_INTEGRATION=1 bun test ./test/moxfield-api.test.ts",
+		"test:integration": "MOXFIELD_INTEGRATION=1 bun test ./test/moxfield-api.integration.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

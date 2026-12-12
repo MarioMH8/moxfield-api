@@ -10,7 +10,7 @@ Use the smallest command that validates the changed behavior.
 | Run unit tests          | `bun run test`                                     |
 | Run integration tests   | `bun run test:integration`                         |
 | Run the complete suite  | `bun run test:all`                                 |
-| Test the API surface    | `bun test ./test/moxfield-api.test.ts`             |
+| Test the API surface    | `bun test ./test/moxfield-api.integration.ts`             |
 | Test the fetcher        | `bun test ./src/fetcher`                           |
 | Lint                    | `bun run lint`                                     |
 | Fix lint issues         | `bun run lint:fix`                                 |
