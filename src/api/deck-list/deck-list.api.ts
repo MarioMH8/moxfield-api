@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createZodFetcher } from 'zod-fetch';
 
+import type { FetcherType } from '../../fetcher';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../../fetcher';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckListType, DeckPrimerType } from '../../schema';
 import {
@@ -71,9 +72,6 @@ type DeckCommentsOptions = z.input<typeof deckCommentsOptionsSchema>;
 type DeckCommentRepliesOptions = z.input<typeof deckCommentRepliesOptionsSchema>;
 type DeckHistoryOptions = z.input<typeof deckHistoryOptionsSchema>;
 
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
-const fetchText = createMoxfieldTextFetcher();
-
 function appendPagination(
 	parameters: URLSearchParams,
 	options: { pageNumber?: number | undefined; pageSize?: number | undefined }
@@ -93,6 +91,15 @@ function withQuery(url: string, parameters: URLSearchParams): string {
 }
 
 class DeckListApi {
+	private readonly fetchText: ReturnType<typeof createMoxfieldTextFetcher>;
+
+	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
+
+	constructor(fetcher: FetcherType = fetch) {
+		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
+		this.fetchText = createMoxfieldTextFetcher(fetcher);
+	}
+
 	/**
 	 * Fetches one page of a deck's comments.
 	 *
@@ -118,7 +125,7 @@ class DeckListApi {
 			parameters.set('sortDirection', sortDirection);
 		}
 
-		return fetchWithZod(
+		return this.fetchWithZod(
 			DeckCommentsSchema,
 			withQuery(`${API_BASE_URL}/v1/decks/all/${encodeURIComponent(publicId)}/comments`, parameters),
 			{ method: 'GET' }
@@ -142,7 +149,7 @@ class DeckListApi {
 		const deck = await this.findById(publicId);
 		const parameters = new URLSearchParams({ exportId: deck.exportId, format: parsedFormat });
 
-		return fetchText(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/export?${parameters}`, {
+		return this.fetchText(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/export?${parameters}`, {
 			method: 'GET',
 		});
 	}
@@ -165,7 +172,7 @@ class DeckListApi {
 		const parsedQuery = deckFilterQuerySchema.parse(query);
 		const parameters = new URLSearchParams({ q: parsedQuery });
 
-		return fetchWithZod(
+		return this.fetchWithZod(
 			DeckCardFilterSchema,
 			`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/filter?${parameters}`,
 			{ method: 'GET' }
@@ -175,7 +182,7 @@ class DeckListApi {
 	async findById(id: string): Promise<DeckListType> {
 		const parsed = deckListIdSchema.parse(id);
 
-		return fetchWithZod(DeckListSchema, `${API_BASE_URL}/v3/decks/all/${parsed}`, {
+		return this.fetchWithZod(DeckListSchema, `${API_BASE_URL}/v3/decks/all/${parsed}`, {
 			method: 'GET',
 		});
 	}
@@ -200,7 +207,7 @@ class DeckListApi {
 			parameters.set('boardFilter', boardFilter);
 		}
 
-		return fetchWithZod(
+		return this.fetchWithZod(
 			DeckHistorySchema,
 			withQuery(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/history`, parameters),
 			{ method: 'GET' }
@@ -221,7 +228,7 @@ class DeckListApi {
 		const publicId = deckListIdSchema.parse(idOrUrl);
 		const deck = await this.findById(publicId);
 
-		return fetchWithZod(DeckPrimerSchema, `${API_BASE_URL}/v1/decks/${encodeURIComponent(deck.id)}/primer`, {
+		return this.fetchWithZod(DeckPrimerSchema, `${API_BASE_URL}/v1/decks/${encodeURIComponent(deck.id)}/primer`, {
 			method: 'GET',
 		});
 	}
@@ -240,7 +247,7 @@ class DeckListApi {
 		const parameters = new URLSearchParams();
 		appendPagination(parameters, { pageNumber, pageSize });
 
-		return fetchWithZod(
+		return this.fetchWithZod(
 			DeckCommentsSchema,
 			withQuery(`${API_BASE_URL}/v1/comments/${encodeURIComponent(parsedCommentId)}/replies`, parameters),
 			{ method: 'GET' }

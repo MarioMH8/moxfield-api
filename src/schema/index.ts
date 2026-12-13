@@ -9,6 +9,7 @@ export * from './boards';
 export * from './card';
 export * from './card-face';
 export * from './cards-to-tokens';
+export * from './cheapest-printings';
 export * from './color-identity';
 export * from './color-identity-percentages';
 export * from './color-percentages';

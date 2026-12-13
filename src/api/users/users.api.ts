@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createZodFetcher } from 'zod-fetch';
 
+import type { FetcherType } from '../../fetcher';
 import createMoxfieldFetcher from '../../fetcher';
 import type { UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { UserProfileSchema, UserSearchSchema, UserTopSchema } from '../../schema';
@@ -17,9 +18,13 @@ const userSearchOptionsSchema = z.object({
 
 type UserSearchOptions = z.input<typeof userSearchOptionsSchema>;
 
-const fetchWithZod = createZodFetcher(createMoxfieldFetcher());
-
 class UsersApi {
+	private readonly fetchWithZod: ReturnType<typeof createZodFetcher>;
+
+	constructor(fetcher: FetcherType = fetch) {
+		this.fetchWithZod = createZodFetcher(createMoxfieldFetcher(fetcher));
+	}
+
 	/**
 	 * Fetches a public user profile by its Moxfield user name.
 	 *
@@ -29,7 +34,7 @@ class UsersApi {
 	async findById(username: string): Promise<UserProfileType> {
 		const parsed = usernameSchema.parse(username);
 
-		return fetchWithZod(UserProfileSchema, `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
+		return this.fetchWithZod(UserProfileSchema, `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
 		});
 	}
@@ -56,7 +61,7 @@ class UsersApi {
 			parameters.set('pageSize', String(pageSize));
 		}
 
-		return fetchWithZod(UserSearchSchema, `${API_BASE_URL}/v2/users/search-sfw?${parameters}`, {
+		return this.fetchWithZod(UserSearchSchema, `${API_BASE_URL}/v2/users/search-sfw?${parameters}`, {
 			method: 'GET',
 		});
 	}
@@ -66,7 +71,7 @@ class UsersApi {
 	 * followed users, plus the spotlight user (a full profile).
 	 */
 	async top(): Promise<UserTopType> {
-		return fetchWithZod(UserTopSchema, `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
+		return this.fetchWithZod(UserTopSchema, `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
 	}
 }
 
