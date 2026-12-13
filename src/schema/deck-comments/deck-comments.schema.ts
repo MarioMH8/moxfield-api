@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { DeckCommentSchema } from '../deck-comment';
 
-const DeckCommentsSchema = z.object({
+const DeckCommentsSchema = z.strictObject({
 	data: z.array(DeckCommentSchema),
 	pageNumber: z.number(),
 	pageSize: z.number(),
@@ -11,4 +10,4 @@ const DeckCommentsSchema = z.object({
 	totalResults: z.number(),
 });
 
-export default testStrict(DeckCommentsSchema);
+export default DeckCommentsSchema;

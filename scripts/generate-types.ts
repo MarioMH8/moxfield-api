@@ -75,23 +75,15 @@ function specifier(from: string, to: string): string {
 }
 
 async function loadNamedSchemas(): Promise<NamedSchema[]> {
-	const modules = await Promise.all(
+	return Promise.all(
 		schemaPaths().map(async schemaPath => {
 			const schemaModule = (await import(join(SCHEMA_DIRECTORY, `${schemaPath}.schema.ts`))) as {
-				StrictSchema?: z.ZodType;
 				default: z.ZodType;
 			};
-			const alias = aliasOf(schemaPath);
-			const loaded: NamedSchema[] = [{ alias, path: schemaPath, schema: schemaModule.default }];
-			if (schemaModule.StrictSchema) {
-				loaded.push({ alias, path: schemaPath, schema: schemaModule.StrictSchema });
-			}
 
-			return loaded;
+			return { alias: aliasOf(schemaPath), path: schemaPath, schema: schemaModule.default };
 		})
 	);
-
-	return modules.flat();
 }
 
 interface Unwrapped {

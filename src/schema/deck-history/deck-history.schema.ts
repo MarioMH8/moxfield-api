@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { DeckHistoryItemSchema } from '../deck-history-item';
 
-const DeckHistorySchema = z.object({
+const DeckHistorySchema = z.strictObject({
 	data: z.array(DeckHistoryItemSchema),
 	pageNumber: z.number(),
 	pageSize: z.number(),
@@ -11,4 +10,4 @@ const DeckHistorySchema = z.object({
 	totalResults: z.number(),
 });
 
-export default testStrict(DeckHistorySchema);
+export default DeckHistorySchema;

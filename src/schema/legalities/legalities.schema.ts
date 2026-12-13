@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { testRelaxed } from '../../helpers';
-
 const LegalitiesFormatSchema = z.union([
 	z.literal('alchemy'),
 	z.literal('brawl'),
@@ -37,9 +35,6 @@ const LegalitiesValueSchema = z.union([
 	z.literal('restricted'),
 ]);
 
-const StrictSchema = z.partialRecord(LegalitiesFormatSchema, LegalitiesValueSchema);
-
-const LegalitiesSchema = testRelaxed(StrictSchema, z.record(z.string(), LegalitiesValueSchema));
+const LegalitiesSchema = z.partialRecord(LegalitiesFormatSchema, LegalitiesValueSchema);
 
 export default LegalitiesSchema;
-export { StrictSchema };

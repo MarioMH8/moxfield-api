@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { BadgeSchema } from '../badge';
 import { VisibilitySchema } from '../visibility';
 
-const UserProfileSchema = z.object({
+const UserProfileSchema = z.strictObject({
 	backgroundImageType: z.string(),
 	/**
 	 * Only present on profiles that have uploaded a background image.
@@ -32,4 +31,4 @@ const UserProfileSchema = z.object({
 	wishListVisibility: VisibilitySchema,
 });
 
-export default testStrict(UserProfileSchema);
+export default UserProfileSchema;

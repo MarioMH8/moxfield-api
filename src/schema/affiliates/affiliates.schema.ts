@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const AffiliatesSchema = z.object({
+const AffiliatesSchema = z.strictObject({
 	ch: z.string(),
 	ck: z.string(),
 	cm: z.string(),
@@ -12,4 +10,4 @@ const AffiliatesSchema = z.object({
 	tcg: z.string(),
 });
 
-export default testStrict(AffiliatesSchema);
+export default AffiliatesSchema;

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const HubItemSchema = z.object({
+const HubItemSchema = z.strictObject({
 	createdAtUtc: z.coerce.date(),
 	description: z.string(),
 	id: z.number(),
@@ -11,4 +9,4 @@ const HubItemSchema = z.object({
 	showsInDeckList: z.boolean(),
 });
 
-export default testStrict(HubItemSchema);
+export default HubItemSchema;

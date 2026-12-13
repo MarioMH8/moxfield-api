@@ -17,6 +17,18 @@ JSON and cast to the published types; the same API is also exported from
   (`dist/moxfield-api.d.mts` drops from 215 KB to 32 KB).
 - **`zod-fetch` is removed**: the strict entrypoint inlines the single
   `schema.parse(await fetcher(...))` call.
+- **`moxfield-api/strict` validates the schemas as written**: unknown fields and
+  unknown enum values (board types, set types, rarities, finishes, visibility,
+  colours, legality formats) are rejected with a `ZodError`. Tolerance lives in
+  the default entrypoint, which validates nothing. There is no
+  `NODE_ENV`-dependent mode any more: the same payload passes or fails
+  regardless of the consumer's environment. When Moxfield adds a field,
+  `/strict` fails until the schema models it; the integration suite is where
+  that fires first.
+- **`isTest`, `testStrict` and `testRelaxed` leave the runtime path**: a
+  published package cannot change its validation based on somebody else's
+  `NODE_ENV`, and `/strict` used to accept any string where the type promised a
+  union.
 - **Schemas are no longer exported**: `*Schema` values leave the public API. Only
   the response types, the error classes and the API classes remain. Import them
   from `moxfield-api/strict` if you need to validate payloads yourself — that is
@@ -39,5 +51,6 @@ timestamp keys (`createdAtUtc`, `lastUpdatedAtUtc`, `updatedAtUtc`,
 the strict entrypoint, so a string payload is accepted there but not in the
 default one.
 
-Breaking changes: the default entrypoint no longer validates responses, and
-`*Schema` values are no longer importable from the package.
+Breaking changes: the default entrypoint no longer validates responses,
+`*Schema` values are no longer importable from the package, and the strict
+entrypoint now rejects fields and enum values it does not model.

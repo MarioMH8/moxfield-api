@@ -1,11 +1,10 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { BoardCardSchema } from '../board-card';
 
-const BoardSchema = z.object({
+const BoardSchema = z.strictObject({
 	cards: z.record(z.string(), BoardCardSchema),
 	count: z.number(),
 });
 
-export default testStrict(BoardSchema);
+export default BoardSchema;

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const ColorIdentityPercentagesSchema = z.object({
+const ColorIdentityPercentagesSchema = z.strictObject({
 	black: z.number(),
 	blue: z.number(),
 	green: z.number(),
@@ -10,4 +8,4 @@ const ColorIdentityPercentagesSchema = z.object({
 	white: z.number(),
 });
 
-export default testStrict(ColorIdentityPercentagesSchema);
+export default ColorIdentityPercentagesSchema;

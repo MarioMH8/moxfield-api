@@ -53,6 +53,17 @@ browser User-Agent, parses JSON (with the optional reviver) and maps failures to
 typed errors; `createMoxfieldTextFetcher` shares it for `text/plain` endpoints;
 `retry-fetcher` retries HTTP 429 with `Retry-After`-aware backoff.
 
+## Validation policy
+
+- `moxfield-api` validates nothing: it parses JSON and casts to the contract
+  type, so a payload that stops matching its type reaches the caller.
+- `moxfield-api/strict` validates with the schemas as written: objects are
+  `z.strictObject` (unknown fields fail) and every enum is the union of its known
+  values. There is no `NODE_ENV`-dependent mode, so a consumer gets the same
+  behaviour in tests and in production.
+- The drift alarm therefore lives in the test suite, which is what runs `/strict`
+  against recorded fixtures and against the live API (`bun run test:integration`).
+
 ## Schemas and types
 
 `src/schema/` holds zod schemas plus their types. One folder may hold several
