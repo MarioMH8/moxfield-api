@@ -21,6 +21,7 @@ export const curlFetcher = ((input: Request | string | URL, init?: RequestInit) 
 		'-o',
 		'-',
 		'-w',
+		// eslint-disable-next-line unicorn/no-incorrect-template-string-interpolation -- curl write-out format, not a template literal
 		`${META_MARKER}%{http_code}\n%{content_type}`,
 		'-X',
 		method,
@@ -36,12 +37,14 @@ export const curlFetcher = ((input: Request | string | URL, init?: RequestInit) 
 	const output = execFileSync(CURL, curlArguments, { maxBuffer: MAX_BUFFER }).toString('utf8');
 	const metaStart = output.lastIndexOf(META_MARKER);
 	const body = output.slice(0, metaStart);
-	const [rawStatus, contentType] = output.slice(metaStart + META_MARKER.length).split('\n', 2);
+	const [rawStatus = '', contentType = ''] = output.slice(metaStart + META_MARKER.length).split('\n', 2);
 	const status = Number.parseInt(rawStatus, 10);
 	const isBodyless = status === 204 || status === 205 || status === 304;
-	const headers = contentType === undefined || contentType === '' ? undefined : { 'content-type': contentType };
+	const responseHeaders = contentType === '' ? undefined : { 'content-type': contentType };
 
-	return Promise.resolve(new Response(isBodyless || body === '' ? undefined : body, { headers, status }));
+	return Promise.resolve(
+		new Response(isBodyless || body === '' ? undefined : body, { headers: responseHeaders ?? {}, status })
+	);
 }) as typeof fetch;
 
 export default curlFetcher;
