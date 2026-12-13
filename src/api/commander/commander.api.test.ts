@@ -3,6 +3,7 @@ import { http } from 'msw';
 
 import { commanderExtraTurns, commanderGameChangers, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
+import JsonReader from '../../reader/json.reader';
 import type { CardType, CommanderCardsType } from '../../schema';
 import { CardSchema, CommanderCardsSchema } from '../../schema';
 import CommanderApi from './commander.api';
@@ -10,7 +11,7 @@ import CommanderApi from './commander.api';
 const BASE = 'https://api2.moxfield.com';
 const GAME_CHANGERS_URL = `${BASE}/v1/commander/game-changers`;
 
-const api = new CommanderApi();
+const api = new CommanderApi(new JsonReader());
 
 function requestedUrl(index: number): URL {
 	const request = requests.at(index);

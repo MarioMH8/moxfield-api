@@ -60,6 +60,30 @@ npm install --save moxfield-api
 bun add moxfield-api
 ```
 
+The package has no runtime dependencies. Responses are parsed from JSON and
+trusted; a field that Moxfield changes or renames reaches you with a type that no
+longer matches the payload. If you want every response validated against the
+published types, use the `moxfield-api/strict` entrypoint, which needs `zod` as
+an optional peer dependency:
+
+```bash
+npm install --save moxfield-api zod
+```
+
+```ts
+import MoxfieldApi from 'moxfield-api/strict';
+
+// Same options as the default entrypoint, including `fetcher`:
+const api = new MoxfieldApi();
+// Every response is now validated; a payload that stops matching its schema
+// throws a ZodError instead of being cast.
+```
+
+`moxfield-api` and `moxfield-api/strict` expose the same methods, the same types
+and the same options. Timestamps such as `createdAtUtc` or `released_at` are
+`Date` objects in both entries: the default entry rebuilds them while parsing
+JSON, the strict one does it through `z.coerce.date()`.
+
 ## Documentation
 
 ### Decklist
@@ -293,7 +317,7 @@ Unknown users throw a `MoxfieldError` with status `404`.
 
 Single-page wrapper around the user search endpoint, with the same pagination metadata as deck search (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`).
 
-Moxfield rejects filters shorter than 3 characters with a `400`, so the filter is validated client-side and a `ZodError` is thrown before any request is made.
+Moxfield rejects filters shorter than 3 characters with a `400`, so the filter is validated client-side and a `TypeError` is thrown before any request is made.
 
 ```typescript
 const page = await moxfield.users.search('aur', { pageNumber: 1, pageSize: 20 });

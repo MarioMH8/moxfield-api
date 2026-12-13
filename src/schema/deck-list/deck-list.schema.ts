@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { AffiliatesSchema } from '../affiliates';
 import { AuthorSchema } from '../author';
 import { AuthorTagsSchema } from '../author-tags';
@@ -19,7 +18,7 @@ import { TokensToCardsSchema } from '../tokens-to-cards';
 import { ViewSettingsSchema } from '../view-settings';
 import { VisibilitySchema } from '../visibility';
 
-const DeckListSchema = z.object({
+const DeckListSchema = z.strictObject({
 	affiliates: AffiliatesSchema,
 	allowPrimerClone: z.boolean(),
 	areCommentsEnabled: z.boolean(),
@@ -78,4 +77,4 @@ const DeckListSchema = z.object({
 	visibility: VisibilitySchema,
 });
 
-export default testStrict(DeckListSchema);
+export default DeckListSchema;

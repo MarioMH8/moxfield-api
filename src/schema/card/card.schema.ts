@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { CardFaceSchema } from '../card-face';
 import { ColorIdentitySchema } from '../color-identity';
 import { LegalitiesSchema } from '../legalities';
@@ -11,7 +10,7 @@ import { ProviderPricesSchema } from '../provider-prices';
 import { RaritySchema } from '../rarity';
 import { SetTypeSchema } from '../set-type';
 
-const CardSchema = z.object({
+const CardSchema = z.strictObject({
 	acorn: z.boolean(),
 	allRaritiesMask: z.number().nullish(),
 	arena_id: z.number().nullish(),
@@ -103,4 +102,4 @@ const CardSchema = z.object({
 	uniqueCardId: z.string(),
 });
 
-export default testStrict(CardSchema);
+export default CardSchema;

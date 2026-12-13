@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const ViewSettingsSchema = z.object({
+const ViewSettingsSchema = z.strictObject({
 	allowMultiplePrintings: z.boolean(),
+	collectionStyle: z.string(),
 	groupBy: z.string(),
 	sortBy: z.string(),
 	useMana: z.boolean(),
@@ -13,4 +12,4 @@ const ViewSettingsSchema = z.object({
 	viewMode: z.string(),
 });
 
-export default testStrict(ViewSettingsSchema);
+export default ViewSettingsSchema;

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testRelaxed } from '../../helpers';
-
-const StrictBoardTypesSchema = z.union([
+const BoardTypesSchema = z.union([
 	z.literal('attractions'),
 	z.literal('commanders'),
 	z.literal('companions'),
@@ -17,7 +15,5 @@ const StrictBoardTypesSchema = z.union([
 	z.literal('stickers'),
 	z.literal('tokens'),
 ]);
-
-const BoardTypesSchema = testRelaxed(StrictBoardTypesSchema, z.string());
 
 export default BoardTypesSchema;

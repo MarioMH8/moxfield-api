@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const AuthorSchema = z.object({
+const AuthorSchema = z.strictObject({
 	badges: z.array(z.string()),
 	displayName: z.string(),
 	profileImageUrl: z.url().nullish(),
@@ -10,4 +8,4 @@ const AuthorSchema = z.object({
 	userName: z.string(),
 });
 
-export default testStrict(AuthorSchema);
+export default AuthorSchema;

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const MeldPartSchema = z.object({
+const MeldPartSchema = z.strictObject({
 	id: z.string(),
 	imageCardId: z.string(),
 	imageCardIdIsCardFace: z.boolean(),
@@ -10,4 +8,4 @@ const MeldPartSchema = z.object({
 	uniqueCardId: z.string(),
 });
 
-export default testStrict(MeldPartSchema);
+export default MeldPartSchema;

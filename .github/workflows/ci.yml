@@ -12,5 +12,5 @@ jobs:
     name: Check
     uses: hexadrop/github-workflows/.github/workflows/check.yml@v1.13.0
     with:
-      commands: '["lint:ci", "typecheck", "test"]'
+      commands: '["lint:ci", "types:check", "typecheck", "test"]'
       cache-commands: '["lint:ci"]'

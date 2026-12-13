@@ -1,4 +1,6 @@
 import type { FetcherType } from '../fetcher';
+import JsonReader from '../reader/json.reader';
+import type { ResponseReader } from '../reader/response-reader.type';
 import CardsNamedApi from './cards-named';
 import CommanderApi from './commander';
 import DeckListApi from './deck-list';
@@ -26,14 +28,23 @@ class MoxfieldApi {
 	readonly users: UsersApi;
 
 	constructor(options: MoxfieldApiOptions = {}) {
-		const fetcher = options.fetcher ?? fetch;
+		const reader = this.createReader(options.fetcher ?? fetch);
 
-		this.cardsNamed = new CardsNamedApi(fetcher);
-		this.commander = new CommanderApi(fetcher);
-		this.deckList = new DeckListApi(fetcher);
-		this.deckSearch = new DeckSearchApi(fetcher);
-		this.hubs = new HubsApi(fetcher);
-		this.users = new UsersApi(fetcher);
+		this.cardsNamed = new CardsNamedApi(reader);
+		this.commander = new CommanderApi(reader);
+		this.deckList = new DeckListApi(reader);
+		this.deckSearch = new DeckSearchApi(reader);
+		this.hubs = new HubsApi(reader);
+		this.users = new UsersApi(reader);
+	}
+
+	/**
+	 * Builds the reader this entrypoint hands to every API class.
+	 * `moxfield-api/strict` overrides it, so both entries take the same options
+	 * and differ only in whether responses are validated.
+	 */
+	protected createReader(fetcher: FetcherType): ResponseReader {
+		return new JsonReader(fetcher);
 	}
 }
 

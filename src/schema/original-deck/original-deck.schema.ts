@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { AuthorSchema } from '../author';
 import { VisibilitySchema } from '../visibility';
 
-const OriginalDeckSchema = z.object({
+const OriginalDeckSchema = z.strictObject({
 	authors: z.array(AuthorSchema),
 	createdAtUtc: z.coerce.date(),
 	createdByUser: AuthorSchema,
@@ -18,4 +17,4 @@ const OriginalDeckSchema = z.object({
 	visibility: VisibilitySchema,
 });
 
-export default testStrict(OriginalDeckSchema);
+export default OriginalDeckSchema;

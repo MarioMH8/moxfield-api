@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { ColorIdentitySchema } from '../color-identity';
 
-const CardFaceSchema = z.object({
+const CardFaceSchema = z.strictObject({
 	color_indicator: z.array(ColorIdentitySchema),
 	colors: z.array(ColorIdentitySchema),
 	defense: z.string().nullish(),
@@ -20,4 +19,4 @@ const CardFaceSchema = z.object({
 	type_line: z.string(),
 });
 
-export default testStrict(CardFaceSchema);
+export default CardFaceSchema;

@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { DeckSearchItemSchema } from '../deck-search-item';
 
-const DeckSearchSchema = z.object({
+const DeckSearchSchema = z.strictObject({
 	data: z.array(DeckSearchItemSchema),
 	pageNumber: z.number(),
 	pageSize: z.number(),
@@ -11,4 +10,4 @@ const DeckSearchSchema = z.object({
 	totalResults: z.number(),
 });
 
-export default testStrict(DeckSearchSchema);
+export default DeckSearchSchema;

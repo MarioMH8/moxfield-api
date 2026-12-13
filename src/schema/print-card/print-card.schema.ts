@@ -1,12 +1,11 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { CardSchema } from '../card';
 import { FinishSchema } from '../finish';
 import { PricesSchema } from '../prices';
 import { RaritySchema } from '../rarity';
 
-const PrintCardSchema = z.object({
+const PrintCardSchema = z.strictObject({
 	card: CardSchema,
 	cardHoarderUrl: z.url().nullish(),
 	cardKingdomFoilUrl: z.string().nullish(),
@@ -34,4 +33,4 @@ const PrintCardSchema = z.object({
 	tcgPlayerUrl: z.url().nullish(),
 });
 
-export default testStrict(PrintCardSchema);
+export default PrintCardSchema;

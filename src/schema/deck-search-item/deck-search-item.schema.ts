@@ -1,13 +1,12 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { AuthorSchema } from '../author';
 import { ColorIdentitySchema } from '../color-identity';
 import { ColorIdentityPercentagesSchema } from '../color-identity-percentages';
 import { ColorPercentagesSchema } from '../color-percentages';
 import { VisibilitySchema } from '../visibility';
 
-const DeckSearchItemSchema = z.object({
+const DeckSearchItemSchema = z.strictObject({
 	areCommentsEnabled: z.boolean(),
 	authors: z.array(AuthorSchema),
 	authorsCanEdit: z.boolean(),
@@ -49,4 +48,4 @@ const DeckSearchItemSchema = z.object({
 	visibility: VisibilitySchema,
 });
 
-export default testStrict(DeckSearchItemSchema);
+export default DeckSearchItemSchema;

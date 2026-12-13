@@ -1,13 +1,12 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { BoardTypeSchema } from '../board-type';
 import { CardSchema } from '../card';
 import { ColorIdentitySchema } from '../color-identity';
 import { FinishSchema } from '../finish';
 import { PrintCardSchema } from '../print-card';
 
-const BoardCardSchema = z.object({
+const BoardCardSchema = z.strictObject({
 	boardType: BoardTypeSchema,
 	card: CardSchema,
 	cmcOverride: z.number().nullish(),
@@ -27,4 +26,4 @@ const BoardCardSchema = z.object({
 	usePrimaryTypeOverride: z.boolean().nullish(),
 });
 
-export default testStrict(BoardCardSchema);
+export default BoardCardSchema;

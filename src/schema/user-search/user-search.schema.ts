@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { UserSummarySchema } from '../user-summary';
 
-const UserSearchSchema = z.object({
+const UserSearchSchema = z.strictObject({
 	data: z.array(UserSummarySchema),
 	pageNumber: z.number(),
 	pageSize: z.number(),
@@ -11,4 +10,4 @@ const UserSearchSchema = z.object({
 	totalResults: z.number(),
 });
 
-export default testStrict(UserSearchSchema);
+export default UserSearchSchema;

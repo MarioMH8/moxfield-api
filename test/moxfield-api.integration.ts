@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'bun:test';
 import type { CardType, DeckListType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
-import createIntegrationFetcher from './integration-fetcher';
+import StrictMoxfieldApi from '../src/moxfield-api.strict';
+import createFetcher from './fetcher';
 
 const decks = [
 	'zpF7IZNK1UOUm800YcNa8w',
@@ -50,7 +51,7 @@ const notFound = [
 describe('moxfield-api', () => {
 	let api: MoxfieldApi;
 	beforeAll(async () => {
-		api = new MoxfieldApi({ fetcher: await createIntegrationFetcher() });
+		api = new MoxfieldApi({ fetcher: await createFetcher() });
 	});
 	describe('deckList', () => {
 		describe.each(decks)(`findById('%s')`, id => {
@@ -235,4 +236,29 @@ describe('moxfield-api', () => {
 			}, 10_000);
 		});
 	});
+});
+
+describe('moxfield-api/strict', () => {
+	let strictApi: StrictMoxfieldApi;
+	beforeAll(async () => {
+		strictApi = new StrictMoxfieldApi({ fetcher: await createFetcher() });
+	});
+
+	it('validates a real deck payload', async () => {
+		const deck: DeckListType = await strictApi.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+
+		expect(deck.name).toBeDefined();
+		expect(deck.createdAtUtc).toBeInstanceOf(Date);
+	}, 20_000);
+
+	it('throws the same not-found error', async () => {
+		let error: unknown;
+		try {
+			await strictApi.deckList.findById('9KgA_iH0nUiKkAn8W4g7yw');
+		} catch (error_) {
+			error = error_;
+		}
+
+		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
+	}, 20_000);
 });

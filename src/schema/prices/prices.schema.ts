@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
-
-const PricesSchema = z.object({
+const PricesSchema = z.strictObject({
 	ck: z.number().nullish(),
 	ck_buy: z.number().nullish(),
 	ck_buy_etched: z.number().nullish(),
@@ -44,4 +42,4 @@ const PricesSchema = z.object({
 	usd_foil: z.number().nullish(),
 });
 
-export default testStrict(PricesSchema);
+export default PricesSchema;

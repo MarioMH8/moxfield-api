@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { HubItemSchema } from '../hub';
 
-const HubSearchSchema = z.object({
+const HubSearchSchema = z.strictObject({
 	data: z.array(HubItemSchema),
 	pageNumber: z.number(),
 	pageSize: z.number(),
@@ -11,4 +10,4 @@ const HubSearchSchema = z.object({
 	totalResults: z.number(),
 });
 
-export default testStrict(HubSearchSchema);
+export default HubSearchSchema;

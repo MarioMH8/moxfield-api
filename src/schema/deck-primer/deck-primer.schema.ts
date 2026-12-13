@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { testStrict } from '../../helpers';
 import { UserSummarySchema } from '../user-summary';
 
 /**
@@ -9,12 +8,10 @@ import { UserSummarySchema } from '../user-summary';
  * present in every recorded payload (even for decks without primer content),
  * so it is typed as non-nullable.
  */
-const DeckPrimerSchema = testStrict(
-	z.object({
-		content: z.string(),
-		lastUpdatedAtUtc: z.coerce.date(),
-		lastUpdatedByUser: UserSummarySchema,
-	})
-);
+const DeckPrimerSchema = z.strictObject({
+	content: z.string(),
+	lastUpdatedAtUtc: z.coerce.date(),
+	lastUpdatedByUser: UserSummarySchema,
+});
 
 export default DeckPrimerSchema;
