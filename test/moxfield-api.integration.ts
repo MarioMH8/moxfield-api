@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'bun:test';
 import type { CardType, DeckListType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
-import curlFetcher from './curl-fetcher';
+import createIntegrationFetcher from './integration-fetcher';
 
 const decks = [
 	'zpF7IZNK1UOUm800YcNa8w',
@@ -49,8 +49,8 @@ const notFound = [
 
 describe('moxfield-api', () => {
 	let api: MoxfieldApi;
-	beforeAll(() => {
-		api = new MoxfieldApi({ fetcher: curlFetcher });
+	beforeAll(async () => {
+		api = new MoxfieldApi({ fetcher: await createIntegrationFetcher() });
 	});
 	describe('deckList', () => {
 		describe.each(decks)(`findById('%s')`, id => {

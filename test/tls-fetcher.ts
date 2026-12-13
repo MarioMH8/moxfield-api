@@ -1,0 +1,55 @@
+import type { FetcherType } from '../src/fetcher';
+
+interface TlsResponse {
+	body: string;
+	headers?: Record<string, string>;
+	status: number;
+}
+
+interface TlsSession {
+	close(): Promise<void>;
+	get(url: string, options?: { headers?: Record<string, string> }): Promise<TlsResponse>;
+}
+
+interface TlsClientModule {
+	ClientIdentifier: { chrome_131: string };
+	Session: new (options: { clientIdentifier: string }) => TlsSession;
+	initTLS(): Promise<void>;
+}
+
+const MODULE_NAME = 'node-tls-client';
+
+async function loadTlsClient(): Promise<TlsClientModule | undefined> {
+	try {
+		return (await import(MODULE_NAME)) as TlsClientModule;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Optional transport backed by `node-tls-client`, which mimics Chrome's TLS
+ * fingerprint. It is not a dependency of the package: install it locally with
+ * `bun add -d node-tls-client` when the system curl cannot pass Cloudflare.
+ */
+export default async function createTlsFetcher(): Promise<FetcherType | undefined> {
+	const client = await loadTlsClient();
+
+	if (client === undefined) {
+		return undefined;
+	}
+
+	await client.initTLS();
+	const session = new client.Session({ clientIdentifier: client.ClientIdentifier.chrome_131 });
+
+	return (async (input: Request | string | URL, init?: RequestInit) => {
+		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+		const headers = Object.fromEntries(new Headers(init?.headers));
+		const response = await session.get(url, { headers });
+
+		return new Response(response.body, {
+			headers: response.headers ?? {},
+			status: response.status,
+		});
+	}) as FetcherType;
+}
