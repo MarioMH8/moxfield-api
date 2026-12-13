@@ -14,7 +14,7 @@ export default defineConfig([
 	},
 	{
 		dts: true,
-		entry: ['./src/strict.ts'],
+		entry: ['./src/moxfield-api.strict.ts'],
 		format: ['esm'],
 		minify: false,
 		sourcemap: false,

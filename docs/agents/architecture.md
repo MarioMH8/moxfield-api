@@ -7,7 +7,7 @@
 | Subpath               | Source                | Output                                              |
 |-----------------------|-----------------------|-----------------------------------------------------|
 | `moxfield-api`        | `src/moxfield-api.ts` | `dist/moxfield-api.mjs` + `dist/moxfield-api.d.mts` |
-| `moxfield-api/strict` | `src/strict.ts`       | `dist/strict.mjs` + `dist/strict.d.mts`             |
+| `moxfield-api/strict` | `src/moxfield-api.strict.ts`       | `dist/moxfield-api.strict.mjs` + `dist/moxfield-api.strict.d.mts`             |
 
 Both expose the same class, methods and types:
 

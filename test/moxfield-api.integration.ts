@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'bun:test';
 import type { CardType, DeckListType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
-import StrictMoxfieldApi from '../src/strict';
+import StrictMoxfieldApi from '../src/moxfield-api.strict';
 import createFetcher from './fetcher';
 
 const decks = [

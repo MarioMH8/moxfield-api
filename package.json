@@ -29,8 +29,8 @@
 			"import": "./dist/moxfield-api.mjs"
 		},
 		"./strict": {
-			"types": "./dist/strict.d.mts",
-			"import": "./dist/strict.mjs"
+			"types": "./dist/moxfield-api.strict.d.mts",
+			"import": "./dist/moxfield-api.strict.mjs"
 		}
 	},
 	"scripts": {
