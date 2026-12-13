@@ -7,6 +7,7 @@ import { AuthorTagsSchema } from '../author-tags';
 import { BoardsSchema } from '../boards';
 import { CardSchema } from '../card';
 import { CardsToTokensSchema } from '../cards-to-tokens';
+import { CheapestPrintingsSchema } from '../cheapest-printings';
 import { ColorIdentitySchema } from '../color-identity';
 import { ColorIdentityPercentagesSchema } from '../color-identity-percentages';
 import { ColorPercentagesSchema } from '../color-percentages';
@@ -30,6 +31,7 @@ const DeckListSchema = z.object({
 	bookmarkCount: z.coerce.number().nullish(),
 	bracket: z.number().nullish(),
 	cardsToTokens: CardsToTokensSchema,
+	cheapestPrintings: CheapestPrintingsSchema.nullish(),
 	colorIdentity: z.array(ColorIdentitySchema),
 	colorIdentityPercentages: ColorIdentityPercentagesSchema,
 	colorPercentages: ColorPercentagesSchema,
@@ -42,6 +44,7 @@ const DeckListSchema = z.object({
 	exportId: z.uuid(),
 	folder: FolderSchema.nullish(),
 	format: z.string(),
+	hasPrimer: z.boolean().nullish(),
 	hubs: z.array(HubSchema),
 	id: z.string(),
 	ignoreBrackets: z.boolean(),

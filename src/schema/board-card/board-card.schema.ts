@@ -24,6 +24,7 @@ const BoardCardSchema = z.object({
 	useCmcOverride: z.boolean(),
 	useColorIdentityOverride: z.boolean(),
 	useManaCostOverride: z.boolean(),
+	usePrimaryTypeOverride: z.boolean().nullish(),
 });
 
 export default testStrict(BoardCardSchema);
