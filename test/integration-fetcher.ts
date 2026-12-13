@@ -7,6 +7,7 @@ import createTlsFetcher from './tls-fetcher';
  * otherwise the system curl. Set `MOXFIELD_FETCHER=curl` to force curl.
  */
 export default async function createIntegrationFetcher(): Promise<FetcherType> {
+	// eslint-disable-next-line node/prefer-global/process
 	if (process.env['MOXFIELD_FETCHER'] === 'curl') {
 		return curlFetcher;
 	}
