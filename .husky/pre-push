@@ -1,3 +1,4 @@
 bun run test
 bun run lint:fix
 bun run typecheck
+bun run types:check

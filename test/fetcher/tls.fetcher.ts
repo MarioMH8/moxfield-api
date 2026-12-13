@@ -1,4 +1,4 @@
-import type { FetcherType } from '../src/fetcher';
+import type { FetcherType } from '../../src/fetcher';
 
 interface TlsResponse {
 	body: string;

@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -361,16 +362,16 @@ async function main(): Promise<void> {
 		if (drifted.length > 0) {
 			throw new Error(`${String(drifted.length)} file(s) out of date. Run \`bun run types:generate\`.`);
 		}
-		console.error('types are up to date');
+		console.info('types are up to date');
 
 		return;
 	}
 
 	for (const [path, expected] of drifted) {
 		writeFileSync(path, expected);
-		console.error(`written: ${path.replace(`${join(import.meta.dir, '..')}/`, '')}`);
+		console.log(`written: ${path.replace(`${join(import.meta.dir, '..')}/`, '')}`);
 	}
-	console.error('types generated');
+	console.info('types generated');
 }
 
 await main();

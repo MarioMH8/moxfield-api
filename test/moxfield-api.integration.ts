@@ -4,7 +4,7 @@ import type { CardType, DeckListType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
 import StrictMoxfieldApi from '../src/strict';
-import createIntegrationFetcher from './integration-fetcher';
+import createFetcher from './fetcher';
 
 const decks = [
 	'zpF7IZNK1UOUm800YcNa8w',
@@ -51,7 +51,7 @@ const notFound = [
 describe('moxfield-api', () => {
 	let api: MoxfieldApi;
 	beforeAll(async () => {
-		api = new MoxfieldApi({ fetcher: await createIntegrationFetcher() });
+		api = new MoxfieldApi({ fetcher: await createFetcher() });
 	});
 	describe('deckList', () => {
 		describe.each(decks)(`findById('%s')`, id => {
@@ -241,7 +241,7 @@ describe('moxfield-api', () => {
 describe('moxfield-api/strict', () => {
 	let strictApi: StrictMoxfieldApi;
 	beforeAll(async () => {
-		strictApi = new StrictMoxfieldApi({ fetcher: await createIntegrationFetcher() });
+		strictApi = new StrictMoxfieldApi({ fetcher: await createFetcher() });
 	});
 
 	it('validates a real deck payload', async () => {
