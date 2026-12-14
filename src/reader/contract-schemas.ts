@@ -21,6 +21,8 @@ import {
 const CardsNamedSchema = z.object({ cards: z.array(CardSchema) });
 
 const CONTRACT_SCHEMAS: ContractSchemas = {
+	accountLogout: z.undefined(),
+	accountLogoutEverywhere: z.undefined(),
 	accountStartup: AccountContextSchema,
 	cardsNamedFindByName: CardsNamedSchema,
 	commanderCards: CommanderCardsSchema,

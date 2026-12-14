@@ -71,4 +71,6 @@ interface SessionStarter {
 	startup(): Promise<unknown>;
 }
 
-export type { MoxfieldAuthOptions, MoxfieldSessionOptions, RequestAuthenticator, SessionStarter };
+type AccountSession = RequestAuthenticator & SessionStarter;
+
+export type { AccountSession, MoxfieldAuthOptions, MoxfieldSessionOptions, RequestAuthenticator, SessionStarter };

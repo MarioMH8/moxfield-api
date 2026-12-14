@@ -8,6 +8,8 @@ const BODY_SNIPPET_LENGTH = 200;
 
 type TextFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]) => Promise<string>;
 
+type EmptyFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]) => Promise<void>;
+
 type BodyReader<T> = (response: Response, body: string) => T;
 
 type JsonReviver = (key: string, value: unknown) => unknown;
@@ -167,6 +169,29 @@ function createMoxfieldTextFetcher(
 	return async (input, init) => request(readText, input, init);
 }
 
+/**
+ * Fetcher for endpoints whose success carries no body (`204 No Content`, a
+ * logout): the body is read but never returned or parsed, while the
+ * User-Agent, session headers, retry and error mapping stay the same as
+ * everywhere else.
+ */
+function createMoxfieldEmptyFetcher(
+	fetcher: FetcherType = fetch,
+	authenticator?: RequestAuthenticator
+): EmptyFetcherType {
+	const request = createRequester(fetcher, authenticator);
+
+	return async (input, init) => {
+		await request(readText, input, init);
+	};
+}
+
 export default createMoxfieldFetcher;
-export { createMoxfieldTextFetcher, type JsonReviver, type TextFetcherType };
+export {
+	createMoxfieldEmptyFetcher,
+	createMoxfieldTextFetcher,
+	type EmptyFetcherType,
+	type JsonReviver,
+	type TextFetcherType,
+};
 export { default as MOXFIELD_USER_AGENT } from './user-agent';

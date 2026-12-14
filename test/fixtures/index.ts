@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 
 import API_BASE_URL from '../../src/api/base-url';
 import accountContext from './account-context.json';
@@ -82,6 +82,15 @@ function servePost(url: string, body: unknown) {
 	});
 }
 
+/** An endpoint whose success carries no body, like a logout. */
+function serveEmpty(url: string) {
+	return http.post(url, ({ request }) => {
+		record(request);
+
+		return new HttpResponse(undefined, { status: 204 });
+	});
+}
+
 function serveText(url: string, body: string) {
 	return http.get(url, ({ request }) => {
 		record(request);
@@ -94,6 +103,8 @@ function serveText(url: string, body: string) {
 }
 
 const defaultHandlers = [
+	serveEmpty(`${BASE_URL}/v1/account/logout-everywhere`),
+	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),

@@ -37,6 +37,8 @@
         - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [My Account](#my-account)
         - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
+        - [`logout(): Promise<void>`](#logout-promisevoid)
+        - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
     - [Cards Named](#cards-named)
         - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promisecardsnamedtype)
         - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardnamedtype--undefined)
@@ -418,6 +420,24 @@ const summary = `${context.refresh.user_name}: ${gameChangers.length} game chang
 ```
 
 The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings; the library types them as records because Moxfield adds and removes keys there.
+
+#### `logout(): Promise<void>`
+
+Closes the current session (`POST /v2/account/logout`). The refresh cookie it invalidates stops working, so the caller has to sign in again to get a new one. It needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+
+```ts
+await api.account.logout();
+```
+
+#### `logoutEverywhere(): Promise<void>`
+
+Revokes every session of the account (`POST /v1/account/logout-everywhere`), including the ones opened on other devices, so every stored refresh cookie stops working. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+
+```ts
+await api.account.logoutEverywhere();
+```
+
+Both calls resolve with nothing: Moxfield answers `204 No Content`, so there is no body to read.
 
 ### Cards Named
 

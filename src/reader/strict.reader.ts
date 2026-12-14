@@ -1,7 +1,7 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
 import type { RequestAuthenticator } from '../auth/auth.type';
-import type { FetcherType, TextFetcherType } from '../fetcher';
-import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../fetcher';
+import type { EmptyFetcherType, FetcherType, TextFetcherType } from '../fetcher';
+import createMoxfieldFetcher, { createMoxfieldEmptyFetcher, createMoxfieldTextFetcher } from '../fetcher';
 import CONTRACT_SCHEMAS from './contract-schemas';
 import type { ResponseReader } from './response-reader.type';
 
@@ -10,6 +10,7 @@ import type { ResponseReader } from './response-reader.type';
  * parsed against the zod schema registered for the endpoint.
  */
 export default class StrictReader implements ResponseReader {
+	private readonly emptyFetcher: EmptyFetcherType;
 	private readonly jsonFetcher: FetcherType;
 	private readonly textFetcher: TextFetcherType;
 
@@ -18,8 +19,20 @@ export default class StrictReader implements ResponseReader {
 		authenticator?: RequestAuthenticator,
 		private readonly schemas: typeof CONTRACT_SCHEMAS = CONTRACT_SCHEMAS
 	) {
+		this.emptyFetcher = createMoxfieldEmptyFetcher(fetcher, authenticator);
 		this.jsonFetcher = createMoxfieldFetcher(fetcher, { authenticator });
 		this.textFetcher = createMoxfieldTextFetcher(fetcher, authenticator);
+	}
+
+	async empty<Contract extends ContractKey>(
+		contract: Contract,
+		url: string,
+		init?: RequestInit
+	): Promise<ContractResponse<Contract>> {
+		await this.emptyFetcher(url, init);
+
+		// The endpoint promises no body, so the schema of its contract is `void`.
+		return this.schemas[contract].parse(undefined);
 	}
 
 	async json<Contract extends ContractKey>(
