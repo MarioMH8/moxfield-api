@@ -1,7 +1,9 @@
 import type {
 	AccountContextType,
+	BookmarksType,
 	CardType,
 	CommanderCardsType,
+	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCommentsType,
 	DeckFolderListType,
@@ -10,6 +12,7 @@ import type {
 	DeckOverviewType,
 	DeckPrimerType,
 	DeckSearchType,
+	DeckViewerType,
 	HubSearchType,
 	UserProfileType,
 	UserSearchType,
@@ -35,8 +38,11 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksBookmarks: BookmarksType;
+	decksBulkEdit: DeckBulkEditType;
 	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
+	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;

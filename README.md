@@ -411,6 +411,41 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
+#### `bookmarks(internalId: string): Promise<BookmarksType>`
+
+Lists the bookmark lists (Moxfield calls them "lists") that contain one deck (`GET /v2/decks/all/{internalId}/bookmarks`), one page at a time. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The page carries the usual pagination metadata, and each list has its `id`, `name`, `description`, `deckCount`, `visibility`, owner and timestamps. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const { decks } = await api.decks.list();
+const deck = decks.at(0);
+
+if (deck !== undefined) {
+  const lists = await api.decks.bookmarks(deck.id);
+  const names = lists.data.map(list => list.name);
+}
+```
+
+#### `viewer(publicId: string): Promise<DeckViewerType>`
+
+Reads the signed-in viewer's state for one deck (`GET /v2/decks/all/{publicId}/viewer`): `isOwner`, `isLiked`, `isPinned` and `isBookmarked`, plus the `tags`, `preferredPrintings` and `collection` maps the deck page reads (passed through as records). `publicId` is the same id `deckList.findById()` takes. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const viewer = await api.decks.viewer('deck-01-public');
+
+const isMine = viewer.isOwner;
+const alreadySaved = viewer.isBookmarked;
+```
+
+#### `bulkEdit(internalId: string): Promise<DeckBulkEditType>`
+
+Reads the bulk edit view of one deck (`GET /v2/decks/{publicId}/bulk-edit`). `boards` maps each board type to its decklist text — exactly what the bulk edit textarea shows — and the flags (`pricingProvider`, `allowMultiplePrintings`, `usePrefPrintings`, `ignoreFlavorNames`) choose how the editor resolves printings. `publicId` is the `decks[].publicId` from `decks.list()`. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const bulk = await api.decks.bulkEdit('deck-01-public');
+
+const mainboardText = bulk.boards.mainboard ?? '';
+```
+
 ### My Account
 
 #### `startup(): Promise<AccountContextType>`
