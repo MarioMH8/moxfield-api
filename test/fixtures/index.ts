@@ -9,6 +9,7 @@ import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBulkEdit from './deck-bulk-edit.json';
+import deckCloned from './deck-cloned.json';
 import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
@@ -17,6 +18,7 @@ import deckHistory from './deck-history.json';
 import deckList from './deck.json';
 import deckOverview from './decks.json';
 import deckPrimer from './deck-primer.json';
+import deckRemotePreview from './deck-remote-preview.json';
 import deckSearchEmptyPage from './deck-search-empty.json';
 import deckSearchItem from './deck-search-item.json';
 import deckSearchPage1 from './deck-search-page-1.json';
@@ -124,6 +126,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
+	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
+	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
 	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
 	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
@@ -151,6 +155,7 @@ export {
 	commanderMassLandDenial,
 	defaultHandlers,
 	deckBulkEdit,
+	deckCloned,
 	deckComments,
 	deckCreated,
 	deckExportText,
@@ -160,6 +165,7 @@ export {
 	deckList,
 	deckOverview,
 	deckPrimer,
+	deckRemotePreview,
 	deckSearchEmptyPage,
 	deckSearchItem,
 	deckSearchPage1,
