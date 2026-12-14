@@ -40,6 +40,7 @@ export type * from './deck-history/deck-history.types';
 export type * from './deck-list/deck-list.types';
 export type * from './deck-overview/deck-overview.types';
 export type * from './deck-primer/deck-primer.types';
+export type * from './deck-remote-preview/deck-remote-preview.types';
 export type * from './deck-search-item/deck-search-item.types';
 export type * from './deck-search/deck-search.types';
 export type * from './deck-summary/deck-summary.types';

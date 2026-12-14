@@ -38,6 +38,7 @@ export * from './deck-history-item';
 export * from './deck-list';
 export * from './deck-overview';
 export * from './deck-primer';
+export * from './deck-remote-preview';
 export * from './deck-search';
 export * from './deck-search-item';
 export * from './deck-summary';
