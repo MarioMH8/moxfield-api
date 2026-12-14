@@ -6,6 +6,7 @@ import type {
 	DeckBulkEditType,
 	DeckCreateType,
 	DeckFolderListType,
+	DeckImportType,
 	DeckListType,
 	DeckOverviewType,
 	DeckRemotePreviewType,
@@ -92,12 +93,46 @@ interface DeckFoldersOptions {
 	pageSize?: number | undefined;
 }
 
+interface DeckImportOptions {
+	/**
+	 *Affiliate used to price the imported cards.
+	 */
+	pricingProvider?: string | undefined;
+	/**
+	 *Replace every board instead of appending to it (default: `false`).
+	 */
+	replaceAll?: boolean | undefined;
+	/**
+	 *Resolve the cards with the viewer's preferred printings (default: `true`).
+	 */
+	usePrefPrintings?: boolean | undefined;
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
 	 * is omitted.
 	 */
 	pricingProvider?: string | undefined;
+}
+
+/**
+ * Query of both import endpoints: the file endpoint reads its options from the
+ * query string, and `usePrefPrintings` is sent explicitly because Moxfield
+ * defaults it to off.
+ */
+function deckImportParameters(options: DeckImportOptions): URLSearchParams {
+	const parameters = new URLSearchParams();
+	const pricingProvider = options.pricingProvider?.trim();
+	if (pricingProvider !== undefined && pricingProvider !== '') {
+		parameters.set('pricingProvider', pricingProvider);
+	}
+	if (options.replaceAll !== undefined) {
+		parameters.set('replaceAll', String(options.replaceAll));
+	}
+	parameters.set('usePrefPrintings', String(options.usePrefPrintings ?? true));
+
+	return parameters;
 }
 
 /**
@@ -287,6 +322,66 @@ class DecksApi {
 	}
 
 	/**
+	 * Imports a decklist file (`.txt`, `.dek`, …) into an existing deck
+	 * (`POST /v3/decks/{id}/import-file`). Unlike `importText()`, the body is
+	 * `multipart/form-data` with the file under the `file` field, and the
+	 * options travel as query parameters. `internalId` is the internal
+	 * `decks[].id` from `decks.list()`, not the `publicId`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async importFile(internalId: string, file: Blob, options: DeckImportOptions = {}): Promise<DeckImportType> {
+		this.requireSession('importFile');
+
+		const form = new FormData();
+		form.append('file', file);
+
+		const query = deckImportParameters(options).toString();
+
+		return this.reader.json(
+			'decksImportFile',
+			`${API_BASE_URL}/v3/decks/${pathIdentifier(internalId, 'internalId')}/import-file${query === '' ? '' : `?${query}`}`,
+			{ body: form, method: 'POST' }
+		);
+	}
+
+	/**
+	 * Imports decklist text into an existing deck
+	 * (`POST /v3/decks/{id}/import`): the same text the bulk edit textarea
+	 * holds, one card per line. `internalId` is the internal `decks[].id` from
+	 * `decks.list()`, not the `publicId`. The answer is the deck after the
+	 * import, so the caller does not need a second read.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async importText(internalId: string, importText: string, options: DeckImportOptions = {}): Promise<DeckImportType> {
+		this.requireSession('importText');
+		requiredText(importText, 'importText');
+
+		const payload: Record<string, unknown> = {
+			importText,
+			replaceAll: options.replaceAll ?? false,
+			usePrefPrintings: options.usePrefPrintings ?? true,
+		};
+		const pricingProvider = options.pricingProvider?.trim();
+		if (pricingProvider !== undefined && pricingProvider !== '') {
+			payload['pricingProvider'] = pricingProvider;
+		}
+
+		return this.reader.json(
+			'decksImportText',
+			`${API_BASE_URL}/v3/decks/${pathIdentifier(internalId, 'internalId')}/import`,
+			{
+				body: JSON.stringify(payload),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'POST',
+			}
+		);
+	}
+
+	/**
 	 * Fetches every deck in the signed-in user's library, including private and
 	 * unlisted decks that an anonymous request cannot see.
 	 *
@@ -423,5 +518,12 @@ class DecksApi {
 	}
 }
 
-export type { DeckCloneOptions, DeckCreateOptions, DeckFoldersOptions, DeckRemotePreviewOptions, LibrarySearchOptions };
+export type {
+	DeckCloneOptions,
+	DeckCreateOptions,
+	DeckFoldersOptions,
+	DeckImportOptions,
+	DeckRemotePreviewOptions,
+	LibrarySearchOptions,
+};
 export default DecksApi;

@@ -37,6 +37,7 @@ import DeckFolderListTypeSchema from './deck-folder-list/deck-folder-list.schema
 import DeckFolderTypeSchema from './deck-folder/deck-folder.schema';
 import DeckHistoryItemTypeSchema from './deck-history-item/deck-history-item.schema';
 import DeckHistoryTypeSchema from './deck-history/deck-history.schema';
+import DeckImportTypeSchema from './deck-import/deck-import.schema';
 import DeckListTypeSchema from './deck-list/deck-list.schema';
 import DeckOverviewTypeSchema from './deck-overview/deck-overview.schema';
 import DeckPrimerTypeSchema from './deck-primer/deck-primer.schema';
@@ -107,6 +108,7 @@ import type { DeckFolderListType } from './deck-folder-list/deck-folder-list.typ
 import type { DeckFolderType } from './deck-folder/deck-folder.types';
 import type { DeckHistoryItemType } from './deck-history-item/deck-history-item.types';
 import type { DeckHistoryType } from './deck-history/deck-history.types';
+import type { DeckImportType } from './deck-import/deck-import.types';
 import type { DeckListType } from './deck-list/deck-list.types';
 import type { DeckOverviewType } from './deck-overview/deck-overview.types';
 import type { DeckPrimerType } from './deck-primer/deck-primer.types';
@@ -180,6 +182,7 @@ export type DeckFolderListTypeParity = Assert<Equal<ReturnType<typeof DeckFolder
 export type DeckFolderTypeParity = Assert<Equal<ReturnType<typeof DeckFolderTypeSchema.parse>, DeckFolderType>>;
 export type DeckHistoryItemTypeParity = Assert<Equal<ReturnType<typeof DeckHistoryItemTypeSchema.parse>, DeckHistoryItemType>>;
 export type DeckHistoryTypeParity = Assert<Equal<ReturnType<typeof DeckHistoryTypeSchema.parse>, DeckHistoryType>>;
+export type DeckImportTypeParity = Assert<Equal<ReturnType<typeof DeckImportTypeSchema.parse>, DeckImportType>>;
 export type DeckListTypeParity = Assert<Equal<ReturnType<typeof DeckListTypeSchema.parse>, DeckListType>>;
 export type DeckOverviewTypeParity = Assert<Equal<ReturnType<typeof DeckOverviewTypeSchema.parse>, DeckOverviewType>>;
 export type DeckPrimerTypeParity = Assert<Equal<ReturnType<typeof DeckPrimerTypeSchema.parse>, DeckPrimerType>>;

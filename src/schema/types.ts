@@ -37,6 +37,7 @@ export type * from './deck-folder-list/deck-folder-list.types';
 export type * from './deck-folder/deck-folder.types';
 export type * from './deck-history-item/deck-history-item.types';
 export type * from './deck-history/deck-history.types';
+export type * from './deck-import/deck-import.types';
 export type * from './deck-list/deck-list.types';
 export type * from './deck-overview/deck-overview.types';
 export type * from './deck-primer/deck-primer.types';
