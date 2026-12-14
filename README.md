@@ -131,10 +131,56 @@ browser, so the session is captured once, from the browser, and reused:
   value and reports it through `onRefresh`, so persist it; if you do not, the
   next process starts with a token that is about to die.
 
-Signing in is a human step: solve the Turnstile in your browser and copy
-`user_id` and `access_token` from the `/v2/account/token` response, plus the
-`refresh_token_<user_id>` cookie from the cookie jar. Keep them out of source
-control; no password is ever handed to this package.
+Signing in is a human step. Capture it once with the helper: it opens the
+browser already installed on your machine (Playwright's bundled Chromium is
+rejected by Turnstile), waits for you to sign in and solve the challenge, and
+writes the session to `$XDG_CONFIG_HOME/moxfield-api/auth.json` with mode `600`:
+
+```bash
+npm install --save-dev playwright-core
+npx moxfield-api login
+```
+
+The file holds `userId`, `refreshToken` and the optional `accessToken`, plus
+`username` and `capturedAt`; `MoxfieldAuthOptions` ignores the extras. Running
+the helper again reuses the browser profile and skips the login form while the
+stored session still works; `--fresh` ignores it. The stored `accessToken` may
+already be expired: the client renews it on the next `401`.
+
+### Using the file
+
+Read it once at startup and let `onRefresh` write the rotated token back, or the
+session dies at the first renewal:
+
+```ts
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+
+import MoxfieldApi from 'moxfield-api';
+
+const file = path.join(homedir(), '.config', 'moxfield-api', 'auth.json');
+const auth = JSON.parse(readFileSync(file, 'utf8')) as { refreshToken: string; userId: string };
+
+const api = new MoxfieldApi({
+  auth: {
+    ...auth,
+    onRefresh: token => {
+      writeFileSync(file, JSON.stringify({ ...auth, refreshToken: token }, undefined, 2));
+      chmodSync(file, 0o600);
+    },
+  },
+});
+```
+
+Outside a browser, pass a Cloudflare-capable `fetcher` as well: the global
+`fetch` is answered with `403 text/html` (see Installation). Keep the browser
+closed while the script runs, or copy the values again: the app and the library
+share one rotating token and invalidate each other.
+
+The browser profile keeps its own copy of the refresh cookie under
+`$XDG_CACHE_HOME/moxfield-api/profile`; delete that folder and the file to remove
+every trace. No password is stored and none is handed to this package.
 
 ## Documentation
 

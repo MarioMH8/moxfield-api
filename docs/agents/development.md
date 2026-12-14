@@ -17,6 +17,7 @@ Use the smallest command that validates the changed behavior.
 | Regenerate schema types | `bun run types:generate`                           |
 | Check generated types   | `bun run types:check`                              |
 | Build                   | `bun run build`                                    |
+| Run the login helper    | `bun run login`                                    |
 
 ## Generated types
 
