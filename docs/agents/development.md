@@ -35,6 +35,10 @@ CI runs `types:check`, which regenerates in place and fails on any difference.
 
 `test:integration` needs the system `curl`; without it the suite fails with a spawn error. Cloudflare may still block a given network regardless of transport: a typed `MoxfieldError` with status `403` means the network is blocked, not that the API contract changed.
 
+## Creation endpoints
+
+The creation methods (`decks.create()`, `decks.clone()`, `decks.importText()`, `decks.importFile()` and `decks.remotePreview()`) are exercised by the unit suite on `moxfield-api/strict` against their fixtures (`decks.creation.test.ts`), not by `test:integration`: the opt-in suite runs against a real account, and creating, cloning or importing there would write decks to it. `remotePreview()` is the exception that could be probed live, because it only reads a third-party URL.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
