@@ -2,11 +2,13 @@ import { http, HttpResponse } from 'msw';
 
 import API_BASE_URL from '../../src/api/base-url';
 import accountContext from './account-context.json';
+import bookmarks from './bookmarks.json';
 import cardPrices from './card-prices.json';
 import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
+import deckBulkEdit from './deck-bulk-edit.json';
 import deckComments from './deck-comments.json';
 import deckFilter from './deck-filter.json';
 import deckFolders from './deck-folders.json';
@@ -18,6 +20,7 @@ import deckSearchEmptyPage from './deck-search-empty.json';
 import deckSearchItem from './deck-search-item.json';
 import deckSearchPage1 from './deck-search-page-1.json';
 import deckSearchPage2 from './deck-search-page-2.json';
+import deckViewer from './deck-viewer.json';
 import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
@@ -116,8 +119,11 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
+	serve(`${BASE_URL}/v2/decks/:internalId/bulk-edit`, deckBulkEdit),
+	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),
+	serve(`${BASE_URL}/v2/decks/all/:publicId/viewer`, deckViewer),
 	serve(`${BASE_URL}/v2/decks/search`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/decks/search-sfw`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
@@ -129,12 +135,14 @@ const defaultHandlers = [
 
 export {
 	accountContext,
+	bookmarks,
 	cardPrices,
 	commentReplies,
 	commanderExtraTurns,
 	commanderGameChangers,
 	commanderMassLandDenial,
 	defaultHandlers,
+	deckBulkEdit,
 	deckComments,
 	deckExportText,
 	deckFilter,
@@ -147,6 +155,7 @@ export {
 	deckSearchItem,
 	deckSearchPage1,
 	deckSearchPage2,
+	deckViewer,
 	hubs,
 	hubsFilteredByCommander,
 	hubsUnfiltered,

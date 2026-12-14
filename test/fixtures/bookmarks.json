@@ -1,0 +1,14 @@
+{
+	"data": [
+		{
+			"id": "bookmark-01",
+			"name": "cEDH staples",
+			"deckCount": 14
+		},
+		{
+			"id": "bookmark-02",
+			"name": "Precon upgrades",
+			"deckCount": 3
+		}
+	]
+}
