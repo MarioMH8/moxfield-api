@@ -36,6 +36,8 @@ export type * from './deck-primer/deck-primer.types';
 export type * from './deck-search-item/deck-search-item.types';
 export type * from './deck-search/deck-search.types';
 export type * from './deck-summary/deck-summary.types';
+export type * from './deleted-deck/deleted-deck.types';
+export type * from './deleted-decks/deleted-decks.types';
 export type * from './finish/finish.types';
 export type * from './folder/folder.types';
 export type * from './hub-search/hub-search.types';

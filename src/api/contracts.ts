@@ -10,6 +10,7 @@ import type {
 	DeckOverviewType,
 	DeckPrimerType,
 	DeckSearchType,
+	DeletedDecksType,
 	HubSearchType,
 	UserProfileType,
 	UserSearchType,
@@ -35,6 +36,7 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksDeleted: DeletedDecksType;
 	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
 	hubsList: HubSearchType;

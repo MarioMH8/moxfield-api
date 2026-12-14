@@ -34,6 +34,8 @@ export * from './deck-primer';
 export * from './deck-search';
 export * from './deck-search-item';
 export * from './deck-summary';
+export * from './deleted-deck';
+export * from './deleted-decks';
 export * from './finish';
 export * from './folder';
 export * from './hub';

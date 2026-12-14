@@ -18,6 +18,7 @@ import deckSearchEmptyPage from './deck-search-empty.json';
 import deckSearchItem from './deck-search-item.json';
 import deckSearchPage1 from './deck-search-page-1.json';
 import deckSearchPage2 from './deck-search-page-2.json';
+import deletedDecks from './deleted-decks.json';
 import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
@@ -114,6 +115,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
+	serve(`${BASE_URL}/decks/:userName/deleted`, deletedDecks),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
@@ -147,6 +149,7 @@ export {
 	deckSearchItem,
 	deckSearchPage1,
 	deckSearchPage2,
+	deletedDecks,
 	hubs,
 	hubsFilteredByCommander,
 	hubsUnfiltered,

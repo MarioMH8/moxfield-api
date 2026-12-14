@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { DeckFolderListType, DeckOverviewType } from '../../schema/types';
+import type { DeckFolderListType, DeckOverviewType, DeletedDecksType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
 
@@ -15,6 +15,25 @@ interface DeckFoldersOptions {
 
 class DecksApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Lists the deleted decks of one user (`GET /decks/{userName}/deleted`).
+	 * Each entry is a deck summary with `visibility` set to `deleted` and the
+	 * moment Moxfield moved it out of the library.
+	 *
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
+	 */
+	async deleted(username: string): Promise<DeletedDecksType> {
+		const trimmed = username.trim();
+		if (trimmed === '') {
+			throw new TypeError('username must not be empty');
+		}
+
+		return this.reader.json('decksDeleted', `${API_BASE_URL}/decks/${encodeURIComponent(trimmed)}/deleted`, {
+			method: 'GET',
+		});
+	}
 
 	/**
 	 * Lists one page of the folders of the signed-in user's deck library

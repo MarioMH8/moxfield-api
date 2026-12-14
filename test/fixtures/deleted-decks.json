@@ -1,0 +1,91 @@
+{
+	"data": [
+		{
+			"id": "deck-03",
+			"name": "Deck 03 (deleted)",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": false,
+			"visibility": "deleted",
+			"publicUrl": "https://moxfield.com/decks/deck-03-public",
+			"publicId": "deck-03-public",
+			"likeCount": 0,
+			"viewCount": 3,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "YB1zV",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-05-24T21:32:48.637Z",
+			"lastUpdatedAtUtc": "2026-06-24T13:44:00.223Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 41,
+			"hubNames": [],
+			"colors": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorPercentages": {
+				"white": 0.16,
+				"blue": 0.32,
+				"black": 0.24,
+				"red": 0.28,
+				"green": 0
+			},
+			"colorIdentity": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.17,
+				"blue": 0.33,
+				"black": 0.23,
+				"red": 0.27,
+				"green": 0
+			},
+			"commanders": [
+				{
+					"id": "mO6Dx",
+					"uniqueCardId": "E12Qm",
+					"name": "Kraum, Ludevic's Opus",
+					"imageCardId": "mO6Dx",
+					"imageCardIdIsCardFace": false
+				},
+				{
+					"id": "dogGw",
+					"uniqueCardId": "kOjQn",
+					"name": "Tymna the Weaver",
+					"imageCardId": "dogGw",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 5,
+			"userBracket": 5,
+			"autoBracket": 4,
+			"ignoreBrackets": false,
+			"deletedAtUtc": "2026-11-30T09:12:41.123Z"
+		}
+	]
+}
