@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { hubs } from '../../test/fixtures';
+import { deckOverview, hubs } from '../../test/fixtures';
 import StrictMoxfieldApi from '../moxfield-api.strict';
 import MoxfieldApi from './index';
 
@@ -47,6 +47,7 @@ describe('MoxfieldApi transport injection', () => {
 
 		expect(api.hubs).toBeDefined();
 		expect(api.deckList).toBeDefined();
+		expect(api.decks).toBeDefined();
 	});
 });
 
@@ -85,5 +86,17 @@ describe('MoxfieldApi auth option', () => {
 
 		expect(captured[0]?.get('authorization')).toBe('Bearer token');
 		expect(captured[0]?.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('validates the signed-in deck library on the strict entrypoint', async () => {
+		const api = new StrictMoxfieldApi({
+			auth: { accessToken: 'token', userId: 'APbWA' },
+			fetcher: recordingFetcher([], deckOverview),
+		});
+
+		const overview = await api.decks.list();
+
+		expect(overview.decks).toHaveLength(5);
+		expect(overview.pinnedDeckIds).toEqual(['deck-01', 'deck-05', 'deck-02']);
 	});
 });

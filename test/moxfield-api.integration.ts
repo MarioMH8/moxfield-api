@@ -1,6 +1,10 @@
+import { randomUUID } from 'node:crypto';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+
 import { beforeAll, describe, expect, it } from 'bun:test';
 
-import type { CardType, DeckListType, DeckSearchType } from '../src';
+import type { CardType, DeckListType, DeckOverviewType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
@@ -262,3 +266,57 @@ describe('moxfield-api/strict', () => {
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 	}, 20_000);
 });
+
+/*
+ * The authenticated surface is opt-in: set `MOXFIELD_AUTH_FILE` to the JSON
+ * written by `moxfield-api login` and run the integration suite. The rotated
+ * refresh token is written back, so the file stays usable.
+ */
+const authFile = process.env['MOXFIELD_AUTH_FILE'];
+
+/**
+ * Replaces the session atomically, so a crash never truncates the developer's
+ * auth file, and keeps the rotated refresh token on disk.
+ */
+function persistAuth(file: string, refreshToken: string): void {
+	const current = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+	const temporary = `${file}.${randomUUID()}.tmp`;
+
+	writeFileSync(temporary, `${JSON.stringify({ ...current, refreshToken }, undefined, 2)}\n`, { mode: 0o600 });
+	renameSync(temporary, file);
+}
+
+if (authFile !== undefined) {
+	describe('decks.list (authenticated)', () => {
+		let api: StrictMoxfieldApi;
+
+		beforeAll(async () => {
+			const stored = JSON.parse(readFileSync(authFile, 'utf8')) as {
+				accessToken?: string;
+				refreshToken: string;
+				userId: string;
+			};
+			api = new StrictMoxfieldApi({
+				auth: {
+					...stored,
+					onRefresh: token => {
+						persistAuth(authFile, token);
+					},
+				},
+				fetcher: await createFetcher(),
+			});
+		});
+
+		it('reads every deck of the signed-in account', async () => {
+			const overview: DeckOverviewType = await api.decks.list();
+
+			expect(overview.decks.length).toBeGreaterThan(0);
+			expect(overview.decks.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+
+			const pinned = overview.decks.filter(deck => deck.isPinned).map(deck => deck.id);
+			expect(pinned.toSorted((left, right) => left.localeCompare(right))).toEqual(
+				overview.pinnedDeckIds.toSorted((left, right) => left.localeCompare(right))
+			);
+		}, 20_000);
+	});
+}

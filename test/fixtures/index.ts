@@ -10,6 +10,7 @@ import deckComments from './deck-comments.json';
 import deckFilter from './deck-filter.json';
 import deckHistory from './deck-history.json';
 import deckList from './deck.json';
+import deckOverview from './decks.json';
 import deckPrimer from './deck-primer.json';
 import deckSearchEmptyPage from './deck-search-empty.json';
 import deckSearchItem from './deck-search-item.json';
@@ -99,6 +100,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
 	serve(`${BASE_URL}/v2/users/top`, userTop),
 	serve(`${BASE_URL}/v3/decks/all/:publicId`, deckList),
+	serve(`${BASE_URL}/v3/decks`, deckOverview),
 	serveText(`${BASE_URL}/v2/decks/all/:publicId/export`, deckExportText),
 ];
 
@@ -114,6 +116,7 @@ export {
 	deckFilter,
 	deckHistory,
 	deckList,
+	deckOverview,
 	deckPrimer,
 	deckSearchEmptyPage,
 	deckSearchItem,

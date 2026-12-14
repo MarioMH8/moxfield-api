@@ -33,6 +33,8 @@
     - [Deck Search](#deck-search)
         - [`search(options?: DeckSearchOptions): Promise<DeckSearchType>`](#searchoptions-decksearchoptions-promisedecksearchtype)
         - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
+    - [My Decks](#my-decks)
+        - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [Cards Named](#cards-named)
         - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promisecardsnamedtype)
         - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardnamedtype--undefined)
@@ -87,9 +89,9 @@ JSON, the strict one does it through `z.coerce.date()`.
 
 ## Authenticated sessions
 
-The endpoints that need an account (private decks, and the private surfaces that
-follow) answer `401` to an anonymous request. Pass the session captured from a
-real sign-in:
+The endpoints that need an account (the deck library via `decks.list()`, private
+decks, and the private surfaces that follow) answer `401` to an anonymous request.
+Pass the session captured from a real sign-in:
 
 ```ts
 import MoxfieldApi from 'moxfield-api';
@@ -368,6 +370,26 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 | `maxBracket` | `number` | Maximum bracket filter |
 
 > **Pagination cap:** Moxfield caps `totalResults` at `10000` for every search, so `searchTop` cannot paginate beyond that many results.
+
+### My Decks
+
+#### `list(): Promise<DeckOverviewType>`
+
+Fetches every deck of the signed-in account in one request, **including private and unlisted decks** that an anonymous request cannot see. It needs a session: without `auth` Moxfield answers `401` and the call throws `UnauthenticatedMoxfieldError`.
+
+```ts
+import MoxfieldApi from 'moxfield-api';
+
+const api = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const { decks, pinnedDeckIds } = await api.decks.list();
+
+const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filter(deck => deck !== undefined);
+```
+
+`pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
 ### Cards Named
 
