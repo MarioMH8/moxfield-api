@@ -411,6 +411,16 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
+#### `deleted(username: string): Promise<DeletedDecksType>`
+
+Reads the deleted decks of one user (`GET /decks/{userName}/deleted`). Each entry is the same summary the deck search returns, with `visibility: 'deleted'` and the moment Moxfield moved it out of the library in `deletedAtUtc`. It needs a session: without `auth` the call throws `UnauthenticatedMoxfieldError`, and an empty user name is rejected with a `TypeError` before any request.
+
+```ts
+const deleted = await api.decks.deleted('APbWA');
+
+const titles = deleted.data.map(deck => `${deck.name} (${deck.deletedAtUtc.toISOString()})`);
+```
+
 ### My Account
 
 #### `startup(): Promise<AccountContextType>`
