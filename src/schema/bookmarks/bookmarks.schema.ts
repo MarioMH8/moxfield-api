@@ -3,10 +3,15 @@ import { z } from 'zod';
 import { BookmarkSchema } from '../bookmark';
 
 /**
- * The bookmark lists that contain one deck, as `decks.bookmarks()` reads them.
+ * One page of the bookmark lists that contain a deck, as `decks.bookmarks()`
+ * reads them.
  */
 const BookmarksSchema = z.strictObject({
 	data: z.array(BookmarkSchema),
+	pageNumber: z.number(),
+	pageSize: z.number(),
+	totalPages: z.number(),
+	totalResults: z.number(),
 });
 
 export default BookmarksSchema;

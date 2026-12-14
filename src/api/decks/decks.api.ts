@@ -37,8 +37,9 @@ class DecksApi {
 
 	/**
 	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
-	 * deck (`GET /v2/decks/all/{internalId}/bookmarks`). `internalId` is the
-	 * internal `decks[].id` from `decks.list()`, not `decks[].publicId`.
+	 * deck (`GET /v2/decks/all/{internalId}/bookmarks`), one page at a time.
+	 * `internalId` is the internal `decks[].id` from `decks.list()`, not
+	 * `decks[].publicId`.
 	 *
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.
@@ -52,18 +53,19 @@ class DecksApi {
 	}
 
 	/**
-	 * Reads the editable boards of one deck in the bulk edit view
-	 * (`GET /v2/decks/{internalId}/bulk-edit`). `boards` is the same object
-	 * `deckList.findById()` exposes, keyed by board type with the cards keyed by
-	 * name, so a caller can render or diff the whole deck without opening it.
+	 * Reads the bulk edit view of one deck (`GET /v2/decks/{publicId}/bulk-edit`).
+	 * `boards` maps each board type to its decklist text, exactly what the bulk
+	 * edit textarea shows, and the flags choose how the editor resolves
+	 * printings. `publicId` is `decks[].publicId` from `decks.list()`, not the
+	 * internal `id`.
 	 *
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.
 	 */
-	async bulkEdit(internalId: string): Promise<DeckBulkEditType> {
+	async bulkEdit(publicId: string): Promise<DeckBulkEditType> {
 		return this.reader.json(
 			'decksBulkEdit',
-			`${API_BASE_URL}/v2/decks/${pathIdentifier(internalId, 'internalId')}/bulk-edit`,
+			`${API_BASE_URL}/v2/decks/${pathIdentifier(publicId, 'publicId')}/bulk-edit`,
 			{ method: 'GET' }
 		);
 	}
@@ -112,10 +114,11 @@ class DecksApi {
 	}
 
 	/**
-	 * Reads what the signed-in viewer may do with one deck
-	 * (`GET /v2/decks/all/{publicId}/viewer`): whether it owns the deck, may edit
-	 * it and may comment on it. `publicId` is `decks[].publicId` from
-	 * `decks.list()`, the same id `deckList.findById()` takes.
+	 * Reads the signed-in viewer's state for one deck
+	 * (`GET /v2/decks/all/{publicId}/viewer`): whether it owns, liked, pinned and
+	 * bookmarked the deck, plus the passive `tags`, `preferredPrintings` and
+	 * `collection` maps the deck page reads. `publicId` is `decks[].publicId`
+	 * from `decks.list()`, the same id `deckList.findById()` takes.
 	 *
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.

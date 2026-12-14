@@ -1,14 +1,38 @@
 {
 	"data": [
 		{
+			"createdAtUtc": "2026-11-02T19:24:11.317Z",
+			"createdByUser": {
+				"badges": [],
+				"displayName": "Moxfield Tester",
+				"userName": "tester"
+			},
+			"deckCount": 14,
+			"description": "Decks worth a second look.",
 			"id": "bookmark-01",
+			"lastUpdatedAtUtc": "2026-12-10T08:02:55.54Z",
+			"likeCount": 0,
 			"name": "cEDH staples",
-			"deckCount": 14
+			"visibility": "public"
 		},
 		{
+			"createdAtUtc": "2025-09-18T07:41:02.09Z",
+			"createdByUser": {
+				"badges": [],
+				"displayName": "Moxfield Tester",
+				"userName": "tester"
+			},
+			"deckCount": 3,
+			"description": "",
 			"id": "bookmark-02",
+			"lastUpdatedAtUtc": "2026-12-01T16:35:14.54Z",
+			"likeCount": 2,
 			"name": "Precon upgrades",
-			"deckCount": 3
+			"visibility": "private"
 		}
-	]
+	],
+	"pageNumber": 1,
+	"pageSize": 25,
+	"totalPages": 1,
+	"totalResults": 2
 }

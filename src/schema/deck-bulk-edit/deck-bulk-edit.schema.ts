@@ -1,14 +1,17 @@
 import { z } from 'zod';
 
-import { BoardsSchema } from '../boards';
+import { BoardTypeSchema } from '../board-type';
 
 /**
- * The editable boards of a deck in the bulk edit view. `boards` has the same
- * shape `deckList.findById()` exposes: one entry per board, keyed by board type,
- * with the cards keyed by name.
+ * The bulk edit view of a deck: one decklist text per board (`boards`) plus the
+ * flags that decide how the editor resolves printings.
  */
 const DeckBulkEditSchema = z.strictObject({
-	boards: BoardsSchema,
+	allowMultiplePrintings: z.boolean(),
+	boards: z.partialRecord(BoardTypeSchema, z.string()),
+	ignoreFlavorNames: z.boolean(),
+	pricingProvider: z.string(),
+	usePrefPrintings: z.boolean(),
 });
 
 export default DeckBulkEditSchema;

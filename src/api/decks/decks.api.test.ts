@@ -32,7 +32,7 @@ const DECKS_URL = `${BASE}/v3/decks`;
 const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 const BOOKMARKS_URL = `${BASE}/v2/decks/all/deck-01/bookmarks`;
 const VIEWER_URL = `${BASE}/v2/decks/all/deck-01-public/viewer`;
-const BULK_EDIT_URL = `${BASE}/v2/decks/deck-01/bulk-edit`;
+const BULK_EDIT_URL = `${BASE}/v2/decks/deck-01-public/bulk-edit`;
 
 const api = new DecksApi(new JsonReader());
 
@@ -214,6 +214,9 @@ describe('DecksApi.bookmarks', () => {
 		const list = first(lists.data);
 		expect(list.name).toBe('cEDH staples');
 		expect(list.deckCount).toBe(14);
+		expect(list.visibility).toBe('public');
+		expect(list.createdByUser.userName).toBe('tester');
+		expect(list.createdAtUtc).toBeInstanceOf(Date);
 	});
 
 	it('trims and encodes the internal id', async () => {
@@ -258,31 +261,30 @@ describe('DecksApi.bookmarks', () => {
 });
 
 describe('DecksApi.bulkEdit', () => {
-	it('requests the editable boards of the deck', async () => {
-		const bulk = await api.bulkEdit('deck-01');
+	it('requests the bulk edit view of the deck', async () => {
+		const bulk = await api.bulkEdit('deck-01-public');
 
 		expect(requests).toHaveLength(1);
 		expect(requests.at(0)?.method).toBe('GET');
 		expect(requestedUrl(0).href).toBe(BULK_EDIT_URL);
-		expect(bulk.boards.mainboard?.count).toBe(1);
-
-		const entry = bulk.boards.mainboard?.cards['Tinybones, Bauble Burglar'];
-		expect(entry?.card.name).toBe('Tinybones, Bauble Burglar');
-		expect(entry?.quantity).toBe(1);
+		expect(bulk.boards.mainboard).toContain('1 Island');
+		expect(bulk.boards.sideboard).toBe('1 Negate\n');
+		expect(bulk.pricingProvider).toBe('cardMarket');
+		expect(bulk.allowMultiplePrintings).toBe(false);
 	});
 
-	it('rejects an empty internal id before sending the request', async () => {
+	it('rejects an empty public id before sending the request', async () => {
 		const error = await captureError(() => api.bulkEdit(''));
 
 		expect(error).toBeInstanceOf(TypeError);
-		expect((error as TypeError).message).toBe('internalId must not be empty');
+		expect((error as TypeError).message).toBe('publicId must not be empty');
 		expect(requests).toHaveLength(0);
 	});
 
 	it('attaches the session headers', async () => {
 		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
 
-		await authenticated.bulkEdit('deck-01');
+		await authenticated.bulkEdit('deck-01-public');
 
 		const request = requests.at(0);
 		expect(request?.headers.get('authorization')).toBe('Bearer token');
@@ -292,7 +294,7 @@ describe('DecksApi.bulkEdit', () => {
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {
 		network.use(http.get(BULK_EDIT_URL, () => new HttpResponse('unauthorized', { status: 401 })));
 
-		const error = await captureError(() => api.bulkEdit('deck-01'));
+		const error = await captureError(() => api.bulkEdit('deck-01-public'));
 
 		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
@@ -300,9 +302,9 @@ describe('DecksApi.bulkEdit', () => {
 	it('validates the fixture on the strict entrypoint', async () => {
 		const strict = new DecksApi(new StrictReader(fetch, authenticator));
 
-		const bulk = await strict.bulkEdit('deck-01');
+		const bulk = await strict.bulkEdit('deck-01-public');
 
-		expect(bulk.boards.mainboard?.cards['Tinybones, Bauble Burglar']?.card.name).toBe('Tinybones, Bauble Burglar');
+		expect(bulk.boards.mainboard).toContain('1 Island');
 	});
 });
 
@@ -313,7 +315,10 @@ describe('DecksApi.viewer', () => {
 		expect(requests).toHaveLength(1);
 		expect(requests.at(0)?.method).toBe('GET');
 		expect(requestedUrl(0).href).toBe(VIEWER_URL);
-		expect(viewer).toEqual({ canComment: true, canEdit: true, isOwner: true });
+		expect(viewer.isOwner).toBe(true);
+		expect(viewer.isBookmarked).toBe(true);
+		expect(viewer.isLiked).toBe(false);
+		expect(viewer.isPinned).toBe(false);
 	});
 
 	it('rejects an empty public id before sending the request', async () => {
@@ -371,16 +376,16 @@ describe('library extra schemas', () => {
 		expect(DeckViewerSchema.safeParse(deckViewer).success).toBe(true);
 	});
 
-	it('rejects viewer permissions missing a flag', () => {
-		expect(DeckViewerSchema.safeParse(without(deckViewer, 'canEdit')).success).toBe(false);
+	it('rejects viewer state missing a flag', () => {
+		expect(DeckViewerSchema.safeParse(without(deckViewer, 'isLiked')).success).toBe(false);
 	});
 
-	it('parses the recorded bulk edit boards', () => {
+	it('parses the recorded bulk edit view', () => {
 		const result = DeckBulkEditSchema.safeParse(deckBulkEdit);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
-			expect(result.data.boards.mainboard?.count).toBe(1);
+			expect(result.data.boards.mainboard).toContain('1 Island');
 		}
 	});
 
@@ -388,9 +393,8 @@ describe('library extra schemas', () => {
 		expect(DeckBulkEditSchema.safeParse(without(deckBulkEdit, 'boards')).success).toBe(false);
 	});
 
-	it('rejects a board entry that is not a deck card', () => {
-		const board = deckBulkEdit.boards.mainboard;
-		const invalid = { boards: { mainboard: { ...board, count: '1' } } };
+	it('rejects a board that is not decklist text', () => {
+		const invalid = { ...deckBulkEdit, boards: { ...deckBulkEdit.boards, mainboard: { cards: {} } } };
 
 		expect(DeckBulkEditSchema.safeParse(invalid).success).toBe(false);
 	});

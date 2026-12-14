@@ -4,4 +4,8 @@ import type { BookmarkType } from '../bookmark/bookmark.types';
 
 export type BookmarksType = {
 	data: BookmarkType[];
+	pageNumber: number;
+	pageSize: number;
+	totalPages: number;
+	totalResults: number;
 };
