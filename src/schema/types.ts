@@ -26,6 +26,8 @@ export type * from './commander-cards/commander-cards.types';
 export type * from './deck-card-filter/deck-card-filter.types';
 export type * from './deck-comment/deck-comment.types';
 export type * from './deck-comments/deck-comments.types';
+export type * from './deck-folder-list/deck-folder-list.types';
+export type * from './deck-folder/deck-folder.types';
 export type * from './deck-history-item/deck-history-item.types';
 export type * from './deck-history/deck-history.types';
 export type * from './deck-list/deck-list.types';

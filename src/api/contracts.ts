@@ -4,6 +4,7 @@ import type {
 	CommanderCardsType,
 	DeckCardFilterType,
 	DeckCommentsType,
+	DeckFolderListType,
 	DeckHistoryType,
 	DeckListType,
 	DeckOverviewType,
@@ -34,6 +35,7 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;

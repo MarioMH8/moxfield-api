@@ -1,0 +1,23 @@
+{
+	"data": [
+		{
+			"id": "folder-01",
+			"name": "Commander",
+			"deckCount": 2
+		},
+		{
+			"id": "folder-02",
+			"name": "Commander/Precons",
+			"deckCount": 1
+		},
+		{
+			"id": "folder-03",
+			"name": "Modern",
+			"deckCount": 0
+		}
+	],
+	"pageNumber": 1,
+	"pageSize": 10,
+	"totalPages": 1,
+	"totalResults": 3
+}
