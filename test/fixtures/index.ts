@@ -24,6 +24,8 @@ import deckViewer from './deck-viewer.json';
 import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
+import librarySearch from './library-search.json';
+import personalSearch from './personal-search.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
@@ -117,6 +119,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
+	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
@@ -124,6 +127,9 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/viewer`, deckViewer),
+	serve(`${BASE_URL}/v2/decks/followed/search`, librarySearch),
+	serve(`${BASE_URL}/v2/decks/liked/search`, librarySearch),
+	serve(`${BASE_URL}/v2/decks/personal/search`, personalSearch),
 	serve(`${BASE_URL}/v2/decks/search`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/decks/search-sfw`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
@@ -160,6 +166,8 @@ export {
 	hubsFilteredByCommander,
 	hubsUnfiltered,
 	lastRequest,
+	librarySearch,
+	personalSearch,
 	requests,
 	resetRequests,
 	userProfile,
