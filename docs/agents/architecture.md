@@ -23,6 +23,9 @@ The two library entrypoints expose the same class, methods and types:
 | `deckList.filter(idOrUrl, query)`                             | Runs a Scryfall-style query inside a deck and returns the matching card ids as a bare `string[]`     |
 | `deckList.primer(idOrUrl)`                                    | Fetches the deck primer markdown; resolves the deck first because the endpoint needs its internal `id` |
 | `deckSearch.search(query, options)` / `deckSearch.searchTop`  | Searches decks (optionally filtered by commander) with pagination and sort (`recent`, `mostLiked`, `mostViewed`) |
+| `decks.bookmarks(internalId)`                                 | Lists the bookmark lists that contain one deck; needs `auth`                                                  |
+| `decks.viewer(publicId)`                                      | Reads the signed-in viewer's permissions over one deck (`isOwner`, `canEdit`, `canComment`); needs `auth`      |
+| `decks.bulkEdit(internalId)`                                  | Reads the editable boards of one deck for the bulk edit view; needs `auth`                                    |
 | `decks.folders(options)`                                      | Lists the folders of the signed-in library with pagination and a case-insensitive `filter`; needs `auth`      |
 | `decks.list()`                                                | Fetches every deck of the signed-in account, including private and unlisted ones, with its folder and the pinned ids; needs `auth` |
 | `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, wish list, Commander card lists), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
