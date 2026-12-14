@@ -1,5 +1,11 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { DeckFolderListType, DeckOverviewType } from '../../schema/types';
+import type {
+	BookmarksType,
+	DeckBulkEditType,
+	DeckFolderListType,
+	DeckOverviewType,
+	DeckViewerType,
+} from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
 
@@ -28,6 +34,39 @@ function pathIdentifier(value: string, label: string): string {
 
 class DecksApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
+	 * deck (`GET /v2/decks/all/{internalId}/bookmarks`). `internalId` is the
+	 * internal `decks[].id` from `decks.list()`, not `decks[].publicId`.
+	 *
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
+	 */
+	async bookmarks(internalId: string): Promise<BookmarksType> {
+		return this.reader.json(
+			'decksBookmarks',
+			`${API_BASE_URL}/v2/decks/all/${pathIdentifier(internalId, 'internalId')}/bookmarks`,
+			{ method: 'GET' }
+		);
+	}
+
+	/**
+	 * Reads the editable boards of one deck in the bulk edit view
+	 * (`GET /v2/decks/{internalId}/bulk-edit`). `boards` is the same object
+	 * `deckList.findById()` exposes, keyed by board type with the cards keyed by
+	 * name, so a caller can render or diff the whole deck without opening it.
+	 *
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
+	 */
+	async bulkEdit(internalId: string): Promise<DeckBulkEditType> {
+		return this.reader.json(
+			'decksBulkEdit',
+			`${API_BASE_URL}/v2/decks/${pathIdentifier(internalId, 'internalId')}/bulk-edit`,
+			{ method: 'GET' }
+		);
+	}
 
 	/**
 	 * Lists one page of the folders of the signed-in user's deck library
@@ -70,6 +109,23 @@ class DecksApi {
 	 */
 	async list(): Promise<DeckOverviewType> {
 		return this.reader.json('decksList', `${API_BASE_URL}/v3/decks`, { method: 'GET' });
+	}
+
+	/**
+	 * Reads what the signed-in viewer may do with one deck
+	 * (`GET /v2/decks/all/{publicId}/viewer`): whether it owns the deck, may edit
+	 * it and may comment on it. `publicId` is `decks[].publicId` from
+	 * `decks.list()`, the same id `deckList.findById()` takes.
+	 *
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
+	 */
+	async viewer(publicId: string): Promise<DeckViewerType> {
+		return this.reader.json(
+			'decksViewer',
+			`${API_BASE_URL}/v2/decks/all/${pathIdentifier(publicId, 'publicId')}/viewer`,
+			{ method: 'GET' }
+		);
 	}
 }
 
