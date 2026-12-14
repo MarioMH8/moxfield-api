@@ -1,6 +1,9 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+
 import { beforeAll, describe, expect, it } from 'bun:test';
 
-import type { CardType, DeckListType, DeckSearchType } from '../src';
+import type { CardType, DeckListType, DeckOverviewType, DeckSearchType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
@@ -262,3 +265,45 @@ describe('moxfield-api/strict', () => {
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 	}, 20_000);
 });
+
+/*
+ * The authenticated surface is opt-in: set `MOXFIELD_AUTH_FILE` to the JSON
+ * written by `moxfield-api login` and run the integration suite. The rotated
+ * refresh token is written back, so the file stays usable.
+ */
+const authFile = process.env['MOXFIELD_AUTH_FILE'];
+
+if (authFile !== undefined) {
+	describe('decks.list (authenticated)', () => {
+		let api: StrictMoxfieldApi;
+
+		beforeAll(async () => {
+			const stored = JSON.parse(readFileSync(authFile, 'utf8')) as {
+				accessToken?: string;
+				refreshToken: string;
+				userId: string;
+			};
+			api = new StrictMoxfieldApi({
+				auth: {
+					...stored,
+					onRefresh: token => {
+						const current = JSON.parse(readFileSync(authFile, 'utf8')) as Record<string, unknown>;
+						writeFileSync(
+							authFile,
+							`${JSON.stringify({ ...current, refreshToken: token }, undefined, 2)}\n`
+						);
+					},
+				},
+				fetcher: await createFetcher(),
+			});
+		});
+
+		it('reads every deck of the signed-in account', async () => {
+			const overview: DeckOverviewType = await api.decks.list();
+
+			expect(overview.decks.length).toBeGreaterThan(0);
+			expect(overview.pinnedDeckIds.every(id => overview.decks.some(deck => deck.id === id))).toBe(true);
+			expect(overview.decks.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+		}, 20_000);
+	});
+}

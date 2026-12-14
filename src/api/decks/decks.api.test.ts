@@ -86,11 +86,11 @@ describe('DecksApi.list', () => {
 		expect(nestedDeck?.folder).toEqual({ id: 'folder-02', name: 'Commander/Precons' });
 	});
 
-	it('keeps unlisted decks, which an anonymous request cannot see', async () => {
+	it('keeps private and unlisted decks, which an anonymous request cannot see', async () => {
 		const overview = await api.list();
 
-		expect(overview.decks.every(deck => deck.visibility === 'unlisted')).toBe(true);
-		expect(overview.decks.some(deck => !deck.isPinned)).toBe(true);
+		expect(overview.decks.some(deck => deck.visibility === 'private')).toBe(true);
+		expect(overview.decks.some(deck => deck.visibility === 'unlisted')).toBe(true);
 	});
 
 	it('attaches the session headers', async () => {
@@ -137,7 +137,10 @@ describe('deck overview schemas', () => {
 	});
 
 	it('parses a private deck', () => {
-		const deck = { ...first(deckOverview.decks), visibility: 'private' };
+		const deck = deckOverview.decks.find(candidate => candidate.visibility === 'private');
+		if (deck === undefined) {
+			throw new TypeError('expected a private deck in the fixture');
+		}
 
 		const result = DeckSummarySchema.safeParse(deck);
 

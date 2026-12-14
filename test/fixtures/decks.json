@@ -91,7 +91,7 @@
 			"hasPrimer": true,
 			"format": "commander",
 			"areCommentsEnabled": true,
-			"visibility": "unlisted",
+			"visibility": "private",
 			"publicUrl": "https://moxfield.com/decks/deck-02-public",
 			"publicId": "deck-02-public",
 			"likeCount": 0,
