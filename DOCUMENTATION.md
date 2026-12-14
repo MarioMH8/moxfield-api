@@ -16,6 +16,7 @@
     - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
 - [My Decks](#my-decks)
     - [`create(options: DeckCreateOptions): Promise<DeckCreateType>`](#createoptions-deckcreateoptions-promisedeckcreatetype)
+    - [`clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`](#clonepublicid-string-options-deckcloneoptions-promisedecklisttype)
     - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
@@ -25,6 +26,7 @@
     - [`searchFollowed(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchfollowedoptions-librarysearchoptions-promisedecksearchtype)
     - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
+    - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -457,6 +459,33 @@ const deck = await moxfield.deckList.findById(created.publicId);
 | `deckFolderId` | `string` | Folder that receives the deck |
 | `usePrefPrintings` | `boolean` | Resolve the cards with the viewer's preferred printings |
 
+### `clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`
+
+Clones a public deck into the signed-in account. `publicId` is the id in the deck URL — the same one `deckList.findById()` takes — and the clone gets the `name` you pass. The answer is the full new deck, shaped exactly like `deckList.findById()`: `publicId`, `id`, `version`, the boards and the deck settings.
+
+- **Endpoint**: `POST /v2/decks/{publicId}/clone`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const clone = await moxfield.decks.clone('oEWXWHM5eEGMmopExLWRCA', {
+  includePrimer: true,
+  name: 'My copy',
+});
+
+const url = clone.publicUrl;
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Name of the clone; trimmed and required |
+| `includePrimer` | `boolean` | Copy the primer too (default: `false`) |
+| `includeTags` | `boolean` | Copy the author tags too (default: `false`) |
+
 ### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
 
 Lists the folders of the signed-in account with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). Each folder carries its `id`, the full path in `name` (`Commander/Precons`) and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`).
@@ -645,6 +674,31 @@ const bookmarked = await moxfield.decks.searchBookmarked();
 |---|---|---|
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Results per page, 1–100 |
+
+### `remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`
+
+Reads a deck hosted on a site Moxfield can import from (Archidekt is the recorded one) and returns it flattened into decklist text per board, so you can review it before creating anything. It does not need a session: nothing is written. Moxfield answers `400` for an unsupported host or for a moxfield.com URL, because those are already Moxfield decks.
+
+- **Endpoint**: `POST /v2/decks/remote-preview`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const preview = await moxfield.decks.remotePreview('https://archidekt.com/decks/1', {
+  pricingProvider: 'cardkingdom',
+});
+
+const commander = preview.commander?.name;
+const mainboard = preview.mainboard;
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pricingProvider` | `string` | Affiliate used to price the preview; Moxfield picks its default when omitted |
+
+The answer carries `name`, `format`, the decklist text per board (`mainboard`, `sideboard`, `maybeboard`, `attractions`, `stickers`), the `commander` (`name`, `cardId` and `finish`, or `null` when the deck has none), the `provider` it came from (`provider`, `siteName`, `siteUrl` and `deckUrl`) and the lines Moxfield could not resolve (`errors`).
 
 ## My Account
 
