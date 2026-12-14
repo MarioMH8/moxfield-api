@@ -26,6 +26,8 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.bookmarks(internalId)`                                 | Lists one page of the bookmark lists that contain one deck; needs `auth`                                      |
 | `decks.viewer(publicId)`                                      | Reads the signed-in viewer's state for one deck (`isOwner`, `isLiked`, `isPinned`, `isBookmarked` and card maps); needs `auth` |
 | `decks.bulkEdit(publicId)`                                    | Reads the decklist text of each board for the bulk edit view; needs `auth`                                    |
+| `decks.searchLiked / searchFollowed / searchPersonal`        | Runs the personal library searches with pagination; each returns a normal deck search page; need `auth`       |
+| `decks.searchBookmarked(options)`                             | Runs the bookmarked-decks search (`GET /v1/decks/bookmarked/search`) with pagination; needs `auth`            |
 | `decks.folders(options)`                                      | Lists the folders of the signed-in library with pagination and a case-insensitive `filter`; needs `auth`      |
 | `decks.list()`                                                | Fetches every deck of the signed-in account, including private and unlisted ones, with its folder and the pinned ids; needs `auth` |
 | `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, wish list, Commander card lists), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
