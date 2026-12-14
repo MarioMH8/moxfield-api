@@ -131,10 +131,21 @@ browser, so the session is captured once, from the browser, and reused:
   value and reports it through `onRefresh`, so persist it; if you do not, the
   next process starts with a token that is about to die.
 
-Signing in is a human step: solve the Turnstile in your browser and copy
-`user_id` and `access_token` from the `/v2/account/token` response, plus the
-`refresh_token_<user_id>` cookie from the cookie jar. Keep them out of source
-control; no password is ever handed to this package.
+Signing in is a human step. Capture it once with the helper: it opens the
+browser already installed on your machine (Playwright's bundled Chromium is
+rejected by Turnstile), waits for you to sign in and solve the challenge, and
+writes the session to `$XDG_CONFIG_HOME/moxfield-api/auth.json` with mode `600`:
+
+```bash
+npm install --save-dev playwright-core
+npx moxfield-api login
+```
+
+The file holds `userId`, `refreshToken`, the optional `accessToken` and
+`username`, and is a subset of `MoxfieldAuthOptions`, so read it and pass it as
+`auth`. Running the helper again reuses the browser profile and skips the login
+form while the stored session still works; `--fresh` ignores it. No password is
+stored and none is handed to this package.
 
 ## Documentation
 
