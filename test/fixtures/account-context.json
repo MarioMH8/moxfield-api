@@ -6,7 +6,7 @@
 		"collectionVisibility": "unlisted",
 		"date_of_birth": "1990-01-01",
 		"email_address": "user@example.test",
-		"expiration": "2026-12-14T18:30:00.000Z",
+		"expiration": "2099-01-01T00:00:00.000Z",
 		"expires_in_minutes": 15,
 		"is_email_confirmed": true,
 		"mature_content_pref": "noMatureContent",
