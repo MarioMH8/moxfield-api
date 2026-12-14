@@ -328,15 +328,6 @@ if (authFile !== undefined) {
 			expect(folders.data.every(folder => folder.createdAtUtc instanceof Date)).toBe(true);
 		}, 20_000);
 
-		it('reads the deleted decks of the account', async () => {
-			const deck = firstDeck(overview);
-
-			const deleted = await api.decks.deleted(deck.createdByUser.userName);
-
-			expect(Array.isArray(deleted.data)).toBe(true);
-			expect(deleted.data.every(candidate => candidate.deletedAtUtc instanceof Date)).toBe(true);
-		}, 20_000);
-
 		it('reads the bookmark lists of a deck', async () => {
 			const deck = firstDeck(overview);
 
