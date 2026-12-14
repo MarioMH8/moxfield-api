@@ -411,6 +411,41 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
+#### `bookmarks(internalId: string): Promise<BookmarksType>`
+
+Lists the bookmark lists (Moxfield calls them "lists") that contain one deck (`GET /v2/decks/all/{internalId}/bookmarks`). `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. Each list carries its `id`, `name` and `deckCount`. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const { decks } = await api.decks.list();
+const deck = decks.at(0);
+
+if (deck !== undefined) {
+  const lists = await api.decks.bookmarks(deck.id);
+  const names = lists.data.map(list => list.name);
+}
+```
+
+#### `viewer(publicId: string): Promise<DeckViewerType>`
+
+Reads what the signed-in viewer may do with one deck (`GET /v2/decks/all/{publicId}/viewer`): whether it owns the deck (`isOwner`), may edit it (`canEdit`) and may comment on it (`canComment`). `publicId` is the same id `deckList.findById()` takes. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const viewer = await api.decks.viewer('deck-01-public');
+
+const canOpenTheEditor = viewer.isOwner || viewer.canEdit;
+```
+
+#### `bulkEdit(internalId: string): Promise<DeckBulkEditType>`
+
+Reads the editable boards of one deck in the bulk edit view (`GET /v2/decks/{internalId}/bulk-edit`). `boards` is the same object `deckList.findById()` exposes — keyed by board type, with the cards keyed by name — so a caller can render or diff the whole deck without opening it. `internalId` is the internal `decks[].id` from `decks.list()`. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const bulk = await api.decks.bulkEdit('deck-01');
+
+const mainboard = bulk.boards.mainboard;
+const entries = Object.values(mainboard?.cards ?? {});
+```
+
 ### My Account
 
 #### `startup(): Promise<AccountContextType>`
