@@ -8,6 +8,7 @@ import {
 	deckViewer,
 	deletedDecks,
 	librarySearch,
+	personalSearch,
 } from '../../../test/fixtures';
 import StrictMoxfieldApi from '../../moxfield-api.strict';
 
@@ -29,7 +30,7 @@ const RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
 	['/v2/decks/deck-01/bulk-edit', deckBulkEdit],
 	['/v2/decks/followed/search', librarySearch],
 	['/v2/decks/liked/search', librarySearch],
-	['/v2/decks/personal/search', librarySearch],
+	['/v2/decks/personal/search', personalSearch],
 	['/v3/decks', deckOverview],
 ]);
 
@@ -75,19 +76,21 @@ describe('deck library on the strict entrypoint', () => {
 		expect(overview.decks.at(0)?.createdAtUtc).toBeInstanceOf(Date);
 
 		expect(folders.data).toHaveLength(3);
-		expect(folders.data.at(0)?.deckCount).toBe(2);
+		expect(folders.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 
 		expect(deleted.data.at(0)?.visibility).toBe('deleted');
 		expect(deleted.data.at(0)?.deletedAtUtc).toBeInstanceOf(Date);
 
 		expect(lists.data).toHaveLength(2);
 		expect(viewer.isOwner).toBe(true);
-		expect(bulk.boards.mainboard?.count).toBe(1);
+		expect(bulk.boards.mainboard).toContain('1 Island');
 
 		for (const page of [liked, followed, personal, bookmarked]) {
 			expect(page.totalResults).toBe(2);
 			expect(page.data).toHaveLength(2);
 		}
+
+		expect(personal.data.find(deck => deck.id === 'deck-03')?.folder?.name).toBe('Commander');
 	});
 
 	it('keeps the decks.list contract inside the library surface', async () => {

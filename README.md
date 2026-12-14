@@ -377,19 +377,19 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 
 ### My Decks
 
-The deck library has one read for the whole collection (`list`) and one per view: the folders, the deleted decks, the bookmark lists around a deck, what the signed-in viewer may do with it, its bulk edit boards, and the four personal searches. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; `folders` and the searches accept pagination, and the searches return the same `DeckSearchType` page as `deckSearch.search()`.
+The deck library has one read for the whole collection (`list`) and one per view: the folders, the deleted decks, the bookmark lists around a deck, the signed-in viewer's state for it, its bulk edit text, and the four personal searches. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; `folders` and the searches accept pagination, and the searches return a deck search page (`PersonalDeckSearchType` for `searchPersonal`, which adds the deck's folder).
 
 | Method | Endpoint | Returns |
 | --- | --- | --- |
 | `list()` | `GET /v3/decks` | `DeckOverviewType` — every deck plus `pinnedDeckIds` |
 | `folders(options)` | `GET /v1/deck-folders` | `DeckFolderListType` — one page of folders |
 | `deleted(username)` | `GET /decks/{username}/deleted` | `DeletedDecksType` — the deleted decks of a user |
-| `bookmarks(internalId)` | `GET /v2/decks/all/{internalId}/bookmarks` | `BookmarksType` — the lists that contain the deck |
-| `viewer(publicId)` | `GET /v2/decks/all/{publicId}/viewer` | `DeckViewerType` — `isOwner`, `canEdit`, `canComment` |
-| `bulkEdit(internalId)` | `GET /v2/decks/{internalId}/bulk-edit` | `DeckBulkEditType` — the editable boards |
+| `bookmarks(internalId)` | `GET /v2/decks/all/{internalId}/bookmarks` | `BookmarksType` — one page of the lists that contain the deck |
+| `viewer(publicId)` | `GET /v2/decks/all/{publicId}/viewer` | `DeckViewerType` — ownership, likes, pins, bookmarks and the card maps |
+| `bulkEdit(publicId)` | `GET /v2/decks/{publicId}/bulk-edit` | `DeckBulkEditType` — the decklist text of each board |
 | `searchLiked(options)` | `GET /v2/decks/liked/search` | `DeckSearchType` — the decks the account liked |
 | `searchFollowed(options)` | `GET /v2/decks/followed/search` | `DeckSearchType` — the decks the account follows |
-| `searchPersonal(options)` | `GET /v2/decks/personal/search` | `DeckSearchType` — the decks of the account |
+| `searchPersonal(options)` | `GET /v2/decks/personal/search` | `PersonalDeckSearchType` — the decks of the account, each with its folder |
 | `searchBookmarked(options)` | `GET /v1/decks/bookmarked/search` | `DeckSearchType` — the decks the account bookmarked |
 
 #### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
