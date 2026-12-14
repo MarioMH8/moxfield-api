@@ -389,7 +389,7 @@ const { decks, pinnedDeckIds } = await api.decks.list();
 const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filter(deck => deck !== undefined);
 ```
 
-`pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` (`private`, `unlisted` or `public`) and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+`pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps Moxfield's pin order; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
 ### Cards Named
 
