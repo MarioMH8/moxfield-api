@@ -119,7 +119,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
-	serve(`${BASE_URL}/v2/decks/:internalId/bulk-edit`, deckBulkEdit),
+	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
 	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),

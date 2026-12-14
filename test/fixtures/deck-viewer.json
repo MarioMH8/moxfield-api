@@ -1,5 +1,9 @@
 {
-	"canComment": true,
-	"canEdit": true,
-	"isOwner": true
+	"collection": {},
+	"isBookmarked": true,
+	"isLiked": false,
+	"isOwner": true,
+	"isPinned": false,
+	"preferredPrintings": {},
+	"tags": {}
 }
