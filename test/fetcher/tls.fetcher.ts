@@ -6,9 +6,18 @@ interface TlsResponse {
 	status: number;
 }
 
+interface TlsRequestOptions {
+	body?: string;
+	headers?: Record<string, string>;
+}
+
 interface TlsSession {
 	close(): Promise<void>;
-	get(url: string, options?: { headers?: Record<string, string> }): Promise<TlsResponse>;
+	delete(url: string, options?: TlsRequestOptions): Promise<TlsResponse>;
+	get(url: string, options?: TlsRequestOptions): Promise<TlsResponse>;
+	patch(url: string, options?: TlsRequestOptions): Promise<TlsResponse>;
+	post(url: string, options?: TlsRequestOptions): Promise<TlsResponse>;
+	put(url: string, options?: TlsRequestOptions): Promise<TlsResponse>;
 }
 
 interface TlsClientModule {
@@ -24,6 +33,34 @@ async function loadTlsClient(): Promise<TlsClientModule | undefined> {
 		return (await import(MODULE_NAME)) as TlsClientModule;
 	} catch {
 		return undefined;
+	}
+}
+
+async function request(
+	session: TlsSession,
+	method: string,
+	url: string,
+	options: TlsRequestOptions
+): Promise<TlsResponse> {
+	switch (method) {
+		case 'DELETE': {
+			return session.delete(url, options);
+		}
+		case 'GET': {
+			return session.get(url, options);
+		}
+		case 'PATCH': {
+			return session.patch(url, options);
+		}
+		case 'POST': {
+			return session.post(url, options);
+		}
+		case 'PUT': {
+			return session.put(url, options);
+		}
+		default: {
+			throw new TypeError(`Unsupported TLS fetcher method: ${method}`);
+		}
 	}
 }
 
@@ -44,10 +81,13 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 
 	return (async (input: Request | string | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+		const method = (init?.method ?? 'GET').toUpperCase();
 		const headers = Object.fromEntries(new Headers(init?.headers));
-		const response = await session.get(url, { headers });
+		const body = typeof init?.body === 'string' ? init.body : undefined;
+		const response = await request(session, method, url, body === undefined ? { headers } : { body, headers });
+		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;
 
-		return new Response(response.body, {
+		return new Response(isBodyless ? undefined : response.body, {
 			headers: response.headers ?? {},
 			status: response.status,
 		});
