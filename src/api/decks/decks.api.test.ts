@@ -1,19 +1,38 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckFolders, deckOverview, requests } from '../../../test/fixtures';
+import {
+	bookmarks,
+	deckBulkEdit,
+	deckFolders,
+	deckOverview,
+	deckViewer,
+	requests,
+} from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
 import type { DeckFolderListType, DeckOverviewType } from '../../schema';
-import { DeckFolderListSchema, DeckFolderSchema, DeckOverviewSchema, DeckSummarySchema } from '../../schema';
+import {
+	BookmarkSchema,
+	BookmarksSchema,
+	DeckBulkEditSchema,
+	DeckFolderListSchema,
+	DeckFolderSchema,
+	DeckOverviewSchema,
+	DeckSummarySchema,
+	DeckViewerSchema,
+} from '../../schema';
 import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DECKS_URL = `${BASE}/v3/decks`;
 const FOLDERS_URL = `${BASE}/v1/deck-folders`;
+const BOOKMARKS_URL = `${BASE}/v2/decks/all/deck-01/bookmarks`;
+const VIEWER_URL = `${BASE}/v2/decks/all/deck-01-public/viewer`;
+const BULK_EDIT_URL = `${BASE}/v2/decks/deck-01/bulk-edit`;
 
 const api = new DecksApi(new JsonReader());
 
@@ -180,6 +199,200 @@ describe('DecksApi.folders', () => {
 
 		expect(page.data).toHaveLength(3);
 		expect(page.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+	});
+});
+
+describe('DecksApi.bookmarks', () => {
+	it('requests the bookmark lists that contain the deck', async () => {
+		const lists = await api.bookmarks('deck-01');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(BOOKMARKS_URL);
+		expect(lists.data).toHaveLength(2);
+
+		const list = first(lists.data);
+		expect(list.name).toBe('cEDH staples');
+		expect(list.deckCount).toBe(14);
+	});
+
+	it('trims and encodes the internal id', async () => {
+		await api.bookmarks('  deck 01  ');
+
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/all/deck%2001/bookmarks`);
+	});
+
+	it('rejects an empty internal id before sending the request', async () => {
+		const error = await captureError(() => api.bookmarks(' '.repeat(2)));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('internalId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.bookmarks('deck-01');
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		network.use(http.get(BOOKMARKS_URL, () => new HttpResponse('unauthorized', { status: 401 })));
+
+		const error = await captureError(() => api.bookmarks('deck-01'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const lists = await strict.bookmarks('deck-01');
+
+		expect(lists.data).toHaveLength(2);
+	});
+});
+
+describe('DecksApi.bulkEdit', () => {
+	it('requests the editable boards of the deck', async () => {
+		const bulk = await api.bulkEdit('deck-01');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(BULK_EDIT_URL);
+		expect(bulk.boards.mainboard?.count).toBe(1);
+
+		const entry = bulk.boards.mainboard?.cards['Tinybones, Bauble Burglar'];
+		expect(entry?.card.name).toBe('Tinybones, Bauble Burglar');
+		expect(entry?.quantity).toBe(1);
+	});
+
+	it('rejects an empty internal id before sending the request', async () => {
+		const error = await captureError(() => api.bulkEdit(''));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('internalId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.bulkEdit('deck-01');
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		network.use(http.get(BULK_EDIT_URL, () => new HttpResponse('unauthorized', { status: 401 })));
+
+		const error = await captureError(() => api.bulkEdit('deck-01'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const bulk = await strict.bulkEdit('deck-01');
+
+		expect(bulk.boards.mainboard?.cards['Tinybones, Bauble Burglar']?.card.name).toBe('Tinybones, Bauble Burglar');
+	});
+});
+
+describe('DecksApi.viewer', () => {
+	it('requests what the viewer may do with the deck', async () => {
+		const viewer = await api.viewer('deck-01-public');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(VIEWER_URL);
+		expect(viewer).toEqual({ canComment: true, canEdit: true, isOwner: true });
+	});
+
+	it('rejects an empty public id before sending the request', async () => {
+		const error = await captureError(() => api.viewer(' '.repeat(1)));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('publicId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.viewer('deck-01-public');
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		network.use(http.get(VIEWER_URL, () => new HttpResponse('unauthorized', { status: 401 })));
+
+		const error = await captureError(() => api.viewer('deck-01-public'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const viewer = await strict.viewer('deck-01-public');
+
+		expect(viewer.isOwner).toBe(true);
+	});
+});
+
+describe('library extra schemas', () => {
+	it('parses the recorded bookmark lists', () => {
+		const result = BookmarksSchema.safeParse(bookmarks);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.data).toHaveLength(2);
+		}
+	});
+
+	it('rejects a bookmark list without its name', () => {
+		const list = without(first(bookmarks.data), 'name');
+
+		expect(BookmarkSchema.safeParse(list).success).toBe(false);
+	});
+
+	it('parses the recorded viewer permissions', () => {
+		expect(DeckViewerSchema.safeParse(deckViewer).success).toBe(true);
+	});
+
+	it('rejects viewer permissions missing a flag', () => {
+		expect(DeckViewerSchema.safeParse(without(deckViewer, 'canEdit')).success).toBe(false);
+	});
+
+	it('parses the recorded bulk edit boards', () => {
+		const result = DeckBulkEditSchema.safeParse(deckBulkEdit);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.boards.mainboard?.count).toBe(1);
+		}
+	});
+
+	it('rejects a bulk edit payload without its boards', () => {
+		expect(DeckBulkEditSchema.safeParse(without(deckBulkEdit, 'boards')).success).toBe(false);
+	});
+
+	it('rejects a board entry that is not a deck card', () => {
+		const board = deckBulkEdit.boards.mainboard;
+		const invalid = { boards: { mainboard: { ...board, count: '1' } } };
+
+		expect(DeckBulkEditSchema.safeParse(invalid).success).toBe(false);
 	});
 });
 
