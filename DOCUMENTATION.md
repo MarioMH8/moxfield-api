@@ -1,0 +1,885 @@
+# Table of Contents
+
+- [Entrypoints](#entrypoints)
+- [Authenticated sessions](#authenticated-sessions)
+    - [Using the file](#using-the-file)
+- [Decklist](#decklist)
+    - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
+    - [`export(idOrUrl: string, format: DeckExportFormat): Promise<string>`](#exportidorurl-string-format-deckexportformat-promisestring)
+    - [`comments(idOrUrl: string, options?: DeckCommentsOptions): Promise<DeckCommentsType>`](#commentsidorurl-string-options-deckcommentsoptions-promisedeckcommentstype)
+    - [`replies(commentId: string, options?: DeckCommentRepliesOptions): Promise<DeckCommentsType>`](#repliescommentid-string-options-deckcommentrepliesoptions-promisedeckcommentstype)
+    - [`history(idOrUrl: string, options?: DeckHistoryOptions): Promise<DeckHistoryType>`](#historyidorurl-string-options-deckhistoryoptions-promisedeckhistorytype)
+    - [`filter(idOrUrl: string, query: string): Promise<DeckCardFilterType>`](#filteridorurl-string-query-string-promisedeckcardfiltertype)
+    - [`primer(idOrUrl: string): Promise<DeckPrimerType>`](#primeridorurl-string-promisedeckprimertype)
+- [Deck Search](#deck-search)
+    - [`search(options?: DeckSearchOptions): Promise<DeckSearchType>`](#searchoptions-decksearchoptions-promisedecksearchtype)
+    - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
+- [My Decks](#my-decks)
+    - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
+    - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
+    - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
+    - [`bulkEdit(publicId: string): Promise<DeckBulkEditType>`](#bulkeditpublicid-string-promisedeckbulkedittype)
+    - [`searchLiked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchlikedoptions-librarysearchoptions-promisedecksearchtype)
+    - [`searchFollowed(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchfollowedoptions-librarysearchoptions-promisedecksearchtype)
+    - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
+    - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
+- [My Account](#my-account)
+    - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
+    - [`logout(): Promise<void>`](#logout-promisevoid)
+    - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
+- [Cards Named](#cards-named)
+    - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
+    - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
+- [Users](#users)
+    - [`findById(username: string): Promise<UserProfileType>`](#findbyidusername-string-promiseuserprofiletype)
+    - [`search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`](#searchfilter-string-options-usersearchoptions-promiseusersearchtype)
+    - [`top(): Promise<UserTopType>`](#top-promiseusertoptype)
+- [Hubs](#hubs)
+    - [`list(options?: HubListOptions): Promise<HubSearchType>`](#listoptions-hublistoptions-promisehubsearchtype)
+- [Commander](#commander)
+    - [`gameChangers(): Promise<CardType[]>`](#gamechangers-promisecardtype)
+    - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
+    - [`massLandDenial(): Promise<CardType[]>`](#masslanddenial-promisecardtype)
+- [Running outside a browser](#running-outside-a-browser)
+
+## Entrypoints
+
+`moxfield-api` and `moxfield-api/strict` expose the same classes, methods, types and options. They differ in whether responses are validated at runtime:
+
+| Entrypoint | Dependencies | Response handling |
+| --- | --- | --- |
+| `moxfield-api` | none | Parses JSON and casts it to the published types; a field Moxfield changes or renames reaches you with a type that no longer matches the payload. |
+| `moxfield-api/strict` | optional peer `zod` | Parses every response against the schema for its endpoint and throws a `ZodError` when the payload does not match. |
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const api = new MoxfieldApi();
+```
+
+```typescript
+import MoxfieldApi from 'moxfield-api/strict';
+
+const api = new MoxfieldApi();
+```
+
+Timestamps such as `createdAtUtc` or `released_at` are `Date` objects in both entries: the default entry rebuilds them while parsing JSON, the strict one does it through `z.coerce.date()`.
+
+## Authenticated sessions
+
+The endpoints that need an account (the deck library via `decks.list()`, private
+decks, and the private surfaces that follow) answer `401` to an anonymous request.
+Pass the session captured from a real sign-in:
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: {
+    // Receives the rotated refresh token; see "Rotation" below.
+    onRefresh: token => persist(token),
+    // Value of the `refresh_token_<userId>` cookie.
+    refreshToken: 'b42ef10a-…',
+    // `user_id` from the sign-in response.
+    userId: 'APbWA',
+  },
+});
+```
+
+Every request then carries `Authorization: Bearer <access_token>` and
+`X-Session-User: <user_id>`, unless that request already sets `Authorization`
+itself. Without a session, a `401` throws `UnauthenticatedMoxfieldError`.
+
+The sign-in cannot be automated. Moxfield protects `POST /v2/account/token` with
+a single-use Cloudflare Turnstile token that only a person can produce in a
+browser, so the session is captured once, from the browser, and reused:
+
+- `accessToken` is a JWT that lasts **15 minutes** (`expiration` tells you when).
+  It is enough for a short script:
+
+  ```typescript
+  const moxfield = new MoxfieldApi({
+    auth: { accessToken: 'eyJ…', expiration: new Date('2026-12-14T10:48:04Z'), userId: 'APbWA' },
+  });
+  ```
+- `refreshToken` is the `refresh_token_<userId>` cookie and lasts **30 days**.
+  With it the library renews the bearer token by itself, on the next request or
+  after a `401`, and retries the request once. Concurrent requests share a single
+  refresh.
+- **Rotation**: Moxfield rotates the refresh cookie on refresh and keeps the
+  previous value valid only for a short grace window. The library stores the new
+  value and reports it through `onRefresh`, so persist it; if you do not, the
+  next process starts with a token that is about to die.
+
+Signing in is a human step. Capture it once with the helper: it opens the
+browser already installed on your machine (Playwright's bundled Chromium is
+rejected by Turnstile), waits for you to sign in and solve the challenge, and
+writes the session to `$XDG_CONFIG_HOME/moxfield-api/auth.json` with mode `600`:
+
+```bash
+npm install --save-dev playwright-core
+npx moxfield-api login
+```
+
+The file holds `userId`, `refreshToken` and the optional `accessToken`, plus
+`username` and `capturedAt`; `MoxfieldAuthOptions` ignores the extras. Running
+the helper again reuses the browser profile and skips the login form while the
+stored session still works; `--fresh` ignores it. The stored `accessToken` may
+already be expired: the client renews it on the next `401`.
+
+### Using the file
+
+Read it once at startup and let `onRefresh` write the rotated token back, or the
+session dies at the first renewal:
+
+```typescript
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+
+import MoxfieldApi from 'moxfield-api';
+
+const file = path.join(homedir(), '.config', 'moxfield-api', 'auth.json');
+const auth = JSON.parse(readFileSync(file, 'utf8')) as { refreshToken: string; userId: string };
+
+const moxfield = new MoxfieldApi({
+  auth: {
+    ...auth,
+    onRefresh: token => {
+      writeFileSync(file, JSON.stringify({ ...auth, refreshToken: token }, undefined, 2));
+      chmodSync(file, 0o600);
+    },
+  },
+});
+```
+
+Outside a browser, pass a Cloudflare-capable `fetcher` as well: the global
+`fetch` is answered with `403 text/html` (see
+[Running outside a browser](#running-outside-a-browser)). Keep the browser
+closed while the script runs, or copy the values again: the app and the library
+share one rotating token and invalidate each other.
+
+The browser profile keeps its own copy of the refresh cookie under
+`$XDG_CACHE_HOME/moxfield-api/profile`; delete that folder and the file to remove
+every trace. No password is stored and none is handed to this package.
+
+## Decklist
+
+Methods on `moxfield.deckList`. Every method that takes an `idOrUrl` accepts a
+public deck id (`oEWXWHM5eEGMmopExLWRCA`) or a deck URL
+(`https://moxfield.com/decks/oEWXWHM5eEGMmopExLWRCA`).
+
+### `findById(id: string): Promise<DeckListType>`
+
+Fetches a deck by its public Moxfield id or a full deck URL. The URL form
+accepts `moxfield.com` and `www.moxfield.com`; anything that is not a Moxfield
+deck URL is forwarded unchanged. An unknown deck throws a `MoxfieldError` with
+status `404`.
+
+- **Endpoint**: `GET /v3/decks/all/{publicId}`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const decklist = await moxfield.deckList.findById('https://moxfield.com/decks/oEWXWHM5eEGMmopExLWRCA'); // OR oEWXWHM5eEGMmopExLWRCA
+```
+
+### `export(idOrUrl: string, format: DeckExportFormat): Promise<string>`
+
+Returns a deck in one of the text formats Moxfield generates for its export/import buttons. Accepts a public deck id or a deck URL, like `findById`. The raw `text/plain` body is returned verbatim, with no parsing.
+
+The deck is resolved first because the export endpoint needs the deck's `exportId`, so each call costs two requests.
+
+- **Endpoint**: `GET /v2/decks/all/{publicId}/export`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const plaintext = await moxfield.deckList.export('https://moxfield.com/decks/oEWXWHM5eEGMmopExLWRCA', 'plaintext');
+const arena = await moxfield.deckList.export('oEWXWHM5eEGMmopExLWRCA', 'mtga');
+```
+
+| Format | Description |
+|---|---|
+| `full` | Includes set and collector number |
+| `plaintext` | Default plaintext list (`1 Card Name`) |
+| `mtga` | Magic: The Gathering Arena import format |
+| `mtgo` | Magic Online import format |
+
+An unsupported format is rejected before any request is made. An unknown deck, or a deck without an export id, throws a `MoxfieldError` with status `404`.
+
+### `comments(idOrUrl: string, options?: DeckCommentsOptions): Promise<DeckCommentsType>`
+
+Fetches one page of a deck's comments. Accepts a public deck id or a deck URL, like `findById`. The page has the same pagination shape as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`).
+
+`replyCount` controls how many replies each comment carries inline. Replies are comments themselves and are typed recursively (`DeckCommentType.replies`), but Moxfield omits the `replies` array on replies embedded this way; it is present (possibly empty) on top-level comments and on replies fetched with `replies()`.
+
+- **Endpoint**: `GET /v1/decks/all/{publicId}/comments`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const page = await moxfield.deckList.comments('oEWXWHM5eEGMmopExLWRCA', {
+  pageNumber: 1,
+  pageSize: 25,
+  replyCount: 3,
+  sortDirection: 'descending',
+});
+
+for (const comment of page.data) {
+  console.log(comment.createdByUser.userName, comment.text, comment.replyCount);
+
+  const replies = comment.replies ?? [];
+  for (const reply of replies) {
+    console.log('  ↳', reply.text);
+  }
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Comments per page, 1–100 (Moxfield caps larger values at 100) |
+| `replyCount` | `number` | Replies embedded in each comment |
+| `sortDirection` | `'ascending' \| 'descending'` | Comment order |
+
+### `replies(commentId: string, options?: DeckCommentRepliesOptions): Promise<DeckCommentsType>`
+
+Fetches one page of every reply to a single comment, with the same paginated shape as `comments`.
+
+- **Endpoint**: `GET /v1/comments/{commentId}/replies`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const replies = await moxfield.deckList.replies('rKGXb', { pageNumber: 1, pageSize: 25 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Replies per page, 1–100 |
+
+### `history(idOrUrl: string, options?: DeckHistoryOptions): Promise<DeckHistoryType>`
+
+Fetches one page of the deck's change history. Each entry has `boardType`, `quantityDelta` (signed: negative means removed), `cardType`, `updatedAtUtc` and a full `card` (`CardType`).
+
+- **Endpoint**: `GET /v2/decks/all/{publicId}/history`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const history = await moxfield.deckList.history('oEWXWHM5eEGMmopExLWRCA', {
+  boardFilter: 'mainboard',
+  pageNumber: 1,
+  pageSize: 50,
+});
+
+for (const entry of history.data) {
+  console.log(entry.quantityDelta, entry.card.name, entry.updatedAtUtc);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Entries per page, 1–100 |
+| `boardFilter` | `BoardTypeType` | Restrict to one board (e.g. `mainboard`, `sideboard`) |
+
+### `filter(idOrUrl: string, query: string): Promise<DeckCardFilterType>`
+
+Runs a Scryfall-style query inside a deck and returns the matching card ids as a bare `string[]`; there is no pagination. An empty (or blank) query is rejected client-side because Moxfield answers it with `400`.
+
+- **Endpoint**: `GET /v2/decks/all/{publicId}/filter`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const creatureIds = await moxfield.deckList.filter('oEWXWHM5eEGMmopExLWRCA', 't:creature');
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+const creatures = Object.values(deck.boards.mainboard.cards).filter(entry => creatureIds.includes(entry.card.id));
+```
+
+### `primer(idOrUrl: string): Promise<DeckPrimerType>`
+
+Fetches the deck primer: the author's long-form markdown plus `lastUpdatedAtUtc` and `lastUpdatedByUser`. `content` is an empty string when the deck has no primer.
+
+Accepts a public deck id or deck URL, like `findById`, but the primer endpoint is keyed by the deck's **internal** id (`DeckListType.id`). The deck is resolved first to read that id, so each call costs two requests.
+
+- **Endpoint**: `GET /v1/decks/{internalId}/primer`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const primer = await moxfield.deckList.primer('oEWXWHM5eEGMmopExLWRCA');
+
+console.log(primer.lastUpdatedByUser.displayName);
+console.log(primer.content);
+```
+
+## Deck Search
+
+Methods on `moxfield.deckSearch`.
+
+### `search(options?: DeckSearchOptions): Promise<DeckSearchType>`
+
+Single-page wrapper around the Moxfield deck search endpoint. Returns the API response as-is, including its pagination metadata.
+
+`q` is an alias for `deckName` (the API does not support free-text `q`), and `deckName` wins when both are given. `sfw` selects the safe-for-work endpoint; it defaults to `true`.
+
+- **Endpoint**: `GET /v2/decks/search-sfw` (`GET /v2/decks/search` when `sfw: false`)
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+// Single page
+const results = await moxfield.deckSearch.search({ fmt: 'commander', pageSize: 20 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+| `sfw` | `boolean` | Use `/v2/decks/search-sfw` (default `true`); set to `false` for the unfiltered endpoint |
+| `fmt` | `string` | Format filter (e.g. `commander`, `standard`) |
+| `q` | `string` | Alias for `deckName` — Moxfield has no free-text `q` parameter, so `q` filters by deck name. Ignored when `deckName` is set |
+| `deckName` | `string` | Filter by deck name |
+| `filter` | `string` | Free-text filter forwarded to Moxfield (exact syntax undocumented) |
+| `board` | `string` | Restrict results to a board (e.g. `mainboard`, `commanders`) |
+| `hubName` | `string` | Filter by hub name |
+| `authorUserNames` | `string[]` | Filter by one or more author usernames |
+| `commanderCardId` | `string` | Filter by commander card ID |
+| `cardId` | `string` | Filter by contained card ID |
+| `partnerCardId` | `string` | Filter by partner card ID |
+| `companionCardId` | `string` | Filter by companion card ID |
+| `commanderSignatureSpellCardId` | `string` | Filter by the commander's signature spell card ID |
+| `partnerSignatureSpellCardId` | `string` | Filter by the partner's signature spell card ID |
+| `includePinned` | `boolean` | Whether to include pinned decks |
+| `showIllegal` | `boolean` | Whether to include decks that are illegal in their format |
+| `sort` | `'mostLiked' \| 'mostViewed' \| 'recent'` | Convenience sort shorthand |
+| `sortType` | `'colors' \| 'comments' \| 'created' \| 'deckBracket' \| 'format' \| 'likes' \| 'updated' \| 'views'` | Sort field (case-insensitive) |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+| `minBracket` | `number` | Minimum bracket filter |
+| `maxBracket` | `number` | Maximum bracket filter |
+
+### `searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`
+
+Aggregates up to `limit` results across multiple pages of the search endpoint. The returned pagination metadata describes the first page fetched; `data` contains the aggregated, truncated result set.
+
+Accepts every filter of `search()` except `pageNumber`, plus `limit` and `pageSize`.
+
+- **Endpoint**: `GET /v2/decks/search-sfw` (`GET /v2/decks/search` when `sfw: false`), one request per page
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+// Auto-paginate — fetches as many pages as needed to return 150 results
+const bulk = await moxfield.deckSearch.searchTop({ fmt: 'commander', limit: 150 });
+
+// Filter by commander card, sorted by most liked
+const ozaiDecks = await moxfield.deckSearch.searchTop({
+  commanderCardId: 'b5Xg6',
+  fmt: 'commander',
+  limit: 50,
+  sort: 'mostLiked',
+});
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `limit` | `number` | Total results to return, auto-paginating as needed |
+| `pageSize` | `number` | Results per page (default: `min(limit, 100)`) |
+
+> **Pagination cap:** Moxfield caps `totalResults` at `10000` for every search, so `searchTop` cannot paginate beyond that many results.
+
+## My Decks
+
+Methods on `moxfield.decks`. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; the identifier a method takes is either the internal `decks[].id` from `list()` or the `publicId`, as each entry notes.
+
+### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
+
+Lists the folders of the signed-in account with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). Each folder carries its `id`, the full path in `name` (`Commander/Precons`) and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`).
+
+- **Endpoint**: `GET /v1/deck-folders`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const folders = await moxfield.decks.folders({ pageSize: 50 });
+
+const precons = folders.data.find(folder => folder.name === 'Commander/Precons');
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `filter` | `string` | Case-insensitive substring match on the folder name (`Comm` finds `Commander` and `Commander/Precons`); a blank filter lists every folder |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Folders per page, 1–100 |
+
+### `list(): Promise<DeckOverviewType>`
+
+Fetches every deck of the signed-in account in one request, **including private and unlisted decks** that an anonymous request cannot see.
+
+- **Endpoint**: `GET /v3/decks`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const { decks, pinnedDeckIds } = await moxfield.decks.list();
+
+const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filter(deck => deck !== undefined);
+```
+
+`pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### `bookmarks(internalId: string): Promise<BookmarksType>`
+
+Lists the bookmark lists (Moxfield calls them "lists") that contain one deck, one page at a time. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The page carries the usual pagination metadata, and each list has its `id`, `name`, `description`, `deckCount`, `visibility`, owner and timestamps.
+
+- **Endpoint**: `GET /v2/decks/all/{internalId}/bookmarks`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const { decks } = await moxfield.decks.list();
+const deck = decks.at(0);
+
+if (deck !== undefined) {
+  const lists = await moxfield.decks.bookmarks(deck.id);
+  const names = lists.data.map(list => list.name);
+}
+```
+
+### `viewer(publicId: string): Promise<DeckViewerType>`
+
+Reads the signed-in viewer's state for one deck: `isOwner`, `isLiked`, `isPinned` and `isBookmarked`, plus the `tags`, `preferredPrintings` and `collection` maps the deck page reads (passed through as records). `publicId` is the same id `deckList.findById()` takes.
+
+- **Endpoint**: `GET /v2/decks/all/{publicId}/viewer`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const viewer = await moxfield.decks.viewer('deck-01-public');
+
+const isMine = viewer.isOwner;
+const alreadySaved = viewer.isBookmarked;
+```
+
+### `bulkEdit(publicId: string): Promise<DeckBulkEditType>`
+
+Reads the bulk edit view of one deck. `boards` maps each board type to its decklist text — exactly what the bulk edit textarea shows — and the flags (`pricingProvider`, `allowMultiplePrintings`, `usePrefPrintings`, `ignoreFlavorNames`) choose how the editor resolves printings. `publicId` is the `decks[].publicId` from `decks.list()`.
+
+- **Endpoint**: `GET /v2/decks/{publicId}/bulk-edit`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const bulk = await moxfield.decks.bulkEdit('deck-01-public');
+
+const mainboardText = bulk.boards.mainboard ?? '';
+```
+
+### `searchLiked(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Runs the personal search of the decks the signed-in account liked. It is a normal deck search page: the items and the pagination metadata are the same `deckSearch.search()` returns.
+
+- **Endpoint**: `GET /v2/decks/liked/search`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const liked = await moxfield.decks.searchLiked({ pageSize: 20 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+### `searchFollowed(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Runs the personal search of the decks the signed-in account follows. Returns the same page shape as `searchLiked()`.
+
+- **Endpoint**: `GET /v2/decks/followed/search`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const followed = await moxfield.decks.searchFollowed({ pageNumber: 2, pageSize: 20 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+### `searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`
+
+Searches the decks of the signed-in account itself. Unlike `decks.list()`, which returns the whole library in one payload, this is a paginated search page; unlike the other personal searches, each item also carries the `folder` the deck lives in.
+
+- **Endpoint**: `GET /v2/decks/personal/search`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const mine = await moxfield.decks.searchPersonal({ pageSize: 50 });
+
+const foldered = mine.data.filter(deck => deck.folder !== undefined);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+### `searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Searches the decks the signed-in account bookmarked. Returns the same page shape as `searchLiked()`.
+
+- **Endpoint**: `GET /v1/decks/bookmarked/search`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const bookmarked = await moxfield.decks.searchBookmarked();
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+## My Account
+
+Methods on `moxfield.account`.
+
+### `startup(): Promise<AccountContextType>`
+
+Bootstraps the whole context of the signed-in account in one request: the session credentials, the profile, the users it follows, the wish list and the Commander card lists. It authenticates with the refresh cookie, like a renewal does, so the session needs `refreshToken`; without one the call throws `UnauthenticatedMoxfieldError` before making any request.
+
+- **Endpoint**: `POST /v1/startup/authenticated`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: {
+    onRefresh: refreshToken => saveRefreshToken(refreshToken),
+    refreshToken: 'b42ef10a-…',
+    userId: 'APbWA',
+  },
+});
+
+const context = await moxfield.account.startup();
+
+const gameChangers = Object.keys(context.allLists.gameChangers);
+
+const summary = `${context.refresh.user_name}: ${gameChangers.length} game changers, wish list ${context.wishList.deck.publicId}`;
+```
+
+The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings: the library types the flags it documents as optional, because Moxfield adds and removes them.
+
+The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` and `AccountListsType` (the Commander card lists).
+
+### `logout(): Promise<void>`
+
+Closes the current session. The refresh cookie it invalidates stops working, so the caller has to sign in again to get a new one. It needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+
+- **Endpoint**: `POST /v2/account/logout`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+await moxfield.account.logout();
+```
+
+### `logoutEverywhere(): Promise<void>`
+
+Revokes every session of the account, including the ones opened on other devices, so every stored refresh cookie stops working. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+
+- **Endpoint**: `POST /v1/account/logout-everywhere`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+await moxfield.account.logoutEverywhere();
+```
+
+Both logout calls resolve with nothing: Moxfield answers `204 No Content`, so there is no body to read.
+
+## Cards Named
+
+Methods on `moxfield.cardsNamed`.
+
+### `findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`
+
+Fuzzy card name search. Returns up to `count` matching cards (default: `10`).
+
+- **Endpoint**: `GET /v3/cards/named`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const results = await moxfield.cardsNamed.findByName('Ozai', 5);
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `q` | `string` | Card name to search for |
+| `count` | `number` | Maximum number of matches to return (default: `10`) |
+
+### `findFirstByName(q: string): Promise<CardType | undefined>`
+
+Returns the single best match for a card name, or `undefined` if none found. It is `findByName(q, 1)` taking the first card.
+
+- **Endpoint**: `GET /v3/cards/named` (with `count=1`)
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const card = await moxfield.cardsNamed.findFirstByName('Ozai, the Phoenix King');
+```
+
+## Users
+
+Methods on `moxfield.users`.
+
+### `findById(username: string): Promise<UserProfileType>`
+
+Fetches a public user profile by its exact Moxfield user name. The profile includes follower/following/deck counts, the "user since" date, visibility settings, external sites and the full badge objects. An empty user name is rejected with a `TypeError` before any request; unknown users throw a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v1/users/{username}`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const profile = await moxfield.users.findById('Au57inC');
+```
+
+### `search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`
+
+Single-page wrapper around the user search endpoint, with the same pagination metadata as deck search (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`). `filter` is a free-text user name filter of at least 3 characters; Moxfield rejects shorter filters with a `400`, so the filter is validated client-side and a `TypeError` is thrown before any request is made.
+
+- **Endpoint**: `GET /v2/users/search-sfw`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const page = await moxfield.users.search('aur', { pageNumber: 1, pageSize: 20 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+### `top(): Promise<UserTopType>`
+
+Fetches the public top-users payload: `topNewestUsers`, `topViewedUsers`, `topFollowedUsers` and `spotlightUser`. The first three are user summaries (`userName`, `displayName`, `profileImageUrl` when available, `badges`); the spotlight is a full profile.
+
+- **Endpoint**: `GET /v2/users/top`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const top = await moxfield.users.top();
+
+for (const user of top.topViewedUsers) {
+  console.log(user.userName);
+}
+```
+
+> **Decks by user:** the users API has no dedicated decks endpoint; Moxfield's own profile page uses the public deck search with the `authorUserNames` filter. It only returns public decks. For the signed-in account's whole library, including private and unlisted decks, use `decks.list()`.
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const decks = await moxfield.deckSearch.searchTop({
+  authorUserNames: ['Au57inC'],
+  limit: 50,
+});
+```
+
+## Hubs
+
+Methods on `moxfield.hubs`.
+
+### `list(options?: HubListOptions): Promise<HubSearchType>`
+
+Lists the named categories a deck can belong to (`cEDH`, `Casual`, `Combo`, …) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`). Each hub has a numeric `id`, `name`, `description`, `showsInDeckList`, `createdAtUtc` and `lastUpdatedAtUtc`.
+
+`filter` is a **case-insensitive substring match** on the hub name, not an exact name: `commander` already finds `cEDH`, while `Com` finds nine hubs. An empty filter lists every hub.
+
+Listing is the only hub read — there is no endpoint to fetch a single hub (`GET /v1/hubs/{id}` answers `405`). Once you have a hub name, pass it to the deck search:
+
+- **Endpoint**: `GET /v1/hubs`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const page = await moxfield.hubs.list({ filter: 'commander', pageNumber: 1, pageSize: 25 });
+const cedh = page.data[0];
+
+const decks = await moxfield.deckSearch.searchTop({ hubName: cedh?.name, limit: 50 });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Hubs per page, 1–100 |
+| `filter` | `string` | Case-insensitive substring match on the hub name (empty = no filter) |
+
+## Commander
+
+Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
+
+### `gameChangers(): Promise<CardType[]>`
+
+Fetches the Commander bracket game changer list.
+
+- **Endpoint**: `GET /v1/commander/game-changers`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const gameChangers = await moxfield.commander.gameChangers();
+for (const card of gameChangers) {
+  console.log(card.name);
+}
+```
+
+### `extraTurns(): Promise<CardType[]>`
+
+Fetches the Commander bracket extra turn list.
+
+- **Endpoint**: `GET /v1/commander/extra-turns`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const extraTurns = await moxfield.commander.extraTurns();
+```
+
+### `massLandDenial(): Promise<CardType[]>`
+
+Fetches the Commander bracket mass land denial list.
+
+- **Endpoint**: `GET /v1/commander/mass-land-denial`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const landDenial = await moxfield.commander.massLandDenial();
+```
+
+> The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list) and is not exposed by this library.
+
+## Running outside a browser
+
+Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
+
+Inject a transport that passes Cloudflare:
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+import { ClientIdentifier, initTLS, Session } from 'node-tls-client';
+
+await initTLS();
+const session = new Session({ clientIdentifier: ClientIdentifier.chrome_131 });
+
+const moxfield = new MoxfieldApi({
+  fetcher: async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const headers = Object.fromEntries(new Headers(init?.headers));
+    const response = await session.get(url, { headers });
+
+    return new Response(response.body, { headers: response.headers, status: response.status });
+  },
+});
+```
+
+`node-tls-client` downloads a native binary on first use, so it is a dependency of your application, not of this package. A `curl` subprocess works too, at the cost of one process per request. The library keeps adding its `User-Agent`, retry and typed errors on top of the injected transport.
