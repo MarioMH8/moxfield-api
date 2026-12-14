@@ -126,7 +126,8 @@ describe('DecksApi.folders', () => {
 		expect(page.data.map(folder => folder.name)).toEqual(['Commander', 'Commander/Precons', 'Modern']);
 
 		const nested = page.data.find(folder => folder.name === 'Commander/Precons');
-		expect(nested?.deckCount).toBe(1);
+		expect(nested?.createdAtUtc).toBeInstanceOf(Date);
+		expect(nested?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 	});
 
 	it('sends the filter and the pagination parameters', async () => {
@@ -178,7 +179,7 @@ describe('DecksApi.folders', () => {
 		const page = await strict.folders({ filter: 'Commander' });
 
 		expect(page.data).toHaveLength(3);
-		expect(page.data.at(0)?.deckCount).toBe(2);
+		expect(page.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 	});
 });
 
@@ -193,10 +194,11 @@ describe('deck folder schemas', () => {
 		}
 	});
 
-	it('rejects a folder without its deck count', () => {
+	it('rejects a folder without its timestamps', () => {
 		const folder = first(deckFolders.data);
 
-		expect(DeckFolderSchema.safeParse(without(folder, 'deckCount')).success).toBe(false);
+		expect(DeckFolderSchema.safeParse(without(folder, 'createdAtUtc')).success).toBe(false);
+		expect(DeckFolderSchema.safeParse(without(folder, 'lastUpdatedAtUtc')).success).toBe(false);
 	});
 
 	it('rejects a folder page missing its metadata', () => {

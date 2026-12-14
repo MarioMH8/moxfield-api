@@ -1,19 +1,22 @@
 {
 	"data": [
 		{
+			"createdAtUtc": "2025-11-02T09:15:23.417Z",
 			"id": "folder-01",
-			"name": "Commander",
-			"deckCount": 2
+			"lastUpdatedAtUtc": "2026-12-01T18:40:02.19Z",
+			"name": "Commander"
 		},
 		{
+			"createdAtUtc": "2026-01-14T12:03:51.02Z",
 			"id": "folder-02",
-			"name": "Commander/Precons",
-			"deckCount": 1
+			"lastUpdatedAtUtc": "2026-11-20T08:22:44.253Z",
+			"name": "Commander/Precons"
 		},
 		{
+			"createdAtUtc": "2026-06-07T21:30:12.88Z",
 			"id": "folder-03",
-			"name": "Modern",
-			"deckCount": 0
+			"lastUpdatedAtUtc": "2026-06-07T21:30:12.88Z",
+			"name": "Modern"
 		}
 	],
 	"pageNumber": 1,

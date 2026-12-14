@@ -379,7 +379,7 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 
 #### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
 
-Lists the folders of the signed-in account (`GET /v1/deck-folders`) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). `filter` is a **case-insensitive substring match** on the folder name, so `Comm` finds `Commander` and `Commander/Precons`; a blank filter lists every folder. Each folder carries its `id`, the full path in `name` and its `deckCount`, and it needs a session: without `auth` the call throws `UnauthenticatedMoxfieldError`.
+Lists the folders of the signed-in account (`GET /v1/deck-folders`) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). `filter` is a **case-insensitive substring match** on the folder name, so `Comm` finds `Commander` and `Commander/Precons`; a blank filter lists every folder. Each folder carries its `id`, the full path in `name` and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`), and it needs a session: without `auth` the call throws `UnauthenticatedMoxfieldError`.
 
 ```ts
 import MoxfieldApi from 'moxfield-api';
