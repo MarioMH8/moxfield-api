@@ -2,7 +2,8 @@
 
 ## Public surfaces
 
-`tsdown` builds **two independent entrypoints**, and `package.json` maps them:
+`tsdown` builds **two independent library entrypoints plus a CLI**, and
+`package.json` maps them:
 
 | Subpath               | Source                | Output                                              |
 |-----------------------|-----------------------|-----------------------------------------------------|
@@ -10,7 +11,7 @@
 | `moxfield-api/strict` | `src/moxfield-api.strict.ts`       | `dist/moxfield-api.strict.mjs` + `dist/moxfield-api.strict.d.mts`             |
 | CLI (`moxfield-api login`) | `src/login/cli.ts` | `dist/cli.mjs`, executable, needs the optional `playwright-core` peer        |
 
-Both expose the same class, methods and types:
+The two library entrypoints expose the same class, methods and types:
 
 | Surface                                                       | Responsibility                                                                                     |
 |---------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
@@ -104,7 +105,7 @@ entrypoint.
 `tsdown.config.ts` runs one build per entrypoint on purpose: a shared chunk would
 carry the zod schema declarations into the declaration file of the entrypoint
 that has no zod. The default entry must build to a `.d.mts` with no imports at
-all — `grep -c zod dist/moxfield-api.d.mts` returning `0` is the guard.
+all — `grep -c '^import' dist/moxfield-api.d.mts` returning `0` is the guard.
 
 `dependencies` is empty. `zod` and `playwright-core` are **optional peers**: the
 first powers `/strict`, the second only the login CLI (it drives the browser

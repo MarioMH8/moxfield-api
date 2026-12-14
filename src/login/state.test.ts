@@ -1,8 +1,9 @@
-import { mkdtemp, readdir, readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import process from 'node:process';
 
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, onTestFinished } from 'bun:test';
 
 import { buildAuthState, sessionFromCookies, writeAuthState } from './state';
 
@@ -15,6 +16,16 @@ describe('sessionFromCookies', () => {
 				{ name: 'refresh_token_APbWA', value: 'per-user' },
 			])
 		).toEqual({ refreshToken: 'per-user', userId: 'APbWA' });
+	});
+
+	it('prefers the cookie of the expected user when the jar holds two accounts', () => {
+		const cookies = [
+			{ name: 'refresh_token_OTHER', value: 'other-token' },
+			{ name: 'refresh_token_APbWA', value: 'mine' },
+		];
+
+		expect(sessionFromCookies(cookies, 'APbWA')).toEqual({ refreshToken: 'mine', userId: 'APbWA' });
+		expect(sessionFromCookies(cookies, 'MISSING')).toBeUndefined();
 	});
 
 	it('refuses a jar without the per-user cookie', () => {
@@ -45,8 +56,11 @@ describe('buildAuthState', () => {
 });
 
 describe('writeAuthState', () => {
-	it('writes the session privately and atomically', async () => {
+	it.skipIf(process.platform === 'win32')('writes the session privately and atomically', async () => {
 		const directory = await mkdtemp(path.join(tmpdir(), 'moxfield-login-'));
+		onTestFinished(async () => {
+			await rm(directory, { force: true, recursive: true });
+		});
 		const file = path.join(directory, 'nested', 'auth.json');
 
 		await writeAuthState(file, buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token'));

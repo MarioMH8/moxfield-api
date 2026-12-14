@@ -42,3 +42,17 @@ describe('parseLoginArguments', () => {
 		expect(() => parseLoginArguments(['--timeout', 'soon'])).toThrow('--timeout must be a positive number');
 	});
 });
+
+describe('parseLoginArguments usage', () => {
+	it('rejects extra positionals', () => {
+		expect(() => parseLoginArguments(['login', 'extra'])).toThrow('unexpected arguments: extra');
+	});
+
+	it('lets --help win over a broken flag', () => {
+		expect(parseLoginArguments(['--help', '--timeout', 'soon']).help).toBe(true);
+	});
+
+	it('caps the timeout', () => {
+		expect(() => parseLoginArguments(['--timeout', '7200'])).toThrow('at most 3600');
+	});
+});

@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
+const MAX_TIMEOUT_MS = 60 * 60 * 1000;
 
 interface LoginArguments {
 	browser?: string | undefined;
@@ -16,8 +17,10 @@ function positiveSeconds(value: string | undefined): number {
 	}
 
 	const seconds = Number(value);
-	if (!Number.isSafeInteger(seconds) || seconds <= 0) {
-		throw new TypeError(`--timeout must be a positive number of seconds, received ${value}`);
+	if (!Number.isSafeInteger(seconds) || seconds <= 0 || seconds * 1000 > MAX_TIMEOUT_MS) {
+		throw new TypeError(
+			`--timeout must be a positive number of seconds (at most ${String(MAX_TIMEOUT_MS / 1000)})`
+		);
 	}
 
 	return seconds * 1000;
@@ -25,7 +28,8 @@ function positiveSeconds(value: string | undefined): number {
 
 /**
  * Parses `moxfield-api login` arguments. Only the `login` command exists today,
- * so it is optional and any other positional is a usage error.
+ * so it is optional and anything else is a usage error. `--help` wins over the
+ * value of every other flag.
  */
 function parseLoginArguments(argv: readonly string[]): LoginArguments {
 	const { positionals, values } = parseArgs({
@@ -40,18 +44,21 @@ function parseLoginArguments(argv: readonly string[]): LoginArguments {
 		},
 	});
 
+	const base = { browser: values.browser, fresh: values.fresh ?? false, out: values.out };
+	if (values.help === true) {
+		return { ...base, help: true, timeoutMs: DEFAULT_TIMEOUT_MS };
+	}
+
+	if (positionals.length > 1) {
+		throw new TypeError(`unexpected arguments: ${positionals.slice(1).join(' ')}`);
+	}
+
 	const command = positionals[0];
 	if (command !== undefined && command !== 'login') {
 		throw new TypeError(`unknown command: ${command}; the only command is "login"`);
 	}
 
-	return {
-		browser: values.browser,
-		fresh: values.fresh ?? false,
-		help: values.help ?? false,
-		out: values.out,
-		timeoutMs: positiveSeconds(values.timeout),
-	};
+	return { ...base, help: false, timeoutMs: positiveSeconds(values.timeout) };
 }
 
 const HELP = `Usage: moxfield-api login [options]
@@ -62,12 +69,13 @@ refresh token: no password is stored.
 
 Options:
   --out <path>      Where to write the session (default: $XDG_CONFIG_HOME/moxfield-api/auth.json)
-  --browser <path>  Browser executable to drive (default: Brave, Chrome, Chromium)
+  --browser <path>  Browser executable to drive (default: Brave, Chrome, Edge, Chromium)
   --timeout <s>     Seconds to wait for the sign-in (default: 600)
   --fresh           Ignore the session stored in the browser profile
   -h, --help        Show this help
 
-Run it again with the same browser profile to reuse the saved session.`;
+Run it again with the same browser profile to reuse the saved session. Delete the
+profile to remove every trace of it.`;
 
 export { DEFAULT_TIMEOUT_MS, HELP, parseLoginArguments };
 export type { LoginArguments };

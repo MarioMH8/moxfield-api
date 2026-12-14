@@ -144,8 +144,12 @@ npx moxfield-api login
 The file holds `userId`, `refreshToken`, the optional `accessToken` and
 `username`, and is a subset of `MoxfieldAuthOptions`, so read it and pass it as
 `auth`. Running the helper again reuses the browser profile and skips the login
-form while the stored session still works; `--fresh` ignores it. No password is
-stored and none is handed to this package.
+form while the stored session still works; `--fresh` ignores it. The file also
+carries `username` and `capturedAt`, which `auth` ignores, and its `accessToken`
+may already be expired: the client renews it on the next `401`. The browser
+profile keeps its own copy of the refresh cookie under
+`$XDG_CACHE_HOME/moxfield-api/profile`; delete that folder and the file to remove
+every trace. No password is stored and none is handed to this package.
 
 ## Documentation
 

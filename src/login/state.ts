@@ -1,6 +1,6 @@
-import { chmod, mkdir, rename, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import process from 'node:process';
 
 import type { Cookie } from 'playwright-core';
 
@@ -16,30 +16,45 @@ interface AuthState {
 
 type StoredCookie = Pick<Cookie, 'name' | 'value'>;
 
-/**
- * Finds the session in a cookie jar. Moxfield stores the refresh token twice:
- * under `refresh_token` and under `refresh_token_<user_id>`, and only the
- * second one tells which user it belongs to.
- */
-function sessionFromCookies(cookies: readonly StoredCookie[]): undefined | { refreshToken: string; userId: string } {
-	const perUser = cookies.find(
+function refreshCookies(cookies: readonly StoredCookie[]): StoredCookie[] {
+	return cookies.filter(
 		cookie => cookie.name.startsWith(REFRESH_COOKIE_PREFIX) && cookie.name.length > REFRESH_COOKIE_PREFIX.length
 	);
+}
 
-	if (perUser === undefined) {
+/**
+ * Finds the session in a cookie jar. Moxfield stores the refresh token twice:
+ * under `refresh_token` and under `refresh_token_<user_id>`, and only the second
+ * one tells which user it belongs to.
+ *
+ * When `expectedUserId` is given (the sign-in response knows it, and so does the
+ * state file), only that user's cookie is accepted: a jar with two accounts must
+ * never hand one user's token to the other.
+ */
+function sessionFromCookies(
+	cookies: readonly StoredCookie[],
+	expectedUserId?: string
+): undefined | { refreshToken: string; userId: string } {
+	const perUser = refreshCookies(cookies);
+	const cookie =
+		expectedUserId === undefined
+			? perUser[0]
+			: perUser.find(candidate => candidate.name === `${REFRESH_COOKIE_PREFIX}${expectedUserId}`);
+
+	if (cookie === undefined) {
 		return undefined;
 	}
 
 	return {
-		refreshToken: perUser.value,
-		userId: perUser.name.slice(REFRESH_COOKIE_PREFIX.length),
+		refreshToken: cookie.value,
+		userId: cookie.name.slice(REFRESH_COOKIE_PREFIX.length),
 	};
 }
 
 /**
- * Builds the file the helper writes. The shape is a subset of
- * `MoxfieldAuthOptions`, so reading the JSON and passing it as `auth` works
- * without mapping fields.
+ * Builds the file the helper writes. `refreshToken` and `userId` are exactly what
+ * `MoxfieldAuthOptions` needs; the remaining fields are informative and ignored
+ * when the JSON is passed as `auth`.
  */
 function buildAuthState(
 	session: { refreshToken: string; userId: string },
@@ -56,16 +71,22 @@ function buildAuthState(
 }
 
 /**
- * Writes the session atomically and privately: a temporary file with mode `0600`
- * renamed over the target, so a reader never sees half a file and the token is
- * never world-readable.
+ * Writes the session atomically and privately: a uniquely named temporary file
+ * created with mode `0600` is renamed over the target, so a reader never sees
+ * half a file and a pre-existing symlink cannot be followed.
  */
 async function writeAuthState(file: string, state: AuthState): Promise<void> {
 	await mkdir(path.dirname(file), { mode: 0o700, recursive: true });
-	const temporary = `${file}.${String(process.pid)}.tmp`;
-	await writeFile(temporary, `${JSON.stringify(state, undefined, 2)}\n`, { mode: 0o600 });
-	await chmod(temporary, 0o600);
-	await rename(temporary, file);
+	const temporary = `${file}.${randomUUID()}.tmp`;
+
+	try {
+		await writeFile(temporary, `${JSON.stringify(state, undefined, 2)}\n`, { flag: 'wx', mode: 0o600 });
+		await chmod(temporary, 0o600);
+		await rename(temporary, file);
+	} catch (error) {
+		await rm(temporary, { force: true });
+		throw error;
+	}
 }
 
 export type { AuthState };

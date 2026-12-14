@@ -30,19 +30,30 @@ describe('candidates', () => {
 });
 
 describe('resolveBrowser', () => {
-	it('keeps an explicit executable that exists', async () => {
-		expect(await resolveBrowser('/bin/sh', 'darwin')).toBe('/bin/sh');
+	const none = () => Promise.resolve(false);
+
+	it('keeps an explicit executable', async () => {
+		const exists = (path: string) => Promise.resolve(path === '/opt/browser');
+
+		expect(await resolveBrowser('/opt/browser', 'darwin', exists)).toBe('/opt/browser');
+	});
+
+	it('picks the first installed candidate', async () => {
+		const installed = '/usr/bin/chromium';
+		const exists = (path: string) => Promise.resolve(path === installed);
+
+		expect(await resolveBrowser(undefined, 'linux', exists)).toBe(installed);
 	});
 
 	it('rejects an explicit executable that does not exist', async () => {
-		const error = await rejection(() => resolveBrowser('/nope/browser', 'darwin'));
+		const error = await rejection(() => resolveBrowser('/nope/browser', 'darwin', none));
 
 		expect(error).toBeInstanceOf(Error);
 		expect((error as Error).message).toContain('browser executable not found');
 	});
 
 	it('explains how to point at a browser when none is installed', async () => {
-		const error = await rejection(() => resolveBrowser(undefined, 'linux'));
+		const error = await rejection(() => resolveBrowser(undefined, 'linux', none));
 
 		expect(error).toBeInstanceOf(Error);
 		expect((error as Error).message).toContain('pass --browser <path>');
