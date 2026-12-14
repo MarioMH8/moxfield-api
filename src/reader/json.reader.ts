@@ -1,7 +1,7 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
 import type { RequestAuthenticator } from '../auth/auth.type';
-import type { FetcherType, TextFetcherType } from '../fetcher';
-import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../fetcher';
+import type { EmptyFetcherType, FetcherType, TextFetcherType } from '../fetcher';
+import createMoxfieldFetcher, { createMoxfieldEmptyFetcher, createMoxfieldTextFetcher } from '../fetcher';
 import DATE_KEYS from '../schema/date-keys';
 import type { ResponseReader } from './response-reader.type';
 
@@ -33,10 +33,12 @@ function revive(value: unknown): unknown {
  * while parsing; the keys come from the schemas that declare them.
  */
 export default class JsonReader implements ResponseReader {
+	private readonly emptyFetcher: EmptyFetcherType;
 	private readonly jsonFetcher: FetcherType;
 	private readonly textFetcher: TextFetcherType;
 
 	constructor(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator) {
+		this.emptyFetcher = createMoxfieldEmptyFetcher(fetcher, authenticator);
 		this.jsonFetcher = createMoxfieldFetcher(fetcher, {
 			authenticator,
 			reviver: (key, value) => JsonReader.reviveDate(key, value),
@@ -46,6 +48,17 @@ export default class JsonReader implements ResponseReader {
 
 	private static reviveDate(key: string, value: unknown): unknown {
 		return typeof value === 'string' && DATE_KEYS.has(key) ? new Date(value) : value;
+	}
+
+	async empty<Contract extends ContractKey>(
+		_contract: Contract,
+		url: string,
+		init?: RequestInit
+	): Promise<ContractResponse<Contract>> {
+		// A successful response here has no body to read or validate.
+		await this.emptyFetcher(url, init);
+
+		return undefined as ContractResponse<Contract>;
 	}
 
 	async json<Contract extends ContractKey>(

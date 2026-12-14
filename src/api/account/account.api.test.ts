@@ -6,6 +6,7 @@ import network from '../../../test/setup';
 import MoxfieldSession from '../../auth/session';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
+import StrictReader from '../../reader/strict.reader';
 import { AccountContextSchema } from '../../schema';
 import AccountApi from './account.api';
 
@@ -141,6 +142,59 @@ describe('AccountApi.startup', () => {
 		const error = await captureError(() => api.startup());
 
 		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+});
+
+describe('AccountApi.logout', () => {
+	function withSession(): { api: AccountApi; session: MoxfieldSession } {
+		const session = new MoxfieldSession(fetch, { accessToken: 'token', userId: USER_ID });
+
+		return { api: new AccountApi(new JsonReader(fetch, session), session), session };
+	}
+
+	it('closes the current session', async () => {
+		const { api } = withSession();
+
+		await api.logout();
+
+		expect(requests).toHaveLength(1);
+		expect(lastRequest().url).toBe(`${BASE}/v2/account/logout`);
+		expect(lastRequest().method).toBe('POST');
+		expect(lastRequest().headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('revokes every session of the account', async () => {
+		const { api } = withSession();
+
+		await api.logoutEverywhere();
+
+		expect(requests).toHaveLength(1);
+		expect(lastRequest().url).toBe(`${BASE}/v1/account/logout-everywhere`);
+		expect(lastRequest().headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('reads the empty answer of a logout on the strict entrypoint', async () => {
+		const session = new MoxfieldSession(fetch, { accessToken: 'token', userId: USER_ID });
+		const api = new AccountApi(new StrictReader(fetch, session), session);
+
+		expect(await api.logout()).toBeUndefined();
+		expect(requests).toHaveLength(1);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const api = new AccountApi(new JsonReader());
+
+		expect(await captureError(() => api.logout())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => api.logoutEverywhere())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError when Moxfield rejects the session', async () => {
+		network.use(http.post(`${BASE}/v2/account/logout`, () => new HttpResponse('', { status: 401 })));
+
+		const { api } = withSession();
+
+		expect(await captureError(() => api.logout())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 });
 

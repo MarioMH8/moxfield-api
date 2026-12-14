@@ -6,6 +6,15 @@ import type { ContractKey, ContractResponse } from '../api/contracts';
  * API because they differ only in the implementation of this interface.
  */
 export interface ResponseReader {
+	/**
+	 * Sends a request whose success carries no body (`204 No Content`, a
+	 * logout) and resolves with nothing instead of parsing it.
+	 */
+	empty<Contract extends ContractKey>(
+		contract: Contract,
+		url: string,
+		init?: RequestInit
+	): Promise<ContractResponse<Contract>>;
 	json<Contract extends ContractKey>(
 		contract: Contract,
 		url: string,

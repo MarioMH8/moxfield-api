@@ -1,3 +1,9 @@
 export type { FetcherType } from './fetcher.type';
-export { createMoxfieldTextFetcher, default, type TextFetcherType } from './moxfield.fetcher';
+export {
+	createMoxfieldEmptyFetcher,
+	createMoxfieldTextFetcher,
+	default,
+	type EmptyFetcherType,
+	type TextFetcherType,
+} from './moxfield.fetcher';
 export { default as createRetryFetcher } from './retry.fetcher';

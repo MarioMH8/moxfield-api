@@ -21,6 +21,8 @@ import type {
  * JSON) and `moxfield-api/strict` (validates with zod).
  */
 interface ContractMap {
+	accountLogout: undefined;
+	accountLogoutEverywhere: undefined;
 	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
 	commanderCards: CommanderCardsType;
