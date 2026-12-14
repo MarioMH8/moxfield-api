@@ -15,6 +15,7 @@
     - [`search(options?: DeckSearchOptions): Promise<DeckSearchType>`](#searchoptions-decksearchoptions-promisedecksearchtype)
     - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
 - [My Decks](#my-decks)
+    - [`create(options: DeckCreateOptions): Promise<DeckCreateType>`](#createoptions-deckcreateoptions-promisedeckcreatetype)
     - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
@@ -414,7 +415,47 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 
 ## My Decks
 
-Methods on `moxfield.decks`. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; the identifier a method takes is either the internal `decks[].id` from `list()` or the `publicId`, as each entry notes.
+Methods on `moxfield.decks`. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; the identifier a method takes is either the internal `decks[].id` from `list()` or the `publicId`, as each entry notes. The mutating methods (`create()`) need a session for the same reason and never send an anonymous request.
+
+### `create(options: DeckCreateOptions): Promise<DeckCreateType>`
+
+Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`) and the lines Moxfield could not resolve (`errors`).
+
+- **Endpoint**: `POST /v3/decks`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const created = await moxfield.decks.create({
+  commanderCardId: 'L39zN',
+  format: 'commander',
+  importText: '1 Sol Ring\n1 Command Tower',
+  name: 'Thallid tribal',
+  pricingProvider: 'cardkingdom',
+  visibility: 'private',
+});
+
+const deck = await moxfield.deckList.findById(created.publicId);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Deck name; trimmed and required |
+| `format` | `string` | Moxfield format identifier (`commander`, `modern`, …) |
+| `visibility` | `'public' \| 'unlisted' \| 'private' \| 'deleted'` | Who can see the deck |
+| `commanderCardId` | `string` | Printing id of the commander, not its `uniqueCardId` |
+| `partnerCardId` | `string` | Printing id of the partner commander |
+| `commanderSignatureSpellCardId` / `partnerSignatureSpellCardId` | `string` | Signature spell printings for oathbreaker decks |
+| `importText` | `string` | Decklist text to import into the new deck |
+| `mainboard` / `sideboard` / `maybeboard` | `string` | Decklist text per board |
+| `pricingProvider` | `string` | Affiliate used to price the deck (`cardkingdom`, `cardmarket`, …) |
+| `setId` | `string` | Moxfield set id the deck belongs to, when it is a package |
+| `deckFolderId` | `string` | Folder that receives the deck |
+| `usePrefPrintings` | `boolean` | Resolve the cards with the viewer's preferred printings |
 
 ### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
 
