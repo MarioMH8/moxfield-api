@@ -7,6 +7,7 @@ import {
 	deckCloned,
 	deckCreated,
 	deckFolders,
+	deckImported,
 	deckOverview,
 	deckRemotePreview,
 	deckViewer,
@@ -27,6 +28,7 @@ import {
 	DeckCreateSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
+	DeckImportSchema,
 	DeckListSchema,
 	DeckOverviewSchema,
 	DeckRemotePreviewSchema,
@@ -364,6 +366,135 @@ describe('DecksApi.remotePreview', () => {
 
 		expect(preview.provider.siteName).toBe('Archidekt');
 		expect(preview.mainboard).toContain('1 Contagion Clasp');
+	});
+});
+
+describe('DecksApi.importText', () => {
+	const IMPORT_URL = `${BASE}/v3/decks/deck-01/import`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('imports the text and parses the deck after the import', async () => {
+		const imported = await authenticated.importText('deck-01', '1 Sol Ring\n1 Island');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.get('content-type')).toBe('application/json');
+		expect(requestedUrl(0).href).toBe(IMPORT_URL);
+		expect(await requests.at(0)?.json()).toEqual({
+			importText: '1 Sol Ring\n1 Island',
+			replaceAll: false,
+			usePrefPrintings: true,
+		});
+		expect(imported.isSuccessful).toBe(true);
+		expect(imported.deck.publicId).toBe('deck-08-public');
+	});
+
+	it('sends the import options', async () => {
+		await authenticated.importText('deck-01', '1 Sol Ring', {
+			pricingProvider: '  cardkingdom  ',
+			replaceAll: true,
+			usePrefPrintings: false,
+		});
+
+		expect(await requests.at(0)?.json()).toEqual({
+			importText: '1 Sol Ring',
+			pricingProvider: 'cardkingdom',
+			replaceAll: true,
+			usePrefPrintings: false,
+		});
+	});
+
+	it('rejects empty text before sending the request', async () => {
+		const error = await captureError(() => authenticated.importText('deck-01', '  '));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('importText must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
+		const error = await captureError(() => api.importText('deck-01', '1 Sol Ring'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.importText() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const imported = await strict.importText('deck-01', '1 Sol Ring');
+
+		expect(imported.deck.publicId).toBe('deck-08-public');
+	});
+});
+
+describe('DecksApi.importFile', () => {
+	const file = new Blob(['1 Sol Ring\n'], { type: 'text/plain' });
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('sends the file as multipart and parses the deck after the import', async () => {
+		const imported = await authenticated.importFile('deck-01', file);
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.get('content-type')?.startsWith('multipart/form-data; boundary=')).toBe(true);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v3/decks/deck-01/import-file?usePrefPrintings=true`);
+
+		const body = await requests.at(0)?.formData();
+		const uploaded = body?.get('file');
+		expect(uploaded).toBeInstanceOf(Blob);
+		expect(await (uploaded as Blob).text()).toBe('1 Sol Ring\n');
+		expect(imported.isSuccessful).toBe(true);
+	});
+
+	it('sends the import options as query parameters', async () => {
+		await authenticated.importFile('deck-01', file, {
+			pricingProvider: 'cardkingdom',
+			replaceAll: true,
+			usePrefPrintings: false,
+		});
+
+		expect(requestedUrl(0).search).toBe('?pricingProvider=cardkingdom&replaceAll=true&usePrefPrintings=false');
+	});
+
+	it('rejects an empty internal id before sending the request', async () => {
+		const error = await captureError(() => authenticated.importFile(' ', file));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('internalId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
+		const error = await captureError(() => api.importFile('deck-01', file));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.importFile() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const imported = await strict.importFile('deck-01', file);
+
+		expect(imported.deck.publicId).toBe('deck-08-public');
+	});
+});
+
+describe('deck import schemas', () => {
+	it('parses the recorded import answer', () => {
+		const result = DeckImportSchema.safeParse(deckImported);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.deck.publicId).toBe('deck-08-public');
+		}
+	});
+
+	it('rejects an import answer without its deck', () => {
+		expect(DeckImportSchema.safeParse(without(deckImported, 'deck')).success).toBe(false);
 	});
 });
 
