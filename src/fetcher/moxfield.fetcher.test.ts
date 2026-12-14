@@ -4,7 +4,8 @@ import { http, HttpResponse } from 'msw';
 
 import { lastRequest } from '../../test/fixtures';
 import network from '../../test/setup';
-import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
+import MoxfieldSession from '../auth/session';
+import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
 const BASE = 'https://api2.moxfield.com';
@@ -222,4 +223,194 @@ describe('createMoxfieldTextFetcher', () => {
 		expect(error instanceof RateLimitedMoxfieldError ? error.retryAfter : undefined).toBe(0);
 		expect(expectMoxfieldError(error).status).toBe(429);
 	}, 10_000);
+});
+
+describe('session authentication', () => {
+	const REFRESH_URL = `${BASE}/v1/account/token/refresh`;
+	const USER_ID = 'APbWA';
+
+	function session(accessToken = 'old-token'): MoxfieldSession {
+		return new MoxfieldSession(fetch, { accessToken, refreshToken: 'refresh', userId: USER_ID });
+	}
+
+	function renewedToken(): Response {
+		return jsonResponse({
+			access_token: 'renewed-token',
+			expiration: new Date(Date.now() + 900_000).toISOString(),
+		});
+	}
+
+	it('throws UnauthenticatedMoxfieldError on 401 without a session', async () => {
+		const fetcher = createMoxfieldFetcher();
+		network.use(http.get(DECK_URL, () => new HttpResponse('no session', { status: 401 })));
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(expectMoxfieldError(error).status).toBe(401);
+	});
+
+	it('renews the session once and retries the request after a 401', async () => {
+		const authorizations: (null | string)[] = [];
+		let attempts = 0;
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(
+			http.get(DECK_URL, ({ request }) => {
+				authorizations.push(request.headers.get('authorization'));
+				attempts += 1;
+
+				return attempts === 1 ? new HttpResponse(undefined, { status: 401 }) : jsonResponse({ cards: [] });
+			}),
+			http.post(REFRESH_URL, () => renewedToken())
+		);
+
+		await fetcher(DECK_URL);
+
+		expect(authorizations).toEqual(['Bearer old-token', 'Bearer renewed-token']);
+	});
+
+	it('does not retry when the session cannot refresh', async () => {
+		let requests = 0;
+		const fetcher = createMoxfieldFetcher(fetch, {
+			authenticator: new MoxfieldSession(fetch, { accessToken: 'token', userId: USER_ID }),
+		});
+		network.use(
+			http.get(DECK_URL, () => {
+				requests += 1;
+
+				return new HttpResponse(undefined, { status: 401 });
+			})
+		);
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toBe(1);
+	});
+
+	it('does not retry a second 401 after renewing', async () => {
+		const refreshCalls: string[] = [];
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(
+			http.get(DECK_URL, () => new HttpResponse('still no session', { status: 401 })),
+			http.post(REFRESH_URL, () => {
+				refreshCalls.push('refresh');
+
+				return renewedToken();
+			})
+		);
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(refreshCalls).toHaveLength(1);
+	});
+
+	it('leaves a caller-supplied Authorization header alone', async () => {
+		const authorizations: (null | string)[] = [];
+		let refreshCalls = 0;
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(
+			http.get(DECK_URL, ({ request }) => {
+				authorizations.push(request.headers.get('authorization'));
+
+				return new HttpResponse(undefined, { status: 401 });
+			}),
+			http.post(REFRESH_URL, () => {
+				refreshCalls += 1;
+
+				return renewedToken();
+			})
+		);
+
+		const error = await captureError(() => fetcher(DECK_URL, { headers: { Authorization: 'Bearer caller' } }));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(authorizations).toEqual(['Bearer caller']);
+		expect(refreshCalls).toBe(0);
+	});
+
+	it('shares one refresh between two concurrent 401s', async () => {
+		let refreshCalls = 0;
+		let attempts = 0;
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(
+			http.get(DECK_URL, () => {
+				attempts += 1;
+
+				return attempts <= 2 ? new HttpResponse(undefined, { status: 401 }) : jsonResponse({ cards: [] });
+			}),
+			http.post(REFRESH_URL, () => {
+				refreshCalls += 1;
+
+				return renewedToken();
+			})
+		);
+
+		await Promise.all([fetcher(DECK_URL), fetcher(DECK_URL)]);
+
+		expect(refreshCalls).toBe(1);
+	});
+
+	it('does not resend when the refresh returns the same bearer token', async () => {
+		let requests = 0;
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(
+			http.get(DECK_URL, () => {
+				requests += 1;
+
+				return new HttpResponse(undefined, { status: 401 });
+			}),
+			http.post(REFRESH_URL, () =>
+				jsonResponse({ access_token: 'old-token', expiration: new Date(Date.now() + 900_000).toISOString() })
+			)
+		);
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toBe(1);
+	});
+
+	it('sends the session headers on a text endpoint', async () => {
+		const authorizations: (null | string)[] = [];
+		const textFetcher = createMoxfieldTextFetcher(fetch, session());
+		network.use(
+			http.get(EXPORT_URL, ({ request }) => {
+				authorizations.push(request.headers.get('authorization'));
+
+				return textResponse('deck');
+			})
+		);
+
+		expect(await textFetcher(EXPORT_URL)).toBe('deck');
+		expect(authorizations).toEqual(['Bearer old-token']);
+	});
+
+	it('renews and retries a text endpoint after a 401', async () => {
+		const authorizations: (null | string)[] = [];
+		let attempts = 0;
+		const textFetcher = createMoxfieldTextFetcher(fetch, session());
+		network.use(
+			http.get(EXPORT_URL, ({ request }) => {
+				authorizations.push(request.headers.get('authorization'));
+				attempts += 1;
+
+				return attempts === 1 ? new HttpResponse(undefined, { status: 401 }) : textResponse('deck');
+			}),
+			http.post(REFRESH_URL, () => renewedToken())
+		);
+
+		expect(await textFetcher(EXPORT_URL)).toBe('deck');
+		expect(authorizations).toEqual(['Bearer old-token', 'Bearer renewed-token']);
+	});
+
+	it('does not reach the session for a 404', async () => {
+		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		network.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
+	});
 });

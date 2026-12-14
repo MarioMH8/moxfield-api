@@ -20,6 +20,7 @@
 ## Table of Contents
 
 - [Installation](#installation)
+- [Authenticated sessions](#authenticated-sessions)
 - [Documentation](#documentation)
     - [Decklist](#decklist)
         - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
@@ -83,6 +84,57 @@ const api = new MoxfieldApi();
 and the same options. Timestamps such as `createdAtUtc` or `released_at` are
 `Date` objects in both entries: the default entry rebuilds them while parsing
 JSON, the strict one does it through `z.coerce.date()`.
+
+## Authenticated sessions
+
+The endpoints that need an account (private decks, and the private surfaces that
+follow) answer `401` to an anonymous request. Pass the session captured from a
+real sign-in:
+
+```ts
+import MoxfieldApi from 'moxfield-api';
+
+const api = new MoxfieldApi({
+  auth: {
+    // Receives the rotated refresh token; see "Rotation" below.
+    onRefresh: token => persist(token),
+    // Value of the `refresh_token_<userId>` cookie.
+    refreshToken: 'b42ef10a-…',
+    // `user_id` from the sign-in response.
+    userId: 'APbWA',
+  },
+});
+```
+
+Every request then carries `Authorization: Bearer <access_token>` and
+`X-Session-User: <user_id>`, unless that request already sets `Authorization`
+itself. Without a session, a `401` throws `UnauthenticatedMoxfieldError`.
+
+The sign-in cannot be automated. Moxfield protects `POST /v2/account/token` with
+a single-use Cloudflare Turnstile token that only a person can produce in a
+browser, so the session is captured once, from the browser, and reused:
+
+- `accessToken` is a JWT that lasts **15 minutes** (`expiration` tells you when).
+  It is enough for a short script:
+
+  ```ts
+  const api = new MoxfieldApi({
+    auth: { accessToken: 'eyJ…', expiration: new Date('2026-12-14T10:48:04Z'), userId: 'APbWA' },
+  });
+  ```
+- `refreshToken` is the `refresh_token_<userId>` cookie and lasts **30 days**.
+  With it the library renews the bearer token by itself, on the next request or
+  after a `401`, and retries the request once. Concurrent requests share a single
+  refresh.
+- **Rotation**: Moxfield rotates the refresh cookie on refresh and keeps the
+  previous value valid only for a short grace window. The library stores the new
+  value and reports it through `onRefresh`, so persist it; if you do not, the
+  next process starts with a token that is about to die.
+
+Signing in is a human step: solve the Turnstile in your browser and copy
+`user_id` and `access_token` from the `/v2/account/token` response, plus the
+`refresh_token_<user_id>` cookie from the cookie jar. Keep them out of source
+control; no password is ever handed to this package.
 
 ## Documentation
 

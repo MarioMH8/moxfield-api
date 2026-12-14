@@ -1,4 +1,5 @@
 import MoxfieldApi from './api';
+import type { RequestAuthenticator } from './auth/auth.type';
 import type { FetcherType } from './fetcher';
 import type { ResponseReader } from './reader/response-reader.type';
 import StrictReader from './reader/strict.reader';
@@ -8,11 +9,12 @@ import StrictReader from './reader/strict.reader';
  * schema of its endpoint. Requires the optional `zod` peer dependency.
  */
 class StrictMoxfieldApi extends MoxfieldApi {
-	protected override createReader(fetcher: FetcherType): ResponseReader {
-		return new StrictReader(fetcher);
+	protected override createReader(fetcher: FetcherType, authenticator?: RequestAuthenticator): ResponseReader {
+		return new StrictReader(fetcher, authenticator);
 	}
 }
 
+export type { MoxfieldAuthOptions, RequestAuthenticator } from './auth/auth.type';
 export * from './error';
 export type { ResponseReader } from './reader/response-reader.type';
 export type * from './schema/types';

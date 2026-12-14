@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
+import { hubs } from '../../test/fixtures';
+import StrictMoxfieldApi from '../moxfield-api.strict';
 import MoxfieldApi from './index';
 
 const HUBS_PAGE = {
@@ -10,13 +12,14 @@ const HUBS_PAGE = {
 	totalResults: 0,
 };
 
-function recordingFetcher(calls: string[]): typeof fetch {
-	return ((input: Request | string | URL) => {
+function recordingFetcher(calls: string[], body: unknown = HUBS_PAGE, headers: Headers[] = []): typeof fetch {
+	return ((input: Request | string | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 		calls.push(url);
+		headers.push(new Headers(init?.headers));
 
 		return Promise.resolve(
-			Response.json(HUBS_PAGE, {
+			Response.json(body as Record<string, unknown>, {
 				headers: { 'content-type': 'application/json' },
 				status: 200,
 			})
@@ -44,5 +47,43 @@ describe('MoxfieldApi transport injection', () => {
 
 		expect(api.hubs).toBeDefined();
 		expect(api.deckList).toBeDefined();
+	});
+});
+
+describe('MoxfieldApi auth option', () => {
+	it('sends the session headers on every request', async () => {
+		const captured: Headers[] = [];
+		const api = new MoxfieldApi({
+			auth: { accessToken: 'token', userId: 'APbWA' },
+			fetcher: recordingFetcher([], HUBS_PAGE, captured),
+		});
+
+		await api.hubs.list();
+
+		expect(captured[0]?.get('authorization')).toBe('Bearer token');
+		expect(captured[0]?.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('stays anonymous without the auth option', async () => {
+		const captured: Headers[] = [];
+		const api = new MoxfieldApi({ fetcher: recordingFetcher([], HUBS_PAGE, captured) });
+
+		await api.hubs.list();
+
+		expect(captured[0]?.has('authorization')).toBe(false);
+		expect(captured[0]?.has('x-session-user')).toBe(false);
+	});
+
+	it('keeps the session on the strict entrypoint', async () => {
+		const captured: Headers[] = [];
+		const api = new StrictMoxfieldApi({
+			auth: { accessToken: 'token', userId: 'APbWA' },
+			fetcher: recordingFetcher([], hubs, captured),
+		});
+
+		await api.hubs.list();
+
+		expect(captured[0]?.get('authorization')).toBe('Bearer token');
+		expect(captured[0]?.get('x-session-user')).toBe('APbWA');
 	});
 });

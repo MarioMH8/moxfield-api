@@ -26,9 +26,11 @@ Both expose the same class, methods and types:
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
+| `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |
 
 Each entrypoint also exports the same `MoxfieldError`, `NotFoundMoxfieldError`,
-`RateLimitedMoxfieldError`, the `ResponseReader` type and the response types.
+`RateLimitedMoxfieldError`, `UnauthenticatedMoxfieldError`, the `MoxfieldAuthOptions`
+type, the `ResponseReader` type and the response types.
 Schema values (`*Schema`) are **not** part of the public API.
 
 ## The reader seam
@@ -49,9 +51,12 @@ with the body is the only difference between the entrypoints:
   does not match the contract is a compile error.
 
 `src/fetcher/` holds the shared pipeline: `createMoxfieldFetcher` adds the
-browser User-Agent, parses JSON (with the optional reviver) and maps failures to
-typed errors; `createMoxfieldTextFetcher` shares it for `text/plain` endpoints;
+browser User-Agent, attaches the session headers, renews once on `401`, parses
+JSON (with the optional reviver) and maps failures to typed errors;
+`createMoxfieldTextFetcher` shares it for `text/plain` endpoints;
 `retry-fetcher` retries HTTP 429 with `Retry-After`-aware backoff.
+`src/auth/` holds the session that turns `MoxfieldAuthOptions` into headers and
+performs the refresh.
 
 ## Validation policy
 

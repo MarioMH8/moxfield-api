@@ -1,9 +1,8 @@
-import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../error';
+import type { RequestAuthenticator } from '../auth/auth.type';
+import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import type { FetcherType } from './fetcher.type';
 import createRetryFetcher from './retry.fetcher';
-
-const MOXFIELD_USER_AGENT =
-	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+import userAgent from './user-agent';
 
 const BODY_SNIPPET_LENGTH = 200;
 
@@ -12,6 +11,17 @@ type TextFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<Fet
 type BodyReader<T> = (response: Response, body: string) => T;
 
 type JsonReviver = (key: string, value: unknown) => unknown;
+
+interface MoxfieldFetcherOptions {
+	/**
+	 *Session that provides the authentication headers and renews them on `401`.
+	 */
+	authenticator?: RequestAuthenticator | undefined;
+	/**
+	 *Runs inside `JSON.parse`; the default reader uses it to rebuild `Date` fields.
+	 */
+	reviver?: JsonReviver | undefined;
+}
 
 function bodySnippet(body: string): string {
 	const collapsed = body.replaceAll(/\s+/g, ' ').trim();
@@ -50,11 +60,17 @@ function readText(_response: Response, body: string): string {
 }
 
 /**
- * Builds a requester that adds the browser User-Agent, retries 429 responses and
- * maps every unsuccessful response to the library's typed errors. `read` turns a
- * successful body into the requested value (JSON object or raw text).
+ * Builds a requester that adds the browser User-Agent, attaches the session
+ * headers, retries 429 responses and maps every unsuccessful response to the
+ * library's typed errors. `read` turns a successful body into the requested
+ * value (JSON object or raw text).
+ *
+ * A `401` renews the session once and retries, when the authenticator can do it
+ * and the renewal actually changed the bearer token; a caller that sets its own
+ * `Authorization` header keeps full control and the library never touches the
+ * session for that request.
  */
-function createRequester(fetcher: FetcherType) {
+function createRequester(fetcher: FetcherType, authenticator?: RequestAuthenticator) {
 	const retryFetcher = createRetryFetcher(fetcher);
 
 	return async function request<T>(
@@ -62,15 +78,52 @@ function createRequester(fetcher: FetcherType) {
 		input: Parameters<FetcherType>[0],
 		init?: Parameters<FetcherType>[1]
 	): Promise<T> {
-		const headers = new Headers(init?.headers);
-		if (!headers.has('User-Agent')) {
-			headers.set('User-Agent', MOXFIELD_USER_AGENT);
+		const callerHeaders = new Headers(init?.headers);
+		const session = callerHeaders.has('Authorization') ? undefined : authenticator;
+
+		const send = async (): Promise<{ authorization: string | undefined; response: Response }> => {
+			const headers = new Headers(callerHeaders);
+			if (!headers.has('User-Agent')) {
+				headers.set('User-Agent', userAgent);
+			}
+
+			let authorization: string | undefined;
+			if (session !== undefined) {
+				const sessionHeaders = await session.headers();
+				for (const [name, value] of Object.entries(sessionHeaders)) {
+					headers.set(name, value);
+				}
+				authorization = sessionHeaders['authorization'];
+			}
+
+			return { authorization, response: await retryFetcher(input, { ...init, headers }) };
+		};
+
+		let attempt = await send();
+
+		if (attempt.response.status === 401 && session?.canRefresh === true) {
+			await session.refresh();
+			const renewedHeaders = await session.headers();
+			const renewed = renewedHeaders['authorization'];
+			if (renewed === undefined || renewed === attempt.authorization) {
+				const body = await attempt.response.text();
+				throw new UnauthenticatedMoxfieldError(
+					describeErrorResponse(attempt.response, body, parseErrorPayload(body))
+				);
+			}
+			attempt = await send();
 		}
 
-		const response = await retryFetcher(input, { ...init, headers });
-
+		const response = attempt.response;
 		if (response.ok) {
 			return read(response, await response.text());
+		}
+
+		const body = await response.text();
+		const payload = parseErrorPayload(body);
+
+		if (response.status === 401) {
+			throw new UnauthenticatedMoxfieldError(describeErrorResponse(response, body, payload));
 		}
 		if (response.status === 404) {
 			throw new NotFoundMoxfieldError();
@@ -81,8 +134,6 @@ function createRequester(fetcher: FetcherType) {
 			throw new RateLimitedMoxfieldError(retryAfter);
 		}
 
-		const body = await response.text();
-		const payload = parseErrorPayload(body);
 		const status = typeof payload?.['status'] === 'number' ? payload['status'] : response.status;
 
 		throw new MoxfieldError(status, describeErrorResponse(response, body, payload));
@@ -95,23 +146,27 @@ function createRequester(fetcher: FetcherType) {
  * runs inside `JSON.parse`, which is how the entrypoint without zod rebuilds
  * the date fields without walking the parsed object afterwards.
  */
-function createMoxfieldFetcher(fetcher: FetcherType = fetch, reviver?: JsonReviver): FetcherType {
-	const request = createRequester(fetcher);
+function createMoxfieldFetcher(fetcher: FetcherType = fetch, options: MoxfieldFetcherOptions = {}): FetcherType {
+	const request = createRequester(fetcher, options.authenticator);
 
 	return (async (...arguments_: Parameters<FetcherType>): Promise<unknown> =>
-		request((response, body) => readJson(response, body, reviver), ...arguments_)) as FetcherType;
+		request((response, body) => readJson(response, body, options.reviver), ...arguments_)) as FetcherType;
 }
 
 /**
  * Fetcher for `text/plain` endpoints (deck exports): returns the body verbatim,
- * without attempting to parse it as JSON, while sharing the User-Agent, retry,
- * 404 and 429 behaviour of the JSON fetcher.
+ * without attempting to parse it as JSON, while sharing the User-Agent, session
+ * headers, retry, 401, 404 and 429 behaviour of the JSON fetcher.
  */
-function createMoxfieldTextFetcher(fetcher: FetcherType = fetch): TextFetcherType {
-	const request = createRequester(fetcher);
+function createMoxfieldTextFetcher(
+	fetcher: FetcherType = fetch,
+	authenticator?: RequestAuthenticator
+): TextFetcherType {
+	const request = createRequester(fetcher, authenticator);
 
 	return async (input, init) => request(readText, input, init);
 }
 
 export default createMoxfieldFetcher;
-export { createMoxfieldTextFetcher, type JsonReviver, MOXFIELD_USER_AGENT, type TextFetcherType };
+export { createMoxfieldTextFetcher, type JsonReviver, type TextFetcherType };
+export { default as MOXFIELD_USER_AGENT } from './user-agent';

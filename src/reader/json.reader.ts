@@ -1,4 +1,5 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
+import type { RequestAuthenticator } from '../auth/auth.type';
 import type { FetcherType, TextFetcherType } from '../fetcher';
 import createMoxfieldFetcher, { createMoxfieldTextFetcher } from '../fetcher';
 import DATE_KEYS from '../schema/date-keys';
@@ -13,9 +14,12 @@ export default class JsonReader implements ResponseReader {
 	private readonly jsonFetcher: FetcherType;
 	private readonly textFetcher: TextFetcherType;
 
-	constructor(fetcher: FetcherType = fetch) {
-		this.jsonFetcher = createMoxfieldFetcher(fetcher, (key, value) => JsonReader.reviveDate(key, value));
-		this.textFetcher = createMoxfieldTextFetcher(fetcher);
+	constructor(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator) {
+		this.jsonFetcher = createMoxfieldFetcher(fetcher, {
+			authenticator,
+			reviver: (key, value) => JsonReader.reviveDate(key, value),
+		});
+		this.textFetcher = createMoxfieldTextFetcher(fetcher, authenticator);
 	}
 
 	private static reviveDate(key: string, value: unknown): unknown {
