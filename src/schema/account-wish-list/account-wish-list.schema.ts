@@ -1,13 +1,15 @@
 import { z } from 'zod';
 
-import { DeckListSchema } from '../deck-list';
+import { AccountWishListDeckSchema } from '../account-wish-list-deck';
+import { DeckViewerSchema } from '../deck-viewer';
 
 /**
- * The account's wish list, which is a deck Moxfield keeps for every user. The
- * deck has the same shape as `GET /v3/decks/all/{publicId}`.
+ * The account's wish list, which is a deck Moxfield keeps for every user plus
+ * the signed-in viewer's state for that deck.
  */
 const AccountWishListSchema = z.strictObject({
-	deck: DeckListSchema,
+	deck: AccountWishListDeckSchema,
+	viewerInfo: DeckViewerSchema,
 });
 
 export default AccountWishListSchema;

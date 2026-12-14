@@ -19,7 +19,6 @@ const AccountRefreshSchema = z.strictObject({
 	 *Bearer token for the rest of the session.
 	 */
 	access_token: z.string(),
-	check_promos: z.boolean(),
 	collectionPublicId: z.string().nullish(),
 	collectionVisibility: VisibilitySchema,
 	date_of_birth: z.string().nullish(),

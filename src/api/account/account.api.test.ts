@@ -69,7 +69,10 @@ describe('AccountApi.startup', () => {
 		expect(context.refresh.expiration).toBeInstanceOf(Date);
 		expect(context.follows.following).toEqual({ friendone: true, friendtwo: false });
 		expect(context.wishList.deck.publicId).toBe('wish-list-public-id');
+		expect(context.wishList.viewerInfo.isOwner).toBe(true);
 		expect(context.allLists.gameChangers).toEqual({ 'card-03': true });
+		expect(context.commanderBrackets.rulesVersion).toBe(2);
+		expect(context.muted).toEqual([]);
 	});
 
 	it('sends the body Moxfield expects from the web client', async () => {
@@ -227,5 +230,43 @@ describe('account context schema', () => {
 		const refresh = without(accountContext.refresh, 'permissions');
 
 		expect(AccountContextSchema.safeParse({ ...accountContext, refresh }).success).toBe(false);
+	});
+
+	it('rejects an answer without the Commander bracket data', () => {
+		expect(AccountContextSchema.safeParse(without(accountContext, 'commanderBrackets')).success).toBe(false);
+	});
+
+	it('rejects an answer without the muted users list', () => {
+		expect(AccountContextSchema.safeParse(without(accountContext, 'muted')).success).toBe(false);
+	});
+
+	it('rejects a wish list without the viewer state', () => {
+		const wishList = without(accountContext.wishList, 'viewerInfo');
+
+		expect(AccountContextSchema.safeParse({ ...accountContext, wishList }).success).toBe(false);
+	});
+
+	it('rejects the removed check_promos flag', () => {
+		const refresh = { ...accountContext.refresh, check_promos: true };
+
+		expect(AccountContextSchema.safeParse({ ...accountContext, refresh }).success).toBe(false);
+	});
+
+	it('parses a muted user entry', () => {
+		const muted = [
+			{
+				id: 'muted-01',
+				mutedAtUtc: '2026-10-01T10:00:00.000Z',
+				user: { badges: [], displayName: undefined, profileImageUrl: undefined, userName: 'muted-tester' },
+			},
+		];
+
+		const result = AccountContextSchema.safeParse({ ...accountContext, muted });
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.muted.at(0)?.mutedAtUtc).toBeInstanceOf(Date);
+			expect(result.data.muted.at(0)?.user.userName).toBe('muted-tester');
+		}
 	});
 });

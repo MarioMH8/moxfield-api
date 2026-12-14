@@ -6,7 +6,6 @@ import type { VisibilityType } from '../visibility/visibility.types';
 
 export type AccountRefreshType = {
 	access_token: string;
-	check_promos: boolean;
 	collectionPublicId?: string | null | undefined;
 	collectionVisibility: VisibilityType;
 	date_of_birth?: string | null | undefined;

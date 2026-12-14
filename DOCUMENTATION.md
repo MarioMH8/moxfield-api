@@ -611,7 +611,7 @@ Methods on `moxfield.account`.
 
 ### `startup(): Promise<AccountContextType>`
 
-Bootstraps the whole context of the signed-in account in one request: the session credentials, the profile, the users it follows, the wish list and the Commander card lists. It authenticates with the refresh cookie, like a renewal does, so the session needs `refreshToken`; without one the call throws `UnauthenticatedMoxfieldError` before making any request.
+Bootstraps the whole context of the signed-in account in one request: the session credentials, the profile, the users it follows, the muted users, the wish list with its viewer state, the Commander card lists and the Commander bracket categories. It authenticates with the refresh cookie, like a renewal does, so the session needs `refreshToken`; without one the call throws `UnauthenticatedMoxfieldError` before making any request.
 
 - **Endpoint**: `POST /v1/startup/authenticated`
 
@@ -630,12 +630,12 @@ const context = await moxfield.account.startup();
 
 const gameChangers = Object.keys(context.allLists.gameChangers);
 
-const summary = `${context.refresh.user_name}: ${gameChangers.length} game changers, wish list ${context.wishList.deck.publicId}`;
+const summary = `${context.refresh.user_name}: ${gameChangers.length} game changers, bracket rules v${context.commanderBrackets.rulesVersion}, wish list ${context.wishList.deck.publicId}`;
 ```
 
 The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings: the library types the flags it documents as optional, because Moxfield adds and removes them.
 
-The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` and `AccountListsType` (the Commander card lists).
+The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` (the wish-list deck and its `viewerInfo`), `AccountWishListDeckType`, `AccountListsType` (the Commander card lists), `CommanderBracketsType` (`rulesVersion` and the per-card game-changer categories) and `AccountMutedUserType` (`id`, `mutedAtUtc` and the muted user summary).
 
 ### `logout(): Promise<void>`
 
