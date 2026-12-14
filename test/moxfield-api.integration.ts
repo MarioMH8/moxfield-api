@@ -4,7 +4,7 @@ import process from 'node:process';
 
 import { beforeAll, describe, expect, it } from 'bun:test';
 
-import type { CardType, DeckListType, DeckOverviewType, DeckSearchType } from '../src';
+import type { CardType, DeckListType, DeckOverviewType, DeckSearchType, DeckSummaryType } from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
@@ -287,8 +287,9 @@ function persistAuth(file: string, refreshToken: string): void {
 }
 
 if (authFile !== undefined) {
-	describe('decks.list (authenticated)', () => {
+	describe('deck library (authenticated)', () => {
 		let api: StrictMoxfieldApi;
+		let overview: DeckOverviewType;
 
 		beforeAll(async () => {
 			const stored = JSON.parse(readFileSync(authFile, 'utf8')) as {
@@ -305,11 +306,10 @@ if (authFile !== undefined) {
 				},
 				fetcher: await createFetcher(),
 			});
-		});
+			overview = await api.decks.list();
+		}, 20_000);
 
-		it('reads every deck of the signed-in account', async () => {
-			const overview: DeckOverviewType = await api.decks.list();
-
+		it('reads every deck of the signed-in account', () => {
 			expect(overview.decks.length).toBeGreaterThan(0);
 			expect(overview.decks.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 
@@ -317,6 +317,75 @@ if (authFile !== undefined) {
 			expect(pinned.toSorted((left, right) => left.localeCompare(right))).toEqual(
 				overview.pinnedDeckIds.toSorted((left, right) => left.localeCompare(right))
 			);
+		});
+
+		it('lists the folders of the library', async () => {
+			const folders = await api.decks.folders({ pageSize: 10 });
+
+			expect(folders.pageSize).toBe(10);
+			expect(folders.pageNumber).toBe(1);
+			expect(Array.isArray(folders.data)).toBe(true);
+			expect(folders.data.every(folder => typeof folder.deckCount === 'number')).toBe(true);
 		}, 20_000);
+
+		it('reads the deleted decks of the account', async () => {
+			const context = await api.account.startup();
+
+			const deleted = await api.decks.deleted(context.refresh.user_name);
+
+			expect(Array.isArray(deleted.data)).toBe(true);
+			expect(deleted.data.every(deck => deck.deletedAtUtc instanceof Date)).toBe(true);
+		}, 20_000);
+
+		it('reads the bookmark lists of a deck', async () => {
+			const deck = firstDeck(overview);
+
+			const lists = await api.decks.bookmarks(deck.id);
+
+			expect(Array.isArray(lists.data)).toBe(true);
+		}, 20_000);
+
+		it('reads the viewer permissions of a deck', async () => {
+			const deck = firstDeck(overview);
+
+			const viewer = await api.decks.viewer(deck.publicId);
+
+			expect(typeof viewer.isOwner).toBe('boolean');
+			expect(typeof viewer.canEdit).toBe('boolean');
+		}, 20_000);
+
+		it('reads the bulk edit boards of a deck', async () => {
+			const deck = firstDeck(overview);
+
+			const bulk = await api.decks.bulkEdit(deck.id);
+
+			expect(typeof bulk.boards).toBe('object');
+		}, 20_000);
+
+		it('runs the four personal searches', async () => {
+			const pages = await Promise.all([
+				api.decks.searchLiked({ pageSize: 1 }),
+				api.decks.searchFollowed({ pageSize: 1 }),
+				api.decks.searchPersonal({ pageSize: 1 }),
+				api.decks.searchBookmarked({ pageSize: 1 }),
+			]);
+
+			for (const page of pages) {
+				expect(page.pageSize).toBe(1);
+				expect(page.data.length).toBeLessThanOrEqual(1);
+			}
+		}, 30_000);
 	});
+}
+
+/**
+ *Reads the first deck of the library, which the authenticated suite assumes.
+ */
+function firstDeck(overview: DeckOverviewType): DeckSummaryType {
+	const deck = overview.decks.at(0);
+	if (deck === undefined) {
+		throw new TypeError('the signed-in account has no decks');
+	}
+
+	return deck;
 }
