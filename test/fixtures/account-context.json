@@ -24,14 +24,26 @@
 		"user_id": "APbWA",
 		"user_name": "MoxfieldTester",
 		"view_settings": {
+			"allowMultiplePrintings": false,
+			"collectionStyle": "visual",
+			"columns": "three",
+			"foilMode": "animated",
 			"groupBy": "type",
+			"ignoreAuthorOverrides": false,
+			"isDarkModeEnabled": false,
+			"isHighlightBarEnabled": true,
+			"personalDeckListMode": "list",
+			"playStyle": "paperDollars",
+			"primerTheme": "default",
+			"showLegalOnly": false,
 			"sortBy": "name",
+			"splitPrimerWidth": 2,
 			"useMana": true,
 			"usePrice": false,
 			"useSet": false,
-			"viewMode": "table",
-			"isDarkModeEnabled": false,
-			"allowMultiplePrintings": false
+			"useTiers": false,
+			"viewAsAuthorIntends": true,
+			"viewMode": "table"
 		}
 	},
 	"follows": {

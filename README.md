@@ -419,7 +419,9 @@ const gameChangers = Object.keys(context.allLists.gameChangers);
 const summary = `${context.refresh.user_name}: ${gameChangers.length} game changers, wish list ${context.wishList.deck.publicId}`;
 ```
 
-The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings; the library types them as records because Moxfield adds and removes keys there.
+The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings: the library types the flags it documents as optional, because Moxfield adds and removes them.
+
+The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` and `AccountListsType` (the Commander card lists).
 
 #### `logout(): Promise<void>`
 
