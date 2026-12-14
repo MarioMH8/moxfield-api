@@ -81,6 +81,7 @@ describe('DecksApi.list', () => {
 
 		const folderedDeck = overview.decks.find(deck => deck.id === 'deck-03');
 		expect(folderedDeck?.folder).toEqual({ id: 'folder-01', name: 'Commander' });
+		expect(folderedDeck?.isPinned).toBe(false);
 
 		const nestedDeck = overview.decks.find(deck => deck.id === 'deck-04');
 		expect(nestedDeck?.folder).toEqual({ id: 'folder-02', name: 'Commander/Precons' });

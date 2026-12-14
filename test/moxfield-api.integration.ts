@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 
 import { beforeAll, describe, expect, it } from 'bun:test';
@@ -273,6 +274,18 @@ describe('moxfield-api/strict', () => {
  */
 const authFile = process.env['MOXFIELD_AUTH_FILE'];
 
+/**
+ * Replaces the session atomically, so a crash never truncates the developer's
+ * auth file, and keeps the rotated refresh token on disk.
+ */
+function persistAuth(file: string, refreshToken: string): void {
+	const current = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+	const temporary = `${file}.${randomUUID()}.tmp`;
+
+	writeFileSync(temporary, `${JSON.stringify({ ...current, refreshToken }, undefined, 2)}\n`, { mode: 0o600 });
+	renameSync(temporary, file);
+}
+
 if (authFile !== undefined) {
 	describe('decks.list (authenticated)', () => {
 		let api: StrictMoxfieldApi;
@@ -287,11 +300,7 @@ if (authFile !== undefined) {
 				auth: {
 					...stored,
 					onRefresh: token => {
-						const current = JSON.parse(readFileSync(authFile, 'utf8')) as Record<string, unknown>;
-						writeFileSync(
-							authFile,
-							`${JSON.stringify({ ...current, refreshToken: token }, undefined, 2)}\n`
-						);
+						persistAuth(authFile, token);
 					},
 				},
 				fetcher: await createFetcher(),
@@ -302,8 +311,12 @@ if (authFile !== undefined) {
 			const overview: DeckOverviewType = await api.decks.list();
 
 			expect(overview.decks.length).toBeGreaterThan(0);
-			expect(overview.pinnedDeckIds.every(id => overview.decks.some(deck => deck.id === id))).toBe(true);
 			expect(overview.decks.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+
+			const pinned = overview.decks.filter(deck => deck.isPinned).map(deck => deck.id);
+			expect(pinned.toSorted((left, right) => left.localeCompare(right))).toEqual(
+				overview.pinnedDeckIds.toSorted((left, right) => left.localeCompare(right))
+			);
 		}, 20_000);
 	});
 }
