@@ -446,6 +446,38 @@ const bulk = await api.decks.bulkEdit('deck-01-public');
 const mainboardText = bulk.boards.mainboard ?? '';
 ```
 
+#### `searchLiked(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Runs the personal search of the decks the signed-in account liked (`GET /v2/decks/liked/search`). It is a normal deck search page: the items and the pagination metadata are the same `deckSearch.search()` returns, so `pageNumber` and `pageSize` are accepted and validated like everywhere else. It needs a session; without `auth` it throws `UnauthenticatedMoxfieldError`.
+
+```ts
+const liked = await api.decks.searchLiked({ pageSize: 20 });
+```
+
+#### `searchFollowed(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+The same page for the decks the account follows (`GET /v2/decks/followed/search`), with the same options and the same need for a session.
+
+```ts
+const followed = await api.decks.searchFollowed({ pageNumber: 2, pageSize: 20 });
+```
+
+#### `searchPersonal(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Searches the decks of the signed-in account itself (`GET /v2/decks/personal/search`). Unlike `decks.list()`, which returns the whole library in one payload, this is a paginated search page with the same shape as `deckSearch.search()`.
+
+```ts
+const mine = await api.decks.searchPersonal({ pageSize: 50 });
+```
+
+#### `searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`
+
+Searches the decks the account bookmarked (`GET /v1/decks/bookmarked/search`). It takes the same pagination options and needs a session like the other personal searches.
+
+```ts
+const bookmarked = await api.decks.searchBookmarked();
+```
+
 ### My Account
 
 #### `startup(): Promise<AccountContextType>`
