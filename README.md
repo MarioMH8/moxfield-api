@@ -141,13 +141,44 @@ npm install --save-dev playwright-core
 npx moxfield-api login
 ```
 
-The file holds `userId`, `refreshToken`, the optional `accessToken` and
-`username`, and is a subset of `MoxfieldAuthOptions`, so read it and pass it as
-`auth`. Running the helper again reuses the browser profile and skips the login
-form while the stored session still works; `--fresh` ignores it. The file also
-carries `username` and `capturedAt`, which `auth` ignores, and its `accessToken`
-may already be expired: the client renews it on the next `401`. The browser
-profile keeps its own copy of the refresh cookie under
+The file holds `userId`, `refreshToken` and the optional `accessToken`, plus
+`username` and `capturedAt`; `MoxfieldAuthOptions` ignores the extras. Running
+the helper again reuses the browser profile and skips the login form while the
+stored session still works; `--fresh` ignores it. The stored `accessToken` may
+already be expired: the client renews it on the next `401`.
+
+### Using the file
+
+Read it once at startup and let `onRefresh` write the rotated token back, or the
+session dies at the first renewal:
+
+```ts
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+
+import MoxfieldApi from 'moxfield-api';
+
+const file = path.join(homedir(), '.config', 'moxfield-api', 'auth.json');
+const auth = JSON.parse(readFileSync(file, 'utf8')) as { refreshToken: string; userId: string };
+
+const api = new MoxfieldApi({
+  auth: {
+    ...auth,
+    onRefresh: token => {
+      writeFileSync(file, JSON.stringify({ ...auth, refreshToken: token }, undefined, 2));
+      chmodSync(file, 0o600);
+    },
+  },
+});
+```
+
+Outside a browser, pass a Cloudflare-capable `fetcher` as well: the global
+`fetch` is answered with `403 text/html` (see Installation). Keep the browser
+closed while the script runs, or copy the values again: the app and the library
+share one rotating token and invalidate each other.
+
+The browser profile keeps its own copy of the refresh cookie under
 `$XDG_CACHE_HOME/moxfield-api/profile`; delete that folder and the file to remove
 every trace. No password is stored and none is handed to this package.
 
