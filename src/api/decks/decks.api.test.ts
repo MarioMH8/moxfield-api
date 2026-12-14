@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import {
-	bookmarks,
-	deckBulkEdit,
-	deckFolders,
-	deckOverview,
-	deckViewer,
-	requests,
-} from '../../../test/fixtures';
+import { bookmarks, deckBulkEdit, deckFolders, deckOverview, deckViewer, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
