@@ -25,6 +25,7 @@ import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
+import personalSearch from './personal-search.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
@@ -128,7 +129,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/decks/all/:publicId/viewer`, deckViewer),
 	serve(`${BASE_URL}/v2/decks/followed/search`, librarySearch),
 	serve(`${BASE_URL}/v2/decks/liked/search`, librarySearch),
-	serve(`${BASE_URL}/v2/decks/personal/search`, librarySearch),
+	serve(`${BASE_URL}/v2/decks/personal/search`, personalSearch),
 	serve(`${BASE_URL}/v2/decks/search`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/decks/search-sfw`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
@@ -166,6 +167,7 @@ export {
 	hubsUnfiltered,
 	lastRequest,
 	librarySearch,
+	personalSearch,
 	requests,
 	resetRequests,
 	userProfile,

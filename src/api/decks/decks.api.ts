@@ -6,6 +6,7 @@ import type {
 	DeckOverviewType,
 	DeckSearchType,
 	DeckViewerType,
+	PersonalDeckSearchType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
@@ -171,12 +172,13 @@ class DecksApi {
 	/**
 	 * Runs the personal search over the decks of the signed-in account
 	 * (`GET /v2/decks/personal/search`). Unlike `decks.list()`, it is a search
-	 * page: the same items and pagination metadata as `deckSearch.search()`.
+	 * page; unlike the other personal searches, each item also carries the
+	 * `folder` the deck lives in.
 	 *
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.
 	 */
-	async searchPersonal(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
+	async searchPersonal(options: LibrarySearchOptions = {}): Promise<PersonalDeckSearchType> {
 		return this.reader.json('decksSearchPersonal', this.librarySearchUrl('personal', options), {
 			method: 'GET',
 		});
