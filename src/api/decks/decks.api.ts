@@ -13,6 +13,19 @@ interface DeckFoldersOptions {
 	pageSize?: number | undefined;
 }
 
+/**
+ * A deck or user identifier travels in the path, so it is trimmed and encoded
+ * once here: a blank one would silently reach an endpoint that cannot answer.
+ */
+function pathIdentifier(value: string, label: string): string {
+	const trimmed = value.trim();
+	if (trimmed === '') {
+		throw new TypeError(`${label} must not be empty`);
+	}
+
+	return encodeURIComponent(trimmed);
+}
+
 class DecksApi {
 	constructor(private readonly reader: ResponseReader) {}
 
