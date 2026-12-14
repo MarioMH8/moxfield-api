@@ -1,3 +1,5 @@
+import type { MoxfieldAuthOptions, RequestAuthenticator } from '../auth/auth.type';
+import MoxfieldSession from '../auth/session';
 import type { FetcherType } from '../fetcher';
 import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
@@ -9,6 +11,11 @@ import HubsApi from './hubs';
 import UsersApi from './users';
 
 interface MoxfieldApiOptions {
+	/**
+	 * Session captured from a browser sign-in. Without it every request is
+	 * anonymous and the endpoints that need an account answer `401`.
+	 */
+	auth?: MoxfieldAuthOptions;
 	/**
 	 * Base transport used for every request. Defaults to the global `fetch`.
 	 *
@@ -28,7 +35,9 @@ class MoxfieldApi {
 	readonly users: UsersApi;
 
 	constructor(options: MoxfieldApiOptions = {}) {
-		const reader = this.createReader(options.fetcher ?? fetch);
+		const fetcher = options.fetcher ?? fetch;
+		const authenticator = options.auth === undefined ? undefined : new MoxfieldSession(fetcher, options.auth);
+		const reader = this.createReader(fetcher, authenticator);
 
 		this.cardsNamed = new CardsNamedApi(reader);
 		this.commander = new CommanderApi(reader);
@@ -43,8 +52,8 @@ class MoxfieldApi {
 	 * `moxfield-api/strict` overrides it, so both entries take the same options
 	 * and differ only in whether responses are validated.
 	 */
-	protected createReader(fetcher: FetcherType): ResponseReader {
-		return new JsonReader(fetcher);
+	protected createReader(fetcher: FetcherType, authenticator?: RequestAuthenticator): ResponseReader {
+		return new JsonReader(fetcher, authenticator);
 	}
 }
 
