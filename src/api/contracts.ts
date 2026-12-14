@@ -42,6 +42,10 @@ interface ContractMap {
 	decksBulkEdit: DeckBulkEditType;
 	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
+	decksSearchBookmarked: DeckSearchType;
+	decksSearchFollowed: DeckSearchType;
+	decksSearchLiked: DeckSearchType;
+	decksSearchPersonal: DeckSearchType;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;
