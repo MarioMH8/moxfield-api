@@ -48,7 +48,7 @@ class MoxfieldApi {
 		this.commander = new CommanderApi(reader);
 		this.deckList = new DeckListApi(reader);
 		this.deckSearch = new DeckSearchApi(reader);
-		this.decks = new DecksApi(reader);
+		this.decks = new DecksApi(reader, authenticator);
 		this.hubs = new HubsApi(reader);
 		this.users = new UsersApi(reader);
 	}

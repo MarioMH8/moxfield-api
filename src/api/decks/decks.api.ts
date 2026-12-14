@@ -1,12 +1,16 @@
+import type { RequestAuthenticator } from '../../auth/auth.type';
+import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	BookmarksType,
 	DeckBulkEditType,
+	DeckCreateType,
 	DeckFolderListType,
 	DeckOverviewType,
 	DeckSearchType,
 	DeckViewerType,
 	PersonalDeckSearchType,
+	VisibilityType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
@@ -24,6 +28,42 @@ const LIBRARY_SEARCH_PATH = {
 } as const;
 
 type LibrarySearchKind = keyof typeof LIBRARY_SEARCH_PATH;
+
+interface DeckCreateOptions {
+	/**
+	 *Printing id of the commander, not its `uniqueCardId`.
+	 */
+	commanderCardId?: string | undefined;
+	/**
+	 *Signature spell printing of the commander, for oathbreaker decks.
+	 */
+	commanderSignatureSpellCardId?: string | undefined;
+	/**
+	 *Folder that receives the deck.
+	 */
+	deckFolderId?: string | undefined;
+	/**
+	 *Moxfield format identifier, for example `commander` or `modern`.
+	 */
+	format: string;
+	/**
+	 *Decklist text imported into the new deck.
+	 */
+	importText?: string | undefined;
+	mainboard?: string | undefined;
+	maybeboard?: string | undefined;
+	/**
+	 *Name of the new deck; trimmed and required.
+	 */
+	name: string;
+	partnerCardId?: string | undefined;
+	partnerSignatureSpellCardId?: string | undefined;
+	pricingProvider?: string | undefined;
+	setId?: string | undefined;
+	sideboard?: string | undefined;
+	usePrefPrintings?: boolean | undefined;
+	visibility: VisibilityType;
+}
 
 interface DeckFoldersOptions {
 	/**
@@ -48,8 +88,63 @@ function pathIdentifier(value: string, label: string): string {
 	return encodeURIComponent(trimmed);
 }
 
+/**
+ * A required body field: an empty one would create a deck Moxfield cannot
+ * name or validate, so it fails here before the request leaves.
+ */
+function requiredText(value: string, label: string): string {
+	const trimmed = value.trim();
+	if (trimmed === '') {
+		throw new TypeError(`${label} must not be empty`);
+	}
+
+	return trimmed;
+}
+
+/**
+ * Every optional text field Moxfield accepts when it creates a deck. An
+ * `undefined` one is left out of the payload instead of serialized as `null`,
+ * which Moxfield rejects for the card ids.
+ */
+const CREATE_OPTIONAL_TEXT_FIELDS = [
+	'commanderCardId',
+	'partnerCardId',
+	'commanderSignatureSpellCardId',
+	'partnerSignatureSpellCardId',
+	'importText',
+	'mainboard',
+	'sideboard',
+	'maybeboard',
+	'pricingProvider',
+	'setId',
+	'deckFolderId',
+] as const;
+
+function deckCreatePayload(options: DeckCreateOptions): string {
+	const payload: Record<string, unknown> = {
+		format: requiredText(options.format, 'format'),
+		name: requiredText(options.name, 'name'),
+		visibility: requiredText(options.visibility, 'visibility'),
+	};
+
+	for (const field of CREATE_OPTIONAL_TEXT_FIELDS) {
+		const value = options[field]?.trim();
+		if (value !== undefined && value !== '') {
+			payload[field] = options[field];
+		}
+	}
+	if (options.usePrefPrintings !== undefined) {
+		payload['usePrefPrintings'] = options.usePrefPrintings;
+	}
+
+	return JSON.stringify(payload);
+}
+
 class DecksApi {
-	constructor(private readonly reader: ResponseReader) {}
+	constructor(
+		private readonly reader: ResponseReader,
+		private readonly session?: RequestAuthenticator
+	) {}
 
 	/**
 	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
@@ -84,6 +179,27 @@ class DecksApi {
 			`${API_BASE_URL}/v2/decks/${pathIdentifier(publicId, 'publicId')}/bulk-edit`,
 			{ method: 'GET' }
 		);
+	}
+
+	/**
+	 * Creates a deck for the signed-in account (`POST /v3/decks`) and reports
+	 * the id of the new deck, how many cards it imported and the lines it could
+	 * not resolve. The body mirrors the deck editor: the required `name`,
+	 * `format` and `visibility`, plus the commander, folders, pricing provider
+	 * and the initial decklist text. Optional fields left `undefined` are not
+	 * sent at all.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async create(options: DeckCreateOptions): Promise<DeckCreateType> {
+		this.requireSession('create');
+
+		return this.reader.json('decksCreate', `${API_BASE_URL}/v3/decks`, {
+			body: deckCreatePayload(options),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -219,7 +335,18 @@ class DecksApi {
 
 		return `${API_BASE_URL}${LIBRARY_SEARCH_PATH[kind]}${query === '' ? '' : `?${query}`}`;
 	}
+
+	/**
+	 * The session every mutating method needs. A missing one fails here,
+	 * before any request, instead of turning into an anonymous call that
+	 * Moxfield answers with `401`.
+	 */
+	private requireSession(method: string): void {
+		if (this.session === undefined) {
+			throw new UnauthenticatedMoxfieldError(`decks.${method}() needs a session`);
+		}
+	}
 }
 
-export type { DeckFoldersOptions, LibrarySearchOptions };
+export type { DeckCreateOptions, DeckFoldersOptions, LibrarySearchOptions };
 export default DecksApi;

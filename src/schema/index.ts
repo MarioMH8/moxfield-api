@@ -30,6 +30,7 @@ export * from './deck-bulk-edit';
 export * from './deck-card-filter';
 export * from './deck-comment';
 export * from './deck-comments';
+export * from './deck-create';
 export * from './deck-folder';
 export * from './deck-folder-list';
 export * from './deck-history';
