@@ -24,6 +24,7 @@ The two library entrypoints expose the same class, methods and types:
 | `deckList.primer(idOrUrl)`                                    | Fetches the deck primer markdown; resolves the deck first because the endpoint needs its internal `id` |
 | `deckSearch.search(query, options)` / `deckSearch.searchTop`  | Searches decks (optionally filtered by commander) with pagination and sort (`recent`, `mostLiked`, `mostViewed`) |
 | `decks.list()`                                                | Fetches every deck of the signed-in account, including private and unlisted ones, with its folder and the pinned ids; needs `auth` |
+| `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, wish list, Commander card lists), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |

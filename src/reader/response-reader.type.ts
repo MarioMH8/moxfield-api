@@ -11,5 +11,12 @@ export interface ResponseReader {
 		url: string,
 		init?: RequestInit
 	): Promise<ContractResponse<Contract>>;
+	/**
+	 * Validates a payload that was already fetched outside the reader against
+	 * the contract of its endpoint. The session bootstraps itself (it owns the
+	 * refresh cookie), so the startup answer still goes through the strict
+	 * schema.
+	 */
+	parse<Contract extends ContractKey>(contract: Contract, value: unknown): ContractResponse<Contract>;
 	text(url: string, init?: RequestInit): Promise<string>;
 }

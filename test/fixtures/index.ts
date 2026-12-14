@@ -1,6 +1,7 @@
 import { http } from 'msw';
 
 import API_BASE_URL from '../../src/api/base-url';
+import accountContext from './account-context.json';
 import cardPrices from './card-prices.json';
 import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
@@ -73,6 +74,14 @@ function serve(url: string, body: unknown) {
 	});
 }
 
+function servePost(url: string, body: unknown) {
+	return http.post(url, ({ request }) => {
+		record(request);
+
+		return jsonResponse(body);
+	});
+}
+
 function serveText(url: string, body: string) {
 	return http.get(url, ({ request }) => {
 		record(request);
@@ -85,6 +94,7 @@ function serveText(url: string, body: string) {
 }
 
 const defaultHandlers = [
+	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
@@ -105,6 +115,7 @@ const defaultHandlers = [
 ];
 
 export {
+	accountContext,
 	cardPrices,
 	commentReplies,
 	commanderExtraTurns,

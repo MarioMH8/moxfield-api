@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { ContractSchemas } from '../api/contracts';
 import {
+	AccountContextSchema,
 	CardSchema,
 	CommanderCardsSchema,
 	DeckCardFilterSchema,
@@ -20,6 +21,7 @@ import {
 const CardsNamedSchema = z.object({ cards: z.array(CardSchema) });
 
 const CONTRACT_SCHEMAS: ContractSchemas = {
+	accountStartup: AccountContextSchema,
 	cardsNamedFindByName: CardsNamedSchema,
 	commanderCards: CommanderCardsSchema,
 	deckListComments: DeckCommentsSchema,

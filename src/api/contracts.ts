@@ -1,4 +1,5 @@
 import type {
+	AccountContextType,
 	CardType,
 	CommanderCardsType,
 	DeckCardFilterType,
@@ -20,6 +21,7 @@ import type {
  * JSON) and `moxfield-api/strict` (validates with zod).
  */
 interface ContractMap {
+	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
 	commanderCards: CommanderCardsType;
 	deckListComments: DeckCommentsType;
