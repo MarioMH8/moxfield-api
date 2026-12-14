@@ -5,6 +5,7 @@ import type {
 	DeckCommentsType,
 	DeckHistoryType,
 	DeckListType,
+	DeckOverviewType,
 	DeckPrimerType,
 	DeckSearchType,
 	HubSearchType,
@@ -29,6 +30,7 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksList: DeckOverviewType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;

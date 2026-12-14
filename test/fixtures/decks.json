@@ -1,0 +1,420 @@
+{
+	"decks": [
+		{
+			"id": "deck-01",
+			"name": "Deck 01",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": true,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-01-public",
+			"publicId": "deck-01-public",
+			"likeCount": 0,
+			"viewCount": 45,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "bRmzP",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2025-07-02T22:21:02.443Z",
+			"lastUpdatedAtUtc": "2026-11-20T15:36:26.47Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 47,
+			"hubNames": [],
+			"colors": [
+				"U",
+				"R",
+				"G"
+			],
+			"colorPercentages": {
+				"white": 0,
+				"blue": 0.44,
+				"black": 0,
+				"red": 0.08,
+				"green": 0.48
+			},
+			"colorIdentity": [
+				"U",
+				"R",
+				"G"
+			],
+			"colorIdentityPercentages": {
+				"white": 0,
+				"blue": 0.43,
+				"black": 0,
+				"red": 0.1,
+				"green": 0.48
+			},
+			"isPinned": true,
+			"commanders": [
+				{
+					"id": "rAwXo",
+					"uniqueCardId": "Erzxb",
+					"name": "Thrasios, Triton Hero",
+					"imageCardId": "rAwXo",
+					"imageCardIdIsCardFace": false
+				},
+				{
+					"id": "YMXJd",
+					"uniqueCardId": "YdlZG",
+					"name": "Rograkh, Son of Rohgahh",
+					"imageCardId": "YMXJd",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 5,
+			"userBracket": 5,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "deck-02",
+			"name": "Deck 02",
+			"hasPrimer": true,
+			"format": "commander",
+			"areCommentsEnabled": true,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-02-public",
+			"publicId": "deck-02-public",
+			"likeCount": 0,
+			"viewCount": 1,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": false,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "E6pz7",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2025-05-18T01:25:42.693Z",
+			"lastUpdatedAtUtc": "2026-10-23T19:35:14.307Z",
+			"mainboardCount": 99,
+			"sideboardCount": 1,
+			"maybeboardCount": 39,
+			"hubNames": [
+				"Competitive"
+			],
+			"colors": [
+				"G"
+			],
+			"colorPercentages": {
+				"white": 0,
+				"blue": 0,
+				"black": 0,
+				"red": 0,
+				"green": 1
+			},
+			"colorIdentity": [
+				"G"
+			],
+			"colorIdentityPercentages": {
+				"white": 0,
+				"blue": 0,
+				"black": 0,
+				"red": 0,
+				"green": 1
+			},
+			"isPinned": true,
+			"commanders": [
+				{
+					"id": "EJR1N",
+					"uniqueCardId": "YnQ6A",
+					"name": "Yisan, the Wanderer Bard",
+					"imageCardId": "EJR1N",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 4,
+			"userBracket": 4,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "deck-03",
+			"name": "Deck 03",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": false,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-03-public",
+			"publicId": "deck-03-public",
+			"likeCount": 0,
+			"viewCount": 3,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "YB1zV",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-05-24T21:32:48.637Z",
+			"lastUpdatedAtUtc": "2026-06-24T13:44:00.223Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 41,
+			"hubNames": [],
+			"folder": {
+				"id": "folder-01",
+				"name": "Commander"
+			},
+			"colors": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorPercentages": {
+				"white": 0.16,
+				"blue": 0.32,
+				"black": 0.24,
+				"red": 0.28,
+				"green": 0
+			},
+			"colorIdentity": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.17,
+				"blue": 0.33,
+				"black": 0.23,
+				"red": 0.27,
+				"green": 0
+			},
+			"isPinned": false,
+			"commanders": [
+				{
+					"id": "mO6Dx",
+					"uniqueCardId": "E12Qm",
+					"name": "Kraum, Ludevic's Opus",
+					"imageCardId": "mO6Dx",
+					"imageCardIdIsCardFace": false
+				},
+				{
+					"id": "dogGw",
+					"uniqueCardId": "kOjQn",
+					"name": "Tymna the Weaver",
+					"imageCardId": "dogGw",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 5,
+			"userBracket": 5,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "deck-04",
+			"name": "Deck 04",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": true,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-04-public",
+			"publicId": "deck-04-public",
+			"likeCount": 0,
+			"viewCount": 760,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "kADMA",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2024-05-18T00:37:57.12Z",
+			"lastUpdatedAtUtc": "2025-04-15T11:19:10.813Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 0,
+			"hubNames": [],
+			"folder": {
+				"id": "folder-02",
+				"name": "Commander/Precons"
+			},
+			"colors": [
+				"R"
+			],
+			"colorPercentages": {
+				"white": 0,
+				"blue": 0,
+				"black": 0,
+				"red": 1,
+				"green": 0
+			},
+			"colorIdentity": [
+				"R"
+			],
+			"colorIdentityPercentages": {
+				"white": 0,
+				"blue": 0,
+				"black": 0,
+				"red": 1,
+				"green": 0
+			},
+			"isPinned": false,
+			"commanders": [
+				{
+					"id": "Lw1bK",
+					"uniqueCardId": "YnWp3",
+					"name": "Daretti, Scrap Savant",
+					"imageCardId": "Lw1bK",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 2,
+			"userBracket": 2,
+			"autoBracket": 2,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "deck-05",
+			"name": "Deck 05",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": true,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-05-public",
+			"publicId": "deck-05-public",
+			"likeCount": 0,
+			"viewCount": 5,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "Mzyde",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-08-02T08:49:23.293Z",
+			"lastUpdatedAtUtc": "2026-08-19T18:00:34.413Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 29,
+			"hubNames": [],
+			"colors": [
+				"W",
+				"U",
+				"B",
+				"R",
+				"G"
+			],
+			"colorPercentages": {
+				"white": 0.13,
+				"blue": 0.27,
+				"black": 0.24,
+				"red": 0.24,
+				"green": 0.12
+			},
+			"colorIdentity": [
+				"W",
+				"U",
+				"B",
+				"R",
+				"G"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.12,
+				"blue": 0.28,
+				"black": 0.25,
+				"red": 0.22,
+				"green": 0.13
+			},
+			"isPinned": true,
+			"commanders": [
+				{
+					"id": "yDd4X",
+					"uniqueCardId": "Lwb2G",
+					"name": "Nick Fury, Agent of S.H.I.E.L.D.",
+					"imageCardId": "yDd4X",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 4,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		}
+	],
+	"pinnedDeckIds": [
+		"deck-01",
+		"deck-05",
+		"deck-02"
+	]
+}
