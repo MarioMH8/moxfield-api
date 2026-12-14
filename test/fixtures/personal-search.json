@@ -1,0 +1,182 @@
+{
+	"data": [
+		{
+			"id": "deck-01",
+			"name": "Deck 01",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": true,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-01-public",
+			"publicId": "deck-01-public",
+			"likeCount": 0,
+			"viewCount": 45,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "bRmzP",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2025-07-02T22:21:02.443Z",
+			"lastUpdatedAtUtc": "2026-11-20T15:36:26.47Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 47,
+			"hubNames": [],
+			"colors": [
+				"U",
+				"R",
+				"G"
+			],
+			"colorPercentages": {
+				"white": 0,
+				"blue": 0.44,
+				"black": 0,
+				"red": 0.08,
+				"green": 0.48
+			},
+			"colorIdentity": [
+				"U",
+				"R",
+				"G"
+			],
+			"colorIdentityPercentages": {
+				"white": 0,
+				"blue": 0.43,
+				"black": 0,
+				"red": 0.1,
+				"green": 0.48
+			},
+			"commanders": [
+				{
+					"id": "rAwXo",
+					"uniqueCardId": "Erzxb",
+					"name": "Thrasios, Triton Hero",
+					"imageCardId": "rAwXo",
+					"imageCardIdIsCardFace": false
+				},
+				{
+					"id": "YMXJd",
+					"uniqueCardId": "YdlZG",
+					"name": "Rograkh, Son of Rohgahh",
+					"imageCardId": "YMXJd",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 5,
+			"userBracket": 5,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "deck-03",
+			"name": "Deck 03",
+			"hasPrimer": false,
+			"format": "commander",
+			"areCommentsEnabled": false,
+			"visibility": "unlisted",
+			"publicUrl": "https://moxfield.com/decks/deck-03-public",
+			"publicId": "deck-03-public",
+			"likeCount": 0,
+			"viewCount": 3,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "YB1zV",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "tester",
+				"displayName": "Moxfield Tester",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "tester",
+					"displayName": "Moxfield Tester",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-05-24T21:32:48.637Z",
+			"lastUpdatedAtUtc": "2026-06-24T13:44:00.223Z",
+			"mainboardCount": 100,
+			"sideboardCount": 0,
+			"maybeboardCount": 41,
+			"hubNames": [],
+			"folder": {
+				"id": "folder-01",
+				"name": "Commander"
+			},
+			"colors": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorPercentages": {
+				"white": 0.16,
+				"blue": 0.32,
+				"black": 0.24,
+				"red": 0.28,
+				"green": 0
+			},
+			"colorIdentity": [
+				"W",
+				"U",
+				"B",
+				"R"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.17,
+				"blue": 0.33,
+				"black": 0.23,
+				"red": 0.27,
+				"green": 0
+			},
+			"commanders": [
+				{
+					"id": "mO6Dx",
+					"uniqueCardId": "E12Qm",
+					"name": "Kraum, Ludevic's Opus",
+					"imageCardId": "mO6Dx",
+					"imageCardIdIsCardFace": false
+				},
+				{
+					"id": "dogGw",
+					"uniqueCardId": "kOjQn",
+					"name": "Tymna the Weaver",
+					"imageCardId": "dogGw",
+					"imageCardIdIsCardFace": false
+				}
+			],
+			"signatureSpells": [],
+			"bracket": 5,
+			"userBracket": 5,
+			"autoBracket": 4,
+			"ignoreBrackets": false
+		}
+	],
+	"pageNumber": 1,
+	"pageSize": 10,
+	"totalPages": 1,
+	"totalResults": 2
+}

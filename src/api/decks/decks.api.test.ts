@@ -8,6 +8,7 @@ import {
 	deckOverview,
 	deckViewer,
 	librarySearch,
+	personalSearch,
 	requests,
 } from '../../../test/fixtures';
 import network from '../../../test/setup';
@@ -26,6 +27,7 @@ import {
 	DeckSearchSchema,
 	DeckSummarySchema,
 	DeckViewerSchema,
+	PersonalDeckSearchSchema,
 } from '../../schema';
 import DecksApi from './decks.api';
 
@@ -153,7 +155,8 @@ describe('DecksApi.folders', () => {
 		expect(page.data.map(folder => folder.name)).toEqual(['Commander', 'Commander/Precons', 'Modern']);
 
 		const nested = page.data.find(folder => folder.name === 'Commander/Precons');
-		expect(nested?.deckCount).toBe(1);
+		expect(nested?.createdAtUtc).toBeInstanceOf(Date);
+		expect(nested?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 	});
 
 	it('sends the filter and the pagination parameters', async () => {
@@ -205,7 +208,7 @@ describe('DecksApi.folders', () => {
 		const page = await strict.folders({ filter: 'Commander' });
 
 		expect(page.data).toHaveLength(3);
-		expect(page.data.at(0)?.deckCount).toBe(2);
+		expect(page.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
 	});
 });
 
@@ -347,9 +350,11 @@ describe('DecksApi library searches', () => {
 	});
 
 	it('requests the personal decks', async () => {
-		await api.searchPersonal();
+		const page = await api.searchPersonal();
 
 		expect(requestedUrl(0).href).toBe(LIBRARY_SEARCHES.personal);
+		expect(page.data.find(deck => deck.id === 'deck-03')?.folder?.name).toBe('Commander');
+		expect(page.data.find(deck => deck.id === 'deck-01')?.folder).toBeUndefined();
 	});
 
 	it('rejects an invalid page before sending the request', async () => {
@@ -400,14 +405,27 @@ describe('DecksApi library searches', () => {
 		for (const page of pages) {
 			expect(page.data).toHaveLength(2);
 		}
+
+		const personal = await strict.searchPersonal();
+		expect(personal.data.find(deck => deck.id === 'deck-03')?.folder?.name).toBe('Commander');
 	});
 
-	it('parses a recorded personal search page', () => {
+	it('parses a recorded search page', () => {
 		const result = DeckSearchSchema.safeParse(librarySearch);
 
 		expect(result.success).toBe(true);
 		if (result.success) {
 			expect(result.data.data).toHaveLength(2);
+		}
+	});
+
+	it('parses a recorded personal search page with its folders', () => {
+		const result = PersonalDeckSearchSchema.safeParse(personalSearch);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.data).toHaveLength(2);
+			expect(result.data.data.find(deck => deck.id === 'deck-03')?.folder?.name).toBe('Commander');
 		}
 	});
 });
@@ -515,10 +533,11 @@ describe('deck folder schemas', () => {
 		}
 	});
 
-	it('rejects a folder without its deck count', () => {
+	it('rejects a folder without its timestamps', () => {
 		const folder = first(deckFolders.data);
 
-		expect(DeckFolderSchema.safeParse(without(folder, 'deckCount')).success).toBe(false);
+		expect(DeckFolderSchema.safeParse(without(folder, 'createdAtUtc')).success).toBe(false);
+		expect(DeckFolderSchema.safeParse(without(folder, 'lastUpdatedAtUtc')).success).toBe(false);
 	});
 
 	it('rejects a folder page missing its metadata', () => {
