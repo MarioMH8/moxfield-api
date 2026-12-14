@@ -14,6 +14,7 @@ import type {
 	DeckSearchType,
 	DeckViewerType,
 	HubSearchType,
+	PersonalDeckSearchType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -45,7 +46,7 @@ interface ContractMap {
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
-	decksSearchPersonal: DeckSearchType;
+	decksSearchPersonal: PersonalDeckSearchType;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;

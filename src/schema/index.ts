@@ -46,6 +46,8 @@ export * from './legalities';
 export * from './meld-part';
 export * from './meld-result';
 export * from './original-deck';
+export * from './personal-deck';
+export * from './personal-deck-search';
 export * from './prices';
 export * from './print-card';
 export * from './rarity';

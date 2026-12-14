@@ -49,6 +49,8 @@ export type * from './legalities/legalities.types';
 export type * from './meld-part/meld-part.types';
 export type * from './meld-result/meld-result.types';
 export type * from './original-deck/original-deck.types';
+export type * from './personal-deck-search/personal-deck-search.types';
+export type * from './personal-deck/personal-deck.types';
 export type * from './prices/prices.types';
 export type * from './print-card/print-card.types';
 export type * from './provider-prices/provider-prices.types';

@@ -464,10 +464,12 @@ const followed = await api.decks.searchFollowed({ pageNumber: 2, pageSize: 20 })
 
 #### `searchPersonal(options?: LibrarySearchOptions): Promise<DeckSearchType>`
 
-Searches the decks of the signed-in account itself (`GET /v2/decks/personal/search`). Unlike `decks.list()`, which returns the whole library in one payload, this is a paginated search page with the same shape as `deckSearch.search()`.
+Searches the decks of the signed-in account itself (`GET /v2/decks/personal/search`). Unlike `decks.list()`, which returns the whole library in one payload, this is a paginated search page; unlike the other personal searches, each item also carries the `folder` the deck lives in, so it returns `PersonalDeckSearchType`.
 
 ```ts
 const mine = await api.decks.searchPersonal({ pageSize: 50 });
+
+const foldered = mine.data.filter(deck => deck.folder !== undefined);
 ```
 
 #### `searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`
