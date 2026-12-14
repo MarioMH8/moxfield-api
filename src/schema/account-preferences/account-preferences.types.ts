@@ -3,4 +3,5 @@
 export type AccountPreferencesType = {
 	collectionStyle?: string | undefined;
 	hasConfirmedCardTraderModal?: string | undefined;
+	isFirstMoxleComplete?: string | undefined;
 };

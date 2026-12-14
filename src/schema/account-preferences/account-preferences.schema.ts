@@ -8,6 +8,7 @@ import { z } from 'zod';
 const AccountPreferencesSchema = z.strictObject({
 	collectionStyle: z.string().optional(),
 	hasConfirmedCardTraderModal: z.string().optional(),
+	isFirstMoxleComplete: z.string().optional(),
 });
 
 export default AccountPreferencesSchema;

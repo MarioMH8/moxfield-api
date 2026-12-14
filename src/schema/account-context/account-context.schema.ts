@@ -2,8 +2,10 @@ import { z } from 'zod';
 
 import { AccountFollowsSchema } from '../account-follows';
 import { AccountListsSchema } from '../account-lists';
+import { AccountMutedUserSchema } from '../account-muted-user';
 import { AccountRefreshSchema } from '../account-refresh';
 import { AccountWishListSchema } from '../account-wish-list';
+import { CommanderBracketsSchema } from '../commander-brackets';
 
 /**
  * Answer of `POST /v1/startup/authenticated`: the whole context of the
@@ -13,7 +15,9 @@ import { AccountWishListSchema } from '../account-wish-list';
  */
 const AccountContextSchema = z.strictObject({
 	allLists: AccountListsSchema,
+	commanderBrackets: CommanderBracketsSchema,
 	follows: AccountFollowsSchema,
+	muted: z.array(AccountMutedUserSchema),
 	refresh: AccountRefreshSchema,
 	wishList: AccountWishListSchema,
 });
