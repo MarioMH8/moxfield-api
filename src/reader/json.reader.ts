@@ -6,6 +6,28 @@ import DATE_KEYS from '../schema/date-keys';
 import type { ResponseReader } from './response-reader.type';
 
 /**
+ * Rebuilds the date fields of a payload that was not parsed by the reader.
+ * The startup answer arrives from the session, which owns the refresh cookie,
+ * so its timestamps still have to become `Date` like every other response of
+ * the default entrypoint.
+ */
+function revive(value: unknown): unknown {
+	if (Array.isArray(value)) {
+		return value.map(entry => revive(entry));
+	}
+	if (typeof value !== 'object' || value === null) {
+		return value;
+	}
+
+	return Object.fromEntries(
+		Object.entries(value).map(([key, entry]) => [
+			key,
+			DATE_KEYS.has(key) && !(entry instanceof Date) ? new Date(String(entry)) : revive(entry),
+		])
+	);
+}
+
+/**
  * Reader behind the default entrypoint: parses the body and trusts the schema.
  * Moxfield timestamps are strings on the wire, so they are rebuilt into `Date`
  * while parsing; the keys come from the schemas that declare them.
@@ -33,6 +55,11 @@ export default class JsonReader implements ResponseReader {
 	): Promise<ContractResponse<Contract>> {
 		// The contract is a compile-time promise only: this entrypoint does not validate.
 		return (await this.jsonFetcher(url, init)) as unknown as ContractResponse<Contract>;
+	}
+
+	parse<Contract extends ContractKey>(_contract: Contract, value: unknown): ContractResponse<Contract> {
+		// The contract is a compile-time promise only: this entrypoint does not validate.
+		return revive(value) as ContractResponse<Contract>;
 	}
 
 	async text(url: string, init?: RequestInit): Promise<string> {

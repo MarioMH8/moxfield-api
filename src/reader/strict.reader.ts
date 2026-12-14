@@ -30,6 +30,10 @@ export default class StrictReader implements ResponseReader {
 		return this.schemas[contract].parse(await this.jsonFetcher(url, init));
 	}
 
+	parse<Contract extends ContractKey>(contract: Contract, value: unknown): ContractResponse<Contract> {
+		return this.schemas[contract].parse(value);
+	}
+
 	async text(url: string, init?: RequestInit): Promise<string> {
 		return this.textFetcher(url, init);
 	}

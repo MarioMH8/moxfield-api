@@ -3,6 +3,7 @@ import MoxfieldSession from '../auth/session';
 import type { FetcherType } from '../fetcher';
 import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
+import AccountApi from './account';
 import CardsNamedApi from './cards-named';
 import CommanderApi from './commander';
 import DeckListApi from './deck-list';
@@ -28,6 +29,7 @@ interface MoxfieldApiOptions {
 }
 
 class MoxfieldApi {
+	readonly account: AccountApi;
 	readonly cardsNamed: CardsNamedApi;
 	readonly commander: CommanderApi;
 	readonly deckList: DeckListApi;
@@ -41,6 +43,7 @@ class MoxfieldApi {
 		const authenticator = options.auth === undefined ? undefined : new MoxfieldSession(fetcher, options.auth);
 		const reader = this.createReader(fetcher, authenticator);
 
+		this.account = new AccountApi(reader, authenticator);
 		this.cardsNamed = new CardsNamedApi(reader);
 		this.commander = new CommanderApi(reader);
 		this.deckList = new DeckListApi(reader);

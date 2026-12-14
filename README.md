@@ -35,6 +35,8 @@
         - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
     - [My Decks](#my-decks)
         - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [My Account](#my-account)
+        - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [Cards Named](#cards-named)
         - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promisecardsnamedtype)
         - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardnamedtype--undefined)
@@ -390,6 +392,32 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 ```
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### My Account
+
+#### `startup(): Promise<AccountContextType>`
+
+Bootstraps the whole context of the signed-in account in one request: the session credentials, the profile, the users it follows, the wish list and the Commander card lists. It authenticates with the refresh cookie, like a renewal does, so the session needs `refreshToken`; without one the call throws `UnauthenticatedMoxfieldError` before making any request.
+
+```ts
+import MoxfieldApi from 'moxfield-api';
+
+const api = new MoxfieldApi({
+  auth: {
+    onRefresh: refreshToken => saveRefreshToken(refreshToken),
+    refreshToken: 'b42ef10a-…',
+    userId: 'APbWA',
+  },
+});
+
+const context = await api.account.startup();
+
+const gameChangers = Object.keys(context.allLists.gameChangers);
+
+const summary = `${context.refresh.user_name}: ${gameChangers.length} game changers, wish list ${context.wishList.deck.publicId}`;
+```
+
+The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings; the library types them as records because Moxfield adds and removes keys there.
 
 ### Cards Named
 

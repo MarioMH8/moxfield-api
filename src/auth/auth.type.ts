@@ -56,4 +56,19 @@ interface RequestAuthenticator {
 	refresh(): Promise<void>;
 }
 
-export type { MoxfieldAuthOptions, MoxfieldSessionOptions, RequestAuthenticator };
+/**
+ * What a caller needs to start a session from its refresh cookie. The startup
+ * endpoint exchanges that cookie for the whole account context and a fresh
+ * bearer token, so the session owns the request and adopts the credentials the
+ * answer carries.
+ */
+interface SessionStarter {
+	/**
+	 * Bootstraps the account context and adopts the bearer token, its expiration
+	 * and the rotated refresh token. Throws `UnauthenticatedMoxfieldError` when
+	 * the session holds no refresh token or Moxfield rejects it.
+	 */
+	startup(): Promise<unknown>;
+}
+
+export type { MoxfieldAuthOptions, MoxfieldSessionOptions, RequestAuthenticator, SessionStarter };
