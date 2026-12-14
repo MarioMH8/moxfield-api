@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckOverview, requests } from '../../../test/fixtures';
+import { deckFolders, deckOverview, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
-import type { DeckOverviewType } from '../../schema';
-import { DeckOverviewSchema, DeckSummarySchema } from '../../schema';
+import StrictReader from '../../reader/strict.reader';
+import type { DeckFolderListType, DeckOverviewType } from '../../schema';
+import { DeckFolderListSchema, DeckFolderSchema, DeckOverviewSchema, DeckSummarySchema } from '../../schema';
 import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DECKS_URL = `${BASE}/v3/decks`;
+const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 
 const api = new DecksApi(new JsonReader());
 
@@ -110,6 +112,95 @@ describe('DecksApi.list', () => {
 		const error = await captureError(() => api.list());
 
 		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+});
+
+describe('DecksApi.folders', () => {
+	it('requests the deck folders and parses the page', async () => {
+		const page: DeckFolderListType = await api.folders();
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(FOLDERS_URL);
+		expect(page.totalResults).toBe(3);
+		expect(page.data.map(folder => folder.name)).toEqual(['Commander', 'Commander/Precons', 'Modern']);
+
+		const nested = page.data.find(folder => folder.name === 'Commander/Precons');
+		expect(nested?.deckCount).toBe(1);
+	});
+
+	it('sends the filter and the pagination parameters', async () => {
+		await api.folders({ filter: '  Commander  ', pageNumber: 2, pageSize: 5 });
+
+		const url = requestedUrl(0);
+		expect(url.href).toBe(`${FOLDERS_URL}?filter=Commander&pageNumber=2&pageSize=5`);
+	});
+
+	it('does not send a blank filter', async () => {
+		await api.folders({ filter: ' '.repeat(3) });
+
+		expect(requestedUrl(0).href).toBe(FOLDERS_URL);
+	});
+
+	it('rejects an invalid page before sending the request', async () => {
+		const pageError = await captureError(() => api.folders({ pageNumber: 0 }));
+		expect(pageError).toBeInstanceOf(TypeError);
+		expect((pageError as TypeError).message).toBe('pageNumber must be a positive integer');
+
+		const sizeError = await captureError(() => api.folders({ pageSize: 101 }));
+		expect(sizeError).toBeInstanceOf(TypeError);
+		expect((sizeError as TypeError).message).toBe('pageSize must be an integer between 1 and 100');
+
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.folders();
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		network.use(http.get(FOLDERS_URL, () => new HttpResponse('unauthorized', { status: 401 })));
+
+		const error = await captureError(() => api.folders());
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const page = await strict.folders({ filter: 'Commander' });
+
+		expect(page.data).toHaveLength(3);
+		expect(page.data.at(0)?.deckCount).toBe(2);
+	});
+});
+
+describe('deck folder schemas', () => {
+	it('parses a recorded folder page', () => {
+		const result = DeckFolderListSchema.safeParse(deckFolders);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.totalPages).toBe(1);
+			expect(result.data.data).toHaveLength(3);
+		}
+	});
+
+	it('rejects a folder without its deck count', () => {
+		const folder = first(deckFolders.data);
+
+		expect(DeckFolderSchema.safeParse(without(folder, 'deckCount')).success).toBe(false);
+	});
+
+	it('rejects a folder page missing its metadata', () => {
+		expect(DeckFolderListSchema.safeParse(without(deckFolders, 'totalResults')).success).toBe(false);
 	});
 });
 
