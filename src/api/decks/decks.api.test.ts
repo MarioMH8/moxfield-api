@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { bookmarks, deckBulkEdit, deckFolders, deckOverview, deckViewer, requests } from '../../../test/fixtures';
+import {
+	bookmarks,
+	deckBulkEdit,
+	deckFolders,
+	deckOverview,
+	deckViewer,
+	librarySearch,
+	requests,
+} from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
@@ -15,6 +23,7 @@ import {
 	DeckFolderListSchema,
 	DeckFolderSchema,
 	DeckOverviewSchema,
+	DeckSearchSchema,
 	DeckSummarySchema,
 	DeckViewerSchema,
 } from '../../schema';
@@ -26,6 +35,12 @@ const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 const BOOKMARKS_URL = `${BASE}/v2/decks/all/deck-01/bookmarks`;
 const VIEWER_URL = `${BASE}/v2/decks/all/deck-01-public/viewer`;
 const BULK_EDIT_URL = `${BASE}/v2/decks/deck-01-public/bulk-edit`;
+const LIBRARY_SEARCHES = {
+	bookmarked: `${BASE}/v1/decks/bookmarked/search`,
+	followed: `${BASE}/v2/decks/followed/search`,
+	liked: `${BASE}/v2/decks/liked/search`,
+	personal: `${BASE}/v2/decks/personal/search`,
+} as const;
 
 const api = new DecksApi(new JsonReader());
 
@@ -138,8 +153,7 @@ describe('DecksApi.folders', () => {
 		expect(page.data.map(folder => folder.name)).toEqual(['Commander', 'Commander/Precons', 'Modern']);
 
 		const nested = page.data.find(folder => folder.name === 'Commander/Precons');
-		expect(nested?.createdAtUtc).toBeInstanceOf(Date);
-		expect(nested?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+		expect(nested?.deckCount).toBe(1);
 	});
 
 	it('sends the filter and the pagination parameters', async () => {
@@ -191,7 +205,7 @@ describe('DecksApi.folders', () => {
 		const page = await strict.folders({ filter: 'Commander' });
 
 		expect(page.data).toHaveLength(3);
-		expect(page.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+		expect(page.data.at(0)?.deckCount).toBe(2);
 	});
 });
 
@@ -301,6 +315,103 @@ describe('DecksApi.bulkEdit', () => {
 	});
 });
 
+describe('DecksApi library searches', () => {
+	const requestsByKind = {
+		bookmarked: () => api.searchBookmarked(),
+		followed: () => api.searchFollowed(),
+		liked: () => api.searchLiked(),
+		personal: () => api.searchPersonal(),
+	} as const;
+
+	it('requests the bookmarked decks', async () => {
+		const page = await api.searchBookmarked();
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(LIBRARY_SEARCHES.bookmarked);
+		expect(page.totalResults).toBe(2);
+		expect(page.data.map(deck => deck.id)).toEqual(['deck-01', 'deck-03']);
+	});
+
+	it('requests the followed decks', async () => {
+		await api.searchFollowed();
+
+		expect(requestedUrl(0).href).toBe(LIBRARY_SEARCHES.followed);
+	});
+
+	it('requests the liked decks', async () => {
+		const page = await api.searchLiked({ pageNumber: 2, pageSize: 5 });
+
+		expect(requestedUrl(0).href).toBe(`${LIBRARY_SEARCHES.liked}?pageNumber=2&pageSize=5`);
+		expect(page.data).toHaveLength(2);
+	});
+
+	it('requests the personal decks', async () => {
+		await api.searchPersonal();
+
+		expect(requestedUrl(0).href).toBe(LIBRARY_SEARCHES.personal);
+	});
+
+	it('rejects an invalid page before sending the request', async () => {
+		const error = await captureError(() => api.searchPersonal({ pageSize: 0 }));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('pageSize must be an integer between 1 and 100');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.searchLiked();
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError on every search without a session', async () => {
+		const unauthorized = () => new HttpResponse('unauthorized', { status: 401 });
+
+		network.use(
+			http.get(LIBRARY_SEARCHES.bookmarked, unauthorized),
+			http.get(LIBRARY_SEARCHES.followed, unauthorized),
+			http.get(LIBRARY_SEARCHES.liked, unauthorized),
+			http.get(LIBRARY_SEARCHES.personal, unauthorized)
+		);
+
+		const errors = await Promise.all(Object.values(requestsByKind).map(search => captureError(search)));
+
+		for (const error of errors) {
+			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		}
+	});
+
+	it('validates every fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const pages = await Promise.all([
+			strict.searchBookmarked(),
+			strict.searchFollowed(),
+			strict.searchLiked(),
+			strict.searchPersonal(),
+		]);
+
+		for (const page of pages) {
+			expect(page.data).toHaveLength(2);
+		}
+	});
+
+	it('parses a recorded personal search page', () => {
+		const result = DeckSearchSchema.safeParse(librarySearch);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.data).toHaveLength(2);
+		}
+	});
+});
+
 describe('DecksApi.viewer', () => {
 	it('requests what the viewer may do with the deck', async () => {
 		const viewer = await api.viewer('deck-01-public');
@@ -404,11 +515,10 @@ describe('deck folder schemas', () => {
 		}
 	});
 
-	it('rejects a folder without its timestamps', () => {
+	it('rejects a folder without its deck count', () => {
 		const folder = first(deckFolders.data);
 
-		expect(DeckFolderSchema.safeParse(without(folder, 'createdAtUtc')).success).toBe(false);
-		expect(DeckFolderSchema.safeParse(without(folder, 'lastUpdatedAtUtc')).success).toBe(false);
+		expect(DeckFolderSchema.safeParse(without(folder, 'deckCount')).success).toBe(false);
 	});
 
 	it('rejects a folder page missing its metadata', () => {
