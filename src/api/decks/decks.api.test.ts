@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckFolders, deckOverview, requests } from '../../../test/fixtures';
+import { deckFolders, deckOverview, deletedDecks, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
 import type { DeckFolderListType, DeckOverviewType } from '../../schema';
-import { DeckFolderListSchema, DeckFolderSchema, DeckOverviewSchema, DeckSummarySchema } from '../../schema';
+import {
+	DeckFolderListSchema,
+	DeckFolderSchema,
+	DeckOverviewSchema,
+	DeckSummarySchema,
+	DeletedDeckSchema,
+	DeletedDecksSchema,
+} from '../../schema';
 import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DECKS_URL = `${BASE}/v3/decks`;
 const FOLDERS_URL = `${BASE}/v1/deck-folders`;
+const DELETED_URL = `${BASE}/decks/tester/deleted`;
 
 const api = new DecksApi(new JsonReader());
 
@@ -180,6 +188,86 @@ describe('DecksApi.folders', () => {
 
 		expect(page.data).toHaveLength(3);
 		expect(page.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
+	});
+});
+
+describe('DecksApi.deleted', () => {
+	it('requests the deleted decks of the user', async () => {
+		const deleted = await api.deleted('tester');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(DELETED_URL);
+		expect(deleted.data).toHaveLength(1);
+
+		const deck = first(deleted.data);
+		expect(deck.name).toBe('Deck 03 (deleted)');
+		expect(deck.visibility).toBe('deleted');
+		expect(deck.deletedAtUtc).toBeInstanceOf(Date);
+	});
+
+	it('trims and encodes the user name', async () => {
+		await api.deleted('  Moxfield Tester  ');
+
+		expect(requestedUrl(0).href).toBe(`${BASE}/decks/Moxfield%20Tester/deleted`);
+	});
+
+	it('rejects an empty user name before sending the request', async () => {
+		const error = await captureError(() => api.deleted(' '.repeat(2)));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('username must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+
+		await authenticated.deleted('tester');
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		network.use(http.get(DELETED_URL, () => new HttpResponse('unauthorized', { status: 401 })));
+
+		const error = await captureError(() => api.deleted('tester'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+
+		const deleted = await strict.deleted('tester');
+
+		expect(deleted.data).toHaveLength(1);
+		expect(deleted.data.at(0)?.deletedAtUtc).toBeInstanceOf(Date);
+	});
+});
+
+describe('deleted deck schemas', () => {
+	it('parses a recorded deleted deck list', () => {
+		const result = DeletedDecksSchema.safeParse(deletedDecks);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.data).toHaveLength(1);
+		}
+	});
+
+	it('rejects a deleted deck without its deletion date', () => {
+		const deck = first(deletedDecks.data);
+
+		expect(DeletedDeckSchema.safeParse(without(deck, 'deletedAtUtc')).success).toBe(false);
+	});
+
+	it('rejects a deleted deck outside the deleted visibility', () => {
+		const deck = first(deletedDecks.data);
+
+		expect(DeletedDeckSchema.safeParse({ ...deck, visibility: 'unlisted' }).success).toBe(false);
 	});
 });
 
