@@ -377,6 +377,22 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 
 ### My Decks
 
+#### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
+
+Lists the folders of the signed-in account (`GET /v1/deck-folders`) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). `filter` is a **case-insensitive substring match** on the folder name, so `Comm` finds `Commander` and `Commander/Precons`; a blank filter lists every folder. Each folder carries its `id`, the full path in `name` and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`), and it needs a session: without `auth` the call throws `UnauthenticatedMoxfieldError`.
+
+```ts
+import MoxfieldApi from 'moxfield-api';
+
+const api = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const folders = await api.decks.folders({ pageSize: 50 });
+
+const precons = folders.data.find(folder => folder.name === 'Commander/Precons');
+```
+
 #### `list(): Promise<DeckOverviewType>`
 
 Fetches every deck of the signed-in account in one request, **including private and unlisted decks** that an anonymous request cannot see. It needs a session: without `auth` Moxfield answers `401` and the call throws `UnauthenticatedMoxfieldError`.

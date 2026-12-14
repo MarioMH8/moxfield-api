@@ -9,6 +9,7 @@ import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckComments from './deck-comments.json';
 import deckFilter from './deck-filter.json';
+import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckList from './deck.json';
 import deckOverview from './decks.json';
@@ -110,6 +111,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
 	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
+	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
@@ -136,6 +138,7 @@ export {
 	deckComments,
 	deckExportText,
 	deckFilter,
+	deckFolders,
 	deckHistory,
 	deckList,
 	deckOverview,
