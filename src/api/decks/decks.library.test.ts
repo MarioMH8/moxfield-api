@@ -6,7 +6,6 @@ import {
 	deckFolders,
 	deckOverview,
 	deckViewer,
-	deletedDecks,
 	librarySearch,
 	personalSearch,
 } from '../../../test/fixtures';
@@ -22,7 +21,6 @@ import StrictMoxfieldApi from '../../moxfield-api.strict';
 const AUTH = { accessToken: 'token', userId: 'APbWA' };
 
 const RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
-	['/decks/tester/deleted', deletedDecks],
 	['/v1/deck-folders', deckFolders],
 	['/v1/decks/bookmarked/search', librarySearch],
 	['/v2/decks/all/deck-01-public/viewer', deckViewer],
@@ -55,21 +53,19 @@ describe('deck library on the strict entrypoint', () => {
 		const calls: URL[] = [];
 		const api = new StrictMoxfieldApi({ auth: AUTH, fetcher: libraryFetcher(calls) });
 
-		const [overview, folders, deleted, lists, viewer, bulk, liked, followed, personal, bookmarked] =
-			await Promise.all([
-				api.decks.list(),
-				api.decks.folders(),
-				api.decks.deleted('tester'),
-				api.decks.bookmarks('deck-01'),
-				api.decks.viewer('deck-01-public'),
-				api.decks.bulkEdit('deck-01'),
-				api.decks.searchLiked(),
-				api.decks.searchFollowed(),
-				api.decks.searchPersonal(),
-				api.decks.searchBookmarked(),
-			]);
+		const [overview, folders, lists, viewer, bulk, liked, followed, personal, bookmarked] = await Promise.all([
+			api.decks.list(),
+			api.decks.folders(),
+			api.decks.bookmarks('deck-01'),
+			api.decks.viewer('deck-01-public'),
+			api.decks.bulkEdit('deck-01'),
+			api.decks.searchLiked(),
+			api.decks.searchFollowed(),
+			api.decks.searchPersonal(),
+			api.decks.searchBookmarked(),
+		]);
 
-		expect(calls).toHaveLength(10);
+		expect(calls).toHaveLength(9);
 
 		expect(overview.decks).toHaveLength(5);
 		expect(overview.pinnedDeckIds).toEqual(['deck-01', 'deck-05', 'deck-02']);
@@ -77,9 +73,6 @@ describe('deck library on the strict entrypoint', () => {
 
 		expect(folders.data).toHaveLength(3);
 		expect(folders.data.at(0)?.lastUpdatedAtUtc).toBeInstanceOf(Date);
-
-		expect(deleted.data.at(0)?.visibility).toBe('deleted');
-		expect(deleted.data.at(0)?.deletedAtUtc).toBeInstanceOf(Date);
 
 		expect(lists.data).toHaveLength(2);
 		expect(viewer.isOwner).toBe(true);
