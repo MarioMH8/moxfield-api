@@ -377,6 +377,21 @@ const ozaiDecks = await moxfield.deckSearch.searchTop({
 
 ### My Decks
 
+The deck library has one read for the whole collection (`list`) and one per view: the folders, the deleted decks, the bookmark lists around a deck, what the signed-in viewer may do with it, its bulk edit boards, and the four personal searches. Every read needs a session and throws `UnauthenticatedMoxfieldError` without `auth`; `folders` and the searches accept pagination, and the searches return the same `DeckSearchType` page as `deckSearch.search()`.
+
+| Method | Endpoint | Returns |
+| --- | --- | --- |
+| `list()` | `GET /v3/decks` | `DeckOverviewType` — every deck plus `pinnedDeckIds` |
+| `folders(options)` | `GET /v1/deck-folders` | `DeckFolderListType` — one page of folders |
+| `deleted(username)` | `GET /decks/{username}/deleted` | `DeletedDecksType` — the deleted decks of a user |
+| `bookmarks(internalId)` | `GET /v2/decks/all/{internalId}/bookmarks` | `BookmarksType` — the lists that contain the deck |
+| `viewer(publicId)` | `GET /v2/decks/all/{publicId}/viewer` | `DeckViewerType` — `isOwner`, `canEdit`, `canComment` |
+| `bulkEdit(internalId)` | `GET /v2/decks/{internalId}/bulk-edit` | `DeckBulkEditType` — the editable boards |
+| `searchLiked(options)` | `GET /v2/decks/liked/search` | `DeckSearchType` — the decks the account liked |
+| `searchFollowed(options)` | `GET /v2/decks/followed/search` | `DeckSearchType` — the decks the account follows |
+| `searchPersonal(options)` | `GET /v2/decks/personal/search` | `DeckSearchType` — the decks of the account |
+| `searchBookmarked(options)` | `GET /v1/decks/bookmarked/search` | `DeckSearchType` — the decks the account bookmarked |
+
 #### `folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`
 
 Lists the folders of the signed-in account (`GET /v1/deck-folders`) with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). `filter` is a **case-insensitive substring match** on the folder name, so `Comm` finds `Commander` and `Commander/Precons`; a blank filter lists every folder. Each folder carries its `id`, the full path in `name` and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`), and it needs a session: without `auth` the call throws `UnauthenticatedMoxfieldError`.
