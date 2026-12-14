@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
+import MoxfieldError from '../error/moxfield.error';
+import RateLimitedMoxfieldError from '../error/rate-limited.error';
 import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
 import type { FetcherType } from '../fetcher/fetcher.type';
 import MoxfieldSession from './session';
@@ -175,6 +177,46 @@ describe('MoxfieldSession', () => {
 
 		expect(await rejection(() => session.refresh())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(await rejection(() => session.headers())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('maps a rate-limited refresh to RateLimitedMoxfieldError', async () => {
+		const { fetcher } = scriptedFetcher(
+			() => new Response('slow down', { headers: { 'Retry-After': '7' }, status: 429 })
+		);
+		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });
+
+		const error = await rejection(() => session.refresh());
+
+		expect(error).toBeInstanceOf(RateLimitedMoxfieldError);
+		expect(error instanceof RateLimitedMoxfieldError ? error.retryAfter : undefined).toBe(7);
+	});
+
+	it('keeps the server error when the refresh endpoint fails', async () => {
+		const { fetcher } = scriptedFetcher(
+			() => new Response('boom', { status: 500, statusText: 'Internal Server Error' })
+		);
+		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });
+
+		const error = await rejection(() => session.refresh());
+
+		expect(error).toBeInstanceOf(MoxfieldError);
+		expect(error).not.toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('keeps the renewed session when onRefresh throws', async () => {
+		const { fetcher } = scriptedFetcher(() =>
+			accessTokenResponse('fresh-token', { 'set-cookie': `refresh_token_${USER_ID}=rotated; path=/; httponly` })
+		);
+		const session = new MoxfieldSession(fetcher, {
+			onRefresh: () => {
+				throw new Error('disk full');
+			},
+			refreshToken: 'original',
+			userId: USER_ID,
+		});
+
+		expect(await rejection(() => session.refresh())).toHaveProperty('message', 'disk full');
+		expect(await session.headers()).toMatchObject({ authorization: 'Bearer fresh-token' });
 	});
 
 	it('throws UnauthenticatedMoxfieldError when the refresh carries no access token', async () => {

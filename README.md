@@ -115,7 +115,13 @@ a single-use Cloudflare Turnstile token that only a person can produce in a
 browser, so the session is captured once, from the browser, and reused:
 
 - `accessToken` is a JWT that lasts **15 minutes** (`expiration` tells you when).
-  It is enough for a short script.
+  It is enough for a short script:
+
+  ```ts
+  const api = new MoxfieldApi({
+    auth: { accessToken: 'eyJ…', expiration: new Date('2026-12-14T10:48:04Z'), userId: 'APbWA' },
+  });
+  ```
 - `refreshToken` is the `refresh_token_<userId>` cookie and lasts **30 days**.
   With it the library renews the bearer token by itself, on the next request or
   after a `401`, and retries the request once. Concurrent requests share a single

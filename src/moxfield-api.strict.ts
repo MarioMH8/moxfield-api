@@ -14,6 +14,7 @@ class StrictMoxfieldApi extends MoxfieldApi {
 	}
 }
 
+export type { MoxfieldAuthOptions, RequestAuthenticator } from './auth/auth.type';
 export * from './error';
 export type { ResponseReader } from './reader/response-reader.type';
 export type * from './schema/types';

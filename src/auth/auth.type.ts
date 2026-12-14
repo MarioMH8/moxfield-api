@@ -19,7 +19,8 @@ interface MoxfieldSessionOptions {
 	/**
 	 * Receives the rotated refresh token after a refresh, so the caller can store
 	 * it. Moxfield rotates the cookie and keeps the previous value valid only for
-	 * a short grace window.
+	 * a short grace window. It runs after the session stored the new value; a
+	 * throw propagates to the caller and the session keeps the new value.
 	 */
 	onRefresh?: (refreshToken: string) => void;
 	/**

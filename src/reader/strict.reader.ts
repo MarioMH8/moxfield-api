@@ -18,7 +18,7 @@ export default class StrictReader implements ResponseReader {
 		authenticator?: RequestAuthenticator,
 		private readonly schemas: typeof CONTRACT_SCHEMAS = CONTRACT_SCHEMAS
 	) {
-		this.jsonFetcher = createMoxfieldFetcher(fetcher, undefined, authenticator);
+		this.jsonFetcher = createMoxfieldFetcher(fetcher, { authenticator });
 		this.textFetcher = createMoxfieldTextFetcher(fetcher, authenticator);
 	}
 

@@ -26,7 +26,7 @@ Both expose the same class, methods and types:
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
-| `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request, with refresh on `401` when a refresh token is configured            |
+| `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |
 
 Each entrypoint also exports the same `MoxfieldError`, `NotFoundMoxfieldError`,
 `RateLimitedMoxfieldError`, `UnauthenticatedMoxfieldError`, the `MoxfieldAuthOptions`

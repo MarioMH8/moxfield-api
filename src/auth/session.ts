@@ -1,7 +1,7 @@
 import API_BASE_URL from '../api/base-url';
-import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
+import { MoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import type { FetcherType } from '../fetcher/fetcher.type';
-import { MOXFIELD_USER_AGENT } from '../fetcher/moxfield.fetcher';
+import MOXFIELD_USER_AGENT from '../fetcher/user-agent';
 import type { MoxfieldAuthOptions, RequestAuthenticator } from './auth.type';
 
 /**
@@ -21,9 +21,10 @@ function refreshCookie(userId: string, refreshToken: string): string {
 }
 
 /**
- * Value of the first cookie in `header` whose name is in `names`.
+ * Value of the cookie called `name` in one `Set-Cookie` header. A header may
+ * carry several cookies joined by commas, so every pair is checked.
  */
-function cookieValue(header: string, names: Set<string>): string | undefined {
+function cookieValue(header: string, name: string): string | undefined {
 	for (const part of header.split(',')) {
 		const pair = part.split(';', 1).at(0)?.trim() ?? '';
 		const separator = pair.indexOf('=');
@@ -31,10 +32,10 @@ function cookieValue(header: string, names: Set<string>): string | undefined {
 			continue;
 		}
 
-		const name = pair.slice(0, separator).trim();
-		const value = pair.slice(separator + 1).trim();
-		if (value !== '' && names.has(name)) {
-			return value;
+		if (pair.slice(0, separator).trim() === name) {
+			const value = pair.slice(separator + 1).trim();
+
+			return value === '' ? undefined : value;
 		}
 	}
 
@@ -49,12 +50,13 @@ function cookieValue(header: string, names: Set<string>): string | undefined {
 function rotatedRefreshToken(headers: Headers, userId: string): string | undefined {
 	const cookies =
 		typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [headers.get('set-cookie') ?? ''];
-	const names = new Set([`refresh_token_${userId}`, 'refresh_token']);
 
-	for (const header of cookies) {
-		const value = cookieValue(header, names);
-		if (value !== undefined) {
-			return value;
+	for (const name of [`refresh_token_${userId}`, 'refresh_token']) {
+		for (const header of cookies) {
+			const value = cookieValue(header, name);
+			if (value !== undefined) {
+				return value;
+			}
 		}
 	}
 
@@ -143,9 +145,17 @@ export default class MoxfieldSession implements RequestAuthenticator {
 		});
 
 		if (!response.ok) {
-			throw new UnauthenticatedMoxfieldError(
-				`Moxfield rejected the refresh token with ${String(response.status)} ${response.statusText}`.trim()
-			);
+			const message =
+				`Moxfield rejected the refresh token with ${String(response.status)} ${response.statusText}`.trim();
+
+			if (response.status === 429) {
+				const retryAfterHeader = response.headers.get('Retry-After');
+				const retryAfter = retryAfterHeader === null ? undefined : Number.parseInt(retryAfterHeader, 10);
+				throw new RateLimitedMoxfieldError(retryAfter);
+			}
+			throw response.status >= 500
+				? new MoxfieldError(response.status, message)
+				: new UnauthenticatedMoxfieldError(message);
 		}
 
 		const payload = (await response.json()) as RefreshPayload;
@@ -154,7 +164,8 @@ export default class MoxfieldSession implements RequestAuthenticator {
 		}
 
 		this.accessToken = payload.access_token;
-		this.expiration = typeof payload.expiration === 'string' ? Date.parse(payload.expiration) : undefined;
+		const expiration = typeof payload.expiration === 'string' ? Date.parse(payload.expiration) : NaN;
+		this.expiration = Number.isNaN(expiration) ? undefined : expiration;
 
 		const rotated = rotatedRefreshToken(response.headers, this.options.userId);
 		if (rotated !== undefined && rotated !== this.refreshToken) {
