@@ -1,7 +1,36 @@
 {
+	"allLists": {
+		"massLandDenial": {
+			"card-01": true,
+			"card-02": false
+		},
+		"gameChangers": {
+			"card-03": true
+		},
+		"extraTurns": {
+			"card-04": true
+		},
+		"tutors": {}
+	},
+	"commanderBrackets": {
+		"gameChangerCategories": {
+			"b5Xg6": "comboPieces",
+			"rAwXo": "disruption"
+		},
+		"rulesVersion": 2
+	},
+	"follows": {
+		"following": {
+			"friendone": true,
+			"friendtwo": false
+		},
+		"followers": {
+			"followerone": true
+		}
+	},
+	"muted": [],
 	"refresh": {
 		"access_token": "sanitized-access-token",
-		"check_promos": true,
 		"collectionPublicId": "collection-public-id",
 		"collectionVisibility": "unlisted",
 		"date_of_birth": "1990-01-01",
@@ -16,7 +45,8 @@
 		],
 		"preferences": {
 			"collectionStyle": "visual",
-			"hasConfirmedCardTraderModal": "false"
+			"hasConfirmedCardTraderModal": "false",
+			"isFirstMoxleComplete": "false"
 		},
 		"profile_image_url": "https://assets.moxfield.net/profile/default.png",
 		"refresh_token": "sanitized-refresh-token",
@@ -46,15 +76,6 @@
 			"viewMode": "table"
 		}
 	},
-	"follows": {
-		"following": {
-			"friendone": true,
-			"friendtwo": false
-		},
-		"followers": {
-			"followerone": true
-		}
-	},
 	"wishList": {
 		"deck": {
 			"affiliates": {
@@ -74,20 +95,6 @@
 			"boards": {},
 			"cardsToTokens": {},
 			"colorIdentity": [],
-			"colorIdentityPercentages": {
-				"black": 0,
-				"blue": 0,
-				"green": 0,
-				"red": 0,
-				"white": 0
-			},
-			"colorPercentages": {
-				"black": 0,
-				"blue": 0,
-				"green": 0,
-				"red": 0,
-				"white": 0
-			},
 			"colors": [],
 			"commentCount": 0,
 			"createdAtUtc": "2025-01-02T03:04:05.000Z",
@@ -123,20 +130,17 @@
 			"tokensToCards": {},
 			"version": 1,
 			"viewCount": 0,
-			"visibility": "unlisted"
+			"visibility": "unlisted",
+			"tags": {}
+		},
+		"viewerInfo": {
+			"collection": {},
+			"isBookmarked": true,
+			"isLiked": false,
+			"isOwner": true,
+			"isPinned": false,
+			"preferredPrintings": {},
+			"tags": {}
 		}
-	},
-	"allLists": {
-		"massLandDenial": {
-			"card-01": true,
-			"card-02": false
-		},
-		"gameChangers": {
-			"card-03": true
-		},
-		"extraTurns": {
-			"card-04": true
-		},
-		"tutors": {}
 	}
 }

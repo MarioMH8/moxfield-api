@@ -141,6 +141,8 @@ describe('MoxfieldApi account surface', () => {
 		expect(context.refresh.expiration).toBeInstanceOf(Date);
 		expect(validated.refresh.user_name).toBe('MoxfieldTester');
 		expect(validated.refresh.expiration).toBeInstanceOf(Date);
+		expect(validated.commanderBrackets.gameChangerCategories['b5Xg6']).toBe('comboPieces');
+		expect(validated.wishList.viewerInfo.isBookmarked).toBe(true);
 		expect(calls[0]).toHaveLength(1);
 		expect(calls[1]).toHaveLength(1);
 	});
