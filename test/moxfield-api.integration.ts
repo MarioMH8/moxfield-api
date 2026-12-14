@@ -325,16 +325,16 @@ if (authFile !== undefined) {
 			expect(folders.pageSize).toBe(10);
 			expect(folders.pageNumber).toBe(1);
 			expect(Array.isArray(folders.data)).toBe(true);
-			expect(folders.data.every(folder => typeof folder.deckCount === 'number')).toBe(true);
+			expect(folders.data.every(folder => folder.createdAtUtc instanceof Date)).toBe(true);
 		}, 20_000);
 
 		it('reads the deleted decks of the account', async () => {
-			const context = await api.account.startup();
+			const deck = firstDeck(overview);
 
-			const deleted = await api.decks.deleted(context.refresh.user_name);
+			const deleted = await api.decks.deleted(deck.createdByUser.userName);
 
 			expect(Array.isArray(deleted.data)).toBe(true);
-			expect(deleted.data.every(deck => deck.deletedAtUtc instanceof Date)).toBe(true);
+			expect(deleted.data.every(candidate => candidate.deletedAtUtc instanceof Date)).toBe(true);
 		}, 20_000);
 
 		it('reads the bookmark lists of a deck', async () => {
@@ -351,15 +351,16 @@ if (authFile !== undefined) {
 			const viewer = await api.decks.viewer(deck.publicId);
 
 			expect(typeof viewer.isOwner).toBe('boolean');
-			expect(typeof viewer.canEdit).toBe('boolean');
+			expect(typeof viewer.isBookmarked).toBe('boolean');
 		}, 20_000);
 
 		it('reads the bulk edit boards of a deck', async () => {
 			const deck = firstDeck(overview);
 
-			const bulk = await api.decks.bulkEdit(deck.id);
+			const bulk = await api.decks.bulkEdit(deck.publicId);
 
 			expect(typeof bulk.boards).toBe('object');
+			expect(typeof bulk.boards.mainboard).toBe('string');
 		}, 20_000);
 
 		it('runs the four personal searches', async () => {
