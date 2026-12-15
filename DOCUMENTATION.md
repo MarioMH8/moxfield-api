@@ -419,7 +419,7 @@ Methods on `moxfield.decks`. Every read needs a session and throws `Unauthentica
 
 ### `create(options: DeckCreateOptions): Promise<DeckCreateType>`
 
-Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`) and the lines Moxfield could not resolve (`errors`).
+Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, the new deck itself (`deck`), how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`, omitting the boards Moxfield does not include) and the lines Moxfield could not resolve (`errors`).
 
 - **Endpoint**: `POST /v3/decks`
 

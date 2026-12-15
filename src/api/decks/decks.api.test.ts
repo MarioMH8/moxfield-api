@@ -195,6 +195,7 @@ describe('DecksApi.create', () => {
 		expect(created.totalImportedCount).toBe(4);
 		expect(created.errors).toEqual([]);
 		expect(created.boardSummary.boardCounts.mainboard).toBe(3);
+		expect(created.deck.publicId).toBe('deck-06-public');
 	});
 
 	it('leaves undefined optional fields out of the payload', async () => {
@@ -637,11 +638,20 @@ describe('deck folder schemas', () => {
 		if (result.success) {
 			expect(result.data.publicId).toBe('deck-06-public');
 			expect(result.data.boardSummary.boardCounts.sideboard).toBe(1);
+			expect(result.data.boardSummary.boardCounts.companions).toBeUndefined();
+			expect(result.data.deck.publicId).toBe('deck-06-public');
+			expect(result.data.deck.tags).toEqual({});
 		}
 	});
 
 	it('rejects a created deck without its board counts', () => {
 		const created = without(deckCreated, 'boardSummary');
+
+		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
+	});
+
+	it('rejects a created deck without its deck', () => {
+		const created = without(deckCreated, 'deck');
 
 		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
 	});

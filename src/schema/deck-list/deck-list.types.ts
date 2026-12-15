@@ -67,6 +67,7 @@ export type DeckListType = {
 	publicUrl: string;
 	requestedAuthors: AuthorType[];
 	sfwCommentCount: number;
+	tags?: Record<string, unknown> | null | undefined;
 	tokenMappings: TokenMappingsType;
 	tokens: CardType[];
 	tokensToCards: TokensToCardsType;
