@@ -914,6 +914,75 @@ card in the sideboard, so read the deck again when you need the decklist.
 await moxfield.decks.unsetCompanion(handle);
 ```
 
+### `setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<BoardCardType>`
+
+Changes the finish of one board card. The answer is the card as it is after the
+change, so the printing it now carries needs no second request.
+
+- **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/finish`
+
+```typescript
+const card = await moxfield.decks.setFinish(handle, 'EgDRZ', 'foil');
+```
+
+### `setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<BoardCardType>`
+
+Switches the printing of one board card to a new edition. `newEditionCardId` is
+the printing id, not the `uniqueCardId`, and the finish travels with it so the
+copies keep theirs. The answer is the card as it is after the change.
+
+- **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/edition`
+
+```typescript
+const card = await moxfield.decks.setEdition(handle, 'EgDRZ', {
+  finish: 'etched',
+  newEditionCardId: 'Y8PPa',
+});
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `newEditionCardId` | `string` | Printing id of the new edition; trimmed and required |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Finish of the copies |
+| `isAlter` | `boolean` | Keep the alter flag of the printing |
+
+### `useCheapest(deck: DeckReference, options?: DeckCheapestOptions): Promise<void>`
+
+Repoints every card of the deck to its cheapest printing. `pricingProvider`
+picks the affiliate whose prices Moxfield compares; omitted, it uses its
+default. Moxfield answers without a body, so read the deck again to see the new
+printings.
+
+- **Endpoint**: `POST /v3/decks/{id}/use-cheapest`
+
+```typescript
+await moxfield.decks.useCheapest(handle, { pricingProvider: 'cardkingdom' });
+```
+
+### `useCheapestCard(deck: DeckReference, cardId: string, options?: DeckCheapestOptions): Promise<CardType>`
+
+Repoints one card of the deck to its cheapest printing. The answer is the
+printing the card now carries.
+
+- **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/use-cheapest`
+
+```typescript
+const card = await moxfield.decks.useCheapestCard(handle, 'EgDRZ', {
+  pricingProvider: 'cardmarket',
+});
+```
+
+### `usePreferred(deck: DeckReference): Promise<void>`
+
+Repoints every card of the deck to your preferred printing. Moxfield answers
+without a body, so read the deck again to see the new printings.
+
+- **Endpoint**: `POST /v3/decks/{id}/use-preferred`
+
+```typescript
+await moxfield.decks.usePreferred(handle);
+```
+
 ## My Account
 
 Methods on `moxfield.account`.
