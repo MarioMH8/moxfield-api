@@ -1753,7 +1753,7 @@ describe('DecksApi colour exclusions', () => {
 
 const CARD_OVERRIDES = {
 	setCmcOverride: { method: 'POST', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-cmc-override' },
-	setColorIdentityOverride: { body: true, method: 'PUT', path: '/v2/decks/GoaeQ/cards/EgDRZ/color-id-override' },
+	setColorIdentityOverride: { method: 'PUT', path: '/v2/decks/GoaeQ/cards/EgDRZ/color-id-override' },
 	setManaCostOverride: { method: 'POST', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-mana-cost-override' },
 	setPrimaryTypeOverride: { method: 'POST', path: '/v1/decks/GoaeQ/cards/EgDRZ/use-primary-type-override' },
 	unsetCmcOverride: { method: 'DELETE', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-cmc-override' },

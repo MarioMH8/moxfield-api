@@ -118,7 +118,6 @@ function serveDelete(url: string, body: unknown) {
 	});
 }
 
-/** An endpoint whose success carries no body, like a logout. */
 /** An endpoint whose success carries no body. */
 function serveEmptyPut(url: string) {
 	return http.put(url, ({ request }) => {
@@ -137,6 +136,7 @@ function serveEmptyDelete(url: string) {
 	});
 }
 
+/** An endpoint whose success carries no body, like a logout. */
 function serveEmpty(url: string) {
 	return http.post(url, ({ request }) => {
 		record(request);
