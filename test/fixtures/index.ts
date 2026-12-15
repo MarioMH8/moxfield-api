@@ -10,9 +10,12 @@ import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBulkEdit from './deck-bulk-edit.json';
 import deckCardAdd from './deck-card-add.json';
+import deckCardMove from './deck-card-move.json';
 import deckCardRemoval from './deck-card-removal.json';
 import deckCardUpdate from './deck-card-update.json';
 import deckCloned from './deck-cloned.json';
+import deckCommanders from './deck-commanders.json';
+import deckCompanion from './deck-companion.json';
 import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
@@ -112,6 +115,15 @@ function serveDelete(url: string, body: unknown) {
 }
 
 /** An endpoint whose success carries no body, like a logout. */
+/** An endpoint whose success carries no body, like clearing a companion. */
+function serveEmptyDelete(url: string) {
+	return http.delete(url, ({ request }) => {
+		record(request);
+
+		return new HttpResponse(undefined, { status: 204 });
+	});
+}
+
 function serveEmpty(url: string) {
 	return http.post(url, ({ request }) => {
 		record(request);
@@ -148,6 +160,10 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
 	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
+	servePut(`${BASE_URL}/v4/decks/:deckId/commanders`, deckCommanders),
+	servePut(`${BASE_URL}/v2/decks/:deckId/cards/companions`, deckCompanion),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/companions`),
+	servePost(`${BASE_URL}/v4/decks/:deckId/:board/cards/:cardId/move-to/:targetBoard`, deckCardMove),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardUpdate),
 	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
@@ -181,9 +197,12 @@ export {
 	defaultHandlers,
 	deckBulkEdit,
 	deckCardAdd,
+	deckCardMove,
 	deckCardRemoval,
 	deckCardUpdate,
 	deckCloned,
+	deckCommanders,
+	deckCompanion,
 	deckComments,
 	deckCreated,
 	deckExportText,

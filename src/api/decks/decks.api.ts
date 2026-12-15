@@ -2,11 +2,14 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
 	DeckBulkEditType,
+	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
+	DeckCommandersType,
 	DeckCreateType,
 	DeckFolderListType,
 	DeckImportType,
@@ -23,8 +26,10 @@ import Pagination from '../pagination';
 import Query from '../query';
 import type {
 	DeckCardAddOptions,
+	DeckCardMoveOptions,
 	DeckCardUpdateOptions,
 	DeckCloneOptions,
+	DeckCommandersOptions,
 	DeckCreateOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
@@ -59,6 +64,18 @@ const UPDATE_CARD_FIELDS = [
 	'useCmcOverride',
 	'useColorIdentityOverride',
 	'useManaCostOverride',
+] as const;
+
+/**
+ * Every commander printing id `decks.setCommanders()` sends. An `undefined`
+ * one is left out: a deck has a partner or an oathbreaker signature spell only
+ * sometimes.
+ */
+const COMMANDER_ID_FIELDS = [
+	'commanderCardId',
+	'commanderSignatureSpellCardId',
+	'partnerCardId',
+	'partnerSignatureSpellCardId',
 ] as const;
 
 /**
@@ -410,6 +427,45 @@ class DecksApi {
 	}
 
 	/**
+	 * Moves copies of one card from one board to another
+	 * (`POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}`).
+	 * `quantity` travels as a query parameter and the copies left behind stay
+	 * on the source board. The answer carries the card as it is left on both
+	 * boards, how many copies remain on the source one (`sourceQuantity`, zero
+	 * when the move emptied it) and the bracket Moxfield recalculated.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async moveCard(
+		deck: DeckReference,
+		source: BoardTypeType,
+		cardId: string,
+		target: BoardTypeType,
+		options: DeckCardMoveOptions
+	): Promise<DeckCardMoveType> {
+		this.requireSession('moveCard');
+
+		const payload: Record<string, unknown> = {};
+		if (options.sourcePrintingData !== undefined) {
+			payload['sourcePrintingData'] = options.sourcePrintingData;
+		}
+		if (options.targetPrintingData !== undefined) {
+			payload['targetPrintingData'] = options.targetPrintingData;
+		}
+
+		const path = `${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/${Input.path(source, 'source')}`;
+		const url = `${path}/cards/${Input.path(cardId, 'cardId')}/move-to/${Input.path(target, 'target')}`;
+		const quantity = DecksApi.quantity(options.quantity, 'quantity');
+
+		return this.reader.json(
+			'decksMoveCard',
+			`${url}?quantity=${String(quantity)}`,
+			DecksApi.mutationInit(deck, 'POST', payload)
+		);
+	}
+
+	/**
 	 * Previews a deck hosted on a site Moxfield can import from
 	 * (`POST /v2/decks/remote-preview`), typically Archidekt. It reads the
 	 * remote deck and returns its decklist text per board, its commander, the
@@ -501,6 +557,78 @@ class DecksApi {
 		return this.reader.json('decksSearchPersonal', this.librarySearchUrl('personal', options), {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Replaces the commander board of a deck
+	 * (`PUT /v4/decks/{id}/commanders`): the commander, its partner and the
+	 * oathbreaker signature spells, all of them printing ids. The board is
+	 * replaced, not patched, so at least one of `commanderCardId` and
+	 * `partnerCardId` is required. Moxfield moves the new commanders out of
+	 * their other boards and returns the deck in full under `deck`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCommanders(deck: DeckReference, options: DeckCommandersOptions): Promise<DeckCommandersType> {
+		this.requireSession('setCommanders');
+
+		const payload: Record<string, unknown> = {
+			removeNewFromOtherBoards: true,
+			returnOldToMainboard: true,
+		};
+		for (const field of COMMANDER_ID_FIELDS) {
+			const value = Input.optional(options[field]);
+			if (value !== undefined) {
+				payload[field] = value;
+			}
+		}
+		if (payload['commanderCardId'] === undefined && payload['partnerCardId'] === undefined) {
+			throw new TypeError('setCommanders() needs commanderCardId or partnerCardId');
+		}
+
+		return this.reader.json(
+			'decksSetCommanders',
+			`${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/commanders`,
+			DecksApi.mutationInit(deck, 'PUT', payload)
+		);
+	}
+
+	/**
+	 * Fixes the companion of a deck (`PUT /v2/decks/{id}/cards/companions`).
+	 * `cardId` is the printing id of the companion, which Moxfield also moves
+	 * into the sideboard. The answer is the companion as a board card.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCompanion(deck: DeckReference, cardId: string): Promise<BoardCardType> {
+		this.requireSession('setCompanion');
+
+		return this.reader.json(
+			'decksSetCompanion',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`,
+			DecksApi.mutationInit(deck, 'PUT', { cardId: Input.required(cardId, 'cardId') })
+		);
+	}
+
+	/**
+	 * Clears the companion of a deck
+	 * (`DELETE /v2/decks/{id}/cards/companions`). Moxfield answers without a
+	 * body and leaves the card in the sideboard, so a caller that needs the
+	 * decklist reads the deck again.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unsetCompanion(deck: DeckReference): Promise<void> {
+		this.requireSession('unsetCompanion');
+
+		await this.reader.empty(
+			'decksUnsetCompanion',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
 	}
 
 	/**

@@ -1,12 +1,15 @@
 import type {
 	AccountContextType,
+	BoardCardType,
 	BookmarksType,
 	CardType,
 	CommanderCardsType,
 	DeckBulkEditType,
 	DeckCardFilterType,
+	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
+	DeckCommandersType,
 	DeckCommentsType,
 	DeckCreateType,
 	DeckFolderListType,
@@ -53,12 +56,16 @@ interface ContractMap {
 	decksImportFile: DeckImportType;
 	decksImportText: DeckImportType;
 	decksList: DeckOverviewType;
+	decksMoveCard: DeckCardMoveType;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveCard: DeckCardRemovalType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetCommanders: DeckCommandersType;
+	decksSetCompanion: BoardCardType;
+	decksUnsetCompanion: undefined;
 	decksUpdateCard: DeckCardMutationType;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;

@@ -1,4 +1,4 @@
-import type { ColorIdentityType, FinishType, VisibilityType } from '../../schema/types';
+import type { ColorIdentityType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type LibrarySearchOptions = PaginationOptions;
@@ -56,6 +56,48 @@ interface DeckCardUpdateOptions {
 	useCmcOverride?: boolean | undefined;
 	useColorIdentityOverride?: boolean | undefined;
 	useManaCostOverride?: boolean | undefined;
+}
+
+/**
+ *Body of `decks.moveCard()`: how many copies travel to the target board.
+ */
+interface DeckCardMoveOptions {
+	/**
+	 *Copies to move; the rest stay on the source board.
+	 */
+	quantity: number;
+	/**
+	 *Printing data the source board keeps; omitted, Moxfield derives it.
+	 */
+	sourcePrintingData?: PrintCardType[] | undefined;
+	/**
+	 *Printing data the target board receives; omitted, Moxfield derives it.
+	 */
+	targetPrintingData?: PrintCardType[] | undefined;
+}
+
+/**
+ * Body of `decks.setCommanders()`. Every id is a printing id, and at least one
+ * of `commanderCardId` and `partnerCardId` is required: the endpoint replaces
+ * the commander board instead of patching it.
+ */
+interface DeckCommandersOptions {
+	/**
+	 *Printing id of the commander.
+	 */
+	commanderCardId?: string | undefined;
+	/**
+	 *Signature spell of the commander, for oathbreaker decks.
+	 */
+	commanderSignatureSpellCardId?: string | undefined;
+	/**
+	 *Printing id of the partner commander.
+	 */
+	partnerCardId?: string | undefined;
+	/**
+	 *Signature spell of the partner, for oathbreaker decks.
+	 */
+	partnerSignatureSpellCardId?: string | undefined;
 }
 
 interface DeckCloneOptions {
@@ -142,8 +184,10 @@ interface DeckRemotePreviewOptions {
 
 export type {
 	DeckCardAddOptions,
+	DeckCardMoveOptions,
 	DeckCardUpdateOptions,
 	DeckCloneOptions,
+	DeckCommandersOptions,
 	DeckCreateOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
