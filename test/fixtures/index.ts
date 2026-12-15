@@ -10,6 +10,7 @@ import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBulkEdit from './deck-bulk-edit.json';
 import deckComments from './deck-comments.json';
+import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
@@ -112,6 +113,7 @@ const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v1/account/logout-everywhere`),
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
+	servePost(`${BASE_URL}/v3/decks`, deckCreated),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
@@ -150,6 +152,7 @@ export {
 	defaultHandlers,
 	deckBulkEdit,
 	deckComments,
+	deckCreated,
 	deckExportText,
 	deckFilter,
 	deckFolders,

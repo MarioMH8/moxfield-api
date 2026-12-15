@@ -32,6 +32,7 @@ export type * from './deck-bulk-edit/deck-bulk-edit.types';
 export type * from './deck-card-filter/deck-card-filter.types';
 export type * from './deck-comment/deck-comment.types';
 export type * from './deck-comments/deck-comments.types';
+export type * from './deck-create/deck-create.types';
 export type * from './deck-folder-list/deck-folder-list.types';
 export type * from './deck-folder/deck-folder.types';
 export type * from './deck-history-item/deck-history-item.types';

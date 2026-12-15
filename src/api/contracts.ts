@@ -6,6 +6,7 @@ import type {
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCommentsType,
+	DeckCreateType,
 	DeckFolderListType,
 	DeckHistoryType,
 	DeckListType,
@@ -41,6 +42,7 @@ interface ContractMap {
 	deckSearchSearchTop: DeckSearchType;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
+	decksCreate: DeckCreateType;
 	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
 	decksSearchBookmarked: DeckSearchType;

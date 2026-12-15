@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import {
 	bookmarks,
 	deckBulkEdit,
+	deckCreated,
 	deckFolders,
 	deckOverview,
 	deckViewer,
@@ -16,11 +17,12 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
-import type { DeckFolderListType, DeckOverviewType } from '../../schema';
+import type { DeckCreateType, DeckFolderListType, DeckOverviewType } from '../../schema';
 import {
 	BookmarkSchema,
 	BookmarksSchema,
 	DeckBulkEditSchema,
+	DeckCreateSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
 	DeckOverviewSchema,
@@ -141,6 +143,112 @@ describe('DecksApi.list', () => {
 		const error = await captureError(() => api.list());
 
 		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+});
+
+describe('DecksApi.create', () => {
+	const CREATE_URL = `${BASE}/v3/decks`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('creates the deck with the full payload and parses the answer', async () => {
+		const created: DeckCreateType = await authenticated.create({
+			commanderCardId: 'L39zN',
+			commanderSignatureSpellCardId: 'spell-01',
+			deckFolderId: 'folder-01',
+			format: 'commander',
+			importText: '1 Sol Ring',
+			mainboard: '1 Sol Ring',
+			maybeboard: '1 Ponder',
+			name: '  Deck 06  ',
+			partnerCardId: 'partner-01',
+			partnerSignatureSpellCardId: 'spell-02',
+			pricingProvider: 'cardkingdom',
+			setId: 'set-01',
+			sideboard: '1 Negate',
+			usePrefPrintings: true,
+			visibility: 'private',
+		});
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.get('content-type')).toBe('application/json');
+		expect(requestedUrl(0).href).toBe(CREATE_URL);
+		expect(await requests.at(0)?.json()).toEqual({
+			commanderCardId: 'L39zN',
+			commanderSignatureSpellCardId: 'spell-01',
+			deckFolderId: 'folder-01',
+			format: 'commander',
+			importText: '1 Sol Ring',
+			mainboard: '1 Sol Ring',
+			maybeboard: '1 Ponder',
+			name: 'Deck 06',
+			partnerCardId: 'partner-01',
+			partnerSignatureSpellCardId: 'spell-02',
+			pricingProvider: 'cardkingdom',
+			setId: 'set-01',
+			sideboard: '1 Negate',
+			usePrefPrintings: true,
+			visibility: 'private',
+		});
+
+		expect(created.publicId).toBe('deck-06-public');
+		expect(created.totalImportedCount).toBe(4);
+		expect(created.errors).toEqual([]);
+		expect(created.boardSummary.boardCounts.mainboard).toBe(3);
+		expect(created.deck.publicId).toBe('deck-06-public');
+	});
+
+	it('leaves undefined optional fields out of the payload', async () => {
+		await authenticated.create({ format: 'modern', name: 'Deck 07', visibility: 'unlisted' });
+
+		expect(await requests.at(0)?.json()).toEqual({
+			format: 'modern',
+			name: 'Deck 07',
+			visibility: 'unlisted',
+		});
+	});
+
+	it('rejects an empty required field before sending the request', async () => {
+		const nameError = await captureError(() =>
+			authenticated.create({ format: 'commander', name: ' '.repeat(2), visibility: 'private' })
+		);
+		expect(nameError).toBeInstanceOf(TypeError);
+		expect((nameError as TypeError).message).toBe('name must not be empty');
+
+		const formatError = await captureError(() =>
+			authenticated.create({ format: '', name: 'Deck 07', visibility: 'private' })
+		);
+		expect(formatError).toBeInstanceOf(TypeError);
+		expect((formatError as TypeError).message).toBe('format must not be empty');
+
+		expect(requests).toHaveLength(0);
+	});
+
+	it('attaches the session headers', async () => {
+		await authenticated.create({ format: 'commander', name: 'Deck 06', visibility: 'private' });
+
+		const request = requests.at(0);
+		expect(request?.headers.get('authorization')).toBe('Bearer token');
+		expect(request?.headers.get('x-session-user')).toBe('APbWA');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
+		const error = await captureError(() =>
+			api.create({ format: 'commander', name: 'Deck 06', visibility: 'private' })
+		);
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.create() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const created = await strict.create({ format: 'commander', name: 'Deck 06', visibility: 'private' });
+
+		expect(created.publicId).toBe('deck-06-public');
+		expect(created.isSuccessful).toBe(true);
 	});
 });
 
@@ -523,6 +631,31 @@ describe('library extra schemas', () => {
 });
 
 describe('deck folder schemas', () => {
+	it('parses the recorded created deck', () => {
+		const result = DeckCreateSchema.safeParse(deckCreated);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.publicId).toBe('deck-06-public');
+			expect(result.data.boardSummary.boardCounts.sideboard).toBe(1);
+			expect(result.data.boardSummary.boardCounts.companions).toBeUndefined();
+			expect(result.data.deck.publicId).toBe('deck-06-public');
+			expect(result.data.deck.tags).toEqual({});
+		}
+	});
+
+	it('rejects a created deck without its board counts', () => {
+		const created = without(deckCreated, 'boardSummary');
+
+		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
+	});
+
+	it('rejects a created deck without its deck', () => {
+		const created = without(deckCreated, 'deck');
+
+		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
+	});
+
 	it('parses a recorded folder page', () => {
 		const result = DeckFolderListSchema.safeParse(deckFolders);
 

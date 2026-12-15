@@ -67,6 +67,7 @@ export type AccountWishListDeckType = {
 	publicUrl: string;
 	requestedAuthors: AuthorType[];
 	sfwCommentCount: number;
+	tags: Record<string, unknown>;
 	tokenMappings: TokenMappingsType;
 	tokens: CardType[];
 	tokensToCards: TokensToCardsType;
@@ -75,5 +76,4 @@ export type AccountWishListDeckType = {
 	viewCount: number;
 	viewSettings?: ViewSettingsType | null | undefined;
 	visibility: VisibilityType;
-	tags: Record<string, unknown>;
 };

@@ -67,6 +67,7 @@ const DeckListSchema = z.strictObject({
 	publicUrl: z.url(),
 	requestedAuthors: z.array(AuthorSchema),
 	sfwCommentCount: z.number(),
+	tags: z.record(z.string(), z.unknown()).nullish(),
 	tokenMappings: TokenMappingsSchema,
 	tokens: z.array(CardSchema),
 	tokensToCards: TokensToCardsSchema,
