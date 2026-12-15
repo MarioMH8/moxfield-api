@@ -30,6 +30,8 @@ import CommanderBracketsTypeSchema from './commander-brackets/commander-brackets
 import CommanderCardsTypeSchema from './commander-cards/commander-cards.schema';
 import DeckBulkEditTypeSchema from './deck-bulk-edit/deck-bulk-edit.schema';
 import DeckCardFilterTypeSchema from './deck-card-filter/deck-card-filter.schema';
+import DeckCardMutationTypeSchema from './deck-card-mutation/deck-card-mutation.schema';
+import DeckCardRemovalTypeSchema from './deck-card-removal/deck-card-removal.schema';
 import DeckCommentsTypeSchema from './deck-comments/deck-comments.schema';
 import DeckCommentTypeSchema from './deck-comment/deck-comment.schema';
 import DeckCreateTypeSchema from './deck-create/deck-create.schema';
@@ -101,6 +103,8 @@ import type { CommanderBracketsType } from './commander-brackets/commander-brack
 import type { CommanderCardsType } from './commander-cards/commander-cards.types';
 import type { DeckBulkEditType } from './deck-bulk-edit/deck-bulk-edit.types';
 import type { DeckCardFilterType } from './deck-card-filter/deck-card-filter.types';
+import type { DeckCardMutationType } from './deck-card-mutation/deck-card-mutation.types';
+import type { DeckCardRemovalType } from './deck-card-removal/deck-card-removal.types';
 import type { DeckCommentsType } from './deck-comments/deck-comments.types';
 import type { DeckCommentType } from './deck-comment/deck-comment.types';
 import type { DeckCreateType } from './deck-create/deck-create.types';
@@ -175,6 +179,8 @@ export type CommanderBracketsTypeParity = Assert<Equal<ReturnType<typeof Command
 export type CommanderCardsTypeParity = Assert<Equal<ReturnType<typeof CommanderCardsTypeSchema.parse>, CommanderCardsType>>;
 export type DeckBulkEditTypeParity = Assert<Equal<ReturnType<typeof DeckBulkEditTypeSchema.parse>, DeckBulkEditType>>;
 export type DeckCardFilterTypeParity = Assert<Equal<ReturnType<typeof DeckCardFilterTypeSchema.parse>, DeckCardFilterType>>;
+export type DeckCardMutationTypeParity = Assert<Equal<ReturnType<typeof DeckCardMutationTypeSchema.parse>, DeckCardMutationType>>;
+export type DeckCardRemovalTypeParity = Assert<Equal<ReturnType<typeof DeckCardRemovalTypeSchema.parse>, DeckCardRemovalType>>;
 export type DeckCommentsTypeParity = Assert<Equal<ReturnType<typeof DeckCommentsTypeSchema.parse>, DeckCommentsType>>;
 export type DeckCommentTypeParity = Assert<Equal<ReturnType<typeof DeckCommentTypeSchema.parse>, DeckCommentType>>;
 export type DeckCreateTypeParity = Assert<Equal<ReturnType<typeof DeckCreateTypeSchema.parse>, DeckCreateType>>;

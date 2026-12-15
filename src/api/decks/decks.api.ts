@@ -2,8 +2,11 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	BoardTypeType,
 	BookmarksType,
 	DeckBulkEditType,
+	DeckCardMutationType,
+	DeckCardRemovalType,
 	DeckCreateType,
 	DeckFolderListType,
 	DeckImportType,
@@ -19,10 +22,13 @@ import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
 import type {
+	DeckCardAddOptions,
+	DeckCardUpdateOptions,
 	DeckCloneOptions,
 	DeckCreateOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
+	DeckReference,
 	DeckRemotePreviewOptions,
 	LibrarySearchOptions,
 } from './decks.options';
@@ -35,6 +41,25 @@ const LIBRARY_SEARCH_PATH = {
 } as const;
 
 type LibrarySearchKind = keyof typeof LIBRARY_SEARCH_PATH;
+
+/**
+ * Every field `decks.updateCard()` can rewrite. An `undefined` one is left out
+ * of the payload; a `null` one is sent as `null`, which is how Moxfield clears
+ * an override.
+ */
+const UPDATE_CARD_FIELDS = [
+	'cmcOverride',
+	'colorIdentityOverride',
+	'finish',
+	'isAlter',
+	'isFoil',
+	'isProxy',
+	'manaCostOverride',
+	'quantity',
+	'useCmcOverride',
+	'useColorIdentityOverride',
+	'useManaCostOverride',
+] as const;
 
 /**
  * Every optional text field Moxfield accepts when it creates a deck. An
@@ -66,6 +91,14 @@ class DecksApi {
 		if (parsed !== undefined) {
 			payload['pricingProvider'] = parsed;
 		}
+	}
+
+	/**
+	 * Path of one board of one deck, with both identifiers validated before
+	 * they reach the route.
+	 */
+	private static cardPath(deck: DeckReference, board: BoardTypeType): string {
+		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
 	}
 
 	private static createPayload(options: DeckCreateOptions): string {
@@ -101,6 +134,111 @@ class DecksApi {
 		parameters.set('usePrefPrintings', String(options.usePrefPrintings ?? true));
 
 		return parameters;
+	}
+
+	/**
+	 * The card mutations carry the pair the deck editor uses for optimistic
+	 * concurrency: `X-Public-Deck-ID` names the deck and `X-Deck-Version` the
+	 * revision the change applies to. The version is the one of the deck the
+	 * caller read, so a stale handle is rejected instead of overwriting a
+	 * newer revision.
+	 */
+	private static mutationInit(deck: DeckReference, method: string, body?: unknown): RequestInit {
+		const headers: Record<string, string> = {
+			'X-Deck-Version': this.version(deck),
+			'X-Public-Deck-ID': Input.required(deck.publicId, 'publicId'),
+		};
+		if (body === undefined) {
+			return { headers, method };
+		}
+		headers['Content-Type'] = 'application/json';
+
+		return { body: JSON.stringify(body), headers, method };
+	}
+
+	/**
+	 * Moxfield caps a board card at 99 copies (the deck editor clamps it the
+	 * same way), so a larger or non-integer count is a caller error, not a
+	 * request Moxfield should answer.
+	 */
+	private static quantity(value: number, label: string): number {
+		if (!Number.isSafeInteger(value) || value < 1 || value > 99) {
+			throw new RangeError(`${label} must be an integer between 1 and 99`);
+		}
+
+		return value;
+	}
+
+	/**
+	 * The fields of a board card the payload rewrites. A mutation without a
+	 * single field is a no-op Moxfield would still apply, so it is rejected
+	 * here instead of sent.
+	 */
+	private static updatePayload(options: DeckCardUpdateOptions): Record<string, unknown> {
+		const payload: Record<string, unknown> = {};
+		for (const field of UPDATE_CARD_FIELDS) {
+			if (options[field] !== undefined) {
+				payload[field] = options[field];
+			}
+		}
+
+		if (payload['quantity'] !== undefined) {
+			payload['quantity'] = this.quantity(options.quantity ?? 0, 'quantity');
+		}
+		if (Object.keys(payload).length === 0) {
+			throw new TypeError('updateCard() needs at least one field to change');
+		}
+
+		return payload;
+	}
+
+	/**
+	 * The revision Moxfield compares against, as the header value: a positive
+	 * integer, so a deck handle read from anywhere else cannot send garbage.
+	 */
+	private static version(deck: DeckReference): string {
+		if (!Number.isSafeInteger(deck.version) || deck.version < 1) {
+			throw new RangeError('version must be a positive integer');
+		}
+
+		return String(deck.version);
+	}
+
+	/**
+	 * Adds copies of one card to a board of a deck
+	 * (`POST /v2/decks/{id}/cards/{board}`). `deck` is the handle
+	 * `deckList.findById()` returns: its internal `id` goes in the path while
+	 * `publicId` and `version` travel as `X-Public-Deck-ID` and
+	 * `X-Deck-Version`. The answer carries the new board card under `card`,
+	 * the bracket Moxfield recalculated and the passive maps the deck editor
+	 * keeps next to it.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async addCard(
+		deck: DeckReference,
+		board: BoardTypeType,
+		options: DeckCardAddOptions
+	): Promise<DeckCardMutationType> {
+		this.requireSession('addCard');
+
+		const payload: Record<string, unknown> = {
+			cardId: Input.required(options.cardId, 'cardId'),
+			quantity: DecksApi.quantity(options.quantity, 'quantity'),
+		};
+		if (options.finish !== undefined) {
+			payload['finish'] = options.finish;
+		}
+		if (options.usePrefPrinting !== undefined) {
+			payload['usePrefPrinting'] = options.usePrefPrinting;
+		}
+
+		return this.reader.json(
+			'decksAddCard',
+			DecksApi.cardPath(deck, board),
+			DecksApi.mutationInit(deck, 'POST', payload)
+		);
 	}
 
 	/**
@@ -291,6 +429,26 @@ class DecksApi {
 	}
 
 	/**
+	 * Removes one card from a board of a deck
+	 * (`DELETE /v2/decks/{id}/cards/{board}/{cardId}`). `cardId` is the
+	 * printing id the board card carries, not its `uniqueCardId`. The answer is
+	 * only the bracket Moxfield recalculated, so a caller that needs the new
+	 * decklist reads the deck again.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async removeCard(deck: DeckReference, board: BoardTypeType, cardId: string): Promise<DeckCardRemovalType> {
+		this.requireSession('removeCard');
+
+		return this.reader.json(
+			'decksRemoveCard',
+			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
 	 * Runs the personal search of the decks the signed-in account bookmarked
 	 * (`GET /v1/decks/bookmarked/search`). The result is a normal deck search
 	 * page: the same items and the same pagination metadata.
@@ -343,6 +501,32 @@ class DecksApi {
 		return this.reader.json('decksSearchPersonal', this.librarySearchUrl('personal', options), {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Rewrites the fields of one board card
+	 * (`PUT /v2/decks/{id}/cards/{board}/{cardId}`): quantity, finish, foil,
+	 * alter and proxy flags, and the CMC, mana cost and colour overrides. Only
+	 * the fields the caller passes are sent, and a mutation without one is
+	 * rejected instead of sent. `null` clears an override. The answer carries
+	 * the card as it is after the change.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async updateCard(
+		deck: DeckReference,
+		board: BoardTypeType,
+		cardId: string,
+		options: DeckCardUpdateOptions
+	): Promise<DeckCardMutationType> {
+		this.requireSession('updateCard');
+
+		return this.reader.json(
+			'decksUpdateCard',
+			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.updatePayload(options))
+		);
 	}
 
 	/**

@@ -749,6 +749,98 @@ const mainboard = preview.mainboard;
 
 The answer carries `name`, `format`, the decklist text per board (`mainboard`, `sideboard`, `maybeboard`, `attractions`, `stickers`), the `commander` (`name`, `cardId` and `finish`, or `null` when the deck has none), the `provider` it came from (`provider`, `siteName`, `siteUrl` and `deckUrl`) and the lines Moxfield could not resolve (`errors`).
 
+## Deck Cards
+
+Methods on `moxfield.decks` that change the cards of a deck you own. They all
+take a deck handle — the `id`, `publicId` and `version` of the deck, exactly
+what `deckList.findById()` returns — and send the two optimistic-concurrency
+headers the Moxfield editor sends: `X-Public-Deck-ID` names the deck and
+`X-Deck-Version` the revision the change applies to. A stale `version` makes
+Moxfield reject the change instead of overwriting a newer revision, so read the
+deck again when you need the new one. Every method needs `auth` and throws
+`UnauthenticatedMoxfieldError` before sending the request without a session.
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+const handle = { id: deck.id, publicId: deck.publicId, version: deck.version };
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | Internal deck id Moxfield puts in the path |
+| `publicId` | `string` | Public id sent as `X-Public-Deck-ID` |
+| `version` | `number` | Revision sent as `X-Deck-Version` |
+
+### `addCard(deck: DeckReference, board: BoardTypeType, options: DeckCardAddOptions): Promise<DeckCardMutationType>`
+
+Adds copies of one card to a board. `board` is any board type (`mainboard`,
+`sideboard`, `maybeboard`, `commanders`, …) and `options.cardId` is the printing
+id, not the `uniqueCardId`. The answer carries the new board card under `card`,
+the bracket Moxfield recalculated (`autoBracket`) and the passive maps the deck
+editor keeps next to it (`tokens`, `tokenMappings`, `cardsToTokens`,
+`tokensToCards`, `tags`, `preferredPrinting`, `collection`).
+
+- **Endpoint**: `POST /v2/decks/{id}/cards/{board}`
+
+```typescript
+const { card } = await moxfield.decks.addCard(handle, 'mainboard', {
+  cardId: 'LGNXZ',
+  quantity: 1,
+});
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `cardId` | `string` | Printing id of the card; trimmed and required |
+| `quantity` | `number` | Copies to add, an integer between 1 and 99 |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Finish of the copies; omitted, Moxfield keeps the card's default |
+| `usePrefPrinting` | `boolean` | Resolve the card with your preferred printing |
+
+### `updateCard(deck: DeckReference, board: BoardTypeType, cardId: string, options: DeckCardUpdateOptions): Promise<DeckCardMutationType>`
+
+Rewrites the fields of one board card: `quantity`, `finish`, the `isFoil`,
+`isAlter` and `isProxy` flags, and the CMC, mana cost and colour overrides. Only
+the fields you pass travel in the payload; an `undefined` one is left out and a
+`null` one clears the override. A call without a single field is rejected
+instead of sent. The answer is the card as it is after the change.
+
+- **Endpoint**: `PUT /v2/decks/{id}/cards/{board}/{cardId}`
+
+```typescript
+await moxfield.decks.updateCard(handle, 'mainboard', 'EgDRZ', {
+  finish: 'nonFoil',
+  quantity: 4,
+});
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `quantity` | `number` | Copies left on the board, an integer between 1 and 99 |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Finish of the copies |
+| `isFoil` / `isAlter` / `isProxy` | `boolean` | Card flags |
+| `useCmcOverride` / `useManaCostOverride` / `useColorIdentityOverride` | `boolean` | Turn an override on or off |
+| `cmcOverride` | `number \| null` | Mana value override; `null` clears it |
+| `manaCostOverride` | `string \| null` | Mana cost override; `null` clears it |
+| `colorIdentityOverride` | `('W' \| 'U' \| 'B' \| 'R' \| 'G')[] \| null` | Colour identity override; `null` clears it |
+
+### `removeCard(deck: DeckReference, board: BoardTypeType, cardId: string): Promise<DeckCardRemovalType>`
+
+Removes one card from a board. `cardId` is the printing id the board card
+carries, not its `uniqueCardId`. The answer is only the bracket Moxfield
+recalculated, so read the deck again when you need the new decklist.
+
+- **Endpoint**: `DELETE /v2/decks/{id}/cards/{board}/{cardId}`
+
+```typescript
+const { autoBracket } = await moxfield.decks.removeCard(handle, 'mainboard', 'EgDRZ');
+```
+
 ## My Account
 
 Methods on `moxfield.account`.

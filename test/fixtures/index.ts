@@ -9,6 +9,9 @@ import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBulkEdit from './deck-bulk-edit.json';
+import deckCardAdd from './deck-card-add.json';
+import deckCardRemoval from './deck-card-removal.json';
+import deckCardUpdate from './deck-card-update.json';
 import deckCloned from './deck-cloned.json';
 import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
@@ -92,6 +95,22 @@ function servePost(url: string, body: unknown) {
 	});
 }
 
+function servePut(url: string, body: unknown) {
+	return http.put(url, ({ request }) => {
+		record(request);
+
+		return jsonResponse(body);
+	});
+}
+
+function serveDelete(url: string, body: unknown) {
+	return http.delete(url, ({ request }) => {
+		record(request);
+
+		return jsonResponse(body);
+	});
+}
+
 /** An endpoint whose success carries no body, like a logout. */
 function serveEmpty(url: string) {
 	return http.post(url, ({ request }) => {
@@ -129,6 +148,9 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
 	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
+	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardUpdate),
+	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
+	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
 	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
 	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
@@ -158,6 +180,9 @@ export {
 	commanderMassLandDenial,
 	defaultHandlers,
 	deckBulkEdit,
+	deckCardAdd,
+	deckCardRemoval,
+	deckCardUpdate,
 	deckCloned,
 	deckComments,
 	deckCreated,

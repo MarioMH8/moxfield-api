@@ -28,6 +28,8 @@ export * from './commander-brackets';
 export * from './commander-cards';
 export * from './deck-bulk-edit';
 export * from './deck-card-filter';
+export * from './deck-card-mutation';
+export * from './deck-card-removal';
 export * from './deck-comment';
 export * from './deck-comments';
 export * from './deck-create';
