@@ -178,7 +178,6 @@ class DecksApi {
 	 * caller read, so a stale handle is rejected instead of overwriting a
 	 * newer revision.
 	 */
-
 	private static mutationInit(deck: DeckReference, method: string, body?: unknown): RequestInit {
 		const headers: Record<string, string> = {
 			'X-Deck-Version': this.version(deck),
@@ -218,8 +217,8 @@ class DecksApi {
 			}
 		}
 
-		if (payload['quantity'] !== undefined) {
-			payload['quantity'] = this.quantity(options.quantity ?? 0, 'quantity');
+		if (options.quantity !== undefined) {
+			payload['quantity'] = this.quantity(options.quantity, 'quantity');
 		}
 		if (Object.keys(payload).length === 0) {
 			throw new TypeError('updateCard() needs at least one field to change');
@@ -371,10 +370,7 @@ class DecksApi {
 		if (options.excludeLands !== undefined) {
 			payload['excludeLands'] = options.excludeLands;
 		}
-		const pricingProvider = Input.optional(options.pricingProvider);
-		if (pricingProvider !== undefined) {
-			payload['pricingProvider'] = pricingProvider;
-		}
+		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		const suffix = options.forUser === true ? '/edhrec/for-user' : '/edhrec';
 
@@ -543,11 +539,11 @@ class DecksApi {
 
 		const path = `${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/${Input.path(source, 'source')}`;
 		const url = `${path}/cards/${Input.path(cardId, 'cardId')}/move-to/${Input.path(target, 'target')}`;
-		const quantity = DecksApi.quantity(options.quantity, 'quantity');
+		const parameters = new URLSearchParams({ quantity: String(DecksApi.quantity(options.quantity, 'quantity')) });
 
 		return this.reader.json(
 			'decksMoveCard',
-			`${url}?quantity=${String(quantity)}`,
+			Query.withParameters(url, parameters),
 			DecksApi.mutationInit(deck, 'POST', payload)
 		);
 	}
@@ -689,8 +685,12 @@ class DecksApi {
 	 * (`PUT /v4/decks/{id}/commanders`): the commander, its partner and the
 	 * oathbreaker signature spells, all of them printing ids. The board is
 	 * replaced, not patched, so at least one of `commanderCardId` and
-	 * `partnerCardId` is required. Moxfield moves the new commanders out of
-	 * their other boards and returns the deck in full under `deck`.
+	 * `partnerCardId` is required. The payload always asks Moxfield to remove
+	 * the new commanders from the boards they were in
+	 * (`removeNewFromOtherBoards`) and to return the old ones to the mainboard
+	 * (`returnOldToMainboard`), which is what the deck editor does; it is not an
+	 * option because a deck with the same card on two boards is not a state the
+	 * editor can show. The answer is the deck in full under `deck`.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
@@ -959,10 +959,7 @@ class DecksApi {
 		this.requireSession('useCheapest');
 
 		const payload: Record<string, unknown> = {};
-		const pricingProvider = Input.optional(options.pricingProvider);
-		if (pricingProvider !== undefined) {
-			payload['pricingProvider'] = pricingProvider;
-		}
+		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		await this.reader.empty(
 			'decksUseCheapest',
@@ -983,10 +980,7 @@ class DecksApi {
 		this.requireSession('useCheapestCard');
 
 		const payload: Record<string, unknown> = {};
-		const pricingProvider = Input.optional(options.pricingProvider);
-		if (pricingProvider !== undefined) {
-			payload['pricingProvider'] = pricingProvider;
-		}
+		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		return this.reader.json(
 			'decksUseCheapestCard',
