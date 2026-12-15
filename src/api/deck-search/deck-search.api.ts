@@ -2,83 +2,41 @@ import type { ResponseReader } from '../../reader/response-reader.type';
 import type { DeckSearchType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
+import type { DeckSearchOptions, DeckSearchSort, DeckSearchTopOptions } from './deck-search.options';
 
-const SORT_MAP = {
+const SORT_MAP: Record<DeckSearchSort, { sortDirection: 'descending'; sortType: string }> = {
 	mostLiked: { sortDirection: 'descending', sortType: 'likes' },
 	mostViewed: { sortDirection: 'descending', sortType: 'views' },
 	recent: { sortDirection: 'descending', sortType: 'updated' },
-} as const;
-
-type DeckSearchSort = keyof typeof SORT_MAP;
-type DeckSearchSortType = 'colors' | 'comments' | 'created' | 'deckBracket' | 'format' | 'likes' | 'updated' | 'views';
-type DeckSearchSortDirection = 'ascending' | 'descending';
-
-interface DeckSearchOptions {
-	authorUserNames?: string[] | undefined;
-	/**
-	 * Restrict results to decks containing the card in the given board
-	 * (for example `mainboard` or `commanders`).
-	 */
-	board?: string | undefined;
-	cardId?: string | undefined;
-	commanderCardId?: string | undefined;
-	/**
-	 * Filter by the commander's signature spell card ID.
-	 */
-	commanderSignatureSpellCardId?: string | undefined;
-	companionCardId?: string | undefined;
-	deckName?: string | undefined;
-	/**
-	 * Free-text filter forwarded to Moxfield; its exact syntax is undocumented.
-	 */
-	filter?: string | undefined;
-	fmt?: string | undefined;
-	hubName?: string | undefined;
-	/**
-	 * Whether to include pinned decks in the results. Defaults to the API's behavior.
-	 */
-	includePinned?: boolean | undefined;
-	maxBracket?: number | undefined;
-	minBracket?: number | undefined;
-	pageNumber?: number | undefined;
-	pageSize?: number | undefined;
-	partnerCardId?: string | undefined;
-	/**
-	 * Filter by the partner's signature spell card ID.
-	 */
-	partnerSignatureSpellCardId?: string | undefined;
-	/**
-	 * Alias for `deckName`: the API has no free-text `q` parameter, so `q` is sent
-	 * as `deckName` and therefore filters by deck name. Ignored when `deckName` is set.
-	 */
-	q?: string | undefined;
-	/**
-	 * Whether to use the SFW (safe-for-work) search endpoint (`/v2/decks/search-sfw`)
-	 * instead of the unfiltered one (`/v2/decks/search`). Defaults to `true`.
-	 */
-	sfw?: boolean | undefined;
-	/**
-	 * Whether to include decks that are not legal in their format. Defaults to the API's behavior.
-	 */
-	showIllegal?: boolean | undefined;
-	/**
-	 * Convenience shorthand for common sort orders. Takes precedence over sortType/sortDirection.
-	 */
-	sort?: DeckSearchSort | undefined;
-	sortDirection?: DeckSearchSortDirection | undefined;
-	sortType?: DeckSearchSortType | undefined;
-}
-
-interface DeckSearchTopOptions extends Omit<DeckSearchOptions, 'pageNumber' | 'pageSize'> {
-	/**
-	 * Total number of results to return, auto-paginating across multiple pages as needed.
-	 */
-	limit: number;
-	pageSize?: number | undefined;
-}
+};
 
 class DeckSearchApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Builds a deck search URL from the resolved parameters, skipping undefined
+	 * values and serializing arrays as Moxfield's comma-separated lists.
+	 */
+	// eslint-disable-next-line unicorn/consistent-boolean-name
+	private static buildSearchUrl(values: Record<string, unknown>, sfw: boolean): string {
+		const parameters = new URLSearchParams();
+		for (const [key, value] of Object.entries(values)) {
+			if (value === undefined) {
+				continue;
+			}
+			if (Array.isArray(value)) {
+				parameters.set(key, (value as (number | string)[]).join(','));
+				continue;
+			}
+			if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+				parameters.set(key, String(value));
+			}
+		}
+
+		const path = sfw ? '/v2/decks/search-sfw' : '/v2/decks/search';
+
+		return `${API_BASE_URL}${path}?${parameters.toString()}`;
+	}
 
 	/**
 	 * Single-page wrapper around the Moxfield decks search endpoint.
@@ -99,7 +57,7 @@ class DeckSearchApi {
 			...(sort !== undefined && SORT_MAP[sort]),
 		};
 
-		return this.reader.json('deckSearchSearch', buildSearchUrl(resolved, sfw), { method: 'GET' });
+		return this.reader.json('deckSearchSearch', DeckSearchApi.buildSearchUrl(resolved, sfw), { method: 'GET' });
 	}
 
 	/**
@@ -135,26 +93,4 @@ class DeckSearchApi {
 	}
 }
 
-// eslint-disable-next-line unicorn/consistent-boolean-name
-function buildSearchUrl(parameters_: Record<string, unknown>, sfw: boolean): string {
-	const parameters = new URLSearchParams();
-	for (const [key, value] of Object.entries(parameters_)) {
-		if (value === undefined) {
-			continue;
-		}
-		if (Array.isArray(value)) {
-			parameters.set(key, (value as (number | string)[]).join(','));
-			continue;
-		}
-		if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-			parameters.set(key, String(value));
-		}
-	}
-
-	const path = sfw ? '/v2/decks/search-sfw' : '/v2/decks/search';
-
-	return `${API_BASE_URL}${path}?${parameters}`;
-}
-
-export type { DeckSearchOptions, DeckSearchTopOptions };
 export default DeckSearchApi;

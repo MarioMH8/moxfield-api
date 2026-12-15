@@ -31,64 +31,6 @@ interface StartupPayload {
 	refresh_token?: unknown;
 }
 
-function refreshCookie(userId: string, refreshToken: string): string {
-	return `refresh_token=${refreshToken}; refresh_token_${userId}=${refreshToken}`;
-}
-
-/**
- * Value of the cookie called `name` in one `Set-Cookie` header. A header may
- * carry several cookies joined by commas, so every pair is checked.
- */
-function cookieValue(header: string, name: string): string | undefined {
-	for (const part of header.split(',')) {
-		const pair = part.split(';', 1).at(0)?.trim() ?? '';
-		const separator = pair.indexOf('=');
-		if (separator === -1) {
-			continue;
-		}
-
-		if (pair.slice(0, separator).trim() === name) {
-			const value = pair.slice(separator + 1).trim();
-
-			return value === '' ? undefined : value;
-		}
-	}
-
-	return undefined;
-}
-
-/**
- * Reads the rotated refresh token from the `Set-Cookie` headers. Moxfield rotates
- * it on some refreshes and keeps the previous value valid for a short grace
- * window, so a refresh that returns no cookie means the stored one is still good.
- */
-function rotatedRefreshToken(headers: Headers, userId: string): string | undefined {
-	const cookies =
-		typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [headers.get('set-cookie') ?? ''];
-
-	for (const name of [`refresh_token_${userId}`, 'refresh_token']) {
-		for (const header of cookies) {
-			const value = cookieValue(header, name);
-			if (value !== undefined) {
-				return value;
-			}
-		}
-	}
-
-	return undefined;
-}
-
-/**
- * Timestamp of a token expiration. The JSON carries an ISO string, but the
- * startup answer reaches the session after the reader rebuilt its dates, so a
- * `Date` is accepted too.
- */
-function expirationOf(value: unknown): number | undefined {
-	const expiration = value instanceof Date ? value.getTime() : typeof value === 'string' ? Date.parse(value) : NaN;
-
-	return Number.isNaN(expiration) ? undefined : expiration;
-}
-
 /**
  * Holds the credentials of one Moxfield session and turns them into the headers
  * every request needs. With a refresh token it renews itself, sharing a single
@@ -112,6 +54,65 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 
 	get canRefresh(): boolean {
 		return this.refreshToken !== undefined;
+	}
+
+	/**
+	 * Value of the cookie called `name` in one `Set-Cookie` header. A header may
+	 * carry several cookies joined by commas, so every pair is checked.
+	 */
+	private static cookieValue(header: string, name: string): string | undefined {
+		for (const part of header.split(',')) {
+			const pair = part.split(';', 1).at(0)?.trim() ?? '';
+			const separator = pair.indexOf('=');
+			if (separator === -1) {
+				continue;
+			}
+
+			if (pair.slice(0, separator).trim() === name) {
+				const value = pair.slice(separator + 1).trim();
+
+				return value === '' ? undefined : value;
+			}
+		}
+
+		return undefined;
+	}
+
+	/**
+	 * Timestamp of a token expiration. The JSON carries an ISO string, but the
+	 * startup answer reaches the session after the reader rebuilt its dates, so a
+	 * `Date` is accepted too.
+	 */
+	private static expirationOf(value: unknown): number | undefined {
+		const expiration =
+			value instanceof Date ? value.getTime() : typeof value === 'string' ? Date.parse(value) : NaN;
+
+		return Number.isNaN(expiration) ? undefined : expiration;
+	}
+
+	private static refreshCookie(userId: string, refreshToken: string): string {
+		return `refresh_token=${refreshToken}; refresh_token_${userId}=${refreshToken}`;
+	}
+
+	/**
+	 * Reads the rotated refresh token from the `Set-Cookie` headers. Moxfield rotates
+	 * it on some refreshes and keeps the previous value valid for a short grace
+	 * window, so a refresh that returns no cookie means the stored one is still good.
+	 */
+	private static rotatedRefreshToken(headers: Headers, userId: string): string | undefined {
+		const cookies =
+			typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [headers.get('set-cookie') ?? ''];
+
+		for (const name of [`refresh_token_${userId}`, 'refresh_token']) {
+			for (const header of cookies) {
+				const value = this.cookieValue(header, name);
+				if (value !== undefined) {
+					return value;
+				}
+			}
+		}
+
+		return undefined;
 	}
 
 	async headers(): Promise<Record<string, string>> {
@@ -156,7 +157,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 			body: JSON.stringify(STARTUP_BODY),
 			headers: {
 				'Content-Type': 'application/json',
-				cookie: refreshCookie(this.options.userId, refreshToken),
+				cookie: MoxfieldSession.refreshCookie(this.options.userId, refreshToken),
 				'User-Agent': MOXFIELD_USER_AGENT,
 			},
 			method: 'POST',
@@ -194,7 +195,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		}
 
 		this.accessToken = accessToken;
-		const expiration = expirationOf(payload.expiration);
+		const expiration = MoxfieldSession.expirationOf(payload.expiration);
 		this.expiration = expiration;
 	}
 
@@ -236,7 +237,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 			body: JSON.stringify({ isAppLogin: false, userId: this.options.userId }),
 			headers: {
 				'Content-Type': 'application/json',
-				cookie: refreshCookie(this.options.userId, refreshToken),
+				cookie: MoxfieldSession.refreshCookie(this.options.userId, refreshToken),
 				'User-Agent': MOXFIELD_USER_AGENT,
 			},
 			method: 'POST',
@@ -244,7 +245,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 
 		const payload = (await response.json()) as RefreshPayload;
 		this.adopt(payload);
-		this.rotate(rotatedRefreshToken(response.headers, this.options.userId));
+		this.rotate(MoxfieldSession.rotatedRefreshToken(response.headers, this.options.userId));
 	}
 
 	/**

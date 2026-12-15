@@ -1,7 +1,7 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
 import type { RequestAuthenticator } from '../auth/auth.type';
 import type { EmptyFetcherType, FetcherType, TextFetcherType } from '../fetcher';
-import createMoxfieldFetcher, { createMoxfieldEmptyFetcher, createMoxfieldTextFetcher } from '../fetcher';
+import { MoxfieldFetcher } from '../fetcher';
 import CONTRACT_SCHEMAS from './contract-schemas';
 import type { ResponseReader } from './response-reader.type';
 
@@ -19,9 +19,9 @@ export default class StrictReader implements ResponseReader {
 		authenticator?: RequestAuthenticator,
 		private readonly schemas: typeof CONTRACT_SCHEMAS = CONTRACT_SCHEMAS
 	) {
-		this.emptyFetcher = createMoxfieldEmptyFetcher(fetcher, authenticator);
-		this.jsonFetcher = createMoxfieldFetcher(fetcher, { authenticator });
-		this.textFetcher = createMoxfieldTextFetcher(fetcher, authenticator);
+		this.emptyFetcher = MoxfieldFetcher.empty(fetcher, authenticator);
+		this.jsonFetcher = MoxfieldFetcher.json(fetcher, { authenticator });
+		this.textFetcher = MoxfieldFetcher.text(fetcher, authenticator);
 	}
 
 	async empty<Contract extends ContractKey>(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { FetcherType } from './fetcher.type';
-import createRetryFetcher from './retry.fetcher';
+import RetryFetcher from './retry.fetcher';
 
 describe('createRetryFetcher', () => {
 	const successResponse = new Response('ok', { status: 200 });
@@ -9,7 +9,7 @@ describe('createRetryFetcher', () => {
 
 	it('passes through non-429 responses unchanged', async () => {
 		const fetcher = (() => Promise.resolve(successResponse)) as unknown as FetcherType;
-		const retryFetcher = createRetryFetcher(fetcher);
+		const retryFetcher = RetryFetcher.create(fetcher);
 
 		const result = await retryFetcher('https://example.com');
 
@@ -23,7 +23,7 @@ describe('createRetryFetcher', () => {
 
 			return Promise.resolve(calls < 3 ? rateLimitedResponse : successResponse);
 		}) as unknown as FetcherType;
-		const retryFetcher = createRetryFetcher(fetcher);
+		const retryFetcher = RetryFetcher.create(fetcher);
 
 		const result = await retryFetcher('https://example.com');
 
@@ -38,7 +38,7 @@ describe('createRetryFetcher', () => {
 
 			return Promise.resolve(rateLimitedResponse);
 		}) as unknown as FetcherType;
-		const retryFetcher = createRetryFetcher(fetcher, 3, 1);
+		const retryFetcher = RetryFetcher.create(fetcher, 3, 1);
 
 		const result = await retryFetcher('https://example.com');
 
@@ -55,7 +55,7 @@ describe('createRetryFetcher', () => {
 					status: 429,
 				})
 			)) as unknown as FetcherType;
-		const retryFetcher = createRetryFetcher(fetcher, 2, 1);
+		const retryFetcher = RetryFetcher.create(fetcher, 2, 1);
 
 		await retryFetcher('https://example.com');
 

@@ -1,3 +1,5 @@
+import type { PaginationOptions } from './pagination.options';
+
 const MAXIMUM_PAGE_SIZE = 100;
 
 /**
@@ -6,6 +8,19 @@ const MAXIMUM_PAGE_SIZE = 100;
  * `400`. They are checked before the request is built.
  */
 class Pagination {
+	/**
+	 * Adds the pagination parameters present in the options, validating both
+	 * before they reach the query string.
+	 */
+	static append(parameters: URLSearchParams, options: PaginationOptions): void {
+		if (options.pageNumber !== undefined) {
+			parameters.set('pageNumber', String(this.pageNumber(options.pageNumber)));
+		}
+		if (options.pageSize !== undefined) {
+			parameters.set('pageSize', String(this.pageSize(options.pageSize)));
+		}
+	}
+
 	static pageNumber(value: number): number {
 		if (!Number.isSafeInteger(value) || value < 1) {
 			throw new TypeError('pageNumber must be a positive integer');

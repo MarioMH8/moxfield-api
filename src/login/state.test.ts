@@ -5,12 +5,12 @@ import process from 'node:process';
 
 import { describe, expect, it, onTestFinished } from 'bun:test';
 
-import { buildAuthState, sessionFromCookies, writeAuthState } from './state';
+import LoginState from './state';
 
 describe('sessionFromCookies', () => {
 	it('reads the per-user refresh cookie and its user id', () => {
 		expect(
-			sessionFromCookies([
+			LoginState.sessionFromCookies([
 				{ name: 'logged_in', value: 'true' },
 				{ name: 'refresh_token', value: 'bare' },
 				{ name: 'refresh_token_APbWA', value: 'per-user' },
@@ -24,19 +24,19 @@ describe('sessionFromCookies', () => {
 			{ name: 'refresh_token_APbWA', value: 'mine' },
 		];
 
-		expect(sessionFromCookies(cookies, 'APbWA')).toEqual({ refreshToken: 'mine', userId: 'APbWA' });
-		expect(sessionFromCookies(cookies, 'MISSING')).toBeUndefined();
+		expect(LoginState.sessionFromCookies(cookies, 'APbWA')).toEqual({ refreshToken: 'mine', userId: 'APbWA' });
+		expect(LoginState.sessionFromCookies(cookies, 'MISSING')).toBeUndefined();
 	});
 
 	it('refuses a jar without the per-user cookie', () => {
-		expect(sessionFromCookies([{ name: 'refresh_token', value: 'bare' }])).toBeUndefined();
-		expect(sessionFromCookies([])).toBeUndefined();
+		expect(LoginState.sessionFromCookies([{ name: 'refresh_token', value: 'bare' }])).toBeUndefined();
+		expect(LoginState.sessionFromCookies([])).toBeUndefined();
 	});
 });
 
 describe('buildAuthState', () => {
 	it('keeps only the fields the client accepts', () => {
-		const state = buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token', 'name');
+		const state = LoginState.buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token', 'name');
 
 		expect(state).toMatchObject({
 			accessToken: 'token',
@@ -48,7 +48,7 @@ describe('buildAuthState', () => {
 	});
 
 	it('leaves the optional fields out when they are unknown', () => {
-		const state = buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' });
+		const state = LoginState.buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' });
 
 		expect(state.accessToken).toBeUndefined();
 		expect(state.username).toBeUndefined();
@@ -63,7 +63,10 @@ describe('writeAuthState', () => {
 		});
 		const file = path.join(directory, 'nested', 'auth.json');
 
-		await writeAuthState(file, buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token'));
+		await LoginState.writeAuthState(
+			file,
+			LoginState.buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token')
+		);
 
 		const metadata = await stat(file);
 		expect(metadata.mode).toBe(0o10_0600);

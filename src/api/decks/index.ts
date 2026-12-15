@@ -1,3 +1,4 @@
+export { default } from './decks.api';
 export type {
 	DeckCloneOptions,
 	DeckCreateOptions,
@@ -5,5 +6,4 @@ export type {
 	DeckImportOptions,
 	DeckRemotePreviewOptions,
 	LibrarySearchOptions,
-} from './decks.api';
-export { default } from './decks.api';
+} from './decks.options';

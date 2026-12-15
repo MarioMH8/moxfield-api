@@ -6,7 +6,7 @@ import { lastRequest } from '../../test/fixtures';
 import network from '../../test/setup';
 import MoxfieldSession from '../auth/session';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
-import createMoxfieldFetcher, { createMoxfieldTextFetcher, MOXFIELD_USER_AGENT } from './moxfield.fetcher';
+import MoxfieldFetcher, { MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
 const BASE = 'https://api2.moxfield.com';
 const DECK_URL = `${BASE}/v3/decks/all/abc`;
@@ -52,7 +52,7 @@ function jsonResponse(body: JsonBodyType, init?: ResponseInit): Response {
 
 describe('createMoxfieldFetcher', () => {
 	it('throws a MoxfieldError with the status when Cloudflare answers with HTML', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(
 			http.get(DECK_URL, () =>
 				htmlResponse('<!DOCTYPE html><html><body>cloudflare</body></html>', 403, 'Forbidden')
@@ -70,7 +70,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('returns the parsed object for a JSON response', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(http.get(DECK_URL, () => jsonResponse({ cards: [{ id: '1q5Av' }] })));
 
 		const result: unknown = await fetcher(DECK_URL);
@@ -79,7 +79,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('throws a MoxfieldError when a successful response is not JSON', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(http.get(DECK_URL, () => htmlResponse('<html>challenge</html>')));
 
 		const error = await captureError(() => fetcher(DECK_URL));
@@ -90,7 +90,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('includes the API error message from a JSON error body', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(
 			http.get(DECK_URL, () =>
 				jsonResponse({ error: 'boom', status: 500 }, { status: 500, statusText: 'Internal Server Error' })
@@ -105,7 +105,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
 
 		const error = await captureError(() => fetcher(DECK_URL));
@@ -115,7 +115,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(
 			http.get(DECK_URL, () => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }))
 		);
@@ -128,7 +128,7 @@ describe('createMoxfieldFetcher', () => {
 	}, 10_000);
 
 	it('sends a browser User-Agent and preserves the request options', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 
 		await fetcher(DECK_URL, { method: 'GET' });
 
@@ -141,7 +141,7 @@ describe('createMoxfieldFetcher', () => {
 	});
 
 	it('does not overwrite a caller-supplied User-Agent', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 
 		await fetcher(DECK_URL, { headers: { 'User-Agent': 'custom-agent' } });
 
@@ -151,7 +151,7 @@ describe('createMoxfieldFetcher', () => {
 
 describe('createMoxfieldTextFetcher', () => {
 	it('returns the text body verbatim without parsing it as JSON', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n';
 		network.use(http.get(EXPORT_URL, () => textResponse(body)));
 
@@ -162,7 +162,7 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('does not parse a JSON-looking body', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 		const body = '{"cards":[]}';
 		network.use(http.get(EXPORT_URL, () => textResponse(body)));
 
@@ -170,7 +170,7 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('sends the browser User-Agent and preserves the request options', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 
 		await textFetcher(EXPORT_URL, { method: 'GET' });
 
@@ -181,7 +181,7 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('keeps throwing NotFoundMoxfieldError on 404', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 		network.use(http.get(EXPORT_URL, () => new HttpResponse('not found', { status: 404 })));
 
 		const error = await captureError(() => textFetcher(EXPORT_URL));
@@ -191,7 +191,7 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('maps a 400 response to a MoxfieldError with the API message', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 		network.use(
 			http.get(EXPORT_URL, () =>
 				jsonResponse(
@@ -209,7 +209,7 @@ describe('createMoxfieldTextFetcher', () => {
 	});
 
 	it('keeps throwing RateLimitedMoxfieldError with Retry-After on 429', async () => {
-		const textFetcher = createMoxfieldTextFetcher();
+		const textFetcher = MoxfieldFetcher.text();
 		network.use(
 			http.get(
 				EXPORT_URL,
@@ -241,7 +241,7 @@ describe('session authentication', () => {
 	}
 
 	it('throws UnauthenticatedMoxfieldError on 401 without a session', async () => {
-		const fetcher = createMoxfieldFetcher();
+		const fetcher = MoxfieldFetcher.json();
 		network.use(http.get(DECK_URL, () => new HttpResponse('no session', { status: 401 })));
 
 		const error = await captureError(() => fetcher(DECK_URL));
@@ -253,7 +253,7 @@ describe('session authentication', () => {
 	it('renews the session once and retries the request after a 401', async () => {
 		const authorizations: (null | string)[] = [];
 		let attempts = 0;
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(
 			http.get(DECK_URL, ({ request }) => {
 				authorizations.push(request.headers.get('authorization'));
@@ -271,7 +271,7 @@ describe('session authentication', () => {
 
 	it('does not retry when the session cannot refresh', async () => {
 		let requests = 0;
-		const fetcher = createMoxfieldFetcher(fetch, {
+		const fetcher = MoxfieldFetcher.json(fetch, {
 			authenticator: new MoxfieldSession(fetch, { accessToken: 'token', userId: USER_ID }),
 		});
 		network.use(
@@ -290,7 +290,7 @@ describe('session authentication', () => {
 
 	it('does not retry a second 401 after renewing', async () => {
 		const refreshCalls: string[] = [];
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(
 			http.get(DECK_URL, () => new HttpResponse('still no session', { status: 401 })),
 			http.post(REFRESH_URL, () => {
@@ -309,7 +309,7 @@ describe('session authentication', () => {
 	it('leaves a caller-supplied Authorization header alone', async () => {
 		const authorizations: (null | string)[] = [];
 		let refreshCalls = 0;
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(
 			http.get(DECK_URL, ({ request }) => {
 				authorizations.push(request.headers.get('authorization'));
@@ -333,7 +333,7 @@ describe('session authentication', () => {
 	it('shares one refresh between two concurrent 401s', async () => {
 		let refreshCalls = 0;
 		let attempts = 0;
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(
 			http.get(DECK_URL, () => {
 				attempts += 1;
@@ -354,7 +354,7 @@ describe('session authentication', () => {
 
 	it('does not resend when the refresh returns the same bearer token', async () => {
 		let requests = 0;
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(
 			http.get(DECK_URL, () => {
 				requests += 1;
@@ -374,7 +374,7 @@ describe('session authentication', () => {
 
 	it('sends the session headers on a text endpoint', async () => {
 		const authorizations: (null | string)[] = [];
-		const textFetcher = createMoxfieldTextFetcher(fetch, session());
+		const textFetcher = MoxfieldFetcher.text(fetch, session());
 		network.use(
 			http.get(EXPORT_URL, ({ request }) => {
 				authorizations.push(request.headers.get('authorization'));
@@ -390,7 +390,7 @@ describe('session authentication', () => {
 	it('renews and retries a text endpoint after a 401', async () => {
 		const authorizations: (null | string)[] = [];
 		let attempts = 0;
-		const textFetcher = createMoxfieldTextFetcher(fetch, session());
+		const textFetcher = MoxfieldFetcher.text(fetch, session());
 		network.use(
 			http.get(EXPORT_URL, ({ request }) => {
 				authorizations.push(request.headers.get('authorization'));
@@ -406,7 +406,7 @@ describe('session authentication', () => {
 	});
 
 	it('does not reach the session for a 404', async () => {
-		const fetcher = createMoxfieldFetcher(fetch, { authenticator: session() });
+		const fetcher = MoxfieldFetcher.json(fetch, { authenticator: session() });
 		network.use(http.get(DECK_URL, () => new HttpResponse('not found', { status: 404 })));
 
 		const error = await captureError(() => fetcher(DECK_URL));
