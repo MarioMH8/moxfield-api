@@ -37,6 +37,7 @@ import DeckCommandersTypeSchema from './deck-commanders/deck-commanders.schema';
 import DeckCommentsTypeSchema from './deck-comments/deck-comments.schema';
 import DeckCommentTypeSchema from './deck-comment/deck-comment.schema';
 import DeckCreateTypeSchema from './deck-create/deck-create.schema';
+import DeckEdhrecTypeSchema from './deck-edhrec/deck-edhrec.schema';
 import DeckFolderListTypeSchema from './deck-folder-list/deck-folder-list.schema';
 import DeckFolderTypeSchema from './deck-folder/deck-folder.schema';
 import DeckHistoryItemTypeSchema from './deck-history-item/deck-history-item.schema';
@@ -112,6 +113,7 @@ import type { DeckCommandersType } from './deck-commanders/deck-commanders.types
 import type { DeckCommentsType } from './deck-comments/deck-comments.types';
 import type { DeckCommentType } from './deck-comment/deck-comment.types';
 import type { DeckCreateType } from './deck-create/deck-create.types';
+import type { DeckEdhrecType } from './deck-edhrec/deck-edhrec.types';
 import type { DeckFolderListType } from './deck-folder-list/deck-folder-list.types';
 import type { DeckFolderType } from './deck-folder/deck-folder.types';
 import type { DeckHistoryItemType } from './deck-history-item/deck-history-item.types';
@@ -190,6 +192,7 @@ export type DeckCommandersTypeParity = Assert<Equal<ReturnType<typeof DeckComman
 export type DeckCommentsTypeParity = Assert<Equal<ReturnType<typeof DeckCommentsTypeSchema.parse>, DeckCommentsType>>;
 export type DeckCommentTypeParity = Assert<Equal<ReturnType<typeof DeckCommentTypeSchema.parse>, DeckCommentType>>;
 export type DeckCreateTypeParity = Assert<Equal<ReturnType<typeof DeckCreateTypeSchema.parse>, DeckCreateType>>;
+export type DeckEdhrecTypeParity = Assert<Equal<ReturnType<typeof DeckEdhrecTypeSchema.parse>, DeckEdhrecType>>;
 export type DeckFolderListTypeParity = Assert<Equal<ReturnType<typeof DeckFolderListTypeSchema.parse>, DeckFolderListType>>;
 export type DeckFolderTypeParity = Assert<Equal<ReturnType<typeof DeckFolderTypeSchema.parse>, DeckFolderType>>;
 export type DeckHistoryItemTypeParity = Assert<Equal<ReturnType<typeof DeckHistoryItemTypeSchema.parse>, DeckHistoryItemType>>;

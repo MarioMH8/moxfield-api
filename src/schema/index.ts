@@ -35,6 +35,7 @@ export * from './deck-commanders';
 export * from './deck-comment';
 export * from './deck-comments';
 export * from './deck-create';
+export * from './deck-edhrec';
 export * from './deck-folder';
 export * from './deck-folder-list';
 export * from './deck-history';

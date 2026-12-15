@@ -6,12 +6,14 @@ import type {
 	BoardTypeType,
 	BookmarksType,
 	CardType,
+	ColorIdentityType,
 	DeckBulkEditType,
 	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCommandersType,
 	DeckCreateType,
+	DeckEdhrecType,
 	DeckFolderListType,
 	DeckImportType,
 	DeckListType,
@@ -35,6 +37,7 @@ import type {
 	DeckCloneOptions,
 	DeckCommandersOptions,
 	DeckCreateOptions,
+	DeckEdhrecOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
 	DeckReference,
@@ -122,6 +125,17 @@ class DecksApi {
 		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
 	}
 
+	/**
+	 * Path of one card mutation, under `/v2` unless the endpoint lives in
+	 * `/v1`: the card overrides are split between both versions, so the version
+	 * is always explicit.
+	 */
+	private static cardUrl(deck: DeckReference, cardId: string, suffix: string, version: 'v1' | 'v2' = 'v2'): string {
+		const path = `${API_BASE_URL}/${version}/decks/${Input.path(deck.id, 'id')}`;
+
+		return `${path}/cards/${Input.path(cardId, 'cardId')}/${suffix}`;
+	}
+
 	private static createPayload(options: DeckCreateOptions): string {
 		const payload: Record<string, unknown> = {
 			format: Input.required(options.format, 'format'),
@@ -164,6 +178,7 @@ class DecksApi {
 	 * caller read, so a stale handle is rejected instead of overwriting a
 	 * newer revision.
 	 */
+
 	private static mutationInit(deck: DeckReference, method: string, body?: unknown): RequestInit {
 		const headers: Record<string, string> = {
 			'X-Deck-Version': this.version(deck),
@@ -343,6 +358,54 @@ class DecksApi {
 	}
 
 	/**
+	 * Reads the EDHREC recommendations for a Commander deck
+	 * (`POST /v2/decks/{publicId}/edhrec`, or `/edhrec/for-user` when
+	 * `options.forUser` is set). `publicDeckId` is the id in the deck URL and
+	 * the endpoint works for any public deck, so it needs no session; Moxfield
+	 * answers `400` for a deck without commanders. The answer lists the
+	 * suggestions sorted by `score`, each with the card and the types it is
+	 * grouped under.
+	 */
+	async edhrec(publicDeckId: string, options: DeckEdhrecOptions = {}): Promise<DeckEdhrecType> {
+		const payload: Record<string, unknown> = {};
+		if (options.excludeLands !== undefined) {
+			payload['excludeLands'] = options.excludeLands;
+		}
+		const pricingProvider = Input.optional(options.pricingProvider);
+		if (pricingProvider !== undefined) {
+			payload['pricingProvider'] = pricingProvider;
+		}
+
+		const suffix = options.forUser === true ? '/edhrec/for-user' : '/edhrec';
+
+		return this.reader.json(
+			'decksEdhrec',
+			`${API_BASE_URL}/v2/decks/${Input.path(publicDeckId, 'publicDeckId')}${suffix}`,
+			{ body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, method: 'POST' }
+		);
+	}
+
+	/**
+	 * Leaves one card out of the deck's colour identity
+	 * (`POST /v1/decks/{id}/colors/exclude/{uniqueCardId}`), so it stops
+	 * counting towards the colour of the deck. `uniqueCardId` is the
+	 * `uniqueCardId` of the board card, not its printing id. Moxfield answers
+	 * without a body, so read the deck again to see the new colours.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void> {
+		this.requireSession('excludeColor');
+
+		await this.reader.empty(
+			'decksExcludeColor',
+			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/exclude/${Input.path(uniqueCardId, 'uniqueCardId')}`,
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
 	 * Lists one page of the folders of the signed-in user's deck library
 	 * (`GET /v1/deck-folders`), with the same pagination metadata as the other
 	 * paginated helpers.
@@ -415,6 +478,26 @@ class DecksApi {
 				headers: { 'Content-Type': 'application/json' },
 				method: 'POST',
 			}
+		);
+	}
+
+	/**
+	 * Counts one card towards the deck's colour identity
+	 * (`POST /v1/decks/{id}/colors/include/{uniqueCardId}`), undoing an
+	 * exclusion. `uniqueCardId` is the `uniqueCardId` of the board card, not
+	 * its printing id. Moxfield answers without a body, so read the deck again
+	 * to see the new colours.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async includeColor(deck: DeckReference, uniqueCardId: string): Promise<void> {
+		this.requireSession('includeColor');
+
+		await this.reader.empty(
+			'decksIncludeColor',
+			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/include/${Input.path(uniqueCardId, 'uniqueCardId')}`,
+			DecksApi.mutationInit(deck, 'POST')
 		);
 	}
 
@@ -564,6 +647,44 @@ class DecksApi {
 	}
 
 	/**
+	 * Turns the mana value override of one card on, so the deck reads the
+	 * `cmcOverride` the board card carries instead of the printed mana value
+	 * (`POST /v2/decks/{id}/cards/{cardId}/use-cmc-override`). Moxfield answers
+	 * without a body, so read the deck again to see the new mana value.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCmcOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('setCmcOverride');
+
+		await this.reader.empty(
+			'decksSetCmcOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-cmc-override'),
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Rewrites the colour identity override of one card and turns it on
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/color-id-override`). `colors` is the
+	 * identity the deck counts, which can differ from the printed one. Moxfield
+	 * answers without a body, so read the deck again to see the new colours.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setColorIdentityOverride(deck: DeckReference, cardId: string, colors: ColorIdentityType[]): Promise<void> {
+		this.requireSession('setColorIdentityOverride');
+
+		await this.reader.empty(
+			'decksSetColorIdentityOverride',
+			DecksApi.cardUrl(deck, cardId, 'color-id-override'),
+			DecksApi.mutationInit(deck, 'PUT', { colorIdentityOverride: colors })
+		);
+	}
+
+	/**
 	 * Replaces the commander board of a deck
 	 * (`PUT /v4/decks/{id}/commanders`): the commander, its partner and the
 	 * oathbreaker signature spells, all of them printing ids. The board is
@@ -665,6 +786,82 @@ class DecksApi {
 	}
 
 	/**
+	 * Turns the mana cost override of one card on, so the deck reads the
+	 * `manaCostOverride` the board card carries instead of the printed cost
+	 * (`POST /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`). Moxfield
+	 * answers without a body, so read the deck again to see the new cost.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setManaCostOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('setManaCostOverride');
+
+		await this.reader.empty(
+			'decksSetManaCostOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-mana-cost-override'),
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Turns the primary type override of one card on, so the deck groups it by
+	 * the type the board card carries instead of the printed one
+	 * (`POST /v1/decks/{id}/cards/{cardId}/use-primary-type-override`).
+	 * Moxfield answers without a body, so read the deck again to see the new
+	 * grouping.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('setPrimaryTypeOverride');
+
+		await this.reader.empty(
+			'decksSetPrimaryTypeOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Turns the mana value override of one card off, so the deck reads the
+	 * printed mana value again
+	 * (`DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override`). Moxfield
+	 * answers without a body, so read the deck again to see the new value.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unsetCmcOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('unsetCmcOverride');
+
+		await this.reader.empty(
+			'decksUnsetCmcOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-cmc-override'),
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Clears the colour identity override of one card
+	 * (`DELETE /v2/decks/{id}/cards/{cardId}/color-id-override`). Moxfield
+	 * answers without a body, so read the deck again to see the new colours.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unsetColorIdentityOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('unsetColorIdentityOverride');
+
+		await this.reader.empty(
+			'decksUnsetColorIdentityOverride',
+			DecksApi.cardUrl(deck, cardId, 'color-id-override'),
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
 	 * Clears the companion of a deck
 	 * (`DELETE /v2/decks/{id}/cards/companions`). Moxfield answers without a
 	 * body and leaves the card in the sideboard, so a caller that needs the
@@ -679,6 +876,45 @@ class DecksApi {
 		await this.reader.empty(
 			'decksUnsetCompanion',
 			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Turns the mana cost override of one card off, so the deck reads the
+	 * printed cost again (`DELETE /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`).
+	 * Moxfield answers without a body, so read the deck again to see the new
+	 * cost.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unsetManaCostOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('unsetManaCostOverride');
+
+		await this.reader.empty(
+			'decksUnsetManaCostOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-mana-cost-override'),
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Turns the primary type override of one card off, so the deck groups it by
+	 * its printed type again
+	 * (`DELETE /v1/decks/{id}/cards/{cardId}/use-primary-type-override`).
+	 * Moxfield answers without a body, so read the deck again to see the new
+	 * grouping.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unsetPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void> {
+		this.requireSession('unsetPrimaryTypeOverride');
+
+		await this.reader.empty(
+			'decksUnsetPrimaryTypeOverride',
+			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'DELETE')
 		);
 	}

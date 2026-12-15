@@ -37,6 +37,7 @@ export type * from './deck-commanders/deck-commanders.types';
 export type * from './deck-comment/deck-comment.types';
 export type * from './deck-comments/deck-comments.types';
 export type * from './deck-create/deck-create.types';
+export type * from './deck-edhrec/deck-edhrec.types';
 export type * from './deck-folder-list/deck-folder-list.types';
 export type * from './deck-folder/deck-folder.types';
 export type * from './deck-history-item/deck-history-item.types';
