@@ -12,6 +12,7 @@ import type {
 	DeckCommandersType,
 	DeckCommentsType,
 	DeckCreateType,
+	DeckEdhrecType,
 	DeckFolderListType,
 	DeckHistoryType,
 	DeckImportType,
@@ -52,9 +53,12 @@ interface ContractMap {
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
+	decksEdhrec: DeckEdhrecType;
+	decksExcludeColor: undefined;
 	decksFolders: DeckFolderListType;
 	decksImportFile: DeckImportType;
 	decksImportText: DeckImportType;
+	decksIncludeColor: undefined;
 	decksList: DeckOverviewType;
 	decksMoveCard: DeckCardMoveType;
 	decksRemotePreview: DeckRemotePreviewType;
@@ -63,11 +67,19 @@ interface ContractMap {
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetCmcOverride: undefined;
+	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
 	decksSetCompanion: BoardCardType;
 	decksSetEdition: BoardCardType;
 	decksSetFinish: BoardCardType;
+	decksSetManaCostOverride: undefined;
+	decksSetPrimaryTypeOverride: undefined;
+	decksUnsetCmcOverride: undefined;
+	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
+	decksUnsetManaCostOverride: undefined;
+	decksUnsetPrimaryTypeOverride: undefined;
 	decksUpdateCard: DeckCardMutationType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;

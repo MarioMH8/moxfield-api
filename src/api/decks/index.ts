@@ -8,6 +8,7 @@ export type {
 	DeckCloneOptions,
 	DeckCommandersOptions,
 	DeckCreateOptions,
+	DeckEdhrecOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
 	DeckReference,

@@ -983,6 +983,68 @@ without a body, so read the deck again to see the new printings.
 await moxfield.decks.usePreferred(handle);
 ```
 
+### `edhrec(publicDeckId: string, options?: DeckEdhrecOptions): Promise<DeckEdhrecType>`
+
+Reads the EDHREC recommendations for a Commander deck. `publicDeckId` is the id
+in the deck URL and the endpoint answers for any public deck, so it needs no
+session; Moxfield answers `400` for a deck without commanders. The answer lists
+the suggestions sorted by `score`, each with the card and the types Moxfield
+groups it under. `options.forUser` asks for your own list
+(`/edhrec/for-user`) instead of the deck's.
+
+- **Endpoint**: `POST /v2/decks/{publicId}/edhrec`, `POST /v2/decks/{publicId}/edhrec/for-user`
+
+```typescript
+const { recs } = await moxfield.decks.edhrec('oEWXWHM5eEGMmopExLWRCA', {
+  excludeLands: true,
+  pricingProvider: 'cardkingdom',
+});
+
+console.log(recs[0]?.card.name, recs[0]?.score);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `forUser` | `boolean` | Ask for the viewer's own recommendations (`/edhrec/for-user`) |
+| `excludeLands` | `boolean` | Leave the land recommendations out |
+| `pricingProvider` | `string` | Affiliate whose prices Moxfield shows next to each suggestion |
+
+### `includeColor(deck: DeckReference, uniqueCardId: string): Promise<void>` / `excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`
+
+Counts one card towards the deck's colour identity, or leaves it out so it stops
+counting. `uniqueCardId` is the `uniqueCardId` of the board card, not its
+printing id. Moxfield answers without a body, so read the deck again to see the
+new colours.
+
+- **Endpoint**: `POST /v1/decks/{id}/colors/include/{uniqueCardId}`, `POST /v1/decks/{id}/colors/exclude/{uniqueCardId}`
+
+```typescript
+await moxfield.decks.excludeColor(handle, 'EgDRZ');
+await moxfield.decks.includeColor(handle, 'EgDRZ');
+```
+
+### The override toggles
+
+Each pair turns one board-card override on and off. All of them need `auth` and
+send `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers without a body, so
+read the deck again to see the new card.
+
+| Method | Endpoint |
+|---|---|
+| `setCmcOverride(deck, cardId)` / `unsetCmcOverride(deck, cardId)` | `POST` / `DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override` |
+| `setManaCostOverride(deck, cardId)` / `unsetManaCostOverride(deck, cardId)` | `POST` / `DELETE /v2/decks/{id}/cards/{cardId}/use-mana-cost-override` |
+| `setPrimaryTypeOverride(deck, cardId)` / `unsetPrimaryTypeOverride(deck, cardId)` | `POST` / `DELETE /v1/decks/{id}/cards/{cardId}/use-primary-type-override` |
+| `setColorIdentityOverride(deck, cardId, colors)` / `unsetColorIdentityOverride(deck, cardId)` | `PUT` / `DELETE /v2/decks/{id}/cards/{cardId}/color-id-override` |
+
+```typescript
+await moxfield.decks.setCmcOverride(handle, 'EgDRZ');
+await moxfield.decks.setColorIdentityOverride(handle, 'EgDRZ', ['B', 'R']);
+await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
+```
+
+`setColorIdentityOverride()` takes the identity the deck should count
+(`('W' | 'U' | 'B' | 'R' | 'G')[]`), which can differ from the printed one.
+
 ## My Account
 
 Methods on `moxfield.account`.

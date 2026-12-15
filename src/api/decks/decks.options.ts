@@ -177,6 +177,25 @@ interface DeckCreateOptions {
 	visibility: VisibilityType;
 }
 
+/**
+ * Body of `decks.edhrec()`: what to skip, whose list to ask for and the
+ * affiliate whose prices Moxfield shows next to each suggestion.
+ */
+interface DeckEdhrecOptions {
+	/**
+	 *Leave the land recommendations out.
+	 */
+	excludeLands?: boolean | undefined;
+	/**
+	 *Ask for the viewer's own recommendations (`/edhrec/for-user`).
+	 */
+	forUser?: boolean | undefined;
+	/**
+	 *Affiliate whose prices Moxfield shows next to the suggestions.
+	 */
+	pricingProvider?: string | undefined;
+}
+
 interface DeckFoldersOptions extends PaginationOptions {
 	/**
 	 * Case-insensitive substring match on the folder name, not an exact name:
@@ -217,6 +236,7 @@ export type {
 	DeckCloneOptions,
 	DeckCommandersOptions,
 	DeckCreateOptions,
+	DeckEdhrecOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
 	DeckReference,

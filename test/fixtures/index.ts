@@ -22,6 +22,7 @@ import deckCompanion from './deck-companion.json';
 import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
+import deckEdhrec from './deck-edhrec.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckImported from './deck-imported.json';
@@ -118,6 +119,15 @@ function serveDelete(url: string, body: unknown) {
 }
 
 /** An endpoint whose success carries no body, like a logout. */
+/** An endpoint whose success carries no body. */
+function serveEmptyPut(url: string) {
+	return http.put(url, ({ request }) => {
+		record(request);
+
+		return new HttpResponse(undefined, { status: 204 });
+	});
+}
+
 /** An endpoint whose success carries no body, like clearing a companion. */
 function serveEmptyDelete(url: string) {
 	return http.delete(url, ({ request }) => {
@@ -172,6 +182,18 @@ const defaultHandlers = [
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-cheapest`, deckCardCheapest),
 	serveEmpty(`${BASE_URL}/v3/decks/:deckId/use-cheapest`),
 	serveEmpty(`${BASE_URL}/v3/decks/:deckId/use-preferred`),
+	servePost(`${BASE_URL}/v2/decks/:deckId/edhrec/for-user`, deckEdhrec),
+	servePost(`${BASE_URL}/v2/decks/:deckId/edhrec`, deckEdhrec),
+	serveEmptyPut(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/color-id-override`),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/color-id-override`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-cmc-override`),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-cmc-override`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-mana-cost-override`),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-mana-cost-override`),
+	serveEmpty(`${BASE_URL}/v1/decks/:deckId/cards/:cardId/use-primary-type-override`),
+	serveEmptyDelete(`${BASE_URL}/v1/decks/:deckId/cards/:cardId/use-primary-type-override`),
+	serveEmpty(`${BASE_URL}/v1/decks/:deckId/colors/include/:uniqueCardId`),
+	serveEmpty(`${BASE_URL}/v1/decks/:deckId/colors/exclude/:uniqueCardId`),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardUpdate),
 	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
@@ -216,6 +238,7 @@ export {
 	deckCompanion,
 	deckComments,
 	deckCreated,
+	deckEdhrec,
 	deckExportText,
 	deckFilter,
 	deckFolders,

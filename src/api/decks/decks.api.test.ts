@@ -15,6 +15,7 @@ import {
 	deckCommanders,
 	deckCompanion,
 	deckCreated,
+	deckEdhrec,
 	deckFolders,
 	deckImported,
 	deckOverview,
@@ -36,6 +37,7 @@ import type {
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCreateType,
+	DeckEdhrecType,
 	DeckFolderListType,
 	DeckOverviewType,
 } from '../../schema';
@@ -50,6 +52,7 @@ import {
 	DeckCardRemovalSchema,
 	DeckCommandersSchema,
 	DeckCreateSchema,
+	DeckEdhrecSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
 	DeckImportSchema,
@@ -1652,5 +1655,181 @@ describe('DecksApi.usePreferred', () => {
 		const answer = await strict.usePreferred(DECK_REF);
 
 		expect(answer).toBeUndefined();
+	});
+});
+
+describe('DecksApi.edhrec', () => {
+	const EDHREC_URL = `${BASE}/v2/decks/deck-01-public/edhrec`;
+	const FOR_USER_URL = `${BASE}/v2/decks/deck-01-public/edhrec/for-user`;
+
+	it('reads the recommendations of a public deck without a session', async () => {
+		const answer: DeckEdhrecType = await api.edhrec('deck-01-public');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requestedUrl(0).href).toBe(EDHREC_URL);
+		expect(await requests.at(0)?.json()).toEqual({});
+		expect(requests.at(0)?.headers.get('x-public-deck-id')).toBeNull();
+
+		expect(answer.recs).toHaveLength(2);
+		expect(answer.recs[0]?.card.name).toBe('Arcane Signet');
+		expect(answer.recs[0]?.score).toBe(32);
+		expect(answer.recs[0]?.info.types).toEqual(['Artifact']);
+	});
+
+	it('asks for the viewer list with the options in the payload', async () => {
+		await api.edhrec('deck-01-public', { excludeLands: true, forUser: true, pricingProvider: ' cardkingdom ' });
+
+		expect(requestedUrl(0).href).toBe(FOR_USER_URL);
+		expect(await requests.at(0)?.json()).toEqual({ excludeLands: true, pricingProvider: 'cardkingdom' });
+	});
+
+	it('rejects a blank deck id before sending the request', async () => {
+		const error = await captureError(() => api.edhrec('  '));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('publicDeckId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader());
+
+		const answer = await strict.edhrec('deck-01-public');
+
+		expect(answer.recs).toHaveLength(2);
+		expect(DeckEdhrecSchema.safeParse(deckEdhrec).success).toBe(true);
+		expect(DeckEdhrecSchema.safeParse(without(deckEdhrec, 'recs')).success).toBe(false);
+	});
+});
+
+describe('DecksApi colour exclusions', () => {
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const INCLUDE_URL = `${BASE}/v1/decks/GoaeQ/colors/include/EgDRZ`;
+	const EXCLUDE_URL = `${BASE}/v1/decks/GoaeQ/colors/exclude/EgDRZ`;
+
+	it('excludes and includes a card with the deck headers', async () => {
+		await authenticated.excludeColor(DECK_REF, 'EgDRZ');
+		await authenticated.includeColor(DECK_REF, 'EgDRZ');
+
+		expect(requests).toHaveLength(2);
+		expect(requests.map(request => request.method)).toEqual(['POST', 'POST']);
+		expect(requestedUrl(0).href).toBe(EXCLUDE_URL);
+		expect(requestedUrl(1).href).toBe(INCLUDE_URL);
+
+		const request = requests.at(0);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
+	});
+
+	it('rejects a blank unique card id before sending the request', async () => {
+		const error = await captureError(() => authenticated.excludeColor(DECK_REF, ' '));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('uniqueCardId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const excludeError = await captureError(() => api.excludeColor(DECK_REF, 'EgDRZ'));
+		const includeError = await captureError(() => api.includeColor(DECK_REF, 'EgDRZ'));
+
+		expect(excludeError).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((excludeError as Error).message).toBe('decks.excludeColor() needs a session');
+		expect(includeError).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((includeError as Error).message).toBe('decks.includeColor() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('accepts the empty answer on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		await strict.excludeColor(DECK_REF, 'EgDRZ');
+		const answer = await strict.includeColor(DECK_REF, 'EgDRZ');
+
+		expect(answer).toBeUndefined();
+	});
+});
+
+const CARD_OVERRIDES = {
+	setCmcOverride: { method: 'POST', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-cmc-override' },
+	setColorIdentityOverride: { body: true, method: 'PUT', path: '/v2/decks/GoaeQ/cards/EgDRZ/color-id-override' },
+	setManaCostOverride: { method: 'POST', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-mana-cost-override' },
+	setPrimaryTypeOverride: { method: 'POST', path: '/v1/decks/GoaeQ/cards/EgDRZ/use-primary-type-override' },
+	unsetCmcOverride: { method: 'DELETE', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-cmc-override' },
+	unsetColorIdentityOverride: { method: 'DELETE', path: '/v2/decks/GoaeQ/cards/EgDRZ/color-id-override' },
+	unsetManaCostOverride: { method: 'DELETE', path: '/v2/decks/GoaeQ/cards/EgDRZ/use-mana-cost-override' },
+	unsetPrimaryTypeOverride: { method: 'DELETE', path: '/v1/decks/GoaeQ/cards/EgDRZ/use-primary-type-override' },
+} as const;
+
+type CardOverride = keyof typeof CARD_OVERRIDES;
+
+async function applyOverride(decks: DecksApi, override: CardOverride): Promise<unknown> {
+	if (override === 'setColorIdentityOverride') {
+		return decks.setColorIdentityOverride(DECK_REF, 'EgDRZ', ['B', 'R']);
+	}
+
+	return decks[override](DECK_REF, 'EgDRZ');
+}
+
+const OVERRIDE_NAMES = Object.keys(CARD_OVERRIDES) as CardOverride[];
+
+describe('DecksApi card overrides', () => {
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('turns every override on and off with the deck headers', async () => {
+		await Promise.all(OVERRIDE_NAMES.map(override => applyOverride(authenticated, override)));
+
+		expect(requests).toHaveLength(OVERRIDE_NAMES.length);
+
+		const sent = requests.map(request => `${request.method} ${new URL(request.url).pathname}`);
+		const expected = OVERRIDE_NAMES.map(
+			override => `${CARD_OVERRIDES[override].method} ${CARD_OVERRIDES[override].path}`
+		);
+		expect(sent.toSorted((left, right) => left.localeCompare(right))).toEqual(
+			expected.toSorted((left, right) => left.localeCompare(right))
+		);
+
+		for (const request of requests) {
+			expect(request.headers.get('x-public-deck-id')).toBe('deck-01-public');
+			expect(request.headers.get('x-deck-version')).toBe('7');
+		}
+	});
+
+	it('sends the colour identity the override sets', async () => {
+		await authenticated.setColorIdentityOverride(DECK_REF, 'EgDRZ', ['B', 'R']);
+
+		expect(await requests.at(0)?.json()).toEqual({ colorIdentityOverride: ['B', 'R'] });
+
+		const request = requests.at(0);
+		expect(request?.headers.get('content-type')).toBe('application/json');
+	});
+
+	it('sends no payload for the toggles without a body', async () => {
+		await authenticated.setCmcOverride(DECK_REF, 'EgDRZ');
+
+		expect(requests.at(0)?.body).toBeNull();
+	});
+
+	it('throws UnauthenticatedMoxfieldError for every override without a session', async () => {
+		const errors = await Promise.all(
+			OVERRIDE_NAMES.map(override => captureError(() => applyOverride(api, override)))
+		);
+
+		for (const [index, error] of errors.entries()) {
+			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+			expect((error as Error).message).toBe(`decks.${OVERRIDE_NAMES[index] ?? ''}() needs a session`);
+		}
+		expect(requests).toHaveLength(0);
+	});
+
+	it('accepts the empty answer on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const answers = await Promise.all(OVERRIDE_NAMES.map(override => applyOverride(strict, override)));
+
+		for (const answer of answers) {
+			expect(answer).toBeUndefined();
+		}
 	});
 });
