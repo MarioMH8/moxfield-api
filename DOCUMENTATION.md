@@ -841,6 +841,79 @@ recalculated, so read the deck again when you need the new decklist.
 const { autoBracket } = await moxfield.decks.removeCard(handle, 'mainboard', 'EgDRZ');
 ```
 
+### `moveCard(deck: DeckReference, source: BoardTypeType, cardId: string, target: BoardTypeType, options: DeckCardMoveOptions): Promise<DeckCardMoveType>`
+
+Moves copies of one card from one board to another. `quantity` travels as a
+query parameter and the copies left behind stay on the source board. The answer
+carries the card as it is left on both boards, how many copies remain on the
+source one (`sourceQuantity`, `0` when the move emptied it) and the bracket
+Moxfield recalculated.
+
+- **Endpoint**: `POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}?quantity={n}`
+
+```typescript
+const moved = await moxfield.decks.moveCard(handle, 'mainboard', 'EgDRZ', 'commanders', {
+  quantity: 1,
+});
+
+console.log(moved.targetDeckCard?.boardType, moved.sourceQuantity);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `quantity` | `number` | Copies to move, an integer between 1 and 99 |
+| `sourcePrintingData` | `PrintCardType[]` | Printing data the source board keeps; omitted, Moxfield derives it |
+| `targetPrintingData` | `PrintCardType[]` | Printing data the target board receives; omitted, Moxfield derives it |
+
+### `setCommanders(deck: DeckReference, options: DeckCommandersOptions): Promise<DeckCommandersType>`
+
+Replaces the commander board of a deck: the commander, its partner and the
+oathbreaker signature spells, all of them printing ids. The board is replaced
+instead of patched, so at least one of `commanderCardId` and `partnerCardId` is
+required. Moxfield moves the new commanders out of their other boards
+(`removeNewFromOtherBoards`) and returns the deck in full under `deck`.
+
+- **Endpoint**: `PUT /v4/decks/{id}/commanders`
+
+```typescript
+const { deck: updated } = await moxfield.decks.setCommanders(handle, {
+  commanderCardId: 'L39zN',
+  partnerCardId: 'partner-01',
+});
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `commanderCardId` | `string` | Printing id of the commander |
+| `partnerCardId` | `string` | Printing id of the partner commander |
+| `commanderSignatureSpellCardId` | `string` | Signature spell of the commander, for oathbreaker decks |
+| `partnerSignatureSpellCardId` | `string` | Signature spell of the partner |
+
+### `setCompanion(deck: DeckReference, cardId: string): Promise<BoardCardType>`
+
+Fixes the companion of a deck. `cardId` is the printing id of the companion,
+which Moxfield also moves into the sideboard. The answer is the companion as a
+board card, with `isCompanion: true`.
+
+- **Endpoint**: `PUT /v2/decks/{id}/cards/companions`
+
+```typescript
+const companion = await moxfield.decks.setCompanion(handle, 'LGNXZ');
+
+console.log(companion.isCompanion); // true
+```
+
+### `unsetCompanion(deck: DeckReference): Promise<void>`
+
+Clears the companion of a deck. Moxfield answers without a body and leaves the
+card in the sideboard, so read the deck again when you need the decklist.
+
+- **Endpoint**: `DELETE /v2/decks/{id}/cards/companions`
+
+```typescript
+await moxfield.decks.unsetCompanion(handle);
+```
+
 ## My Account
 
 Methods on `moxfield.account`.
