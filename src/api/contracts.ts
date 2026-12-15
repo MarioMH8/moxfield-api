@@ -9,6 +9,7 @@ import type {
 	DeckCreateType,
 	DeckFolderListType,
 	DeckHistoryType,
+	DeckImportType,
 	DeckListType,
 	DeckOverviewType,
 	DeckPrimerType,
@@ -46,6 +47,8 @@ interface ContractMap {
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
 	decksFolders: DeckFolderListType;
+	decksImportFile: DeckImportType;
+	decksImportText: DeckImportType;
 	decksList: DeckOverviewType;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksSearchBookmarked: DeckSearchType;

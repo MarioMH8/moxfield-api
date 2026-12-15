@@ -35,6 +35,7 @@ export * from './deck-folder';
 export * from './deck-folder-list';
 export * from './deck-history';
 export * from './deck-history-item';
+export * from './deck-import';
 export * from './deck-list';
 export * from './deck-overview';
 export * from './deck-primer';

@@ -15,6 +15,7 @@ import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
+import deckImported from './deck-imported.json';
 import deckList from './deck.json';
 import deckOverview from './decks.json';
 import deckPrimer from './deck-primer.json';
@@ -142,6 +143,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/users/top`, userTop),
 	serve(`${BASE_URL}/v3/decks/all/:publicId`, deckList),
 	serve(`${BASE_URL}/v3/decks`, deckOverview),
+	servePost(`${BASE_URL}/v3/decks/:deckId/import`, deckImported),
+	servePost(`${BASE_URL}/v3/decks/:deckId/import-file`, deckImported),
 	serveText(`${BASE_URL}/v2/decks/all/:publicId/export`, deckExportText),
 ];
 
@@ -162,6 +165,7 @@ export {
 	deckFilter,
 	deckFolders,
 	deckHistory,
+	deckImported,
 	deckList,
 	deckOverview,
 	deckPrimer,

@@ -18,6 +18,8 @@
     - [`create(options: DeckCreateOptions): Promise<DeckCreateType>`](#createoptions-deckcreateoptions-promisedeckcreatetype)
     - [`clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`](#clonepublicid-string-options-deckcloneoptions-promisedecklisttype)
     - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
+    - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
+    - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
@@ -509,6 +511,53 @@ const precons = folders.data.find(folder => folder.name === 'Commander/Precons')
 | `filter` | `string` | Case-insensitive substring match on the folder name (`Comm` finds `Commander` and `Commander/Precons`); a blank filter lists every folder |
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Folders per page, 1–100 |
+
+### `importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`
+
+Imports decklist text into an existing deck: the same text the bulk edit textarea holds, one card per line. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The answer is the deck as it is after the import, so a second read is unnecessary; a partial import still answers `isSuccessful: true`.
+
+- **Endpoint**: `POST /v3/decks/{internalId}/import`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const { deck } = await moxfield.decks.importText('GoaeQ', '1 Sol Ring\n1 Command Tower', {
+  replaceAll: true,
+});
+
+const cards = Object.keys(deck.boards.mainboard?.cards ?? {}).length;
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pricingProvider` | `string` | Affiliate used to price the imported cards |
+| `replaceAll` | `boolean` | Replace every board instead of appending (default: `false`) |
+| `usePrefPrintings` | `boolean` | Resolve the cards with the viewer's preferred printings (default: `true`) |
+
+### `importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`
+
+Imports a decklist file (`.txt`, `.dek`, …) into an existing deck. The body is `multipart/form-data` with the file under the `file` field and the options travel as query parameters; the library does not set the `Content-Type` header, so `fetch` can write the multipart boundary itself. `internalId` is the internal `decks[].id` from `decks.list()`.
+
+- **Endpoint**: `POST /v3/decks/{internalId}/import-file`
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const file = new Blob([await readFile('deck.txt')], { type: 'text/plain' });
+const { deck } = await moxfield.decks.importFile('GoaeQ', file, { pricingProvider: 'cardkingdom' });
+```
+
+The options are the same as `importText()`.
 
 ### `list(): Promise<DeckOverviewType>`
 
