@@ -39,6 +39,24 @@ CI runs `types:check`, which regenerates in place and fails on any difference.
 
 The creation methods (`decks.create()`, `decks.clone()`, `decks.importText()`, `decks.importFile()` and `decks.remotePreview()`) are exercised by the unit suite on `moxfield-api/strict` against their fixtures (`decks.creation.test.ts`), not by `test:integration`: the opt-in suite runs against a real account, and creating, cloning or importing there would write decks to it. `remotePreview()` is the exception that could be probed live, because it only reads a third-party URL.
 
+## Deck card coverage
+
+The whole card surface (`addCard()`, `updateCard()`, `removeCard()`,
+`moveCard()`, `setCommanders()`, the companion pair, the finish, edition and
+printing methods, the overrides and `edhrec()`) runs on `moxfield-api/strict`
+against the fixtures in `decks.cards.test.ts`, not by `test:integration`: the
+mutations need a signed-in account and writing to it from CI is out of the
+question.
+
+The ten card mutations need a signed-in session and Moxfield rejects anonymous
+writes, so their fixtures are **derived**, not recorded: each answer comes from
+the deck editor's own response handling and from the reverse-engineered OpenAPI
+document. `deck-edhrec.json` is the exception — it is a recorded payload of
+`POST /v2/decks/{publicId}/edhrec`, which answers for any public deck. A
+`/strict` failure on a card fixture therefore means the derived shape drifted
+from what Moxfield now sends; the fastest confirmation is to run the method once
+with a real session.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
