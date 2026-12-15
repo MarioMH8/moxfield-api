@@ -30,6 +30,8 @@ export type * from './commander-brackets/commander-brackets.types';
 export type * from './commander-cards/commander-cards.types';
 export type * from './deck-bulk-edit/deck-bulk-edit.types';
 export type * from './deck-card-filter/deck-card-filter.types';
+export type * from './deck-card-mutation/deck-card-mutation.types';
+export type * from './deck-card-removal/deck-card-removal.types';
 export type * from './deck-comment/deck-comment.types';
 export type * from './deck-comments/deck-comments.types';
 export type * from './deck-create/deck-create.types';

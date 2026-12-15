@@ -1,7 +1,62 @@
-import type { VisibilityType } from '../../schema/types';
+import type { ColorIdentityType, FinishType, VisibilityType } from '../../schema/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type LibrarySearchOptions = PaginationOptions;
+
+/**
+ * The handle every card mutation sends: the internal `id` that goes in the
+ * path, the `publicId` Moxfield expects in `X-Public-Deck-ID` and the
+ * `version` it expects in `X-Deck-Version`. All three are what
+ * `deckList.findById()` returns for the deck, so a caller that just read the
+ * deck already has them.
+ */
+interface DeckReference {
+	id: string;
+	publicId: string;
+	version: number;
+}
+
+/**
+ *Body of `decks.addCard()`: the card and how many copies to add.
+ */
+interface DeckCardAddOptions {
+	/**
+	 *Printing id of the card, not its `uniqueCardId`.
+	 */
+	cardId: string;
+	/**
+	 *Finish of the copies; Moxfield keeps the card's default when omitted.
+	 */
+	finish?: FinishType | undefined;
+	/**
+	 *Copies to add, 1–99.
+	 */
+	quantity: number;
+	/**
+	 *Resolve the card with the viewer's preferred printing (default: `true`).
+	 */
+	usePrefPrinting?: boolean | undefined;
+}
+
+/**
+ * Body of `decks.updateCard()`: the fields of a board card that can be
+ * rewritten. An `undefined` field is left out of the payload; `null` in
+ * `cmcOverride`, `manaCostOverride` or `colorIdentityOverride` clears the
+ * override instead of clearing the field.
+ */
+interface DeckCardUpdateOptions {
+	cmcOverride?: null | number | undefined;
+	colorIdentityOverride?: ColorIdentityType[] | null | undefined;
+	finish?: FinishType | undefined;
+	isAlter?: boolean | undefined;
+	isFoil?: boolean | undefined;
+	isProxy?: boolean | undefined;
+	manaCostOverride?: null | string | undefined;
+	quantity?: number | undefined;
+	useCmcOverride?: boolean | undefined;
+	useColorIdentityOverride?: boolean | undefined;
+	useManaCostOverride?: boolean | undefined;
+}
 
 interface DeckCloneOptions {
 	/**
@@ -86,10 +141,13 @@ interface DeckRemotePreviewOptions {
 }
 
 export type {
+	DeckCardAddOptions,
+	DeckCardUpdateOptions,
 	DeckCloneOptions,
 	DeckCreateOptions,
 	DeckFoldersOptions,
 	DeckImportOptions,
+	DeckReference,
 	DeckRemotePreviewOptions,
 	LibrarySearchOptions,
 };

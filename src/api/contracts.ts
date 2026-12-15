@@ -5,6 +5,8 @@ import type {
 	CommanderCardsType,
 	DeckBulkEditType,
 	DeckCardFilterType,
+	DeckCardMutationType,
+	DeckCardRemovalType,
 	DeckCommentsType,
 	DeckCreateType,
 	DeckFolderListType,
@@ -42,6 +44,7 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksAddCard: DeckCardMutationType;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
@@ -51,10 +54,12 @@ interface ContractMap {
 	decksImportText: DeckImportType;
 	decksList: DeckOverviewType;
 	decksRemotePreview: DeckRemotePreviewType;
+	decksRemoveCard: DeckCardRemovalType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksUpdateCard: DeckCardMutationType;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;
