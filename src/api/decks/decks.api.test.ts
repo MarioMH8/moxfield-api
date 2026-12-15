@@ -4,9 +4,11 @@ import { http, HttpResponse } from 'msw';
 import {
 	bookmarks,
 	deckBulkEdit,
+	deckCloned,
 	deckCreated,
 	deckFolders,
 	deckOverview,
+	deckRemotePreview,
 	deckViewer,
 	librarySearch,
 	personalSearch,
@@ -25,7 +27,9 @@ import {
 	DeckCreateSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
+	DeckListSchema,
 	DeckOverviewSchema,
+	DeckRemotePreviewSchema,
 	DeckSearchSchema,
 	DeckSummarySchema,
 	DeckViewerSchema,
@@ -249,6 +253,117 @@ describe('DecksApi.create', () => {
 
 		expect(created.publicId).toBe('deck-06-public');
 		expect(created.isSuccessful).toBe(true);
+	});
+});
+
+describe('DecksApi.clone', () => {
+	const CLONE_URL = `${BASE}/v2/decks/deck-01-public/clone`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('clones the deck and parses the full new deck', async () => {
+		const clone = await authenticated.clone('deck-01-public', {
+			includePrimer: true,
+			includeTags: true,
+			name: '  Clone of Deck 01  ',
+		});
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.get('content-type')).toBe('application/json');
+		expect(requestedUrl(0).href).toBe(CLONE_URL);
+		expect(await requests.at(0)?.json()).toEqual({
+			includePrimer: true,
+			includeTags: true,
+			name: 'Clone of Deck 01',
+		});
+		expect(clone.publicId).toBe('deck-07-public');
+		expect(clone.name).toBe('Clone of Migrated Fixture Deck');
+	});
+
+	it('defaults the primer and tags flags to false', async () => {
+		await authenticated.clone('deck-01-public', { name: 'Clone' });
+
+		expect(await requests.at(0)?.json()).toEqual({
+			includePrimer: false,
+			includeTags: false,
+			name: 'Clone',
+		});
+	});
+
+	it('trims and encodes the public id', async () => {
+		await authenticated.clone('  deck 01  ', { name: 'Clone' });
+
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/deck%2001/clone`);
+	});
+
+	it('rejects an empty name before sending the request', async () => {
+		const error = await captureError(() => authenticated.clone('deck-01-public', { name: ' ' }));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('name must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
+		const error = await captureError(() => api.clone('deck-01-public', { name: 'Clone' }));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.clone() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const clone = await strict.clone('deck-01-public', { name: 'Clone' });
+
+		expect(clone.publicId).toBe('deck-07-public');
+	});
+});
+
+describe('DecksApi.remotePreview', () => {
+	const PREVIEW_URL = `${BASE}/v2/decks/remote-preview`;
+	const REMOTE_URL = 'https://archidekt.com/decks/1';
+
+	it('previews a remote deck without a session', async () => {
+		const preview = await api.remotePreview(REMOTE_URL);
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.has('authorization')).toBe(false);
+		expect(requestedUrl(0).href).toBe(PREVIEW_URL);
+		expect(await requests.at(0)?.json()).toEqual({ remoteUrl: REMOTE_URL });
+		expect(preview.name).toBe('Fun With Fungus');
+		expect(preview.format).toBe('commander');
+		expect(preview.commander?.cardId).toBe('L39zN');
+		expect(preview.provider.provider).toBe('archidekt');
+		expect(preview.errors).toEqual([]);
+	});
+
+	it('sends the pricing provider when it is given', async () => {
+		await api.remotePreview(REMOTE_URL, { pricingProvider: '  cardkingdom  ' });
+
+		expect(await requests.at(0)?.json()).toEqual({
+			pricingProvider: 'cardkingdom',
+			remoteUrl: REMOTE_URL,
+		});
+	});
+
+	it('rejects an empty remote url before sending the request', async () => {
+		const error = await captureError(() => api.remotePreview(' '));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('remoteUrl must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const preview = await strict.remotePreview(REMOTE_URL);
+
+		expect(preview.provider.siteName).toBe('Archidekt');
+		expect(preview.mainboard).toContain('1 Contagion Clasp');
 	});
 });
 
@@ -627,6 +742,26 @@ describe('library extra schemas', () => {
 		const invalid = { ...deckBulkEdit, boards: { ...deckBulkEdit.boards, mainboard: { cards: {} } } };
 
 		expect(DeckBulkEditSchema.safeParse(invalid).success).toBe(false);
+	});
+});
+
+describe('deck remote preview schemas', () => {
+	it('parses the recorded preview', () => {
+		const result = DeckRemotePreviewSchema.safeParse(deckRemotePreview);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.commander?.finish).toBe('nonFoil');
+			expect(result.data.provider.deckUrl).toBe('https://archidekt.com/decks/1');
+		}
+	});
+
+	it('rejects a preview without its provider', () => {
+		expect(DeckRemotePreviewSchema.safeParse(without(deckRemotePreview, 'provider')).success).toBe(false);
+	});
+
+	it('parses the cloned deck with the deck list schema', () => {
+		expect(DeckListSchema.safeParse(deckCloned).success).toBe(true);
 	});
 });
 

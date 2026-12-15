@@ -6,7 +6,9 @@ import type {
 	DeckBulkEditType,
 	DeckCreateType,
 	DeckFolderListType,
+	DeckListType,
 	DeckOverviewType,
+	DeckRemotePreviewType,
 	DeckSearchType,
 	DeckViewerType,
 	PersonalDeckSearchType,
@@ -28,6 +30,21 @@ const LIBRARY_SEARCH_PATH = {
 } as const;
 
 type LibrarySearchKind = keyof typeof LIBRARY_SEARCH_PATH;
+
+interface DeckCloneOptions {
+	/**
+	 *Copy the primer into the clone.
+	 */
+	includePrimer?: boolean | undefined;
+	/**
+	 *Copy the author tags into the clone.
+	 */
+	includeTags?: boolean | undefined;
+	/**
+	 *Name of the clone; trimmed and required.
+	 */
+	name: string;
+}
 
 interface DeckCreateOptions {
 	/**
@@ -73,6 +90,14 @@ interface DeckFoldersOptions {
 	filter?: string | undefined;
 	pageNumber?: number | undefined;
 	pageSize?: number | undefined;
+}
+
+interface DeckRemotePreviewOptions {
+	/**
+	 * Affiliate used to price the preview; Moxfield picks its default when it
+	 * is omitted.
+	 */
+	pricingProvider?: string | undefined;
 }
 
 /**
@@ -182,6 +207,34 @@ class DecksApi {
 	}
 
 	/**
+	 * Clones a public deck into the signed-in account
+	 * (`POST /v2/decks/{publicId}/clone`). `publicId` is the id in the deck
+	 * URL, the same one `deckList.findById()` takes, and the clone gets the
+	 * `name` the caller passes. The answer is the full new deck, as
+	 * `deckList.findById()` would return it.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType> {
+		this.requireSession('clone');
+
+		return this.reader.json(
+			'decksClone',
+			`${API_BASE_URL}/v2/decks/${pathIdentifier(publicId, 'publicId')}/clone`,
+			{
+				body: JSON.stringify({
+					includePrimer: options.includePrimer ?? false,
+					includeTags: options.includeTags ?? false,
+					name: requiredText(options.name, 'name'),
+				}),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'POST',
+			}
+		);
+	}
+
+	/**
 	 * Creates a deck for the signed-in account (`POST /v3/decks`) and reports
 	 * the id of the new deck, how many cards it imported and the lines it could
 	 * not resolve. The body mirrors the deck editor: the required `name`,
@@ -243,6 +296,28 @@ class DecksApi {
 	 */
 	async list(): Promise<DeckOverviewType> {
 		return this.reader.json('decksList', `${API_BASE_URL}/v3/decks`, { method: 'GET' });
+	}
+
+	/**
+	 * Previews a deck hosted on a site Moxfield can import from
+	 * (`POST /v2/decks/remote-preview`), typically Archidekt. It reads the
+	 * remote deck and returns its decklist text per board, its commander, the
+	 * provider it came from and the lines Moxfield could not resolve; nothing
+	 * is created, so it works without a session. Moxfield answers `400` for an
+	 * unsupported host or a moxfield.com URL.
+	 */
+	async remotePreview(remoteUrl: string, options: DeckRemotePreviewOptions = {}): Promise<DeckRemotePreviewType> {
+		const payload: Record<string, unknown> = { remoteUrl: requiredText(remoteUrl, 'remoteUrl') };
+		const pricingProvider = options.pricingProvider?.trim();
+		if (pricingProvider !== undefined && pricingProvider !== '') {
+			payload['pricingProvider'] = pricingProvider;
+		}
+
+		return this.reader.json('decksRemotePreview', `${API_BASE_URL}/v2/decks/remote-preview`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -348,5 +423,5 @@ class DecksApi {
 	}
 }
 
-export type { DeckCreateOptions, DeckFoldersOptions, LibrarySearchOptions };
+export type { DeckCloneOptions, DeckCreateOptions, DeckFoldersOptions, DeckRemotePreviewOptions, LibrarySearchOptions };
 export default DecksApi;

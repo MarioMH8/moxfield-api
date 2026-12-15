@@ -1,0 +1,21 @@
+{
+    "name": "Fun With Fungus",
+    "format": "commander",
+    "mainboard": "1 Contagion Clasp\n1 Contagion Engine\n1 Deathspore Thallid\n1 Door of Destinies\n1 Doubling Season\n1 Feral Thallid\n1 Mana Crypt\n1 Parallel Lives\n1 Plaguemaw Beast\n1 Psychotrope Thallid\n1 Savage Thallid\n1 Sporesower Thallid\n1 Spread the Sickness\n1 Thallid\n1 Thallid Germinator\n1 Westvale Abbey",
+    "sideboard": "",
+    "maybeboard": "",
+    "attractions": "",
+    "stickers": "",
+    "commander": {
+        "name": "Thelon of Havenwood",
+        "cardId": "L39zN",
+        "finish": "nonFoil"
+    },
+    "provider": {
+        "provider": "archidekt",
+        "siteName": "Archidekt",
+        "siteUrl": "https://www.archidekt.com/",
+        "deckUrl": "https://archidekt.com/decks/1"
+    },
+    "errors": []
+}

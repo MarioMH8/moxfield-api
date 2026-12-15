@@ -12,6 +12,7 @@ import type {
 	DeckListType,
 	DeckOverviewType,
 	DeckPrimerType,
+	DeckRemotePreviewType,
 	DeckSearchType,
 	DeckViewerType,
 	HubSearchType,
@@ -42,9 +43,11 @@ interface ContractMap {
 	deckSearchSearchTop: DeckSearchType;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
+	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
 	decksFolders: DeckFolderListType;
 	decksList: DeckOverviewType;
+	decksRemotePreview: DeckRemotePreviewType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;

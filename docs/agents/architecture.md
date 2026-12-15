@@ -32,6 +32,8 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.folders(options)`                                      | Lists the folders of the signed-in library with pagination and a case-insensitive `filter`; needs `auth`      |
 | `decks.list()`                                                | Fetches every deck of the signed-in account, including private and unlisted ones, with its folder and the pinned ids; needs `auth` |
 | `decks.create(options)`                                       | Creates a deck (`POST /v3/decks`) with the editor's full payload and returns its `publicId`, imported card count and unresolved lines; needs `auth` |
+| `decks.clone(publicId, options)`                              | Clones a public deck into the signed-in account (`POST /v2/decks/{publicId}/clone`) and returns the full new deck; needs `auth` |
+| `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
 | `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, muted users, wish list and its viewer state, Commander card lists, Commander bracket data), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
