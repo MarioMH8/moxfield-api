@@ -5,6 +5,7 @@ import type {
 	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
+	CardType,
 	DeckBulkEditType,
 	DeckCardMoveType,
 	DeckCardMutationType,
@@ -18,6 +19,7 @@ import type {
 	DeckRemotePreviewType,
 	DeckSearchType,
 	DeckViewerType,
+	FinishType,
 	PersonalDeckSearchType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
@@ -26,8 +28,10 @@ import Pagination from '../pagination';
 import Query from '../query';
 import type {
 	DeckCardAddOptions,
+	DeckCardEditionOptions,
 	DeckCardMoveOptions,
 	DeckCardUpdateOptions,
+	DeckCheapestOptions,
 	DeckCloneOptions,
 	DeckCommandersOptions,
 	DeckCreateOptions,
@@ -613,6 +617,54 @@ class DecksApi {
 	}
 
 	/**
+	 * Switches the printing of one board card to a new edition
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/edition`). `newEditionCardId` is the
+	 * printing id, not the `uniqueCardId`, and the finish travels with it so the
+	 * copies keep theirs. The answer is the card as it is after the change.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<BoardCardType> {
+		this.requireSession('setEdition');
+
+		const payload: Record<string, unknown> = {
+			newEditionCardId: Input.required(options.newEditionCardId, 'newEditionCardId'),
+		};
+		if (options.finish !== undefined) {
+			payload['finish'] = options.finish;
+		}
+		if (options.isAlter !== undefined) {
+			payload['isAlter'] = options.isAlter;
+		}
+
+		return this.reader.json(
+			'decksSetEdition',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/edition`,
+			DecksApi.mutationInit(deck, 'PUT', payload)
+		);
+	}
+
+	/**
+	 * Changes the finish of one board card
+	 * (`POST /v2/decks/{id}/cards/{cardId}/finish`). The answer is the card as
+	 * it is after the change, so the caller reads the printing it now carries
+	 * without a second request.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<BoardCardType> {
+		this.requireSession('setFinish');
+
+		return this.reader.json(
+			'decksSetFinish',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/finish`,
+			DecksApi.mutationInit(deck, 'POST', { finish })
+		);
+	}
+
+	/**
 	 * Clears the companion of a deck
 	 * (`DELETE /v2/decks/{id}/cards/companions`). Moxfield answers without a
 	 * body and leaves the card in the sideboard, so a caller that needs the
@@ -654,6 +706,74 @@ class DecksApi {
 			'decksUpdateCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'PUT', DecksApi.updatePayload(options))
+		);
+	}
+
+	/**
+	 * Repoints every card of the deck to its cheapest printing
+	 * (`POST /v3/decks/{id}/use-cheapest`). `pricingProvider` picks the
+	 * affiliate whose prices Moxfield compares; omitted, it uses its default.
+	 * Moxfield answers without a body, so read the deck again to see the new
+	 * printings.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async useCheapest(deck: DeckReference, options: DeckCheapestOptions = {}): Promise<void> {
+		this.requireSession('useCheapest');
+
+		const payload: Record<string, unknown> = {};
+		const pricingProvider = Input.optional(options.pricingProvider);
+		if (pricingProvider !== undefined) {
+			payload['pricingProvider'] = pricingProvider;
+		}
+
+		await this.reader.empty(
+			'decksUseCheapest',
+			`${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-cheapest`,
+			DecksApi.mutationInit(deck, 'POST', payload)
+		);
+	}
+
+	/**
+	 * Repoints one card of the deck to its cheapest printing
+	 * (`POST /v2/decks/{id}/cards/{cardId}/use-cheapest`). The answer is the
+	 * printing the card now carries, so the caller does not need a second read.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async useCheapestCard(deck: DeckReference, cardId: string, options: DeckCheapestOptions = {}): Promise<CardType> {
+		this.requireSession('useCheapestCard');
+
+		const payload: Record<string, unknown> = {};
+		const pricingProvider = Input.optional(options.pricingProvider);
+		if (pricingProvider !== undefined) {
+			payload['pricingProvider'] = pricingProvider;
+		}
+
+		return this.reader.json(
+			'decksUseCheapestCard',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/use-cheapest`,
+			DecksApi.mutationInit(deck, 'POST', payload)
+		);
+	}
+
+	/**
+	 * Repoints every card of the deck to the viewer's preferred printing
+	 * (`POST /v3/decks/{id}/use-preferred`). Moxfield answers without a body,
+	 * so read the deck again to see the new printings.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async usePreferred(deck: DeckReference): Promise<void> {
+		this.requireSession('usePreferred');
+
+		await this.reader.empty(
+			'decksUsePreferred',
+			`${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-preferred`,
+			DecksApi.mutationInit(deck, 'POST')
 		);
 	}
 

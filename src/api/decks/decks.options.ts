@@ -100,6 +100,32 @@ interface DeckCommandersOptions {
 	partnerSignatureSpellCardId?: string | undefined;
 }
 
+/**
+ * Body of `decks.setEdition()`: the printing the board card switches to and
+ * the finish the copies keep.
+ */
+interface DeckCardEditionOptions {
+	/**
+	 *Finish of the copies; omitted, Moxfield keeps the card's default.
+	 */
+	finish?: FinishType | undefined;
+	/**
+	 *Keep the alter flag of the printing.
+	 */
+	isAlter?: boolean | undefined;
+	/**
+	 *Printing id of the new edition, not its `uniqueCardId`.
+	 */
+	newEditionCardId: string;
+}
+
+/**
+ *Affiliate whose prices `useCheapest()` reads; Moxfield picks its default.
+ */
+interface DeckCheapestOptions {
+	pricingProvider?: string | undefined;
+}
+
 interface DeckCloneOptions {
 	/**
 	 *Copy the primer into the clone.
@@ -184,8 +210,10 @@ interface DeckRemotePreviewOptions {
 
 export type {
 	DeckCardAddOptions,
+	DeckCardEditionOptions,
 	DeckCardMoveOptions,
 	DeckCardUpdateOptions,
+	DeckCheapestOptions,
 	DeckCloneOptions,
 	DeckCommandersOptions,
 	DeckCreateOptions,

@@ -65,8 +65,13 @@ interface ContractMap {
 	decksSearchPersonal: PersonalDeckSearchType;
 	decksSetCommanders: DeckCommandersType;
 	decksSetCompanion: BoardCardType;
+	decksSetEdition: BoardCardType;
+	decksSetFinish: BoardCardType;
 	decksUnsetCompanion: undefined;
 	decksUpdateCard: DeckCardMutationType;
+	decksUseCheapest: undefined;
+	decksUseCheapestCard: CardType;
+	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	usersFindById: UserProfileType;

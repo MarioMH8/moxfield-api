@@ -10,6 +10,9 @@ import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBulkEdit from './deck-bulk-edit.json';
 import deckCardAdd from './deck-card-add.json';
+import deckCardCheapest from './deck-card-cheapest.json';
+import deckCardEdition from './deck-card-edition.json';
+import deckCardFinish from './deck-card-finish.json';
 import deckCardMove from './deck-card-move.json';
 import deckCardRemoval from './deck-card-removal.json';
 import deckCardUpdate from './deck-card-update.json';
@@ -164,6 +167,11 @@ const defaultHandlers = [
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/companions`, deckCompanion),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/companions`),
 	servePost(`${BASE_URL}/v4/decks/:deckId/:board/cards/:cardId/move-to/:targetBoard`, deckCardMove),
+	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/finish`, deckCardFinish),
+	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/edition`, deckCardEdition),
+	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/use-cheapest`, deckCardCheapest),
+	serveEmpty(`${BASE_URL}/v3/decks/:deckId/use-cheapest`),
+	serveEmpty(`${BASE_URL}/v3/decks/:deckId/use-preferred`),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardUpdate),
 	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
@@ -197,6 +205,9 @@ export {
 	defaultHandlers,
 	deckBulkEdit,
 	deckCardAdd,
+	deckCardCheapest,
+	deckCardEdition,
+	deckCardFinish,
 	deckCardMove,
 	deckCardRemoval,
 	deckCardUpdate,
