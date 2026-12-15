@@ -2,16 +2,8 @@ import type { ResponseReader } from '../../reader/response-reader.type';
 import type { HubSearchType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
-
-interface HubListOptions {
-	/**
-	 * Case-insensitive substring match on the hub name, not an exact name:
-	 * `commander` matches only `cEDH`, `Com` matches nine hubs.
-	 */
-	filter?: string | undefined;
-	pageNumber?: number | undefined;
-	pageSize?: number | undefined;
-}
+import Query from '../query';
+import type { HubListOptions } from './hubs.options';
 
 class HubsApi {
 	constructor(private readonly reader: ResponseReader) {}
@@ -29,26 +21,14 @@ class HubsApi {
 	 * `deckSearch.search({ hubName })`.
 	 */
 	async list(options: HubListOptions = {}): Promise<HubSearchType> {
-		const { filter, pageNumber, pageSize } = options;
-
 		const parameters = new URLSearchParams();
-		const trimmedFilter = filter?.trim();
-		if (trimmedFilter !== undefined && trimmedFilter !== '') {
-			parameters.set('filter', trimmedFilter);
-		}
-		if (pageNumber !== undefined) {
-			parameters.set('pageNumber', String(Pagination.pageNumber(pageNumber)));
-		}
-		if (pageSize !== undefined) {
-			parameters.set('pageSize', String(Pagination.pageSize(pageSize)));
-		}
+		Query.optional(parameters, 'filter', options.filter);
+		Pagination.append(parameters, options);
 
-		const query = parameters.toString();
-		const url = `${API_BASE_URL}/v1/hubs${query === '' ? '' : `?${query}`}`;
+		const url = Query.withParameters(`${API_BASE_URL}/v1/hubs`, parameters);
 
 		return this.reader.json('hubsList', url, { method: 'GET' });
 	}
 }
 
-export type { HubListOptions };
 export default HubsApi;

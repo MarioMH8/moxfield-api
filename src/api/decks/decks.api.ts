@@ -13,15 +13,19 @@ import type {
 	DeckSearchType,
 	DeckViewerType,
 	PersonalDeckSearchType,
-	VisibilityType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
+import Input from '../input';
 import Pagination from '../pagination';
-
-interface LibrarySearchOptions {
-	pageNumber?: number | undefined;
-	pageSize?: number | undefined;
-}
+import Query from '../query';
+import type {
+	DeckCloneOptions,
+	DeckCreateOptions,
+	DeckFoldersOptions,
+	DeckImportOptions,
+	DeckRemotePreviewOptions,
+	LibrarySearchOptions,
+} from './decks.options';
 
 const LIBRARY_SEARCH_PATH = {
 	bookmarked: '/v1/decks/bookmarked/search',
@@ -31,135 +35,6 @@ const LIBRARY_SEARCH_PATH = {
 } as const;
 
 type LibrarySearchKind = keyof typeof LIBRARY_SEARCH_PATH;
-
-interface DeckCloneOptions {
-	/**
-	 *Copy the primer into the clone.
-	 */
-	includePrimer?: boolean | undefined;
-	/**
-	 *Copy the author tags into the clone.
-	 */
-	includeTags?: boolean | undefined;
-	/**
-	 *Name of the clone; trimmed and required.
-	 */
-	name: string;
-}
-
-interface DeckCreateOptions {
-	/**
-	 *Printing id of the commander, not its `uniqueCardId`.
-	 */
-	commanderCardId?: string | undefined;
-	/**
-	 *Signature spell printing of the commander, for oathbreaker decks.
-	 */
-	commanderSignatureSpellCardId?: string | undefined;
-	/**
-	 *Folder that receives the deck.
-	 */
-	deckFolderId?: string | undefined;
-	/**
-	 *Moxfield format identifier, for example `commander` or `modern`.
-	 */
-	format: string;
-	/**
-	 *Decklist text imported into the new deck.
-	 */
-	importText?: string | undefined;
-	mainboard?: string | undefined;
-	maybeboard?: string | undefined;
-	/**
-	 *Name of the new deck; trimmed and required.
-	 */
-	name: string;
-	partnerCardId?: string | undefined;
-	partnerSignatureSpellCardId?: string | undefined;
-	pricingProvider?: string | undefined;
-	setId?: string | undefined;
-	sideboard?: string | undefined;
-	usePrefPrintings?: boolean | undefined;
-	visibility: VisibilityType;
-}
-
-interface DeckFoldersOptions {
-	/**
-	 * Case-insensitive substring match on the folder name, not an exact name:
-	 * `Comm` matches `Commander` and `Commander/Precons`.
-	 */
-	filter?: string | undefined;
-	pageNumber?: number | undefined;
-	pageSize?: number | undefined;
-}
-
-interface DeckImportOptions {
-	/**
-	 *Affiliate used to price the imported cards.
-	 */
-	pricingProvider?: string | undefined;
-	/**
-	 *Replace every board instead of appending to it (default: `false`).
-	 */
-	replaceAll?: boolean | undefined;
-	/**
-	 *Resolve the cards with the viewer's preferred printings (default: `true`).
-	 */
-	usePrefPrintings?: boolean | undefined;
-}
-
-interface DeckRemotePreviewOptions {
-	/**
-	 * Affiliate used to price the preview; Moxfield picks its default when it
-	 * is omitted.
-	 */
-	pricingProvider?: string | undefined;
-}
-
-/**
- * Query of both import endpoints: the file endpoint reads its options from the
- * query string, and `usePrefPrintings` is sent explicitly because Moxfield
- * defaults it to off.
- */
-function deckImportParameters(options: DeckImportOptions): URLSearchParams {
-	const parameters = new URLSearchParams();
-	const pricingProvider = options.pricingProvider?.trim();
-	if (pricingProvider !== undefined && pricingProvider !== '') {
-		parameters.set('pricingProvider', pricingProvider);
-	}
-	if (options.replaceAll !== undefined) {
-		parameters.set('replaceAll', String(options.replaceAll));
-	}
-	parameters.set('usePrefPrintings', String(options.usePrefPrintings ?? true));
-
-	return parameters;
-}
-
-/**
- * A deck or user identifier travels in the path, so it is trimmed and encoded
- * once here: a blank one would silently reach an endpoint that cannot answer.
- */
-function pathIdentifier(value: string, label: string): string {
-	const trimmed = value.trim();
-	if (trimmed === '') {
-		throw new TypeError(`${label} must not be empty`);
-	}
-
-	return encodeURIComponent(trimmed);
-}
-
-/**
- * A required body field: an empty one would create a deck Moxfield cannot
- * name or validate, so it fails here before the request leaves.
- */
-function requiredText(value: string, label: string): string {
-	const trimmed = value.trim();
-	if (trimmed === '') {
-		throw new TypeError(`${label} must not be empty`);
-	}
-
-	return trimmed;
-}
 
 /**
  * Every optional text field Moxfield accepts when it creates a deck. An
@@ -180,31 +55,53 @@ const CREATE_OPTIONAL_TEXT_FIELDS = [
 	'deckFolderId',
 ] as const;
 
-function deckCreatePayload(options: DeckCreateOptions): string {
-	const payload: Record<string, unknown> = {
-		format: requiredText(options.format, 'format'),
-		name: requiredText(options.name, 'name'),
-		visibility: requiredText(options.visibility, 'visibility'),
-	};
-
-	for (const field of CREATE_OPTIONAL_TEXT_FIELDS) {
-		const value = options[field]?.trim();
-		if (value !== undefined && value !== '') {
-			payload[field] = options[field];
-		}
-	}
-	if (options.usePrefPrintings !== undefined) {
-		payload['usePrefPrintings'] = options.usePrefPrintings;
-	}
-
-	return JSON.stringify(payload);
-}
-
 class DecksApi {
 	constructor(
 		private readonly reader: ResponseReader,
 		private readonly session?: RequestAuthenticator
 	) {}
+
+	private static addPricingProvider(payload: Record<string, unknown>, pricingProvider: string | undefined): void {
+		const parsed = Input.optional(pricingProvider);
+		if (parsed !== undefined) {
+			payload['pricingProvider'] = parsed;
+		}
+	}
+
+	private static createPayload(options: DeckCreateOptions): string {
+		const payload: Record<string, unknown> = {
+			format: Input.required(options.format, 'format'),
+			name: Input.required(options.name, 'name'),
+			visibility: Input.required(options.visibility, 'visibility'),
+		};
+
+		for (const field of CREATE_OPTIONAL_TEXT_FIELDS) {
+			if (Input.optional(options[field]) !== undefined) {
+				payload[field] = options[field];
+			}
+		}
+		if (options.usePrefPrintings !== undefined) {
+			payload['usePrefPrintings'] = options.usePrefPrintings;
+		}
+
+		return JSON.stringify(payload);
+	}
+
+	/**
+	 * Query of both import endpoints: the file endpoint reads its options from the
+	 * query string, and `usePrefPrintings` is sent explicitly because Moxfield
+	 * defaults it to off.
+	 */
+	private static importParameters(options: DeckImportOptions): URLSearchParams {
+		const parameters = new URLSearchParams();
+		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+		if (options.replaceAll !== undefined) {
+			parameters.set('replaceAll', String(options.replaceAll));
+		}
+		parameters.set('usePrefPrintings', String(options.usePrefPrintings ?? true));
+
+		return parameters;
+	}
 
 	/**
 	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
@@ -218,7 +115,7 @@ class DecksApi {
 	async bookmarks(internalId: string): Promise<BookmarksType> {
 		return this.reader.json(
 			'decksBookmarks',
-			`${API_BASE_URL}/v2/decks/all/${pathIdentifier(internalId, 'internalId')}/bookmarks`,
+			`${API_BASE_URL}/v2/decks/all/${Input.path(internalId, 'internalId')}/bookmarks`,
 			{ method: 'GET' }
 		);
 	}
@@ -236,7 +133,7 @@ class DecksApi {
 	async bulkEdit(publicId: string): Promise<DeckBulkEditType> {
 		return this.reader.json(
 			'decksBulkEdit',
-			`${API_BASE_URL}/v2/decks/${pathIdentifier(publicId, 'publicId')}/bulk-edit`,
+			`${API_BASE_URL}/v2/decks/${Input.path(publicId, 'publicId')}/bulk-edit`,
 			{ method: 'GET' }
 		);
 	}
@@ -254,19 +151,15 @@ class DecksApi {
 	async clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType> {
 		this.requireSession('clone');
 
-		return this.reader.json(
-			'decksClone',
-			`${API_BASE_URL}/v2/decks/${pathIdentifier(publicId, 'publicId')}/clone`,
-			{
-				body: JSON.stringify({
-					includePrimer: options.includePrimer ?? false,
-					includeTags: options.includeTags ?? false,
-					name: requiredText(options.name, 'name'),
-				}),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'POST',
-			}
-		);
+		return this.reader.json('decksClone', `${API_BASE_URL}/v2/decks/${Input.path(publicId, 'publicId')}/clone`, {
+			body: JSON.stringify({
+				includePrimer: options.includePrimer ?? false,
+				includeTags: options.includeTags ?? false,
+				name: Input.required(options.name, 'name'),
+			}),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -284,7 +177,7 @@ class DecksApi {
 		this.requireSession('create');
 
 		return this.reader.json('decksCreate', `${API_BASE_URL}/v3/decks`, {
-			body: deckCreatePayload(options),
+			body: DecksApi.createPayload(options),
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
 		});
@@ -301,22 +194,11 @@ class DecksApi {
 	 * on the deck.
 	 */
 	async folders(options: DeckFoldersOptions = {}): Promise<DeckFolderListType> {
-		const { filter, pageNumber, pageSize } = options;
-
 		const parameters = new URLSearchParams();
-		const trimmedFilter = filter?.trim();
-		if (trimmedFilter !== undefined && trimmedFilter !== '') {
-			parameters.set('filter', trimmedFilter);
-		}
-		if (pageNumber !== undefined) {
-			parameters.set('pageNumber', String(Pagination.pageNumber(pageNumber)));
-		}
-		if (pageSize !== undefined) {
-			parameters.set('pageSize', String(Pagination.pageSize(pageSize)));
-		}
+		Query.optional(parameters, 'filter', options.filter);
+		Pagination.append(parameters, options);
 
-		const query = parameters.toString();
-		const url = `${API_BASE_URL}/v1/deck-folders${query === '' ? '' : `?${query}`}`;
+		const url = Query.withParameters(`${API_BASE_URL}/v1/deck-folders`, parameters);
 
 		return this.reader.json('decksFolders', url, { method: 'GET' });
 	}
@@ -337,13 +219,12 @@ class DecksApi {
 		const form = new FormData();
 		form.append('file', file);
 
-		const query = deckImportParameters(options).toString();
-
-		return this.reader.json(
-			'decksImportFile',
-			`${API_BASE_URL}/v3/decks/${pathIdentifier(internalId, 'internalId')}/import-file${query === '' ? '' : `?${query}`}`,
-			{ body: form, method: 'POST' }
+		const url = Query.withParameters(
+			`${API_BASE_URL}/v3/decks/${Input.path(internalId, 'internalId')}/import-file`,
+			DecksApi.importParameters(options)
 		);
+
+		return this.reader.json('decksImportFile', url, { body: form, method: 'POST' });
 	}
 
 	/**
@@ -358,21 +239,18 @@ class DecksApi {
 	 */
 	async importText(internalId: string, importText: string, options: DeckImportOptions = {}): Promise<DeckImportType> {
 		this.requireSession('importText');
-		requiredText(importText, 'importText');
+		Input.required(importText, 'importText');
 
 		const payload: Record<string, unknown> = {
 			importText,
 			replaceAll: options.replaceAll ?? false,
 			usePrefPrintings: options.usePrefPrintings ?? true,
 		};
-		const pricingProvider = options.pricingProvider?.trim();
-		if (pricingProvider !== undefined && pricingProvider !== '') {
-			payload['pricingProvider'] = pricingProvider;
-		}
+		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		return this.reader.json(
 			'decksImportText',
-			`${API_BASE_URL}/v3/decks/${pathIdentifier(internalId, 'internalId')}/import`,
+			`${API_BASE_URL}/v3/decks/${Input.path(internalId, 'internalId')}/import`,
 			{
 				body: JSON.stringify(payload),
 				headers: { 'Content-Type': 'application/json' },
@@ -402,11 +280,8 @@ class DecksApi {
 	 * unsupported host or a moxfield.com URL.
 	 */
 	async remotePreview(remoteUrl: string, options: DeckRemotePreviewOptions = {}): Promise<DeckRemotePreviewType> {
-		const payload: Record<string, unknown> = { remoteUrl: requiredText(remoteUrl, 'remoteUrl') };
-		const pricingProvider = options.pricingProvider?.trim();
-		if (pricingProvider !== undefined && pricingProvider !== '') {
-			payload['pricingProvider'] = pricingProvider;
-		}
+		const payload: Record<string, unknown> = { remoteUrl: Input.required(remoteUrl, 'remoteUrl') };
+		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		return this.reader.json('decksRemotePreview', `${API_BASE_URL}/v2/decks/remote-preview`, {
 			body: JSON.stringify(payload),
@@ -483,7 +358,7 @@ class DecksApi {
 	async viewer(publicId: string): Promise<DeckViewerType> {
 		return this.reader.json(
 			'decksViewer',
-			`${API_BASE_URL}/v2/decks/all/${pathIdentifier(publicId, 'publicId')}/viewer`,
+			`${API_BASE_URL}/v2/decks/all/${Input.path(publicId, 'publicId')}/viewer`,
 			{ method: 'GET' }
 		);
 	}
@@ -494,16 +369,9 @@ class DecksApi {
 	 */
 	private librarySearchUrl(kind: LibrarySearchKind, options: LibrarySearchOptions): string {
 		const parameters = new URLSearchParams();
-		if (options.pageNumber !== undefined) {
-			parameters.set('pageNumber', String(Pagination.pageNumber(options.pageNumber)));
-		}
-		if (options.pageSize !== undefined) {
-			parameters.set('pageSize', String(Pagination.pageSize(options.pageSize)));
-		}
+		Pagination.append(parameters, options);
 
-		const query = parameters.toString();
-
-		return `${API_BASE_URL}${LIBRARY_SEARCH_PATH[kind]}${query === '' ? '' : `?${query}`}`;
+		return Query.withParameters(`${API_BASE_URL}${LIBRARY_SEARCH_PATH[kind]}`, parameters);
 	}
 
 	/**
@@ -518,12 +386,4 @@ class DecksApi {
 	}
 }
 
-export type {
-	DeckCloneOptions,
-	DeckCreateOptions,
-	DeckFoldersOptions,
-	DeckImportOptions,
-	DeckRemotePreviewOptions,
-	LibrarySearchOptions,
-};
 export default DecksApi;

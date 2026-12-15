@@ -14,8 +14,8 @@ import {
 	DeckHistorySchema,
 	DeckPrimerSchema,
 } from '../../schema';
-import type { DeckExportFormat } from './deck-list.api';
 import DeckListApi from './deck-list.api';
+import type { DeckExportFormat } from './deck-list.options';
 
 const BASE = 'https://api2.moxfield.com';
 const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';

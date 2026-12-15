@@ -1,12 +1,9 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type { UserProfileType, UserSearchType, UserTopType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
+import Input from '../input';
 import Pagination from '../pagination';
-
-interface UserSearchOptions {
-	pageNumber?: number | undefined;
-	pageSize?: number | undefined;
-}
+import type { UserSearchOptions } from './users.options';
 
 class UsersApi {
 	constructor(private readonly reader: ResponseReader) {}
@@ -19,10 +16,7 @@ class UsersApi {
 	 * @throws {MoxfieldError} `404` for an unknown user.
 	 */
 	async findById(username: string): Promise<UserProfileType> {
-		const parsed = username.trim();
-		if (parsed === '') {
-			throw new TypeError('username must not be empty');
-		}
+		const parsed = Input.required(username, 'username');
 
 		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
@@ -45,16 +39,10 @@ class UsersApi {
 			throw new TypeError('filter must be at least 3 characters long');
 		}
 
-		const { pageNumber, pageSize } = options;
 		const parameters = new URLSearchParams({ filter: parsedFilter });
-		if (pageNumber !== undefined) {
-			parameters.set('pageNumber', String(Pagination.pageNumber(pageNumber)));
-		}
-		if (pageSize !== undefined) {
-			parameters.set('pageSize', String(Pagination.pageSize(pageSize)));
-		}
+		Pagination.append(parameters, options);
 
-		return this.reader.json('usersSearch', `${API_BASE_URL}/v2/users/search-sfw?${parameters}`, {
+		return this.reader.json('usersSearch', `${API_BASE_URL}/v2/users/search-sfw?${parameters.toString()}`, {
 			method: 'GET',
 		});
 	}
@@ -68,5 +56,4 @@ class UsersApi {
 	}
 }
 
-export type { UserSearchOptions };
 export default UsersApi;
