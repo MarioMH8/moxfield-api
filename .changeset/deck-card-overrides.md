@@ -8,4 +8,4 @@ feat: override a card's colours, mana and type, and read EDHREC suggestions
 - `MoxfieldApi#decks.includeColor()` / `excludeColor(deck, uniqueCardId)` — counts a board card towards the deck's colour identity or leaves it out.
 - `MoxfieldApi#decks.setCmcOverride()` / `unsetCmcOverride()`, `setManaCostOverride()` / `unsetManaCostOverride()` and `setPrimaryTypeOverride()` / `unsetPrimaryTypeOverride()` — turn the mana value, mana cost and primary type overrides of one card on and off.
 - `MoxfieldApi#decks.setColorIdentityOverride(deck, cardId, colors)` / `unsetColorIdentityOverride()` — rewrite or clear the colour identity override of one card.
-- New exported types: `DeckEdhrecOptions` and `DeckEdhrecType`.
+- New types: `DeckEdhrecOptions` and `DeckEdhrecType`.
