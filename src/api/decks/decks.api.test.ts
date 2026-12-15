@@ -5,9 +5,12 @@ import {
 	bookmarks,
 	deckBulkEdit,
 	deckCardAdd,
+	deckCardMove,
 	deckCardRemoval,
 	deckCardUpdate,
 	deckCloned,
+	deckCommanders,
+	deckCompanion,
 	deckCreated,
 	deckFolders,
 	deckImported,
@@ -24,6 +27,8 @@ import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
 import type {
+	BoardCardType,
+	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCreateType,
@@ -31,11 +36,14 @@ import type {
 	DeckOverviewType,
 } from '../../schema';
 import {
+	BoardCardSchema,
 	BookmarkSchema,
 	BookmarksSchema,
 	DeckBulkEditSchema,
+	DeckCardMoveSchema,
 	DeckCardMutationSchema,
 	DeckCardRemovalSchema,
+	DeckCommandersSchema,
 	DeckCreateSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
@@ -1233,5 +1241,203 @@ describe('DecksApi.removeCard', () => {
 		expect(removed.autoBracket).toBe(2);
 		expect(DeckCardRemovalSchema.safeParse(deckCardRemoval).success).toBe(true);
 		expect(DeckCardRemovalSchema.safeParse({}).success).toBe(true);
+	});
+});
+
+describe('DecksApi.moveCard', () => {
+	const MOVE_URL = `${BASE}/v4/decks/GoaeQ/mainboard/cards/EgDRZ/move-to/sideboard`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('moves the copies with the quantity in the query and reads both boards', async () => {
+		const moved: DeckCardMoveType = await authenticated.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', {
+			quantity: 1,
+		});
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requestedUrl(0).href).toBe(`${MOVE_URL}?quantity=1`);
+		expect(await requests.at(0)?.json()).toEqual({});
+
+		const request = requests.at(0);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
+
+		expect(moved.sourceQuantity).toBe(0);
+		expect(moved.sourceDeckCard).toBeUndefined();
+		expect(moved.targetDeckCard?.boardType).toBe('sideboard');
+		expect(moved.bracket).toBe(3);
+	});
+
+	it('sends the printing data the caller provides', async () => {
+		await authenticated.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', {
+			quantity: 2,
+			targetPrintingData: [],
+		});
+
+		expect(await requests.at(0)?.json()).toEqual({ targetPrintingData: [] });
+	});
+
+	it('rejects a quantity Moxfield cannot store', async () => {
+		const error = await captureError(() =>
+			authenticated.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', { quantity: 0 })
+		);
+
+		expect(error).toBeInstanceOf(RangeError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const error = await captureError(() =>
+			api.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', { quantity: 1 })
+		);
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.moveCard() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const moved = await strict.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', { quantity: 1 });
+
+		expect(moved.targetDeckCard?.quantity).toBe(1);
+		expect(DeckCardMoveSchema.safeParse(deckCardMove).success).toBe(true);
+		expect(DeckCardMoveSchema.safeParse(without(deckCardMove, 'sourceQuantity')).success).toBe(false);
+	});
+});
+
+describe('DecksApi.setCommanders', () => {
+	const COMMANDERS_URL = `${BASE}/v4/decks/GoaeQ/commanders`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('replaces the commander board and reads the deck back', async () => {
+		const answer = await authenticated.setCommanders(DECK_REF, {
+			commanderCardId: 'L39zN',
+			commanderSignatureSpellCardId: 'spell-01',
+			partnerCardId: 'partner-01',
+		});
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('PUT');
+		expect(requestedUrl(0).href).toBe(COMMANDERS_URL);
+		expect(await requests.at(0)?.json()).toEqual({
+			commanderCardId: 'L39zN',
+			commanderSignatureSpellCardId: 'spell-01',
+			partnerCardId: 'partner-01',
+			removeNewFromOtherBoards: true,
+			returnOldToMainboard: true,
+		});
+
+		const request = requests.at(0);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
+
+		expect(answer.deck.publicId).toBe('deck-06-public');
+	});
+
+	it('rejects a call without a commander or a partner', async () => {
+		const error = await captureError(() => authenticated.setCommanders(DECK_REF, {}));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('setCommanders() needs commanderCardId or partnerCardId');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const error = await captureError(() => api.setCommanders(DECK_REF, { commanderCardId: 'L39zN' }));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.setCommanders() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const answer = await strict.setCommanders(DECK_REF, { commanderCardId: 'L39zN' });
+
+		expect(answer.deck.publicId).toBe('deck-06-public');
+		expect(DeckCommandersSchema.safeParse(deckCommanders).success).toBe(true);
+	});
+});
+
+describe('DecksApi.setCompanion', () => {
+	const COMPANIONS_URL = `${BASE}/v2/decks/GoaeQ/cards/companions`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('fixes the companion and reads it as a board card', async () => {
+		const companion: BoardCardType = await authenticated.setCompanion(DECK_REF, 'LGNXZ');
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('PUT');
+		expect(requestedUrl(0).href).toBe(COMPANIONS_URL);
+		expect(await requests.at(0)?.json()).toEqual({ cardId: 'LGNXZ' });
+
+		const request = requests.at(0);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
+
+		expect(companion.isCompanion).toBe(true);
+		expect(companion.boardType).toBe('sideboard');
+	});
+
+	it('rejects a blank card id before sending the request', async () => {
+		const error = await captureError(() => authenticated.setCompanion(DECK_REF, ' '.repeat(3)));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('cardId must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const error = await captureError(() => api.setCompanion(DECK_REF, 'LGNXZ'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.setCompanion() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const companion = await strict.setCompanion(DECK_REF, 'LGNXZ');
+
+		expect(companion.isCompanion).toBe(true);
+		expect(BoardCardSchema.safeParse(deckCompanion).success).toBe(true);
+	});
+});
+
+describe('DecksApi.unsetCompanion', () => {
+	const COMPANIONS_URL = `${BASE}/v2/decks/GoaeQ/cards/companions`;
+	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+
+	it('clears the companion without a payload', async () => {
+		await authenticated.unsetCompanion(DECK_REF);
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('DELETE');
+		expect(requestedUrl(0).href).toBe(COMPANIONS_URL);
+		expect(requests.at(0)?.body).toBeNull();
+
+		const request = requests.at(0);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const error = await captureError(() => api.unsetCompanion(DECK_REF));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.unsetCompanion() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('accepts the empty answer on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const answer = await strict.unsetCompanion(DECK_REF);
+
+		expect(answer).toBeUndefined();
 	});
 });
