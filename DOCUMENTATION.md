@@ -122,7 +122,7 @@
 | Entrypoint | Dependencies | Response handling |
 | --- | --- | --- |
 | `moxfield-api` | none | Parses JSON and casts it to the published types; a field Moxfield changes or renames reaches you with a type that no longer matches the payload. |
-| `moxfield-api/strict` | optional peer `zod` | Parses every response against the schema for its endpoint and throws a `ZodError` when the payload does not match. |
+| `moxfield-api/strict` | optional peer `zod` | Validates inputs and every response against the schema for its endpoint, throwing `ZodError` when they do not match. |
 | `moxfield-api/schemas` | optional peer `zod` | Exports the input and output Zod schemas and their generated types; it does not create an API client. |
 
 ```typescript
@@ -145,6 +145,8 @@ const response = DeckListSchema.safeParse({});
 ```
 
 Timestamps such as `createdAtUtc` or `released_at` are `Date` objects in both entries: the default entry rebuilds them while parsing JSON, the strict one does it through `z.coerce.date()`.
+
+In `moxfield-api/strict`, inputs are validated with the input contracts before a request is sent. Existing defensive checks still run first, so their `TypeError` and `RangeError` messages are preserved; validation issues that only the schema catches (unknown option fields, invalid enums or ranges, and mistyped option values) throw a `ZodError`. The default `moxfield-api` entrypoint remains permissive and does not import Zod at runtime.
 
 `moxfield-api/schemas` is built as an independent entry so its Zod values and declarations never leak into the default or strict entrypoints. It requires the optional `zod` peer dependency, the same one `moxfield-api/strict` uses; the default `moxfield-api` entrypoint stays dependency-free. The input schemas are pure validators (`src/schemas/input/`) and the response schemas live in `src/schemas/output/`; both sides are also available as generated types.
 

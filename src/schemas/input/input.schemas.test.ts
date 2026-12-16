@@ -34,6 +34,12 @@ describe('input schemas', () => {
 		expect(CardLookupOptionsSchema.safeParse({ collectorNumber: [], name: 'Sol Ring' }).success).toBe(false);
 	});
 
+	it('accepts explicit undefined optional fields and rejects null for non-nullable ones', () => {
+		expect(PaginationOptionsSchema.safeParse({ pageNumber: undefined }).success).toBe(true);
+		// eslint-disable-next-line unicorn/no-null -- optional fields reject explicit null in strict schemas
+		expect(CardLookupOptionsSchema.safeParse({ name: 'Sol Ring', set: null }).success).toBe(false);
+	});
+
 	it('rejects unknown fields on option objects', () => {
 		expect(PaginationOptionsSchema.safeParse({ extra: true, pageNumber: 1 }).success).toBe(false);
 		expect(CardLookupOptionsSchema.safeParse({ name: 'Sol Ring', unexpected: 1 }).success).toBe(false);

@@ -1,0 +1,216 @@
+import { z } from 'zod';
+
+import { BoardTypeSchema, ColorIdentitySchema, FinishSchema, VisibilitySchema } from '../output';
+import CardTagDeleteOptionsSchema from './card-tags/card-tag-delete-options.schema';
+import CardTagUpdateOptionsSchema from './card-tags/card-tag-update-options.schema';
+import CardTagsOptionsSchema from './card-tags/card-tags-options.schema';
+import CardLookupOptionsSchema from './cards/card-lookup-options.schema';
+import CardNamedOptionsSchema from './cards/card-named-options.schema';
+import CardScanOptionsSchema from './cards/card-scan-options.schema';
+import CardSearchOptionsSchema from './cards/card-search-options.schema';
+import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
+import DeckCommentRepliesOptionsSchema from './deck-list/deck-comment-replies-options.schema';
+import DeckCommentsOptionsSchema from './deck-list/deck-comments-options.schema';
+import DeckExportFormatSchema from './deck-list/deck-export-format.schema';
+import DeckHistoryOptionsSchema from './deck-list/deck-history-options.schema';
+import DeckReferenceSchema from './deck-reference/deck-reference.schema';
+import DeckSearchOptionsSchema from './deck-search/deck-search-options.schema';
+import DeckSearchTopOptionsSchema from './deck-search/deck-search-top-options.schema';
+import DeckBracketOptionsSchema from './decks/deck-bracket-options.schema';
+import DeckCardAddOptionsSchema from './decks/deck-card-add-options.schema';
+import DeckCardEditionOptionsSchema from './decks/deck-card-edition-options.schema';
+import DeckCardMoveOptionsSchema from './decks/deck-card-move-options.schema';
+import DeckCardUpdateOptionsSchema from './decks/deck-card-update-options.schema';
+import DeckCheapestOptionsSchema from './decks/deck-cheapest-options.schema';
+import DeckCloneOptionsSchema from './decks/deck-clone-options.schema';
+import DeckCommandersOptionsSchema from './decks/deck-commanders-options.schema';
+import DeckCreateOptionsSchema from './decks/deck-create-options.schema';
+import DeckEdhrecOptionsSchema from './decks/deck-edhrec-options.schema';
+import DeckFoldersOptionsSchema from './decks/deck-folders-options.schema';
+import DeckImportOptionsSchema from './decks/deck-import-options.schema';
+import DeckRemotePreviewOptionsSchema from './decks/deck-remote-preview-options.schema';
+import DeckSaveBoardsOptionsSchema from './decks/deck-save-boards-options.schema';
+import DeckUpdateOptionsSchema from './decks/deck-update-options.schema';
+import DeckViewSettingsOptionsSchema from './decks/deck-view-settings-options.schema';
+import LibrarySearchOptionsSchema from './decks/library-search-options.schema';
+import HubListOptionsSchema from './hubs/hub-list-options.schema';
+import { nonEmptyString } from './internal';
+import PaginationOptionsSchema from './pagination/pagination-options.schema';
+import UserSearchOptionsSchema from './users/user-search-options.schema';
+
+const identifier = nonEmptyString;
+const positiveCount = z.number().int().min(1).max(100);
+const idOrUrl = nonEmptyString.describe('Public deck id or full Moxfield deck URL.');
+const userSearchFilter = z
+	.string()
+	.min(3)
+	.regex(/\S/, { message: 'must not be blank' })
+	.describe('Free-text user name filter (at least 3 characters).');
+
+const INPUT_CONTRACTS = {
+	cardsById: z.strictObject({ id: identifier }),
+	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
+	cardsCheapestPrintings: z.strictObject({ uniqueCardIds: z.array(identifier).min(1) }),
+	cardsDetails: z.strictObject({ id: identifier }),
+	cardsEditions: z.strictObject({ uniqueCardId: identifier }),
+	cardsLookup: z.strictObject({ options: CardLookupOptionsSchema }),
+	cardsNamedFindByName: z.strictObject({ count: positiveCount, q: identifier }),
+	cardsNamedFuzzy: z.strictObject({ fuzzy: identifier, options: CardNamedOptionsSchema }),
+	cardsPrices: z.strictObject({ id: identifier }),
+	cardsRulings: z.strictObject({ uniqueCardId: identifier }),
+	cardsScan: z.strictObject({ name: identifier, options: CardScanOptionsSchema }),
+	cardsSearch: z.strictObject({ options: CardSearchOptionsSchema, query: identifier }),
+	commentsDelete: z.strictObject({ commentId: identifier, options: CommentDeleteOptionsSchema }),
+	commentsEdit: z.strictObject({ commentId: identifier, text: identifier }),
+	commentsLike: z.strictObject({ commentId: identifier }),
+	commentsReply: z.strictObject({ commentId: identifier, text: identifier }),
+	commentsUnlike: z.strictObject({ commentId: identifier }),
+	deckListComments: z.strictObject({ idOrUrl, options: DeckCommentsOptionsSchema }),
+	deckListExport: z.strictObject({ format: DeckExportFormatSchema, idOrUrl }),
+	deckListFilter: z.strictObject({ idOrUrl, query: identifier }),
+	deckListFindById: z.strictObject({ id: identifier }),
+	deckListHistory: z.strictObject({ idOrUrl, options: DeckHistoryOptionsSchema }),
+	deckListPrimer: z.strictObject({ idOrUrl }),
+	deckListReplies: z.strictObject({ commentId: identifier, options: DeckCommentRepliesOptionsSchema }),
+	decksAcceptAuthorRequest: z.strictObject({ internalId: identifier }),
+	decksAddCard: z.strictObject({
+		board: BoardTypeSchema,
+		deck: DeckReferenceSchema,
+		options: DeckCardAddOptionsSchema,
+	}),
+	decksAddComment: z.strictObject({ publicId: identifier, text: identifier }),
+	decksAddDeckToFolder: z.strictObject({ deckId: identifier, folderId: identifier }),
+	decksAllowEditing: z.strictObject({ deck: DeckReferenceSchema }),
+	decksBookmark: z.strictObject({ internalId: identifier }),
+	decksBookmarks: z.strictObject({ internalId: identifier }),
+	decksBulkEdit: z.strictObject({ publicId: identifier }),
+	decksClone: z.strictObject({ options: DeckCloneOptionsSchema, publicId: identifier }),
+	decksCreate: z.strictObject({ options: DeckCreateOptionsSchema }),
+	decksCreateFolder: z.strictObject({ name: identifier }),
+	decksDelete: z.strictObject({ internalId: identifier }),
+	decksDeleteFolder: z.strictObject({ folderId: identifier }),
+	deckSearchSearch: z.strictObject({ options: DeckSearchOptionsSchema }),
+	deckSearchSearchTop: z.strictObject({ options: DeckSearchTopOptionsSchema }),
+	decksEdhrec: z.strictObject({ options: DeckEdhrecOptionsSchema, publicDeckId: identifier }),
+	decksExcludeColor: z.strictObject({ deck: DeckReferenceSchema, uniqueCardId: identifier }),
+	decksFolders: z.strictObject({ options: DeckFoldersOptionsSchema }),
+	decksImportFile: z.strictObject({
+		file: z.instanceof(Blob),
+		internalId: identifier,
+		options: DeckImportOptionsSchema,
+	}),
+	decksImportText: z.strictObject({
+		importText: identifier,
+		internalId: identifier,
+		options: DeckImportOptionsSchema,
+	}),
+	decksIncludeColor: z.strictObject({ deck: DeckReferenceSchema, uniqueCardId: identifier }),
+	decksLike: z.strictObject({ publicId: identifier }),
+	decksMoveCard: z.strictObject({
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		options: DeckCardMoveOptionsSchema,
+		source: BoardTypeSchema,
+		target: BoardTypeSchema,
+	}),
+	decksPin: z.strictObject({ internalId: identifier }),
+	decksRejectAuthorRequest: z.strictObject({ internalId: identifier }),
+	decksRemotePreview: z.strictObject({
+		options: DeckRemotePreviewOptionsSchema,
+		remoteUrl: identifier,
+	}),
+	decksRemoveAuthor: z.strictObject({ deck: DeckReferenceSchema, username: identifier }),
+	decksRemoveCard: z.strictObject({
+		board: BoardTypeSchema,
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+	}),
+	decksRemoveDeckFromFolder: z.strictObject({ deckId: identifier, folderId: identifier }),
+	decksReorderPins: z.strictObject({ deckIds: z.array(identifier) }),
+	decksRequestAuthor: z.strictObject({ deck: DeckReferenceSchema, username: identifier }),
+	decksResetMyViewSettings: z.strictObject({ deck: DeckReferenceSchema }),
+	decksResetViewSettings: z.strictObject({ deck: DeckReferenceSchema }),
+	decksSaveBoards: z.strictObject({ deck: DeckReferenceSchema, options: DeckSaveBoardsOptionsSchema }),
+	decksSearchBookmarked: z.strictObject({ options: LibrarySearchOptionsSchema }),
+	decksSearchFollowed: z.strictObject({ options: LibrarySearchOptionsSchema }),
+	decksSearchLiked: z.strictObject({ options: LibrarySearchOptionsSchema }),
+	decksSearchPersonal: z.strictObject({ options: LibrarySearchOptionsSchema }),
+	decksSetBracket: z.strictObject({ deck: DeckReferenceSchema, options: DeckBracketOptionsSchema }),
+	decksSetCardTags: z.strictObject({
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		tags: z.array(identifier),
+	}),
+	decksSetCmcOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksSetColorIdentityOverride: z.strictObject({
+		cardId: identifier,
+		colors: z.array(ColorIdentitySchema),
+		deck: DeckReferenceSchema,
+	}),
+	decksSetCommanders: z.strictObject({ deck: DeckReferenceSchema, options: DeckCommandersOptionsSchema }),
+	decksSetCompanion: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksSetEdition: z.strictObject({
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		options: DeckCardEditionOptionsSchema,
+	}),
+	decksSetFinish: z.strictObject({
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		finish: FinishSchema,
+	}),
+	decksSetManaCostOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksSetMyViewSettings: z.strictObject({
+		deck: DeckReferenceSchema,
+		options: DeckViewSettingsOptionsSchema,
+	}),
+	decksSetPrimaryTypeOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksSetPrimer: z.strictObject({ content: z.string(), deck: DeckReferenceSchema }),
+	decksSetViewSettings: z.strictObject({
+		deck: DeckReferenceSchema,
+		options: DeckViewSettingsOptionsSchema,
+	}),
+	decksSetVisibility: z.strictObject({
+		deck: DeckReferenceSchema,
+		visibility: VisibilitySchema,
+	}),
+	decksUnbookmark: z.strictObject({ internalId: identifier }),
+	decksUnlike: z.strictObject({ publicId: identifier }),
+	decksUnpin: z.strictObject({ internalId: identifier }),
+	decksUnsetCmcOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksUnsetColorIdentityOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksUnsetCompanion: z.strictObject({ deck: DeckReferenceSchema }),
+	decksUnsetManaCostOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksUnsetPrimaryTypeOverride: z.strictObject({ cardId: identifier, deck: DeckReferenceSchema }),
+	decksUpdate: z.strictObject({ deck: DeckReferenceSchema, options: DeckUpdateOptionsSchema }),
+	decksUpdateCard: z.strictObject({
+		board: BoardTypeSchema,
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		options: DeckCardUpdateOptionsSchema,
+	}),
+	decksUpdateFolder: z.strictObject({ folderId: identifier, name: identifier }),
+	decksUseCheapest: z.strictObject({ deck: DeckReferenceSchema, options: DeckCheapestOptionsSchema }),
+	decksUseCheapestCard: z.strictObject({
+		cardId: identifier,
+		deck: DeckReferenceSchema,
+		options: DeckCheapestOptionsSchema,
+	}),
+	decksUsePreferred: z.strictObject({ deck: DeckReferenceSchema }),
+	decksViewer: z.strictObject({ publicId: identifier }),
+	hubsList: z.strictObject({ options: HubListOptionsSchema }),
+	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
+	tagsDeleteDeck: z.strictObject({ internalId: identifier }),
+	tagsList: z.strictObject({ options: CardTagsOptionsSchema }),
+	tagsRecentCards: z.strictObject({ options: PaginationOptionsSchema }),
+	tagsRecentDeck: z.strictObject({ internalId: identifier, options: PaginationOptionsSchema }),
+	tagsRename: z.strictObject({ newName: identifier, oldName: identifier }),
+	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
+	usersFindById: z.strictObject({ username: identifier }),
+	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
+};
+
+type InputContractKey = keyof typeof INPUT_CONTRACTS;
+
+export default INPUT_CONTRACTS;
+export type { InputContractKey };

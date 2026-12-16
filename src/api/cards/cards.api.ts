@@ -36,6 +36,7 @@ class CardsApi {
 	 */
 	async byId(id: string): Promise<CardType> {
 		const path = Input.path(id, 'id');
+		this.reader.validateInput('cardsById', { id });
 		const { card } = await this.reader.json('cardsById', `${API_BASE_URL}/v1/cards/${path}`, { method: 'GET' });
 
 		return card;
@@ -53,6 +54,7 @@ class CardsApi {
 	async bySet(set: string, collectorNumber: number | string): Promise<CardType> {
 		const code = Input.path(set, 'set');
 		const number = Input.path(collectorNumber.toString(), 'collectorNumber');
+		this.reader.validateInput('cardsBySet', { collectorNumber, set });
 		const { card } = await this.reader.json('cardsBySet', `${API_BASE_URL}/v1/cards/${code}/${number}`, {
 			method: 'GET',
 		});
@@ -79,6 +81,7 @@ class CardsApi {
 		const ids = uniqueCardIds.map(id => Input.required(id, 'uniqueCardId')).join(',');
 		const parameters = new URLSearchParams({ uniqueCardIds: ids });
 		const url = Query.withParameters(`${API_BASE_URL}/v1/cards/cheapest-printings`, parameters);
+		this.reader.validateInput('cardsCheapestPrintings', { uniqueCardIds });
 		const { cheapestPrintings } = await this.reader.json('cardsCheapestPrintings', url, { method: 'GET' });
 
 		return cheapestPrintings;
@@ -97,6 +100,7 @@ class CardsApi {
 	 */
 	async details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }> {
 		const path = Input.path(id, 'id');
+		this.reader.validateInput('cardsDetails', { id });
 
 		return this.reader.json('cardsDetails', `${API_BASE_URL}/v2/cards/details/${path}`, { method: 'GET' });
 	}
@@ -112,6 +116,7 @@ class CardsApi {
 	 */
 	async editions(uniqueCardId: string): Promise<CardEditionType[]> {
 		const path = Input.path(uniqueCardId, 'uniqueCardId');
+		this.reader.validateInput('cardsEditions', { uniqueCardId });
 
 		return this.reader.json('cardsEditions', `${API_BASE_URL}/v3/cards/editions/${path}`, { method: 'GET' });
 	}
@@ -135,6 +140,7 @@ class CardsApi {
 		Query.optional(parameters, 'cn', options.collectorNumber?.toString());
 
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/lookup`, parameters);
+		this.reader.validateInput('cardsLookup', { options });
 
 		return this.reader.json('cardsLookup', url, { method: 'GET' });
 	}
@@ -160,6 +166,7 @@ class CardsApi {
 		Query.optional(parameters, 'set', options.set);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/named`, parameters);
+		this.reader.validateInput('cardsNamedFuzzy', { fuzzy, options });
 		const result = await this.reader.json('cardsNamedFuzzy', url, { method: 'GET' });
 		if (result === null || !('uniqueCardId' in result)) {
 			throw new NotFoundMoxfieldError();
@@ -179,6 +186,7 @@ class CardsApi {
 	 */
 	async prices(id: string): Promise<CardPricePointType[]> {
 		const path = Input.path(id, 'id');
+		this.reader.validateInput('cardsPrices', { id });
 
 		return this.reader.json('cardsPrices', `${API_BASE_URL}/v2/cards/${path}/prices`, { method: 'GET' });
 	}
@@ -193,6 +201,7 @@ class CardsApi {
 	 */
 	async rulings(uniqueCardId: string): Promise<CardRulingType[]> {
 		const path = Input.path(uniqueCardId, 'uniqueCardId');
+		this.reader.validateInput('cardsRulings', { uniqueCardId });
 
 		return this.reader.json('cardsRulings', `${API_BASE_URL}/v3/cards/rulings/${path}`, { method: 'GET' });
 	}
@@ -226,6 +235,7 @@ class CardsApi {
 		Query.optional(parameters, 'cn', collectorNumber);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v1/card-scanning/lookup`, parameters);
+		this.reader.validateInput('cardsScan', { name, options });
 
 		return this.reader.json('cardsScan', url, { method: 'GET' });
 	}
@@ -253,6 +263,7 @@ class CardsApi {
 		}
 
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/search`, parameters);
+		this.reader.validateInput('cardsSearch', { options, query });
 		const result = await this.reader.json('cardsSearch', url, { method: 'GET' });
 		if (!('data' in result)) {
 			throw new NotFoundMoxfieldError();

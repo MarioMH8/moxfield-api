@@ -32,6 +32,7 @@ class CommentsApi {
 			parameters
 		);
 
+		this.reader.validateInput('commentsDelete', { commentId, options });
 		await this.reader.empty('commentsDelete', url, { method: 'DELETE' });
 	}
 
@@ -45,9 +46,12 @@ class CommentsApi {
 	 */
 	async edit(commentId: string, text: string): Promise<void> {
 		this.requireSession('edit');
+		const path = Input.path(commentId, 'commentId');
+		const body = JSON.stringify({ text: Input.required(text, 'text') });
+		this.reader.validateInput('commentsEdit', { commentId, text });
 
-		await this.reader.empty('commentsEdit', `${API_BASE_URL}/v1/comments/${Input.path(commentId, 'commentId')}`, {
-			body: JSON.stringify({ text: Input.required(text, 'text') }),
+		await this.reader.empty('commentsEdit', `${API_BASE_URL}/v1/comments/${path}`, {
+			body,
 			headers: { 'Content-Type': 'application/json' },
 			method: 'PUT',
 		});
@@ -62,12 +66,10 @@ class CommentsApi {
 	 */
 	async like(commentId: string): Promise<LikeCountType> {
 		this.requireSession('like');
+		const path = Input.path(commentId, 'commentId');
+		this.reader.validateInput('commentsLike', { commentId });
 
-		return this.reader.json(
-			'commentsLike',
-			`${API_BASE_URL}/v1/comments/${Input.path(commentId, 'commentId')}/like`,
-			{ method: 'POST' }
-		);
+		return this.reader.json('commentsLike', `${API_BASE_URL}/v1/comments/${path}/like`, { method: 'POST' });
 	}
 
 	/**
@@ -79,16 +81,15 @@ class CommentsApi {
 	 */
 	async reply(commentId: string, text: string): Promise<DeckCommentType> {
 		this.requireSession('reply');
+		const path = Input.path(commentId, 'commentId');
+		const body = JSON.stringify({ text: Input.required(text, 'text') });
+		this.reader.validateInput('commentsReply', { commentId, text });
 
-		return this.reader.json(
-			'commentsReply',
-			`${API_BASE_URL}/v1/comments/${Input.path(commentId, 'commentId')}/replies`,
-			{
-				body: JSON.stringify({ text: Input.required(text, 'text') }),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'POST',
-			}
-		);
+		return this.reader.json('commentsReply', `${API_BASE_URL}/v1/comments/${path}/replies`, {
+			body,
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -100,12 +101,10 @@ class CommentsApi {
 	 */
 	async unlike(commentId: string): Promise<LikeCountType> {
 		this.requireSession('unlike');
+		const path = Input.path(commentId, 'commentId');
+		this.reader.validateInput('commentsUnlike', { commentId });
 
-		return this.reader.json(
-			'commentsUnlike',
-			`${API_BASE_URL}/v1/comments/${Input.path(commentId, 'commentId')}/unlike`,
-			{ method: 'POST' }
-		);
+		return this.reader.json('commentsUnlike', `${API_BASE_URL}/v1/comments/${path}/unlike`, { method: 'POST' });
 	}
 
 	/**

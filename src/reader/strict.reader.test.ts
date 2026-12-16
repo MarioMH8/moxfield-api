@@ -49,4 +49,12 @@ describe('StrictReader', () => {
 
 		expect(reader.parse('hubsList', hubs).totalResults).toBe(hubs.totalResults);
 	});
+
+	it('validates inputs with the input contract registry', () => {
+		const reader = new StrictReader(responseFetcher(undefined));
+
+		expect(() => reader.validateInput('hubsList', { options: {} })).not.toThrow();
+		expect(() => reader.validateInput('hubsList', { options: { extra: true } })).toThrow();
+		expect(() => reader.validateInput('unknownContract', {})).toThrow('Unknown input contract: unknownContract');
+	});
 });

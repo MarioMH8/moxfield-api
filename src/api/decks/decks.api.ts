@@ -452,10 +452,12 @@ class DecksApi {
 	 */
 	async acceptAuthorRequest(internalId: string): Promise<void> {
 		this.requireSession('acceptAuthorRequest');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksAcceptAuthorRequest', { internalId });
 
 		await this.reader.empty(
 			'decksAcceptAuthorRequest',
-			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/accept`,
+			`${API_BASE_URL}/v2/decks/${path}/authors/requests/accept`,
 			{ method: 'POST' }
 		);
 	}
@@ -489,12 +491,11 @@ class DecksApi {
 		if (options.usePrefPrinting !== undefined) {
 			payload['usePrefPrinting'] = options.usePrefPrinting;
 		}
+		const path = DecksApi.cardPath(deck, board);
+		const init = DecksApi.mutationInit(deck, 'POST', payload);
+		this.reader.validateInput('decksAddCard', { board, deck, options });
 
-		return this.reader.json(
-			'decksAddCard',
-			DecksApi.cardPath(deck, board),
-			DecksApi.mutationInit(deck, 'POST', payload)
-		);
+		return this.reader.json('decksAddCard', path, init);
 	}
 
 	/**
@@ -506,16 +507,15 @@ class DecksApi {
 	 */
 	async addComment(publicId: string, text: string): Promise<DeckCommentType> {
 		this.requireSession('addComment');
+		const path = Input.path(publicId, 'publicId');
+		const body = JSON.stringify({ text: Input.required(text, 'text') });
+		this.reader.validateInput('decksAddComment', { publicId, text });
 
-		return this.reader.json(
-			'decksAddComment',
-			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/comments`,
-			{
-				body: JSON.stringify({ text: Input.required(text, 'text') }),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'POST',
-			}
-		);
+		return this.reader.json('decksAddComment', `${API_BASE_URL}/v1/decks/all/${path}/comments`, {
+			body,
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -530,12 +530,10 @@ class DecksApi {
 	 */
 	async addDeckToFolder(folderId: string, deckId: string): Promise<void> {
 		this.requireSession('addDeckToFolder');
+		const path = `${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`;
+		this.reader.validateInput('decksAddDeckToFolder', { deckId, folderId });
 
-		await this.reader.empty(
-			'decksAddDeckToFolder',
-			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`,
-			{ method: 'POST' }
-		);
+		await this.reader.empty('decksAddDeckToFolder', path, { method: 'POST' });
 	}
 
 	/**
@@ -549,12 +547,11 @@ class DecksApi {
 	 */
 	async allowEditing(deck: DeckReference): Promise<void> {
 		this.requireSession('allowEditing');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors-editing-opt-in`;
+		const init = DecksApi.mutationInit(deck, 'POST');
+		this.reader.validateInput('decksAllowEditing', { deck });
 
-		await this.reader.empty(
-			'decksAllowEditing',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors-editing-opt-in`,
-			DecksApi.mutationInit(deck, 'POST')
-		);
+		await this.reader.empty('decksAllowEditing', path, init);
 	}
 
 	/**
@@ -582,12 +579,10 @@ class DecksApi {
 	 */
 	async bookmark(internalId: string): Promise<void> {
 		this.requireSession('bookmark');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksBookmark', { internalId });
 
-		await this.reader.empty(
-			'decksBookmark',
-			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
-			{ method: 'POST' }
-		);
+		await this.reader.empty('decksBookmark', `${API_BASE_URL}/v1/deck-bookmarks/${path}`, { method: 'POST' });
 	}
 
 	/**
@@ -600,11 +595,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async bookmarks(internalId: string): Promise<BookmarksType> {
-		return this.reader.json(
-			'decksBookmarks',
-			`${API_BASE_URL}/v2/decks/all/${Input.path(internalId, 'internalId')}/bookmarks`,
-			{ method: 'GET' }
-		);
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksBookmarks', { internalId });
+
+		return this.reader.json('decksBookmarks', `${API_BASE_URL}/v2/decks/all/${path}/bookmarks`, { method: 'GET' });
 	}
 
 	/**
@@ -618,11 +612,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async bulkEdit(publicId: string): Promise<DeckBulkEditType> {
-		return this.reader.json(
-			'decksBulkEdit',
-			`${API_BASE_URL}/v2/decks/${Input.path(publicId, 'publicId')}/bulk-edit`,
-			{ method: 'GET' }
-		);
+		const path = Input.path(publicId, 'publicId');
+		this.reader.validateInput('decksBulkEdit', { publicId });
+
+		return this.reader.json('decksBulkEdit', `${API_BASE_URL}/v2/decks/${path}/bulk-edit`, { method: 'GET' });
 	}
 
 	/**
@@ -637,13 +630,16 @@ class DecksApi {
 	 */
 	async clone(publicId: string, options: DeckCloneOptions): Promise<DeckCloneResultType> {
 		this.requireSession('clone');
+		const path = Input.path(publicId, 'publicId');
+		const body = JSON.stringify({
+			includePrimer: options.includePrimer ?? false,
+			includeTags: options.includeTags ?? false,
+			name: Input.required(options.name, 'name'),
+		});
+		this.reader.validateInput('decksClone', { options, publicId });
 
-		return this.reader.json('decksClone', `${API_BASE_URL}/v2/decks/${Input.path(publicId, 'publicId')}/clone`, {
-			body: JSON.stringify({
-				includePrimer: options.includePrimer ?? false,
-				includeTags: options.includeTags ?? false,
-				name: Input.required(options.name, 'name'),
-			}),
+		return this.reader.json('decksClone', `${API_BASE_URL}/v2/decks/${path}/clone`, {
+			body,
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
 		});
@@ -662,9 +658,11 @@ class DecksApi {
 	 */
 	async create(options: DeckCreateOptions): Promise<DeckCreateType> {
 		this.requireSession('create');
+		const body = DecksApi.createPayload(options);
+		this.reader.validateInput('decksCreate', { options });
 
 		return this.reader.json('decksCreate', `${API_BASE_URL}/v3/decks`, {
-			body: DecksApi.createPayload(options),
+			body,
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
 		});
@@ -678,9 +676,11 @@ class DecksApi {
 	 */
 	async createFolder(name: string): Promise<DeckFolderType> {
 		this.requireSession('createFolder');
+		const body = JSON.stringify({ name: Input.required(name, 'name') });
+		this.reader.validateInput('decksCreateFolder', { name });
 
 		return this.reader.json('decksCreateFolder', `${API_BASE_URL}/v1/deck-folders`, {
-			body: JSON.stringify({ name: Input.required(name, 'name') }),
+			body,
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
 		});
@@ -697,10 +697,10 @@ class DecksApi {
 	 */
 	async delete(internalId: string): Promise<void> {
 		this.requireSession('delete');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksDelete', { internalId });
 
-		await this.reader.empty('decksDelete', `${API_BASE_URL}/v1/decks/${Input.path(internalId, 'internalId')}`, {
-			method: 'DELETE',
-		});
+		await this.reader.empty('decksDelete', `${API_BASE_URL}/v1/decks/${path}`, { method: 'DELETE' });
 	}
 
 	/**
@@ -713,12 +713,10 @@ class DecksApi {
 	 */
 	async deleteFolder(folderId: string): Promise<void> {
 		this.requireSession('deleteFolder');
+		const path = Input.path(folderId, 'folderId');
+		this.reader.validateInput('decksDeleteFolder', { folderId });
 
-		await this.reader.empty(
-			'decksDeleteFolder',
-			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}`,
-			{ method: 'DELETE' }
-		);
+		await this.reader.empty('decksDeleteFolder', `${API_BASE_URL}/v1/deck-folders/${path}`, { method: 'DELETE' });
 	}
 
 	/**
@@ -738,12 +736,14 @@ class DecksApi {
 		DecksApi.addPricingProvider(payload, options.pricingProvider);
 
 		const suffix = options.forUser === true ? '/edhrec/for-user' : '/edhrec';
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(publicDeckId, 'publicDeckId')}${suffix}`;
+		this.reader.validateInput('decksEdhrec', { options, publicDeckId });
 
-		return this.reader.json(
-			'decksEdhrec',
-			`${API_BASE_URL}/v2/decks/${Input.path(publicDeckId, 'publicDeckId')}${suffix}`,
-			{ body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' }, method: 'POST' }
-		);
+		return this.reader.json('decksEdhrec', path, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -758,12 +758,11 @@ class DecksApi {
 	 */
 	async excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void> {
 		this.requireSession('excludeColor');
+		const path = `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/exclude/${Input.path(uniqueCardId, 'uniqueCardId')}`;
+		const init = DecksApi.mutationInit(deck, 'POST');
+		this.reader.validateInput('decksExcludeColor', { deck, uniqueCardId });
 
-		await this.reader.empty(
-			'decksExcludeColor',
-			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/exclude/${Input.path(uniqueCardId, 'uniqueCardId')}`,
-			DecksApi.mutationInit(deck, 'POST')
-		);
+		await this.reader.empty('decksExcludeColor', path, init);
 	}
 
 	/**
@@ -782,6 +781,7 @@ class DecksApi {
 		Pagination.append(parameters, options);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v1/deck-folders`, parameters);
+		this.reader.validateInput('decksFolders', { options });
 
 		return this.reader.json('decksFolders', url, { method: 'GET' });
 	}
@@ -807,6 +807,8 @@ class DecksApi {
 			DecksApi.importParameters(options)
 		);
 
+		this.reader.validateInput('decksImportFile', { file, internalId, options });
+
 		return this.reader.json('decksImportFile', url, { body: form, method: 'POST' });
 	}
 
@@ -830,16 +832,14 @@ class DecksApi {
 			usePrefPrintings: options.usePrefPrintings ?? true,
 		};
 		DecksApi.addPricingProvider(payload, options.pricingProvider);
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksImportText', { importText, internalId, options });
 
-		return this.reader.json(
-			'decksImportText',
-			`${API_BASE_URL}/v3/decks/${Input.path(internalId, 'internalId')}/import`,
-			{
-				body: JSON.stringify(payload),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'POST',
-			}
-		);
+		return this.reader.json('decksImportText', `${API_BASE_URL}/v3/decks/${path}/import`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -854,12 +854,11 @@ class DecksApi {
 	 */
 	async includeColor(deck: DeckReference, uniqueCardId: string): Promise<void> {
 		this.requireSession('includeColor');
+		const path = `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/include/${Input.path(uniqueCardId, 'uniqueCardId')}`;
+		const init = DecksApi.mutationInit(deck, 'POST');
+		this.reader.validateInput('decksIncludeColor', { deck, uniqueCardId });
 
-		await this.reader.empty(
-			'decksIncludeColor',
-			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/colors/include/${Input.path(uniqueCardId, 'uniqueCardId')}`,
-			DecksApi.mutationInit(deck, 'POST')
-		);
+		await this.reader.empty('decksIncludeColor', path, init);
 	}
 
 	/**
@@ -872,10 +871,10 @@ class DecksApi {
 	 */
 	async like(publicId: string): Promise<LikeCountType> {
 		this.requireSession('like');
+		const path = Input.path(publicId, 'publicId');
+		this.reader.validateInput('decksLike', { publicId });
 
-		return this.reader.json('decksLike', `${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`, {
-			method: 'POST',
-		});
+		return this.reader.json('decksLike', `${API_BASE_URL}/v1/decks/all/${path}/like`, { method: 'POST' });
 	}
 
 	/**
@@ -921,12 +920,10 @@ class DecksApi {
 		const path = `${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/${Input.path(source, 'source')}`;
 		const url = `${path}/cards/${Input.path(cardId, 'cardId')}/move-to/${Input.path(target, 'target')}`;
 		const parameters = new URLSearchParams({ quantity: String(DecksApi.quantity(options.quantity, 'quantity')) });
+		const init = DecksApi.mutationInit(deck, 'POST', payload);
+		this.reader.validateInput('decksMoveCard', { cardId, deck, options, source, target });
 
-		return this.reader.json(
-			'decksMoveCard',
-			Query.withParameters(url, parameters),
-			DecksApi.mutationInit(deck, 'POST', payload)
-		);
+		return this.reader.json('decksMoveCard', Query.withParameters(url, parameters), init);
 	}
 
 	/**
@@ -940,10 +937,10 @@ class DecksApi {
 	 */
 	async pin(internalId: string): Promise<void> {
 		this.requireSession('pin');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksPin', { internalId });
 
-		await this.reader.empty('decksPin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
-			method: 'POST',
-		});
+		await this.reader.empty('decksPin', `${API_BASE_URL}/decks/pins/${path}`, { method: 'POST' });
 	}
 
 	/**
@@ -957,10 +954,12 @@ class DecksApi {
 	 */
 	async rejectAuthorRequest(internalId: string): Promise<void> {
 		this.requireSession('rejectAuthorRequest');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksRejectAuthorRequest', { internalId });
 
 		await this.reader.empty(
 			'decksRejectAuthorRequest',
-			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/reject`,
+			`${API_BASE_URL}/v2/decks/${path}/authors/requests/reject`,
 			{ method: 'POST' }
 		);
 	}
@@ -976,6 +975,7 @@ class DecksApi {
 	async remotePreview(remoteUrl: string, options: DeckRemotePreviewOptions = {}): Promise<DeckRemotePreviewType> {
 		const payload: Record<string, unknown> = { remoteUrl: Input.required(remoteUrl, 'remoteUrl') };
 		DecksApi.addPricingProvider(payload, options.pricingProvider);
+		this.reader.validateInput('decksRemotePreview', { options, remoteUrl });
 
 		return this.reader.json('decksRemotePreview', `${API_BASE_URL}/v2/decks/remote-preview`, {
 			body: JSON.stringify(payload),
@@ -995,12 +995,11 @@ class DecksApi {
 	 */
 	async removeAuthor(deck: DeckReference, username: string): Promise<void> {
 		this.requireSession('removeAuthor');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}`;
+		const init = DecksApi.mutationInit(deck, 'DELETE');
+		this.reader.validateInput('decksRemoveAuthor', { deck, username });
 
-		await this.reader.empty(
-			'decksRemoveAuthor',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}`,
-			DecksApi.mutationInit(deck, 'DELETE')
-		);
+		await this.reader.empty('decksRemoveAuthor', path, init);
 	}
 
 	/**
@@ -1015,12 +1014,11 @@ class DecksApi {
 	 */
 	async removeCard(deck: DeckReference, board: BoardTypeType, cardId: string): Promise<DeckCardRemovalType> {
 		this.requireSession('removeCard');
+		const path = `${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`;
+		const init = DecksApi.mutationInit(deck, 'DELETE');
+		this.reader.validateInput('decksRemoveCard', { board, cardId, deck });
 
-		return this.reader.json(
-			'decksRemoveCard',
-			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
-			DecksApi.mutationInit(deck, 'DELETE')
-		);
+		return this.reader.json('decksRemoveCard', path, init);
 	}
 
 	/**
@@ -1034,12 +1032,10 @@ class DecksApi {
 	 */
 	async removeDeckFromFolder(folderId: string, deckId: string): Promise<void> {
 		this.requireSession('removeDeckFromFolder');
+		const path = `${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`;
+		this.reader.validateInput('decksRemoveDeckFromFolder', { deckId, folderId });
 
-		await this.reader.empty(
-			'decksRemoveDeckFromFolder',
-			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`,
-			{ method: 'DELETE' }
-		);
+		await this.reader.empty('decksRemoveDeckFromFolder', path, { method: 'DELETE' });
 	}
 
 	/**
@@ -1056,6 +1052,7 @@ class DecksApi {
 			throw new TypeError('deckIds must be an array of non-empty strings');
 		}
 
+		this.reader.validateInput('decksReorderPins', { deckIds });
 		await this.reader.empty('decksReorderPins', `${API_BASE_URL}/decks/pins/order`, {
 			body: JSON.stringify({ deckIds: deckIds.map(id => id.trim()) }),
 			headers: { 'Content-Type': 'application/json' },
@@ -1072,12 +1069,11 @@ class DecksApi {
 	 */
 	async requestAuthor(deck: DeckReference, username: string): Promise<AuthorType> {
 		this.requireSession('requestAuthor');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}/request`;
+		const init = DecksApi.mutationInit(deck, 'POST');
+		this.reader.validateInput('decksRequestAuthor', { deck, username });
 
-		return this.reader.json(
-			'decksRequestAuthor',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}/request`,
-			DecksApi.mutationInit(deck, 'POST')
-		);
+		return this.reader.json('decksRequestAuthor', path, init);
 	}
 
 	/**
@@ -1090,12 +1086,11 @@ class DecksApi {
 	 */
 	async resetMyViewSettings(deck: DeckReference): Promise<void> {
 		this.requireSession('resetMyViewSettings');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`;
+		const init = DecksApi.mutationInit(deck, 'DELETE');
+		this.reader.validateInput('decksResetMyViewSettings', { deck });
 
-		await this.reader.empty(
-			'decksResetMyViewSettings',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
-			DecksApi.mutationInit(deck, 'DELETE')
-		);
+		await this.reader.empty('decksResetMyViewSettings', path, init);
 	}
 
 	/**
@@ -1108,12 +1103,11 @@ class DecksApi {
 	 */
 	async resetViewSettings(deck: DeckReference): Promise<void> {
 		this.requireSession('resetViewSettings');
+		const path = `${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`;
+		const init = DecksApi.mutationInit(deck, 'DELETE');
+		this.reader.validateInput('decksResetViewSettings', { deck });
 
-		await this.reader.empty(
-			'decksResetViewSettings',
-			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
-			DecksApi.mutationInit(deck, 'DELETE')
-		);
+		await this.reader.empty('decksResetViewSettings', path, init);
 	}
 
 	/**
@@ -1125,12 +1119,12 @@ class DecksApi {
 	 */
 	async saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType> {
 		this.requireSession('saveBoards');
+		const payload = DecksApi.saveBoardsPayload(options);
+		const path = Input.path(deck.publicId, 'publicId');
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSaveBoards', { deck, options });
 
-		return this.reader.json(
-			'decksSaveBoards',
-			`${API_BASE_URL}/v3/decks/${Input.path(deck.publicId, 'publicId')}/bulk-edit`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.saveBoardsPayload(options))
-		);
+		return this.reader.json('decksSaveBoards', `${API_BASE_URL}/v3/decks/${path}/bulk-edit`, init);
 	}
 
 	/**
@@ -1142,9 +1136,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async searchBookmarked(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
-		return this.reader.json('decksSearchBookmarked', this.librarySearchUrl('bookmarked', options), {
-			method: 'GET',
-		});
+		const url = this.librarySearchUrl('bookmarked', options);
+		this.reader.validateInput('decksSearchBookmarked', { options });
+
+		return this.reader.json('decksSearchBookmarked', url, { method: 'GET' });
 	}
 
 	/**
@@ -1156,9 +1151,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async searchFollowed(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
-		return this.reader.json('decksSearchFollowed', this.librarySearchUrl('followed', options), {
-			method: 'GET',
-		});
+		const url = this.librarySearchUrl('followed', options);
+		this.reader.validateInput('decksSearchFollowed', { options });
+
+		return this.reader.json('decksSearchFollowed', url, { method: 'GET' });
 	}
 
 	/**
@@ -1170,7 +1166,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async searchLiked(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
-		return this.reader.json('decksSearchLiked', this.librarySearchUrl('liked', options), { method: 'GET' });
+		const url = this.librarySearchUrl('liked', options);
+		this.reader.validateInput('decksSearchLiked', { options });
+
+		return this.reader.json('decksSearchLiked', url, { method: 'GET' });
 	}
 
 	/**
@@ -1183,9 +1182,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async searchPersonal(options: LibrarySearchOptions = {}): Promise<PersonalDeckSearchType> {
-		return this.reader.json('decksSearchPersonal', this.librarySearchUrl('personal', options), {
-			method: 'GET',
-		});
+		const url = this.librarySearchUrl('personal', options);
+		this.reader.validateInput('decksSearchPersonal', { options });
+
+		return this.reader.json('decksSearchPersonal', url, { method: 'GET' });
 	}
 
 	/**
@@ -1200,12 +1200,12 @@ class DecksApi {
 	 */
 	async setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType> {
 		this.requireSession('setBracket');
+		const payload = DecksApi.bracketPayload(options);
+		const path = `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/bracket`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetBracket', { deck, options });
 
-		return this.reader.json(
-			'decksSetBracket',
-			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/bracket`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.bracketPayload(options))
-		);
+		return this.reader.json('decksSetBracket', path, init);
 	}
 
 	/**
@@ -1221,12 +1221,11 @@ class DecksApi {
 	async setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType> {
 		this.requireSession('setCardTags');
 		const payload = DecksApi.cardTagsPayload(tags);
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/tags`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetCardTags', { cardId, deck, tags });
 
-		return this.reader.json(
-			'decksSetCardTags',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/tags`,
-			DecksApi.mutationInit(deck, 'PUT', payload)
-		);
+		return this.reader.json('decksSetCardTags', path, init);
 	}
 
 	/**
@@ -1244,9 +1243,14 @@ class DecksApi {
 	 * the deck again after the empty answer.
 	 */
 	async setColorIdentityOverride(deck: DeckReference, cardId: string, colors: ColorIdentityType[]): Promise<void> {
-		await this.applyCardOverride(deck, cardId, 'colorIdentityOverride', 'set', {
-			colorIdentityOverride: colors,
-		});
+		await this.applyCardOverride(
+			deck,
+			cardId,
+			'colorIdentityOverride',
+			'set',
+			{ colorIdentityOverride: colors },
+			{ colors }
+		);
 	}
 
 	/**
@@ -1280,12 +1284,11 @@ class DecksApi {
 		if (payload['commanderCardId'] === undefined && payload['partnerCardId'] === undefined) {
 			throw new TypeError('setCommanders() needs commanderCardId or partnerCardId');
 		}
+		const path = `${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/commanders`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetCommanders', { deck, options });
 
-		return this.reader.json(
-			'decksSetCommanders',
-			`${API_BASE_URL}/v4/decks/${Input.path(deck.id, 'id')}/commanders`,
-			DecksApi.mutationInit(deck, 'PUT', payload)
-		);
+		return this.reader.json('decksSetCommanders', path, init);
 	}
 
 	/**
@@ -1298,12 +1301,12 @@ class DecksApi {
 	 */
 	async setCompanion(deck: DeckReference, cardId: string): Promise<BoardCardType> {
 		this.requireSession('setCompanion');
+		const body = { cardId: Input.required(cardId, 'cardId') };
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`;
+		const init = DecksApi.mutationInit(deck, 'PUT', body);
+		this.reader.validateInput('decksSetCompanion', { cardId, deck });
 
-		return this.reader.json(
-			'decksSetCompanion',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`,
-			DecksApi.mutationInit(deck, 'PUT', { cardId: Input.required(cardId, 'cardId') })
-		);
+		return this.reader.json('decksSetCompanion', path, init);
 	}
 
 	/**
@@ -1332,12 +1335,11 @@ class DecksApi {
 		if (options.isAlter !== undefined) {
 			payload['isAlter'] = options.isAlter;
 		}
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/edition`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetEdition', { cardId, deck, options });
 
-		return this.reader.json(
-			'decksSetEdition',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/edition`,
-			DecksApi.mutationInit(deck, 'PUT', payload)
-		);
+		return this.reader.json('decksSetEdition', path, init);
 	}
 
 	/**
@@ -1351,12 +1353,11 @@ class DecksApi {
 	 */
 	async setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<DeckCardFinishResultType> {
 		this.requireSession('setFinish');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/finish`;
+		const init = DecksApi.mutationInit(deck, 'POST', { finish });
+		this.reader.validateInput('decksSetFinish', { cardId, deck, finish });
 
-		return this.reader.json(
-			'decksSetFinish',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/finish`,
-			DecksApi.mutationInit(deck, 'POST', { finish })
-		);
+		return this.reader.json('decksSetFinish', path, init);
 	}
 
 	/**
@@ -1379,12 +1380,12 @@ class DecksApi {
 	 */
 	async setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
 		this.requireSession('setMyViewSettings');
+		const payload = DecksApi.viewSettingsPayload(options);
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetMyViewSettings', { deck, options });
 
-		await this.reader.empty(
-			'decksSetMyViewSettings',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
-		);
+		await this.reader.empty('decksSetMyViewSettings', path, init);
 	}
 
 	/**
@@ -1412,12 +1413,11 @@ class DecksApi {
 		if (typeof content !== 'string') {
 			throw new TypeError('content must be a string');
 		}
+		const path = `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`;
+		const init = DecksApi.mutationInit(deck, 'PUT', { content });
+		this.reader.validateInput('decksSetPrimer', { content, deck });
 
-		await this.reader.empty(
-			'decksSetPrimer',
-			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`,
-			DecksApi.mutationInit(deck, 'PUT', { content })
-		);
+		await this.reader.empty('decksSetPrimer', path, init);
 	}
 
 	/**
@@ -1431,12 +1431,12 @@ class DecksApi {
 	 */
 	async setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
 		this.requireSession('setViewSettings');
+		const payload = DecksApi.viewSettingsPayload(options);
+		const path = `${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksSetViewSettings', { deck, options });
 
-		await this.reader.empty(
-			'decksSetViewSettings',
-			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
-		);
+		await this.reader.empty('decksSetViewSettings', path, init);
 	}
 
 	/**
@@ -1450,12 +1450,12 @@ class DecksApi {
 	 */
 	async setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<void> {
 		this.requireSession('setVisibility');
+		const body = { visibility: Input.required(visibility, 'visibility') };
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/visibility`;
+		const init = DecksApi.mutationInit(deck, 'PUT', body);
+		this.reader.validateInput('decksSetVisibility', { deck, visibility });
 
-		await this.reader.empty(
-			'decksSetVisibility',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/visibility`,
-			DecksApi.mutationInit(deck, 'PUT', { visibility: Input.required(visibility, 'visibility') })
-		);
+		await this.reader.empty('decksSetVisibility', path, init);
 	}
 
 	/**
@@ -1469,12 +1469,10 @@ class DecksApi {
 	 */
 	async unbookmark(internalId: string): Promise<void> {
 		this.requireSession('unbookmark');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksUnbookmark', { internalId });
 
-		await this.reader.empty(
-			'decksUnbookmark',
-			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
-			{ method: 'DELETE' }
-		);
+		await this.reader.empty('decksUnbookmark', `${API_BASE_URL}/v1/deck-bookmarks/${path}`, { method: 'DELETE' });
 	}
 
 	/**
@@ -1487,12 +1485,10 @@ class DecksApi {
 	 */
 	async unlike(publicId: string): Promise<LikeCountType> {
 		this.requireSession('unlike');
+		const path = Input.path(publicId, 'publicId');
+		this.reader.validateInput('decksUnlike', { publicId });
 
-		return this.reader.json(
-			'decksUnlike',
-			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/unlike`,
-			{ method: 'POST' }
-		);
+		return this.reader.json('decksUnlike', `${API_BASE_URL}/v1/decks/all/${path}/unlike`, { method: 'POST' });
 	}
 
 	/**
@@ -1506,10 +1502,10 @@ class DecksApi {
 	 */
 	async unpin(internalId: string): Promise<void> {
 		this.requireSession('unpin');
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('decksUnpin', { internalId });
 
-		await this.reader.empty('decksUnpin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
-			method: 'DELETE',
-		});
+		await this.reader.empty('decksUnpin', `${API_BASE_URL}/decks/pins/${path}`, { method: 'DELETE' });
 	}
 
 	/**
@@ -1541,12 +1537,11 @@ class DecksApi {
 	 */
 	async unsetCompanion(deck: DeckReference): Promise<void> {
 		this.requireSession('unsetCompanion');
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`;
+		const init = DecksApi.mutationInit(deck, 'DELETE');
+		this.reader.validateInput('decksUnsetCompanion', { deck });
 
-		await this.reader.empty(
-			'decksUnsetCompanion',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/companions`,
-			DecksApi.mutationInit(deck, 'DELETE')
-		);
+		await this.reader.empty('decksUnsetCompanion', path, init);
 	}
 
 	/**
@@ -1580,12 +1575,12 @@ class DecksApi {
 	 */
 	async update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckUpdateResultType> {
 		this.requireSession('update');
+		const payload = DecksApi.deckUpdatePayload(options);
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksUpdate', { deck, options });
 
-		return this.reader.json(
-			'decksUpdate',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.deckUpdatePayload(options))
-		);
+		return this.reader.json('decksUpdate', path, init);
 	}
 
 	/**
@@ -1605,12 +1600,12 @@ class DecksApi {
 		options: DeckCardUpdateOptions
 	): Promise<DeckCardUpdateResultType> {
 		this.requireSession('updateCard');
+		const payload = DecksApi.updatePayload(options);
+		const path = `${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`;
+		const init = DecksApi.mutationInit(deck, 'PUT', payload);
+		this.reader.validateInput('decksUpdateCard', { board, cardId, deck, options });
 
-		return this.reader.json(
-			'decksUpdateCard',
-			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
-			DecksApi.mutationInit(deck, 'PUT', DecksApi.updatePayload(options))
-		);
+		return this.reader.json('decksUpdateCard', path, init);
 	}
 
 	/**
@@ -1621,16 +1616,15 @@ class DecksApi {
 	 */
 	async updateFolder(folderId: string, name: string): Promise<DeckFolderType> {
 		this.requireSession('updateFolder');
+		const path = Input.path(folderId, 'folderId');
+		const body = JSON.stringify({ name: Input.required(name, 'name') });
+		this.reader.validateInput('decksUpdateFolder', { folderId, name });
 
-		return this.reader.json(
-			'decksUpdateFolder',
-			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}`,
-			{
-				body: JSON.stringify({ name: Input.required(name, 'name') }),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'PUT',
-			}
-		);
+		return this.reader.json('decksUpdateFolder', `${API_BASE_URL}/v1/deck-folders/${path}`, {
+			body,
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**
@@ -1648,12 +1642,11 @@ class DecksApi {
 
 		const payload: Record<string, unknown> = {};
 		DecksApi.addPricingProvider(payload, options.pricingProvider);
+		const path = `${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-cheapest`;
+		const init = DecksApi.mutationInit(deck, 'POST', payload);
+		this.reader.validateInput('decksUseCheapest', { deck, options });
 
-		await this.reader.empty(
-			'decksUseCheapest',
-			`${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-cheapest`,
-			DecksApi.mutationInit(deck, 'POST', payload)
-		);
+		await this.reader.empty('decksUseCheapest', path, init);
 	}
 
 	/**
@@ -1669,12 +1662,11 @@ class DecksApi {
 
 		const payload: Record<string, unknown> = {};
 		DecksApi.addPricingProvider(payload, options.pricingProvider);
+		const path = `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/use-cheapest`;
+		const init = DecksApi.mutationInit(deck, 'POST', payload);
+		this.reader.validateInput('decksUseCheapestCard', { cardId, deck, options });
 
-		return this.reader.json(
-			'decksUseCheapestCard',
-			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/use-cheapest`,
-			DecksApi.mutationInit(deck, 'POST', payload)
-		);
+		return this.reader.json('decksUseCheapestCard', path, init);
 	}
 
 	/**
@@ -1687,12 +1679,11 @@ class DecksApi {
 	 */
 	async usePreferred(deck: DeckReference): Promise<void> {
 		this.requireSession('usePreferred');
+		const path = `${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-preferred`;
+		const init = DecksApi.mutationInit(deck, 'POST');
+		this.reader.validateInput('decksUsePreferred', { deck });
 
-		await this.reader.empty(
-			'decksUsePreferred',
-			`${API_BASE_URL}/v3/decks/${Input.path(deck.id, 'id')}/use-preferred`,
-			DecksApi.mutationInit(deck, 'POST')
-		);
+		await this.reader.empty('decksUsePreferred', path, init);
 	}
 
 	/**
@@ -1706,11 +1697,10 @@ class DecksApi {
 	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async viewer(publicId: string): Promise<DeckViewerType> {
-		return this.reader.json(
-			'decksViewer',
-			`${API_BASE_URL}/v2/decks/all/${Input.path(publicId, 'publicId')}/viewer`,
-			{ method: 'GET' }
-		);
+		const path = Input.path(publicId, 'publicId');
+		this.reader.validateInput('decksViewer', { publicId });
+
+		return this.reader.json('decksViewer', `${API_BASE_URL}/v2/decks/all/${path}/viewer`, { method: 'GET' });
 	}
 
 	/**
@@ -1721,17 +1711,17 @@ class DecksApi {
 		cardId: string,
 		kind: CardOverrideKind,
 		action: CardOverrideAction,
-		body?: Record<string, unknown>
+		body?: Record<string, unknown>,
+		validation?: Record<string, unknown>
 	): Promise<void> {
 		const override = CARD_OVERRIDES[kind];
 		const operation = override[action];
 		this.requireSession(operation.method);
+		const path = DecksApi.cardUrl(deck, cardId, override.suffix, override.version);
+		const init = DecksApi.mutationInit(deck, operation.http, body);
+		this.reader.validateInput(operation.contract, { cardId, deck, ...validation });
 
-		await this.reader.empty(
-			operation.contract,
-			DecksApi.cardUrl(deck, cardId, override.suffix, override.version),
-			DecksApi.mutationInit(deck, operation.http, body)
-		);
+		await this.reader.empty(operation.contract, path, init);
 	}
 
 	/**

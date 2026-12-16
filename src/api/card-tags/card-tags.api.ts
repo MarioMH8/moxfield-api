@@ -38,12 +38,10 @@ class CardTagsApi {
 		Query.optional(parameters, 'filter', options.filter);
 		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
 		Pagination.append(parameters, options);
+		const url = Query.withParameters(`${API_BASE_URL}/card-tags/${Input.path(id, 'id')}`, parameters);
+		this.reader.validateInput('tagsDelete', { id, options });
 
-		return this.reader.json(
-			'tagsDelete',
-			Query.withParameters(`${API_BASE_URL}/card-tags/${Input.path(id, 'id')}`, parameters),
-			{ method: 'DELETE' }
-		);
+		return this.reader.json('tagsDelete', url, { method: 'DELETE' });
 	}
 
 	/**
@@ -71,11 +69,9 @@ class CardTagsApi {
 	async deleteDeck(internalId: string): Promise<void> {
 		this.requireSession('deleteDeck');
 
-		await this.reader.empty(
-			'tagsDeleteDeck',
-			`${API_BASE_URL}/decks/${Input.path(internalId, 'internalId')}/card-tags`,
-			{ method: 'DELETE' }
-		);
+		const path = Input.path(internalId, 'internalId');
+		this.reader.validateInput('tagsDeleteDeck', { internalId });
+		await this.reader.empty('tagsDeleteDeck', `${API_BASE_URL}/decks/${path}/card-tags`, { method: 'DELETE' });
 	}
 
 	/**
@@ -106,10 +102,10 @@ class CardTagsApi {
 		Query.optional(parameters, 'deckId', options.deckId);
 		Query.optional(parameters, 'filter', options.filter);
 		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+		const url = Query.withParameters(`${API_BASE_URL}/card-tags`, parameters);
+		this.reader.validateInput('tagsList', { options });
 
-		return this.reader.json('tagsList', Query.withParameters(`${API_BASE_URL}/card-tags`, parameters), {
-			method: 'GET',
-		});
+		return this.reader.json('tagsList', url, { method: 'GET' });
 	}
 
 	/**
@@ -123,10 +119,10 @@ class CardTagsApi {
 	async recentCardTags(options: PaginationOptions = {}): Promise<RecentTagsType> {
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
+		const url = Query.withParameters(`${API_BASE_URL}/v1/cards/tags`, parameters);
+		this.reader.validateInput('tagsRecentCards', { options });
 
-		return this.reader.json('tagsRecentCards', Query.withParameters(`${API_BASE_URL}/v1/cards/tags`, parameters), {
-			method: 'GET',
-		});
+		return this.reader.json('tagsRecentCards', url, { method: 'GET' });
 	}
 
 	/**
@@ -140,12 +136,11 @@ class CardTagsApi {
 	async recentDeckTags(internalId: string, options: PaginationOptions = {}): Promise<RecentTagsType> {
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
+		const path = Input.path(internalId, 'internalId');
+		const url = Query.withParameters(`${API_BASE_URL}/v1/decks/${path}/tags`, parameters);
+		this.reader.validateInput('tagsRecentDeck', { internalId, options });
 
-		return this.reader.json(
-			'tagsRecentDeck',
-			Query.withParameters(`${API_BASE_URL}/v1/decks/${Input.path(internalId, 'internalId')}/tags`, parameters),
-			{ method: 'GET' }
-		);
+		return this.reader.json('tagsRecentDeck', url, { method: 'GET' });
 	}
 
 	/**
@@ -164,6 +159,7 @@ class CardTagsApi {
 			newName: Input.required(newName, 'newName'),
 			oldName: Input.required(oldName, 'oldName'),
 		};
+		this.reader.validateInput('tagsRename', { newName, oldName });
 
 		return this.reader.json('tagsRename', `${API_BASE_URL}/card-tags/rename`, {
 			body: JSON.stringify(payload),
@@ -186,16 +182,14 @@ class CardTagsApi {
 
 		const parameters = new URLSearchParams();
 		Query.optional(parameters, 'deckId', options.deckId);
+		const url = Query.withParameters(`${API_BASE_URL}/card-tags/${Input.path(id, 'id')}`, parameters);
+		this.reader.validateInput('tagsUpdate', { id, options });
 
-		await this.reader.empty(
-			'tagsUpdate',
-			Query.withParameters(`${API_BASE_URL}/card-tags/${Input.path(id, 'id')}`, parameters),
-			{
-				body: JSON.stringify({ name: Input.required(options.name, 'name') }),
-				headers: { 'Content-Type': 'application/json' },
-				method: 'PUT',
-			}
-		);
+		await this.reader.empty('tagsUpdate', url, {
+			body: JSON.stringify({ name: Input.required(options.name, 'name') }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**
