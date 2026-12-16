@@ -4,6 +4,7 @@ import type { FetcherType } from '../fetcher';
 import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
 import AccountApi from './account';
+import CardTagsApi from './card-tags';
 import CardsNamedApi from './cards-named';
 import CommanderApi from './commander';
 import DeckListApi from './deck-list';
@@ -21,6 +22,7 @@ class MoxfieldApi {
 	readonly deckSearch: DeckSearchApi;
 	readonly decks: DecksApi;
 	readonly hubs: HubsApi;
+	readonly tags: CardTagsApi;
 	readonly users: UsersApi;
 
 	constructor(options: MoxfieldApiOptions = {}) {
@@ -30,6 +32,7 @@ class MoxfieldApi {
 
 		this.account = new AccountApi(reader, authenticator);
 		this.cardsNamed = new CardsNamedApi(reader);
+		this.tags = new CardTagsApi(reader, authenticator);
 		this.commander = new CommanderApi(reader);
 		this.deckList = new DeckListApi(reader);
 		this.deckSearch = new DeckSearchApi(reader);
