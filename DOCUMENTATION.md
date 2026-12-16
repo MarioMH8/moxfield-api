@@ -89,8 +89,10 @@
     - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
 - [Cards](#cards)
     - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
+    - [`details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`](#detailsid-string-promise-card-cardtype-editions-cardeditiontype)
     - [`lookup(options: CardLookupOptions): Promise<CardType>`](#lookupoptions-cardlookupoptions-promisecardtype)
     - [`named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`](#namedfuzzy-string-options-cardnamedoptions-promisecardtype)
+    - [`prices(id: string): Promise<CardPricePointType[]>`](#pricesid-string-promisecardpricepointtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1644,6 +1646,51 @@ const card = await moxfield.cards.named('sol rin');
 | Option | Type | Description |
 |---|---|---|
 | `set` | `string` | Set code to restrict the answer to one set |
+
+### `details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`
+
+Reads the card page payload: the card plus every printing Moxfield knows for its
+`uniqueCardId`. `card` is the printing Moxfield treats as the default, so
+`editions` is what tells the printings apart. A blank id is rejected with a
+`TypeError` before any request; an unknown id throws a `MoxfieldError` with
+status `404`.
+
+- **Endpoint**: `GET /v2/cards/details/{id}`
+
+```typescript
+const { card, editions } = await moxfield.cards.details('6gveR');
+```
+
+An edition carries `cardId`, `uniqueCardId`, `name`, `abbreviation`, `cn`,
+`rarity`, `releasedAt`, the finish flags (`hasFoil`, `hasNonFoil`, `hasEtched`,
+`hasGlossy`), `frame`, `border_color`, `promo_types`, `imageCardId` and `prices`.
+Its `name` is the name of the **set** and its `abbreviation` is the set code, so
+read `card.name` and `card.set` for the card itself.
+
+### `prices(id: string): Promise<CardPricePointType[]>`
+
+Reads the price history of one printing, one point per day. Each point carries
+`date` and whatever providers Moxfield had a price for that day, so a missing
+provider is an absent value, not a zero. The id is the printing id (`id`), not
+the `uniqueCardId`; a blank id is rejected with a `TypeError`.
+
+- **Endpoint**: `GET /v2/cards/{id}/prices`
+
+```typescript
+const history = await moxfield.cards.prices('LK7Nd');
+
+const last = history.at(-1);
+console.log(last?.date, last?.usd, last?.ck);
+```
+
+| Field | Provider |
+|---|---|
+| `usd`, `eur`, `tix` | Scryfall-style market prices |
+| `ck`, `ck_buy` | Card Kingdom |
+| `csi` | Cool Stuff Inc |
+| `ct` | CardTrader |
+| `mp` | Manapool |
+| `scg`, `scg_buy` | StarCityGames |
 
 ## Cards Named
 
