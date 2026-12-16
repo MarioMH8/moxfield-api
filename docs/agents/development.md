@@ -31,31 +31,32 @@ CI runs `types:check`, which regenerates in place and fails on any difference.
 - Unit tests live next to the source in `src/` and run in CI with `bun run test`.
 - `bunfig.toml` preloads `test/setup.ts`, which enables the MSW network before any test file is evaluated. That means the API modules capture the intercepted `fetch` at import time, so test files use plain static imports and only call `network.use()` for error or edge responses.
 - `test/fixtures/` holds every recorded payload plus `defaultHandlers`: one happy-path handler per endpoint that answers from the fixture and appends the incoming `Request` to the shared `requests` log. A test that only asserts what the library sends needs no handler of its own.
-- API-facing tests live in `test/` and exercise the public entry against the real Moxfield API. They are opt-in because the API can be blocked by Cloudflare from CI runners; run them with `bun run test:integration`, which sets `MOXFIELD_INTEGRATION=1` so the preload skips MSW. The suite injects `test/fetcher/index.ts`: it uses `node-tls-client` when that package is installed and falls back to the system curl otherwise (`MOXFIELD_FETCHER=curl` forces curl). Install it locally with `bun add -d node-tls-client` when curl cannot pass Cloudflare. Set `MOXFIELD_AUTH_FILE` to the JSON written by `moxfield-api login` to run the authenticated `decks.list` case; the test writes the rotated refresh token back, so point it at a copy if you do not want the original rotated. The suite keeps the conditional schema strictness on purpose: a failure there means Moxfield added or removed a field and the schema needs updating. `bun run test:all` runs the unit suite and then the integration suite.
+- API-facing tests live in `test/` and exercise the public entry against the real Moxfield API. They are opt-in because the API can be blocked by Cloudflare from CI runners; run them with `bun run test:integration`, which sets `MOXFIELD_INTEGRATION=1` so the preload skips MSW. The suite injects `test/fetcher/index.ts`: it uses `node-tls-client` when that package is installed and falls back to the system curl otherwise (`MOXFIELD_FETCHER=curl` forces curl). Install it locally with `bun add -d node-tls-client` when curl cannot pass Cloudflare. Set `MOXFIELD_AUTH_FILE` to the JSON written by `moxfield-api login` to run the authenticated library and Phase 1 lifecycle cases; the test creates and cleans up a private deck, a folder and its own tags, and writes the rotated refresh token back, so point it at a copy if you do not want the original rotated. The suite keeps the conditional schema strictness on purpose: a failure there means Moxfield added or removed a field and the schema needs updating. `bun run test:all` runs the unit suite and then the integration suite.
 
 `test:integration` needs the system `curl`; without it the suite fails with a spawn error. Cloudflare may still block a given network regardless of transport: a typed `MoxfieldError` with status `403` means the network is blocked, not that the API contract changed.
 
 ## Creation endpoints
 
-The creation methods (`decks.create()`, `decks.clone()`, `decks.importText()`, `decks.importFile()` and `decks.remotePreview()`) are exercised by the unit suite on `moxfield-api/strict` against their fixtures (`decks.creation.test.ts`), not by `test:integration`: the opt-in suite runs against a real account, and creating, cloning or importing there would write decks to it. `remotePreview()` is the exception that could be probed live, because it only reads a third-party URL.
+The creation methods (`decks.create()`, `decks.clone()`, `decks.importText()`, `decks.importFile()` and `decks.remotePreview()`) are exercised by the unit suite on `moxfield-api/strict` against their fixtures (`decks.creation.test.ts`) and by the authenticated lifecycle in `test/moxfield-api.integration.ts`, which creates its test decks and removes them again. `create()` omits `deck` when no text was imported; `importText()` and `importFile()` return the summary fields and the updated deck; `clone()` returns the new deck's `id` and `publicId`.
 
 ## Deck card coverage
 
 The whole card surface (`addCard()`, `updateCard()`, `removeCard()`,
 `moveCard()`, `setCommanders()`, the companion pair, the finish, edition and
 printing methods, the overrides and `edhrec()`) runs on `moxfield-api/strict`
-against the fixtures in `decks.cards.test.ts`, not by `test:integration`: the
-mutations need a signed-in account and writing to it from CI is out of the
-question.
+against its fixtures in `decks.cards.test.ts` and against the live account in
+the authenticated lifecycle of `test/moxfield-api.integration.ts`. The
+authenticated suite creates a test deck, exercises the card mutations and
+deletes it again.
 
-The ten card mutations need a signed-in session and Moxfield rejects anonymous
-writes, so their fixtures are **derived**, not recorded: each answer comes from
-the deck editor's own response handling and from the reverse-engineered OpenAPI
-document. `deck-edhrec.json` is the exception — it is a recorded payload of
-`POST /v2/decks/{publicId}/edhrec`, which answers for any public deck. A
-`/strict` failure on a card fixture therefore means the derived shape drifted
-from what Moxfield now sends; the fastest confirmation is to run the method once
-with a real session.
+The fixtures follow the live payloads: `addCard()` returns the board card with
+an array of tags; `updateCard()` takes `quantity`, `finish` and `printingData`
+and returns the card metadata plus `autoBracket`; `setFinish()` returns the
+`cardId` and flags; `setEdition()` returns the new card and flags;
+`moveCard()` includes `destinationQuantity`, `newMainCardId`,
+`companionIsMissing` and `userBracket`; `setCompanion()` places the card on the
+`companions` board. Card path ids are printing ids; `includeColor()` /
+`excludeColor()` take the `uniqueCardId`.
 
 ## Deck editing coverage
 
@@ -63,10 +64,13 @@ The deck editing surface (`decks.update()`, `decks.setVisibility()`,
 `decks.saveBoards()`, `decks.setViewSettings()`, `decks.resetViewSettings()`,
 `decks.setMyViewSettings()` and `decks.resetMyViewSettings()`) runs on
 `moxfield-api/strict` against its fixtures in `decks.edit.test.ts` and
-`decks.edit.surface.test.ts`, not by `test:integration`: the mutations need a
-signed-in account. The view-settings calls answer without a body; the update and
-visibility answers reuse the full deck fixture, and the bulk-edit result is a
-derived `{ isSuccessful }` answer.
+`decks.edit.surface.test.ts` and live in the authenticated lifecycle. The
+view-settings calls and `setVisibility()` answer without a body; `update()`
+returns `DeckUpdateResultType` (`exportId`, `bracket`, `autoBracket`,
+`ignoreBrackets`, `mediaLinks`); `saveBoards()` returns `boardSummary`,
+per-board `errors`, the updated `deck` and `bulkEdit`. View-settings values
+must be Moxfield enums (`collectionStyle: 'arena'`, `foilMode: 'animated'`,
+`groupBy: 'type'`, `sortBy: 'name'`, `viewMode: 'table'`).
 
 ## Deck settings and tag coverage
 
@@ -74,12 +78,15 @@ The primer, bracket and card-tag surface (`decks.setPrimer()`,
 `decks.setBracket()`, `decks.setCardTags()` and the `tags` class: `list()`,
 `update()`, `delete()`, `rename()`, `deleteAll()`, `deleteGlobal()`,
 `deleteDeck()`, `recentCardTags()` and `recentDeckTags()`) runs on
-`moxfield-api/strict` against its fixtures in `decks.tags.test.ts`, `decks.tags.surface.test.ts` and
-`card-tags.api.test.ts`, not by `test:integration`: the mutations need a
-signed-in account. The bracket answer and the card-tag pages are **derived** from
-the deck editor's response handling and the reverse-engineered API surface; `PUT
-/v1/decks/{id}/primer`, the tag updates, the rename and the delete calls answer
-without a body and use the empty contract.
+`moxfield-api/strict` against its fixtures in `decks.tags.test.ts`,
+`decks.tags.surface.test.ts` and `card-tags.api.test.ts`, and the
+non-destructive parts live in the authenticated lifecycle. `setBracket()`
+returns `autoBracket`, `bracket`, `userBracket` and `ignoreBrackets`; the tag
+list carries the deck summary and `deckId` of a deck tag; `rename()` returns the
+renamed/removed counts (`CardTagRenameResultType`); `PUT /v1/decks/{id}/primer`,
+the single-tag update and the delete calls answer without a body. The
+authenticated lifecycle only deletes its own tags; the global wipe calls stay in
+the unit suite because they would remove a real account's tags.
 
 ## Deck delete coverage
 
@@ -93,23 +100,27 @@ moderator-only endpoint.
 
 ## Deck organization coverage
 
-The folder, pin and bookmark mutations (`decks.createFolder()`, `decks.updateFolder()`,
-`decks.deleteFolder()`, `decks.addDeckToFolder()`, `decks.removeDeckFromFolder()` and `decks.pin()`, `unpin()`,
-`reorderPins()`, `bookmark()`, `unbookmark()`) run on `moxfield-api/strict`
-against their fixtures in `decks.folders.test.ts`, `decks.organize.test.ts`
-and `decks.organize.surface.test.ts`, not by `test:integration`: they write to
-the signed-in account. Folder create and update answer with a folder; the other
-calls answer without a body.
+The folder, pin and bookmark mutations (`decks.createFolder()`,
+`decks.updateFolder()`, `decks.deleteFolder()`, `decks.addDeckToFolder()`,
+`decks.removeDeckFromFolder()` and `decks.pin()`, `unpin()`, `reorderPins()`,
+`bookmark()`, `unbookmark()`) run on `moxfield-api/strict` against their
+fixtures in `decks.folders.test.ts`, `decks.organize.test.ts` and
+`decks.organize.surface.test.ts`, and live in the authenticated lifecycle
+(which cleans up its folder and deck). Folder names only accept letters,
+numbers, spaces and hyphens. Folder create and update answer with a folder; the
+other calls answer without a body.
 
 ## Co-author coverage
 
 The co-author surface (`decks.authorRequests()`, `requestAuthor()`,
 `acceptAuthorRequest()`, `rejectAuthorRequest()`, `removeAuthor()` and
 `allowEditing()`) runs on `moxfield-api/strict` against its fixtures in
-`decks.authors.test.ts` and `decks.authors.surface.test.ts`, not by
-`test:integration`: every mutation writes to the signed-in account. The
-requests list answers with the pending items; the mutations answer without a
-body except `requestAuthor()`, which returns the invited author.
+`decks.authors.test.ts` and `decks.authors.surface.test.ts`. The authenticated
+lifecycle covers `authorRequests()` and `allowEditing()` live; the request,
+accept, reject and remove mutations need a second account, so only their
+request shape is verified against the web client (requesting the owner answers
+`400` and removing the owner `404`). The mutations answer without a body except
+`requestAuthor()`, which returns the invited author.
 
 ## Social deck coverage
 
@@ -118,9 +129,10 @@ The deck social surface (`decks.like()`, `decks.unlike()`,
 `comments.reply()`, `comments.like()` and `comments.unlike()`) runs on
 `moxfield-api/strict` against its fixtures in `decks.likes.test.ts`,
 `decks.social.test.ts`, `comments.api.test.ts` and
-`decks.social.surface.test.ts`, not by `test:integration`: every mutation writes
-to the signed-in account. The like and reaction calls answer with `{ likeCount }`;
-the edit and delete calls answer without a body.
+`decks.social.surface.test.ts`, and live in the authenticated lifecycle (which
+removes its replies and comments again). The like and reaction calls answer with
+`{ likeCount }`; the edit and delete calls answer without a body. Comment
+authors may omit `displayName`.
 
 ## Before committing
 
