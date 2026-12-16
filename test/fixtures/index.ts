@@ -39,6 +39,7 @@ import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
+import likeCount from './like-count.json';
 import personalSearch from './personal-search.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
@@ -168,6 +169,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
+	servePost(`${BASE_URL}/v1/decks/all/:publicId/like`, likeCount),
+	servePost(`${BASE_URL}/v1/decks/all/:publicId/unlike`, likeCount),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
@@ -258,6 +261,7 @@ export {
 	hubsUnfiltered,
 	lastRequest,
 	librarySearch,
+	likeCount,
 	personalSearch,
 	requests,
 	resetRequests,

@@ -22,6 +22,7 @@ import type {
 	DeckSearchType,
 	DeckViewerType,
 	FinishType,
+	LikeCountType,
 	PersonalDeckSearchType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
@@ -498,6 +499,24 @@ class DecksApi {
 	}
 
 	/**
+	 * Likes one public deck (`POST /v1/decks/all/{publicId}/like`). `publicId`
+	 * is the id in the deck URL, the same one `deckList.findById()` takes. The
+	 * answer is the new total of likes.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async like(publicId: string): Promise<LikeCountType> {
+		this.requireSession('like');
+
+		return this.reader.json(
+			'decksLike',
+			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`,
+			{ method: 'POST' }
+		);
+	}
+
+	/**
 	 * Fetches every deck in the signed-in user's library, including private and
 	 * unlisted decks that an anonymous request cannot see.
 	 *
@@ -821,6 +840,24 @@ class DecksApi {
 			'decksSetPrimaryTypeOverride',
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Removes the like from one public deck
+	 * (`POST /v1/decks/all/{publicId}/unlike`). The answer is the new total of
+	 * likes.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unlike(publicId: string): Promise<LikeCountType> {
+		this.requireSession('unlike');
+
+		return this.reader.json(
+			'decksUnlike',
+			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/unlike`,
+			{ method: 'POST' }
 		);
 	}
 
