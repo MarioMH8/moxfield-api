@@ -1,4 +1,4 @@
-import type { PaginationOptions } from './pagination.options';
+import type { PaginationOptions } from '../schemas/types';
 
 const MAXIMUM_PAGE_SIZE = 100;
 

@@ -1,13 +1,19 @@
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardTagPageType, CardTagRenameResultType, RecentTagsType } from '../../schemas/output/types';
+import type {
+	CardTagDeleteOptions,
+	CardTagPageType,
+	CardTagRenameResultType,
+	CardTagsOptions,
+	CardTagUpdateOptions,
+	PaginationOptions,
+	RecentTagsType,
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
-import type { PaginationOptions } from '../pagination.options';
 import Query from '../query';
-import type { CardTagDeleteOptions, CardTagsOptions, CardTagUpdateOptions } from './card-tags.options';
 
 class CardTagsApi {
 	constructor(

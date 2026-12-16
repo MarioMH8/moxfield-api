@@ -1,2 +1,2 @@
+export type { CardTagDeleteOptions, CardTagsOptions, CardTagUpdateOptions } from '../../schemas/types';
 export { default } from './card-tags.api';
-export type { CardTagDeleteOptions, CardTagsOptions, CardTagUpdateOptions } from './card-tags.options';

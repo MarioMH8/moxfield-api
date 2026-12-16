@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardType } from '../../schemas/output/types';
+import type { CardType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 
 class CardsNamedApi {

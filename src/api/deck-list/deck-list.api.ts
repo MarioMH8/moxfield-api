@@ -1,22 +1,20 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	DeckCardFilterType,
+	DeckCommentRepliesOptions,
+	DeckCommentsOptions,
+	DeckCommentsSortDirection,
 	DeckCommentsType,
+	DeckExportFormat,
+	DeckHistoryOptions,
 	DeckHistoryType,
 	DeckListType,
 	DeckPrimerType,
-} from '../../schemas/output/types';
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
-import type {
-	DeckCommentRepliesOptions,
-	DeckCommentsOptions,
-	DeckCommentsSortDirection,
-	DeckExportFormat,
-	DeckHistoryOptions,
-} from './deck-list.options';
 
 const MOXFIELD_DECK_URL_PREFIX = 'https://moxfield.com/decks/';
 const MOXFIELD_DECK_URL_PREFIX_WWW = 'https://www.moxfield.com/decks/';

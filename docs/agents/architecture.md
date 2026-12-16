@@ -110,32 +110,44 @@ performs the refresh.
 
 ## Schemas and types
 
-`src/schemas/output/` holds zod schemas plus their types. One folder may hold several
-pairs (`hub/hub.schema.ts` and `hub/hub-item.schema.ts`). The type is
-**generated** from the schema and is the source of truth for the public API:
+`src/schemas/` is the schemas domain, separate from `src/api/`:
+
+- `src/schemas/output/` holds the response Zod schemas.
+- `src/schemas/input/` holds the request/option Zod schemas. They are pure
+  validation schemas: no trimming, coercion or defaults that would change the
+  value the API receives.
+- `src/schemas/types.ts` is the single type-only barrel for both sides.
+- `src/schemas/parity.ts` keeps every schema's `parse` output aligned with its
+  generated type.
+
+One folder may hold several pairs (`hub/hub.schema.ts` and
+`hub/hub-item.schema.ts`). The type is **generated** from the schema and is the
+source of truth for the public API:
 
 ```bash
 bun run types:generate   # rewrites the generated files
 bun run types:check      # fails when the committed files are out of date (CI)
 ```
 
-`scripts/generate-types.ts` walks every `*.schema.ts` in `src/schemas/output` and emits:
+`scripts/generate-types.ts` walks every `*.schema.ts` in `src/schemas/input`
+and `src/schemas/output` and emits:
 
 | File                          | Content                                                         |
 |-------------------------------|-----------------------------------------------------------------|
-| `src/schemas/output/**/*.types.ts`    | One literal type per schema, referencing sibling types by name   |
-| `src/schemas/output/types.ts`         | Type-only barrel; the entrypoints import types from here         |
-| `src/schemas/output/date-keys.ts`     | Property names the default reader converts into `Date`           |
-| `src/schemas/output/parity.ts`        | `ReturnType<typeof Schema.parse>` must equal the generated type  |
+| `src/schemas/{input,output}/**/*.types.ts` | One literal type per schema, referencing sibling types by name |
+| `src/schemas/types.ts`        | Type-only barrel; the entrypoints import types from here         |
+| `src/schemas/output/date-keys.ts` | Property names the default reader converts into `Date`       |
+| `src/schemas/parity.ts`       | `ReturnType<typeof Schema.parse>` must equal the generated type  |
 
 `src/schemas/output/deck-comment/deck-comment.types.ts` is hand-written: it is recursive
 and its fields carry the documentation of Moxfield's reply semantics. The parity
 file keeps it aligned.
 
 The generated files are excluded from ESLint; `types:check` owns their content.
-Types must be imported from `src/schemas/output/types` (never from `src/schemas/output`), because
-the schema barrel pulls the zod modules into the type graph of the default
-entrypoint.
+Types must be imported from `src/schemas/types` (never from a schema barrel),
+because the schema barrels pull the zod modules into the type graph of the
+default entrypoint. `src/api/` contains no option or schema definitions; it
+only imports the generated types.
 
 ## Build output
 

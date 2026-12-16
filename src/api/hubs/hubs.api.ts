@@ -1,9 +1,8 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { HubSearchType } from '../../schemas/output/types';
+import type { HubListOptions, HubSearchType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
 import Query from '../query';
-import type { HubListOptions } from './hubs.options';
 
 class HubsApi {
 	constructor(private readonly reader: ResponseReader) {}
