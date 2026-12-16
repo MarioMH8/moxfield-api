@@ -46,6 +46,10 @@ interface RequestAuthenticator {
 	 */
 	readonly canRefresh: boolean;
 	/**
+	 * User id the session belongs to, when the authenticator knows it.
+	 */
+	readonly userId?: string;
+	/**
 	 * Headers for the next request, renewing first when the token is about to
 	 * expire.
 	 */

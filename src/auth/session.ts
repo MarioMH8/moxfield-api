@@ -56,6 +56,10 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		return this.refreshToken !== undefined;
 	}
 
+	get userId(): string {
+		return this.options.userId;
+	}
+
 	/**
 	 * Value of the cookie called `name` in one `Set-Cookie` header. A header may
 	 * carry several cookies joined by commas, so every pair is checked.

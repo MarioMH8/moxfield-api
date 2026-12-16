@@ -7,20 +7,27 @@ import API_BASE_URL from '../base-url';
 const LOGOUT_URL = `${API_BASE_URL}/v2/account/logout`;
 const LOGOUT_EVERYWHERE_URL = `${API_BASE_URL}/v1/account/logout-everywhere`;
 
-/**
- *A logout carries no arguments; the session supplies the credential.
- */
-const LOGOUT_INIT: RequestInit = {
-	body: JSON.stringify({}),
-	headers: { 'Content-Type': 'application/json' },
-	method: 'POST',
-};
-
 class AccountApi {
 	constructor(
 		private readonly reader: ResponseReader,
 		private readonly session?: AccountSession
 	) {}
+
+	/**
+	 * Body of both logout calls: the web client sends `{ userId }` so Moxfield
+	 * knows which session to revoke.
+	 */
+	private static logoutInit(session: AccountSession): RequestInit {
+		if (session.userId === undefined) {
+			throw new UnauthenticatedMoxfieldError('account logout needs a session user');
+		}
+
+		return {
+			body: JSON.stringify({ userId: session.userId }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		};
+	}
 
 	/**
 	 * Closes the current session. The refresh cookie it invalidates stops
@@ -30,9 +37,9 @@ class AccountApi {
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
 	async logout(): Promise<void> {
-		this.requireSession('logout');
+		const session = this.requireSession('logout');
 
-		await this.reader.empty('accountLogout', LOGOUT_URL, LOGOUT_INIT);
+		await this.reader.empty('accountLogout', LOGOUT_URL, AccountApi.logoutInit(session));
 	}
 
 	/**
@@ -43,9 +50,9 @@ class AccountApi {
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
 	async logoutEverywhere(): Promise<void> {
-		this.requireSession('logoutEverywhere');
+		const session = this.requireSession('logoutEverywhere');
 
-		await this.reader.empty('accountLogoutEverywhere', LOGOUT_EVERYWHERE_URL, LOGOUT_INIT);
+		await this.reader.empty('accountLogoutEverywhere', LOGOUT_EVERYWHERE_URL, AccountApi.logoutInit(session));
 	}
 
 	/**

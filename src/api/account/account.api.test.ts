@@ -164,6 +164,7 @@ describe('AccountApi.logout', () => {
 		expect(lastRequest().url).toBe(`${BASE}/v2/account/logout`);
 		expect(lastRequest().method).toBe('POST');
 		expect(lastRequest().headers.get('authorization')).toBe('Bearer token');
+		expect(await lastRequest().json()).toEqual({ userId: USER_ID });
 	});
 
 	it('revokes every session of the account', async () => {
@@ -174,6 +175,7 @@ describe('AccountApi.logout', () => {
 		expect(requests).toHaveLength(1);
 		expect(lastRequest().url).toBe(`${BASE}/v1/account/logout-everywhere`);
 		expect(lastRequest().headers.get('authorization')).toBe('Bearer token');
+		expect(await lastRequest().json()).toEqual({ userId: USER_ID });
 	});
 
 	it('reads the empty answer of a logout on the strict entrypoint', async () => {
