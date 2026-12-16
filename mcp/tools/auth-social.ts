@@ -10,12 +10,10 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { projectionFields } from './schemas';
+import { internalIdField, projectionFields, publicIdField } from './schemas';
 
-const publicIdField = z.string().trim().min(1).describe('Public deck id.');
 const commentIdField = z.string().trim().min(1).describe('Comment id.');
 const tagIdField = z.string().trim().min(1).describe('Card tag id.');
-const internalIdField = z.string().trim().min(1).describe('Internal deck id from list_my_decks.');
 const commentTextField = z.string().trim().min(1).describe('Comment or reply text.');
 
 const listCardTagsSchema = CardTagsOptionsSchema.extend(projectionFields);

@@ -5,14 +5,14 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { deckReferenceSchema, projectionFields } from './schemas';
+import { deckReferenceSchema, internalIdField, projectionFields } from './schemas';
 
-const internalIdField = z.string().trim().min(1).describe('Internal deck id from list_my_decks.');
 const folderIdField = z.string().trim().min(1).describe('Folder id from list_folders.');
-const deckIdField = z.string().trim().min(1).describe('Internal deck id.');
+const deckIdField = internalIdField;
 const usernameField = z.string().trim().min(1).describe('Moxfield user name.');
-const deckIdString = z.string().trim().min(1);
-const deckIdsSchema = z.array(deckIdString).describe('Internal deck ids in pinned order.');
+const deckIdsSchema = z
+	.array(internalIdField)
+	.describe('Internal deck ids in pinned order (the `id` field from list_my_decks, never `publicId`).');
 
 class AuthDeckOrgTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {

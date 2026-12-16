@@ -14,7 +14,7 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { deckReferenceSchema, visibilitySchema } from './schemas';
+import { deckReferenceSchema, internalIdField, publicIdField, visibilitySchema } from './schemas';
 
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
@@ -34,18 +34,18 @@ const saveBoardsSchema = DeckSaveBoardsOptionsSchema;
 type SaveBoardsInput = z.infer<typeof saveBoardsSchema>;
 
 const cloneDeckSchema = DeckCloneOptionsSchema.extend({
-	publicId: z.string().trim().min(1).describe('Public id of the source deck.'),
+	publicId: publicIdField.describe('Public id of the source deck, never its internal id.'),
 });
 
 const importTextSchema = DeckImportOptionsSchema.extend({
 	importText: z.string().min(1).describe('Decklist text, one card per line.'),
-	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+	internalId: internalIdField,
 });
 
 const importFileSchema = DeckImportOptionsSchema.extend({
 	contentBase64: z.string().min(1).describe('Base64 content of the decklist file.'),
 	filename: z.string().trim().min(1).describe('Filename for the uploaded file.'),
-	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+	internalId: internalIdField,
 });
 
 const bracketOptionsSchema = DeckBracketOptionsSchema.extend({ deck: deckReferenceSchema });
@@ -184,7 +184,7 @@ class AuthDeckLifecycleTools {
 				return { deleted: input.internalId, success: true };
 			},
 			inputSchema: z.object({
-				internalId: z.string().trim().min(1).describe('Internal deck id.'),
+				internalId: internalIdField,
 			}),
 			name: 'delete_deck',
 		});

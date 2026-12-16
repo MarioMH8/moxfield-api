@@ -7,7 +7,7 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { projectionFields } from './schemas';
+import { internalIdField, projectionFields, publicIdField } from './schemas';
 
 const librarySearchSchema = LibrarySearchOptionsSchema.extend(projectionFields);
 const foldersSchema = DeckFoldersOptionsSchema.extend(projectionFields);
@@ -71,7 +71,7 @@ class AuthReadTools {
 			},
 			inputSchema: z.object({
 				...projectionFields,
-				internalId: z.string().trim().min(1).describe('Internal deck id from list_my_decks.'),
+				internalId: internalIdField,
 			}),
 			name: 'get_deck_bookmarks',
 		});
@@ -85,7 +85,7 @@ class AuthReadTools {
 				return await api.decks.viewer(input.publicId);
 			},
 			inputSchema: z.object({
-				publicId: z.string().trim().min(1).describe('Public deck id.'),
+				publicId: publicIdField,
 			}),
 			name: 'get_deck_viewer',
 		});
@@ -99,7 +99,7 @@ class AuthReadTools {
 				return await api.decks.bulkEdit(input.publicId);
 			},
 			inputSchema: z.object({
-				publicId: z.string().trim().min(1).describe('Public deck id.'),
+				publicId: publicIdField,
 			}),
 			name: 'get_deck_bulk_edit',
 		});
@@ -212,7 +212,7 @@ class AuthReadTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description:
-				'List every deck in the signed-in account including private and unlisted decks, with folders and pinned ids.',
+				'List every deck in the signed-in account including private and unlisted decks, with folders and pinned ids. Each deck has an internal `id` (used by authenticated mutation tools) and a `publicId`/`publicUrl` (used by public deck tools); `pinnedDeckIds` matches `decks[].id`.',
 			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) => {
 				AuthGuard.require(hasAuth, 'list_my_decks');
 

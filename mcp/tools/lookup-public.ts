@@ -34,7 +34,11 @@ const previewRemoteDeckSchema = DeckRemotePreviewOptionsSchema.extend({
 
 const deckEdhrecSchema = DeckEdhrecOptionsSchema.extend({
 	...projectionInput,
-	publicDeckId: z.string().trim().min(1).describe('Public id of a Commander deck.'),
+	publicDeckId: z
+		.string()
+		.trim()
+		.min(1)
+		.describe('Public id (the `publicId` field) of a Commander deck, never its internal `id`.'),
 });
 
 class LookupPublicTools {

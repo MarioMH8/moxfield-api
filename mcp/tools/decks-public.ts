@@ -16,7 +16,11 @@ import Projections from './projections';
 import ToolRegistrar from './register';
 import { projectionFields } from './schemas';
 
-const idOrUrlField = z.string().trim().min(1).describe('Public deck id or full Moxfield deck URL.');
+const idOrUrlField = z
+	.string()
+	.trim()
+	.min(1)
+	.describe('Public deck id (the `publicId` field) or full Moxfield deck URL, never the internal `id`.');
 const commentIdField = z.string().trim().min(1).describe('Comment id.');
 
 interface ProjectionInput {
