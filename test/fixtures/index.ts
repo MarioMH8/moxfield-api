@@ -11,6 +11,7 @@ import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
+import author from './author.json';
 import deckBracket from './deck-bracket.json';
 import deckBulkEdit from './deck-bulk-edit.json';
 import deckBulkEditResult from './deck-bulk-edit-result.json';
@@ -51,6 +52,9 @@ import recentTagsDeck from './recent-tags-deck.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
+
+/** One pending co-author request, built on the recorded deck and author. */
+const deckAuthorRequests = [{ deck: deckList, user: author }];
 
 /*
  * Every recorded Moxfield payload, plus the default MSW handlers built from
@@ -205,6 +209,12 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
 	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
+	serve(`${BASE_URL}/v2/decks/author-requests`, deckAuthorRequests),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors/requests/accept`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors/requests/reject`),
+	servePost(`${BASE_URL}/v2/decks/:deckId/authors/:userName/request`, author),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/authors/:userName`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors-editing-opt-in`),
 	serveEmptyPut(`${BASE_URL}/v2/decks/all/:deckId/view-settings`),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/all/:deckId/view-settings`),
 	serveEmptyPut(`${BASE_URL}/v2/decks/:deckId/view-settings`),
@@ -257,6 +267,7 @@ const defaultHandlers = [
 
 export {
 	accountContext,
+	author,
 	bookmarks,
 	cardPrices,
 	cardTagNames,
@@ -269,6 +280,7 @@ export {
 	defaultHandlers,
 	deckBracket,
 	deckBulkEdit,
+	deckAuthorRequests,
 	deckBulkEditResult,
 	deckCardAdd,
 	deckCardCheapest,

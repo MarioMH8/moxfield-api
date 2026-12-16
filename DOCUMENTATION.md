@@ -21,6 +21,13 @@
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [`authorRequests(): Promise<DeckAuthorRequestsType>`](#authorrequests-promisedeckauthorrequeststype)
+    - [`requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
+    - [`acceptAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid)
+    - [`rejectAuthorRequest(internalId: string): Promise<void>`](#rejectauthorrequestinternalid-string-promisevoid)
+    - [`removeAuthor(deck: DeckReference, username: string): Promise<void>`](#removeauthordeck-deckreference-username-string-promisevoid)
+    - [`allowEditing(deck: DeckReference): Promise<void>`](#alloweditingdeck-deckreference-promisevoid)
+
     - [`bookmark(internalId: string): Promise<void>`](#bookmarkinternalid-string-promisevoid)
     - [`delete(internalId: string): Promise<void>`](#deleteinternalid-string-promisevoid)
     - [`restore(internalId: string): Promise<void>`](#restoreinternalid-string-promisevoid)
@@ -609,6 +616,33 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 ```
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### `authorRequests(): Promise<DeckAuthorRequestsType>`
+
+Lists the pending co-author requests of the signed-in account (`GET /v2/decks/author-requests`). Each item carries the `deck` and the `user` who asked to become an author.
+
+### `requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`
+
+Sends a co-author request (`POST /v2/decks/{id}/authors/{username}/request`) with the deck's `X-Public-Deck-ID` and `X-Deck-Version`. The answer is the invited user's `AuthorType`.
+
+### `acceptAuthorRequest(internalId: string): Promise<void>` / `rejectAuthorRequest(internalId: string): Promise<void>`
+
+Accepts or rejects the pending request of one deck (`POST /v2/decks/{id}/authors/requests/accept` and `.../reject`). Moxfield answers without a body.
+
+### `removeAuthor(deck: DeckReference, username: string): Promise<void>`
+
+Removes one co-author (`DELETE /v2/decks/{id}/authors/{username}`) with the deck headers.
+
+### `allowEditing(deck: DeckReference): Promise<void>`
+
+Lets the other authors edit the deck (`POST /v2/decks/{id}/authors-editing-opt-in`) with the deck headers.
+
+```typescript
+const pending = await moxfield.decks.authorRequests();
+await moxfield.decks.acceptAuthorRequest(pending[0].deck.id);
+await moxfield.decks.requestAuthor(handle, 'friend');
+await moxfield.decks.allowEditing(handle);
+```
 
 ### `bookmark(internalId: string): Promise<void>` / `unbookmark(internalId: string): Promise<void>`
 
