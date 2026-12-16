@@ -25,6 +25,20 @@ function serveUnresolvedScan(): void {
 	);
 }
 
+/*
+ *Serves the recorded scan card with a different match kind, for the answers the
+ *live endpoint gives when the set narrows the card or does not apply.
+ */
+function serveScanMatch(match: CardScanType['match']): void {
+	network.use(
+		http.get(`${BASE}/v1/card-scanning/lookup`, ({ request }) => {
+			requests.push(request);
+
+			return HttpResponse.json({ ...cardScan, match });
+		})
+	);
+}
+
 describe('CardsApi.byId', () => {
 	it('builds the expected URL and unwraps the card', async () => {
 		const card = await api.byId('6gveR');
@@ -111,6 +125,7 @@ describe('CardsApi.scan', () => {
 		expect(requestedUrl(0).searchParams.get('name')).toBe('Sol Ring');
 		expect(requests.at(0)?.method).toBe('GET');
 		expect(result.card.name).toBe('Sol Ring');
+		expect(result.card.set).toBe('trc');
 		expect(result.match).toBe('exact');
 	});
 
@@ -129,6 +144,37 @@ describe('CardsApi.scan', () => {
 		expect(requests).toHaveLength(0);
 	});
 
+	it('rejects a collector number without a set without making a request', async () => {
+		const error = await captureError(() => api.scan('Sol Ring', { collectorNumber: 57 }));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('rejects a collector number with a blank set without making a request', async () => {
+		const error = await captureError(() => api.scan('Sol Ring', { collectorNumber: 57, set: '  ' }));
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('returns a set match when only the set narrowed the answer', async () => {
+		serveScanMatch('set');
+
+		const result = await api.scan('Sol Ring', { set: 'ecc' });
+
+		expect(requestedUrl(0).searchParams.get('set')).toBe('ecc');
+		expect(result.match).toBe('set');
+	});
+
+	it('returns a fallback match when the set does not apply', async () => {
+		serveScanMatch('fallback');
+
+		const result = await api.scan('Sol Ring', { set: 'zzz' });
+
+		expect(result.match).toBe('fallback');
+	});
+
 	it('keeps NotFoundMoxfieldError when the name does not resolve', async () => {
 		serveUnresolvedScan();
 
@@ -141,6 +187,22 @@ describe('CardsApi.scan', () => {
 		const result = await strictApi.scan('Sol Ring');
 
 		expect(result.match).toBe('exact');
+	});
+
+	it('validates a set match on the strict entrypoint', async () => {
+		serveScanMatch('set');
+
+		const result = await strictApi.scan('Sol Ring', { set: 'ecc' });
+
+		expect(result.match).toBe('set');
+	});
+
+	it('validates a fallback match on the strict entrypoint', async () => {
+		serveScanMatch('fallback');
+
+		const result = await strictApi.scan('Sol Ring', { set: 'zzz' });
+
+		expect(result.match).toBe('fallback');
 	});
 });
 
@@ -156,12 +218,19 @@ describe('card identifier fixtures', () => {
 });
 
 describe('card scan schema', () => {
-	it('parses the recorded answer', () => {
+	it('parses the recorded answer and every observed match kind', () => {
 		expect(CardScanSchema.safeParse(cardScan).success).toBe(true);
+		for (const match of ['exact', 'set', 'fallback'] as const) {
+			expect(CardScanSchema.safeParse({ ...cardScan, match }).success).toBe(true);
+		}
 	});
 
 	it('rejects an answer missing its card or its match', () => {
 		expect(CardScanSchema.safeParse(without(cardScan, 'card')).success).toBe(false);
 		expect(CardScanSchema.safeParse(without(cardScan, 'match')).success).toBe(false);
+	});
+
+	it('rejects an unknown match kind', () => {
+		expect(CardScanSchema.safeParse({ ...cardScan, match: 'fuzzy' }).success).toBe(false);
 	});
 });

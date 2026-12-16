@@ -1619,23 +1619,39 @@ console.log(tcgplayer?.cardId, tcgplayer?.price);
 ### `scan(name: string, options?: CardScanOptions): Promise<CardScanType>`
 
 Resolves a card from the name a card scanner read, the way the scan feature of
-the deck editor does, and reports the kind of match Moxfield found (`exact` is
-the only one observed so far). A name that does not resolve throws a
-`MoxfieldError` with status `404` instead of answering an empty result; a blank
-name is rejected with a `TypeError`.
+the deck editor does, and reports how Moxfield matched the scanner locator. The
+web scanner recognises the card locally and sends only the name and, when its
+index knows them, the set code and collector number; no image is uploaded.
+
+`match` is one of:
+
+| Value | Meaning |
+|---|---|
+| `exact` | The name resolved and, when `set` and `collectorNumber` were sent, both matched. A name-only lookup is also `exact`. |
+| `set` | The set matched but the collector number was missing or did not match; Moxfield answers one printing from that set. |
+| `fallback` | The set or collector number did not apply to that card; Moxfield answers its default printing. |
+
+A `set` or `collectorNumber` that does not apply does not throw: the call answers
+the card with `match: 'fallback'`. Only a name that does not resolve throws a
+`MoxfieldError` with status `404`; a blank name, or a `collectorNumber` without a
+`set`, is rejected with a `TypeError` before any request. Without `set` and
+`collectorNumber` the printing is Moxfield's default and is not guaranteed to
+stay the same.
 
 - **Endpoint**: `GET /v1/card-scanning/lookup`
 
 ```typescript
 const { card, match } = await moxfield.cards.scan('Sol Ring', { collectorNumber: 57, set: 'ecc' });
 
-console.log(card.name, match);
+if (match === 'fallback') {
+  console.log('the scanner set did not match; using', card.set);
+}
 ```
 
 | Option | Type | Description |
 |---|---|---|
-| `set` | `string` | Set code the scanner read |
-| `collectorNumber` | `string \| number` | Collector number the scanner read; sent as `cn` |
+| `set` | `string` | Set code the scanner read; matched case-insensitively |
+| `collectorNumber` | `string \| number` | Collector number the scanner read; sent as `cn`, matched as text, and requires `set` |
 
 ### `search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`
 

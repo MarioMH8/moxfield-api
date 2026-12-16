@@ -184,17 +184,29 @@ class CardsApi {
 	 * Resolves a card from the name a card scanner read, the way the scan feature
 	 * of the deck editor does, and reports the kind of match Moxfield found.
 	 *
-	 * A name that does not resolve throws a `MoxfieldError` with status `404`
-	 * instead of answering an empty result.
+	 * The scanner sends the name it read and, when its local index knows them,
+	 * the set code and collector number printed on the card. Moxfield resolves
+	 * the name first: a matching set and collector number answer `exact`; a set
+	 * that matches but a missing or wrong collector number answers `set` from
+	 * that set; a set or collector number that does not apply answers
+	 * `fallback` with Moxfield's default printing. Only an unknown name throws a
+	 * `MoxfieldError` with status `404`.
 	 *
 	 * @param name Card name read by the scanner.
 	 * @param options Set code and collector number, when the scanner knows them.
-	 * @throws {TypeError} When the name is blank.
+	 * @throws {TypeError} When the name is blank, or when `collectorNumber` is
+	 *   given without a `set`.
 	 */
 	async scan(name: string, options: CardScanOptions = {}): Promise<CardScanType> {
 		const parameters = new URLSearchParams({ name: Input.required(name, 'name') });
-		Query.optional(parameters, 'set', options.set);
-		Query.optional(parameters, 'cn', options.collectorNumber?.toString());
+		const set = Input.optional(options.set);
+		const collectorNumber = Input.optional(options.collectorNumber?.toString());
+		if (collectorNumber !== undefined && set === undefined) {
+			throw new TypeError('set is required when collectorNumber is given');
+		}
+
+		Query.optional(parameters, 'set', set);
+		Query.optional(parameters, 'cn', collectorNumber);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v1/card-scanning/lookup`, parameters);
 

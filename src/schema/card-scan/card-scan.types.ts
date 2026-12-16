@@ -4,5 +4,5 @@ import type { CardType } from '../card/card.types';
 
 export type CardScanType = {
 	card: CardType;
-	match: string;
+	match: "exact" | "set" | "fallback";
 };
