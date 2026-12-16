@@ -57,6 +57,16 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Deck organization coverage
+
+The folder, pin and bookmark mutations (`deckFolders.create()`, `update()`,
+`delete()`, `addDeck()`, `removeDeck()` and `decks.pin()`, `unpin()`,
+`reorderPins()`, `bookmark()`, `unbookmark()`) run on `moxfield-api/strict`
+against their fixtures in `deck-folders.api.test.ts`, `decks.organize.test.ts`
+and `decks.organize.surface.test.ts`, not by `test:integration`: they write to
+the signed-in account. Folder create and update answer with a folder; the other
+calls answer without a body.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
