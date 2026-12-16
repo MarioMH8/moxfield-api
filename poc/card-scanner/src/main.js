@@ -9,6 +9,7 @@ const previewContext = previewCanvas.getContext('2d');
 const viewCanvas = document.querySelector('#view');
 const viewContext = viewCanvas.getContext('2d');
 const selectionElement = document.querySelector('#selection');
+const selectionLabel = document.querySelector('#selection-label');
 const placeholder = document.querySelector('#placeholder');
 const startButton = document.querySelector('#start-camera');
 const startSidebarButton = document.querySelector('#start-camera-sidebar');
@@ -494,7 +495,7 @@ function viewPointFromSource(point) {
 	};
 }
 
-function showSelectionSource(rect) {
+function showSelectionSource(rect, state = 'selecting', label = '') {
 	if (rect === undefined) {
 		selectionElement.hidden = true;
 
@@ -503,6 +504,8 @@ function showSelectionSource(rect) {
 	const topLeft = viewPointFromSource({ x: rect.left, y: rect.top });
 	const bottomRight = viewPointFromSource({ x: rect.left + rect.width, y: rect.top + rect.height });
 	selectionElement.hidden = false;
+	selectionElement.dataset['state'] = state;
+	selectionLabel.textContent = label;
 	selectionElement.style.left = `${(topLeft.x / viewCanvas.width) * 100}%`;
 	selectionElement.style.top = `${(topLeft.y / viewCanvas.height) * 100}%`;
 	selectionElement.style.width = `${((bottomRight.x - topLeft.x) / viewCanvas.width) * 100}%`;
@@ -741,11 +744,28 @@ async function scanSourceRect(rect, source) {
 	}
 	isScanning = true;
 	setStatus('Analizando la zona seleccionada…');
+	const clamped = clampSourceRect(rect);
+	if (source === 'region') {
+		showSelectionSource(clamped, 'scanning', 'Analizando recuadro…');
+	}
 	try {
-		drawSourceRectToCrop(rect);
+		drawSourceRectToCrop(clamped);
 		const mode = modeSelect.value;
 		const result = await scanCanvas(cropCanvas, mode, message => setStatus(message));
 		recordScan(source, mode, result);
+		const accepted =
+			result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+		if (source === 'region') {
+			showSelectionSource(
+				clamped,
+				accepted ? 'accepted' : 'rejected',
+				accepted
+					? `✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
+					: 'Sin lectura fiable en este recuadro'
+			);
+		} else if (source === 'upload') {
+			hideSelection();
+		}
 		handleScanResult(result, source);
 	} catch (error) {
 		console.error(error);
@@ -790,9 +810,16 @@ async function scanPointAt(sourcePoint) {
 	isScanning = true;
 	setStatus(`Analizando el punto seleccionado (${candidates.length} escalas)…`);
 	const stages = mode === 'hybrid' ? ['hash', 'ocr', 'mobilenet'] : [mode];
+	let lastCandidate;
 	try {
 		for (const stageMode of stages) {
-			for (const rect of candidates) {
+			for (const [candidateIndex, rect] of candidates.entries()) {
+				lastCandidate = rect;
+				showSelectionSource(
+					rect,
+					'scanning',
+					`${ENGINE_LABELS[stageMode] ?? stageMode} · recorte ${candidateIndex + 1}/${candidates.length}`
+				);
 				drawSourceRectToCrop(rect);
 				// eslint-disable-next-line no-await-in-loop -- se prueban escalas por etapas hasta acertar
 				const result = await scanCanvas(cropCanvas, stageMode, message => setStatus(message));
@@ -800,11 +827,19 @@ async function scanPointAt(sourcePoint) {
 				const accepted =
 					result.card !== undefined && result.trace.some(step => step.status === 'accepted');
 				if (accepted) {
+					showSelectionSource(
+						rect,
+						'accepted',
+						`✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
+					);
 					handleScanResult(result, 'click');
 
 					return;
 				}
 			}
+		}
+		if (lastCandidate !== undefined) {
+			showSelectionSource(lastCandidate, 'rejected', 'Ningún recorte coincide con una carta');
 		}
 		renderTrace([]);
 		setStatus('Sin lectura fiable en ese punto. Arrastra un recuadro ajustado sobre la carta.', 'error');
@@ -998,7 +1033,7 @@ viewCanvas.addEventListener('pointerdown', event => {
 	}
 	selectionStartSource = sourcePointFromView(point);
 	isSelecting = true;
-	showSelectionSource({ height: 0, left: selectionStartSource.x, top: selectionStartSource.y, width: 0 });
+	showSelectionSource({ height: 0, left: selectionStartSource.x, top: selectionStartSource.y, width: 0 }, 'selecting');
 	setStatus('Arrastra para marcar la carta o suelta para escanear esa zona…');
 });
 
@@ -1044,7 +1079,7 @@ viewCanvas.addEventListener('pointermove', event => {
 
 	if (isSelecting && selectionStartSource !== undefined) {
 		const current = sourcePointFromView(point);
-		showSelectionSource(selectionBounds(selectionStartSource, current));
+		showSelectionSource(selectionBounds(selectionStartSource, current), 'selecting', 'Recuadro de escaneo');
 	}
 });
 
@@ -1065,13 +1100,13 @@ function finishPointer(event, cancelled) {
 			selectionStartSource = undefined;
 			isSelecting = false;
 			const rect = selectionBounds(start, current);
-			hideSelection();
 			const transform = currentTransform();
 			const displayWidth = rect.width * transform.scale;
 			const displayHeight = rect.height * transform.scale;
 			if (displayWidth < 14 || displayHeight < 14) {
 				void scanPointAt(start);
 			} else {
+				showSelectionSource(clampSourceRect(rect), 'scanning', 'Analizando recuadro…');
 				void scanSourceRect(rect, 'region');
 			}
 		} else {

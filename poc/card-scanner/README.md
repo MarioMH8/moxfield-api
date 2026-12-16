@@ -36,8 +36,9 @@ pruebas de subida y evaluación offline.
   cámara a pantalla completa, sin recuadro guía.
 - **Arrastrar un recuadro** sobre una carta: escanea exactamente esa zona.
 - **Hacer clic** sobre una carta: prueba varias escalas centradas en el punto y
-  escanea la que mejor encaje. Sirve para apuntar a cartas concretas cuando hay
-  varias sobre la mesa.
+  escanea la que mejor encaje. El recuadro probado queda visible en pantalla con
+  una etiqueta (azul mientras prueba, verde si acierta, roja si no); el recuadro
+  verde marca exactamente la zona que se interpretó como carta.
 - **Zoom y mover**: rueda del ratón o pinza táctil para zoom; botón **Mover**
   (o dos dedos) para arrastrar la vista; **Centrar** restablece el encuadre.
 - **Girar ⟲ / Girar ⟳**: rota el vídeo y el recorte 90° para corregir cámaras que

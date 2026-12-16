@@ -13,7 +13,9 @@
 				<video id="video" playsinline muted></video>
 				<canvas id="preview" hidden></canvas>
 				<canvas id="view"></canvas>
-				<div class="selection" id="selection" hidden></div>
+				<div class="selection" id="selection" data-state="selecting" hidden>
+					<span class="selection-label" id="selection-label"></span>
+				</div>
 
 				<div class="empty-state" id="placeholder">
 					<div class="empty-card">
