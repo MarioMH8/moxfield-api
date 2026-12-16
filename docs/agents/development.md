@@ -74,7 +74,7 @@ The primer, bracket and card-tag surface (`decks.setPrimer()`,
 `decks.setBracket()`, `decks.setCardTags()` and the `tags` class: `list()`,
 `update()`, `delete()`, `rename()`, `deleteAll()`, `deleteGlobal()`,
 `deleteDeck()`, `recentCardTags()` and `recentDeckTags()`) runs on
-`moxfield-api/strict` against its fixtures in `decks.tags.test.ts` and
+`moxfield-api/strict` against its fixtures in `decks.tags.test.ts`, `decks.tags.surface.test.ts` and
 `card-tags.api.test.ts`, not by `test:integration`: the mutations need a
 signed-in account. The bracket answer and the card-tag pages are **derived** from
 the deck editor's response handling and the reverse-engineered API surface; `PUT
