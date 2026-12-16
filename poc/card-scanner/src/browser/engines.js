@@ -4,6 +4,13 @@ import index from '../../data/index.json';
 import { hammingDistanceOffset, hashCardFromPixels, hashFromPixels } from '../shared/hash.js';
 import { parseMoxfieldIndex } from '../shared/moxfield-index.js';
 import { ART_REGION, CARD_HEIGHT, CARD_WIDTH, TITLE_REGION } from '../shared/regions.js';
+
+const hashCropCanvas = document.createElement('canvas');
+hashCropCanvas.width = CARD_WIDTH;
+hashCropCanvas.height = CARD_HEIGHT;
+const hashCropContext = hashCropCanvas.getContext('2d', { willReadFrequently: true });
+hashCropContext.imageSmoothingEnabled = true;
+hashCropContext.imageSmoothingQuality = 'high';
 import { cosineSimilarity, normalizeVector } from '../shared/similarity.js';
 import { createNameMatcher } from '../shared/text.js';
 import { HASH_EXTENDED_MAX_DISTANCE, isHashMatchAccepted } from '../shared/thresholds.js';
@@ -274,6 +281,28 @@ async function scanHash(canvas, onStatus) {
 	return fallback;
 }
 
+async function evaluateHashRegion(sourceCanvas, rect) {
+	const started = performance.now();
+	const moxfield = await getMoxfieldIndex();
+	hashCropContext.drawImage(
+		sourceCanvas,
+		rect.left,
+		rect.top,
+		rect.width,
+		rect.height,
+		0,
+		0,
+		CARD_WIDTH,
+		CARD_HEIGHT
+	);
+	const image = hashCropContext.getImageData(0, 0, CARD_WIDTH, CARD_HEIGHT);
+	const hash = hashCardFromPixels(image.data, CARD_WIDTH, CARD_HEIGHT, 4);
+	const result = matchMoxfieldHash(moxfield, hash);
+	result.timeMs = performance.now() - started;
+
+	return result;
+}
+
 function createCanvas(width, height, willReadFrequently = false) {
 	const canvas = document.createElement('canvas');
 	canvas.width = width;
@@ -360,14 +389,14 @@ async function recognizeTitle(worker, canvas, region, variant) {
 }
 
 function isAcceptedOcr(match) {
-	if (match.score >= 0.999) {
-		return true;
+	if (match.textLength < 4) {
+		return false;
 	}
 	if (match.textLength >= 8) {
 		return match.score >= OCR_ACCEPT_MIN;
 	}
 
-	return match.score >= 0.8;
+	return match.score >= 0.88;
 }
 
 async function scanOcr(sourceCanvas, fallbackCanvas = sourceCanvas) {
@@ -569,4 +598,4 @@ async function scanCanvas(canvas, mode, onStatus = () => {}, ocrSource = canvas)
 	};
 }
 
-export { catalog, getMoxfieldIndex, index, resolveCardDetails, scanCanvas };
+export { catalog, evaluateHashRegion, getMoxfieldIndex, index, resolveCardDetails, scanCanvas };

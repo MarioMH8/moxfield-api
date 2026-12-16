@@ -1,4 +1,4 @@
-import { catalog, getMoxfieldIndex, index, resolveCardDetails, scanCanvas } from './browser/engines.js';
+import { catalog, evaluateHashRegion, getMoxfieldIndex, index, resolveCardDetails, scanCanvas } from './browser/engines.js';
 import { CARD_HEIGHT, CARD_WIDTH } from './shared/regions.js';
 
 const app = document.querySelector('#app');
@@ -72,7 +72,14 @@ const ENGINE_NAMES = ['hash', 'ocr', 'mobilenet'];
 const cardAspect = CARD_WIDTH / CARD_HEIGHT;
 const MAX_LOGS = 1000;
 const MAX_ZOOM = 5;
-const POINT_SCAN_FRACTIONS = [0.28, 0.4, 0.55, 0.72, 0.9];
+const POINT_SCAN_FRACTIONS = [0.16, 0.2, 0.24, 0.29, 0.35, 0.42, 0.5, 0.6, 0.72, 0.86];
+const POINT_SCAN_OFFSETS = [
+	{ x: 0, y: 0 },
+	{ x: -0.12, y: 0 },
+	{ x: 0.12, y: 0 },
+	{ x: 0, y: -0.12 },
+	{ x: 0, y: 0.12 },
+];
 const RESOLUTION_CONSTRAINTS = {
 	'1080p': { height: 1080, width: 1920 },
 	'1440p': { height: 1440, width: 2560 },
@@ -611,7 +618,7 @@ function formatPrint(card) {
 }
 
 function cardKey(card) {
-	return card.id || card.name;
+	return card.name.toLowerCase();
 }
 
 function renderTrace(trace) {
@@ -868,19 +875,9 @@ async function scanSourceRect(rect, source) {
 	}
 }
 
-async function scanPointAt(sourcePoint) {
-	if (isScanning) {
-		setStatus('Ya hay un escaneo en curso…');
-
-		return;
-	}
-	const point = {
-		x: clamp(sourcePoint.x, 0, previewCanvas.width),
-		y: clamp(sourcePoint.y, 0, previewCanvas.height),
-	};
+function pointCandidateRects(point) {
 	const transform = currentTransform();
 	const visibleHeight = viewCanvas.height / transform.scale;
-	const mode = modeSelect.value;
 	const candidates = [];
 	const seen = new Set();
 	for (const fraction of POINT_SCAN_FRACTIONS) {
@@ -890,40 +887,117 @@ async function scanPointAt(sourcePoint) {
 			width = previewCanvas.width;
 			height = width / cardAspect;
 		}
-		const left = clamp(point.x - width / 2, 0, previewCanvas.width - width);
-		const top = clamp(point.y - height / 2, 0, previewCanvas.height - height);
-		const rect = { height, left, top, width };
-		const key = `${Math.round(left)}:${Math.round(top)}:${Math.round(width)}:${Math.round(height)}`;
-		if (!seen.has(key)) {
-			seen.add(key);
-			candidates.push(rect);
-		}
-	}
-	isScanning = true;
-	const stages = mode === 'hybrid' ? ['hash', 'ocr', 'mobilenet'] : [mode];
-	try {
-		for (const stageMode of stages) {
-			for (const rect of candidates) {
-				hideSelection();
-				drawSourceRectToCrop(rect);
-				// eslint-disable-next-line no-await-in-loop -- se prueban escalas por etapas hasta acertar
-				const result = await scanCanvas(cropCanvas, stageMode, () => {}, ocrCanvas);
-				recordScan('click', stageMode, result);
-				const accepted =
-					result.card !== undefined && result.trace.some(step => step.status === 'accepted');
-				if (accepted) {
-					flashAcceptedSelection(
-						rect,
-						`✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
-					);
-					handleScanResult(result, 'click');
-
-					return;
-				}
+		for (const offset of POINT_SCAN_OFFSETS) {
+			const left = clamp(point.x + offset.x * height - width / 2, 0, previewCanvas.width - width);
+			const top = clamp(point.y + offset.y * height - height / 2, 0, previewCanvas.height - height);
+			const rect = { height, left, top, width };
+			const key = `${Math.round(left)}:${Math.round(top)}:${Math.round(width)}:${Math.round(height)}`;
+			if (!seen.has(key)) {
+				seen.add(key);
+				candidates.push(rect);
 			}
 		}
+	}
+
+	return candidates;
+}
+
+async function scanPointAt(sourcePoint) {
+	if (isScanning) {
+		return;
+	}
+	const point = {
+		x: clamp(sourcePoint.x, 0, previewCanvas.width),
+		y: clamp(sourcePoint.y, 0, previewCanvas.height),
+	};
+	const mode = modeSelect.value;
+	const candidates = pointCandidateRects(point);
+	isScanning = true;
+	try {
+		let best;
+		for (const rect of candidates) {
+			// eslint-disable-next-line no-await-in-loop -- búsqueda local alrededor del clic
+			const result = await evaluateHashRegion(previewCanvas, rect);
+			const score = result.distance - result.margin;
+			if (best === undefined || score < best.score) {
+				best = { rect, result, score };
+			}
+			if (result.accepted) {
+				break;
+			}
+		}
+		if (best === undefined) {
+			hideSelection();
+			renderTrace([]);
+
+			return;
+		}
+		if (best.result.accepted) {
+			const result = {
+				card: best.result.card,
+				confidence: best.result.confidence,
+				engineUsed: 'hash',
+				timeMs: best.result.timeMs,
+				trace: [
+					{
+						card: best.result.card,
+						detail: `${best.result.confidence} · aceptado`,
+						engine: 'hash',
+						status: 'accepted',
+						timeMs: best.result.timeMs,
+					},
+				],
+			};
+			recordScan('click', 'hash', result);
+			flashAcceptedSelection(best.rect, `✓ ${best.result.card.name} · Hash DCT`);
+			handleScanResult(result, 'click');
+
+			return;
+		}
+		if (mode === 'hash') {
+			const rejected = {
+				card: best.result.card,
+				confidence: best.result.confidence,
+				engineUsed: 'hash',
+				timeMs: best.result.timeMs,
+				trace: [
+					{
+						card: best.result.card,
+						detail: `${best.result.confidence} · no supera el umbral`,
+						engine: 'hash',
+						status: 'rejected',
+						timeMs: best.result.timeMs,
+					},
+				],
+			};
+			recordScan('click', 'hash', rejected);
+			renderTrace(rejected.trace);
+			hideSelection();
+
+			return;
+		}
+		drawSourceRectToCrop(best.rect);
+		const stages = mode === 'hybrid' ? ['ocr', 'mobilenet'] : [mode];
+		let lastResult;
+		for (const stageMode of stages) {
+			// eslint-disable-next-line no-await-in-loop -- etapas de la cascada sobre el mejor recorte
+			const result = await scanCanvas(cropCanvas, stageMode, () => {}, ocrCanvas);
+			recordScan('click', stageMode, result);
+			const accepted =
+				result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+			if (accepted) {
+				flashAcceptedSelection(
+					best.rect,
+					`✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
+				);
+				handleScanResult(result, 'click');
+
+				return;
+			}
+			lastResult = result;
+		}
+		renderTrace(lastResult?.trace ?? []);
 		hideSelection();
-		renderTrace([]);
 	} catch (error) {
 		console.error(error);
 		logEvent('scan-error', 'Error durante el escaneo', error instanceof Error ? error.message : String(error));
