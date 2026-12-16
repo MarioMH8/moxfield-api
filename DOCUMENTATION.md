@@ -90,9 +90,11 @@
 - [Cards](#cards)
     - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
     - [`details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`](#detailsid-string-promise-card-cardtype-editions-cardeditiontype)
+    - [`editions(uniqueCardId: string): Promise<CardEditionType[]>`](#editionsuniquecardid-string-promisecardeditiontype)
     - [`lookup(options: CardLookupOptions): Promise<CardType>`](#lookupoptions-cardlookupoptions-promisecardtype)
     - [`named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`](#namedfuzzy-string-options-cardnamedoptions-promisecardtype)
     - [`prices(id: string): Promise<CardPricePointType[]>`](#pricesid-string-promisecardpricepointtype)
+    - [`rulings(uniqueCardId: string): Promise<CardRulingType[]>`](#rulingsuniquecardid-string-promisecardrulingtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1691,6 +1693,36 @@ console.log(last?.date, last?.usd, last?.ck);
 | `ct` | CardTrader |
 | `mp` | Manapool |
 | `scg`, `scg_buy` | StarCityGames |
+
+### `editions(uniqueCardId: string): Promise<CardEditionType[]>`
+
+Lists every printing of one card, identified by its `uniqueCardId`. It is the
+printing list on its own; `details()` returns the same list next to the card, so
+prefer that one when the card is needed as well. A blank id is rejected with a
+`TypeError`.
+
+- **Endpoint**: `GET /v3/cards/editions/{uniqueCardId}`
+
+```typescript
+const editions = await moxfield.cards.editions('EZyKV');
+```
+
+### `rulings(uniqueCardId: string): Promise<CardRulingType[]>`
+
+Lists the official rulings of one card, identified by its `uniqueCardId`. Each
+ruling carries its `source` (`wotc` today), the date it was `publishedAt` and the
+`comment` text. A card without rulings answers an empty list, so an empty array
+is not an error; a blank id is rejected with a `TypeError`.
+
+- **Endpoint**: `GET /v3/cards/rulings/{uniqueCardId}`
+
+```typescript
+const rulings = await moxfield.cards.rulings('kpxN0');
+
+for (const ruling of rulings) {
+  console.log(ruling.publishedAt, ruling.comment);
+}
+```
 
 ## Cards Named
 

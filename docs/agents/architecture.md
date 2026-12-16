@@ -56,6 +56,7 @@ The two library entrypoints expose the same class, methods and types:
 | `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
 | `cards.lookup(options)` / `cards.named(fuzzy, options)`        | Resolves one printing by name (optionally by set and collector number) and one card from a partial name |
 | `cards.details(id)` / `cards.prices(id)`                       | Reads a card with every printing Moxfield knows for it, and the daily price history of one printing |
+| `cards.editions(uniqueCardId)` / `cards.rulings(uniqueCardId)` | Lists every printing of one card and its official rulings |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
