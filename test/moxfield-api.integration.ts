@@ -2,9 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 
-import { beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
-import type { CardType, DeckListType, DeckOverviewType, DeckSearchType, DeckSummaryType } from '../src';
+import type {
+	BoardCardType,
+	BoardTypeType,
+	CardType,
+	DeckListType,
+	DeckOverviewType,
+	DeckSearchType,
+	DeckSummaryType,
+} from '../src';
 import MoxfieldApi from '../src';
 import NotFoundMoxfieldError from '../src/error/not-found.error';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
@@ -286,27 +294,52 @@ function persistAuth(file: string, refreshToken: string): void {
 	renameSync(temporary, file);
 }
 
+async function createAuthenticatedApi(): Promise<StrictMoxfieldApi> {
+	if (authFile === undefined) {
+		throw new TypeError('MOXFIELD_AUTH_FILE is required');
+	}
+	const stored = JSON.parse(readFileSync(authFile, 'utf8')) as {
+		accessToken?: string;
+		refreshToken: string;
+		userId: string;
+	};
+
+	return new StrictMoxfieldApi({
+		auth: {
+			...stored,
+			onRefresh: token => {
+				persistAuth(authFile, token);
+			},
+		},
+		fetcher: await createFetcher(),
+	});
+}
+
+async function bestEffort(run: () => Promise<unknown>): Promise<void> {
+	try {
+		await run();
+	} catch {
+		// Cleanup is best effort so a failure does not hide the test result.
+	}
+}
+
 if (authFile !== undefined) {
 	describe('deck library (authenticated)', () => {
 		let api: StrictMoxfieldApi;
 		let overview: DeckOverviewType;
 
 		beforeAll(async () => {
-			const stored = JSON.parse(readFileSync(authFile, 'utf8')) as {
-				accessToken?: string;
-				refreshToken: string;
-				userId: string;
-			};
-			api = new StrictMoxfieldApi({
-				auth: {
-					...stored,
-					onRefresh: token => {
-						persistAuth(authFile, token);
-					},
-				},
-				fetcher: await createFetcher(),
-			});
+			api = await createAuthenticatedApi();
 			overview = await api.decks.list();
+		}, 20_000);
+
+		it('bootstraps the account context from the refresh cookie', async () => {
+			const context = await api.account.startup();
+
+			expect(context.refresh.user_id).toBeString();
+			expect(context.refresh.expiration).toBeInstanceOf(Date);
+			expect(Array.isArray(context.muted)).toBe(true);
+			expect(context.commanderBrackets.rulesVersion).toBeGreaterThan(0);
 		}, 20_000);
 
 		it('reads every deck of the signed-in account', () => {
@@ -367,6 +400,368 @@ if (authFile !== undefined) {
 				expect(page.data.length).toBeLessThanOrEqual(1);
 			}
 		}, 30_000);
+
+		describe('phase 1 deck lifecycle (authenticated)', () => {
+			const suffix = String(Date.now());
+			let api: StrictMoxfieldApi;
+			let deck: DeckListType;
+			let deckId = '';
+			let publicId = '';
+			let folderId: string | undefined;
+			let isDeckDeleted = false;
+
+			function reference(): { id: string; publicId: string; version: number } {
+				return { id: deck.id, publicId: deck.publicId, version: deck.version };
+			}
+
+			function cards(board: BoardTypeType): BoardCardType[] {
+				return Object.values(deck.boards[board]?.cards ?? {});
+			}
+
+			function findCard(board: BoardTypeType, name: string): BoardCardType {
+				const card = cards(board).find(candidate => candidate.card.name === name);
+				if (card === undefined) {
+					throw new TypeError(`expected ${name} on the ${board}`);
+				}
+
+				return card;
+			}
+
+			async function refreshDeck(): Promise<DeckListType> {
+				deck = await api.deckList.findById(publicId);
+
+				return deck;
+			}
+
+			beforeAll(async () => {
+				api = await createAuthenticatedApi();
+				const created = await api.decks.create({
+					format: 'commander',
+					importText: '1 Sol Ring\n1 Arcane Signet\n1 Sol Talisman',
+					name: `moxfield-api [e2e] phase 1 ${suffix}`,
+					visibility: 'private',
+				});
+				publicId = created.publicId;
+				deck = await api.deckList.findById(publicId);
+				deckId = deck.id;
+			}, 30_000);
+
+			afterAll(async () => {
+				if (folderId !== undefined) {
+					const currentFolder = folderId;
+					await bestEffort(() => api.decks.deleteFolder(currentFolder));
+				}
+				await bestEffort(async () => {
+					const tagPage = await api.tags.list({ deckId, pageSize: 100 });
+					await Promise.allSettled(
+						tagPage.data.map(tag => api.tags.delete(tag.id, { deckId, pageSize: 100 }))
+					);
+				});
+				await bestEffort(async () => {
+					const allTags = await api.tags.list({ pageSize: 100 });
+					const ours = allTags.data.filter(tag => tag.name.includes(suffix));
+					await Promise.allSettled(
+						ours.map(tag =>
+							api.tags.delete(tag.id, {
+								deckId: tag.deckId ?? tag.deck?.id,
+								pageSize: 100,
+							})
+						)
+					);
+				});
+				if (!isDeckDeleted) {
+					await bestEffort(() => api.decks.unpin(deckId));
+					await bestEffort(() => api.decks.unbookmark(deckId));
+					await bestEffort(() => api.decks.delete(deckId));
+				}
+			}, 30_000);
+
+			it('clones a public deck and previews a remote one', async () => {
+				const clone = await api.decks.clone('oEWXWHM5eEGMmopExLWRCA', {
+					includePrimer: false,
+					includeTags: false,
+					name: `moxfield-api [e2e] phase 1 clone ${suffix}`,
+				});
+
+				try {
+					expect(clone.id).toBeString();
+					expect(clone.publicId).toBeString();
+					const clonedDeck = await api.deckList.findById(clone.publicId);
+					expect(clonedDeck.publicId).toBe(clone.publicId);
+				} finally {
+					await api.decks.delete(clone.id);
+				}
+
+				const preview = await api.decks.remotePreview('https://archidekt.com/decks/1');
+				expect(preview.provider.provider).toBe('archidekt');
+				expect(preview.name.length).toBeGreaterThan(0);
+			}, 30_000);
+
+			it('manages folders, deck settings, imports and view settings', async () => {
+				const folderName = `moxfield integration ${String(Date.now())}`;
+				const folder = await api.decks.createFolder(folderName);
+				folderId = folder.id;
+				const renamed = await api.decks.updateFolder(folder.id, `${folderName} renamed`);
+				expect(renamed.name).toBe(`${folderName} renamed`);
+				await api.decks.addDeckToFolder(folder.id, deckId);
+				await refreshDeck();
+				expect(deck.folder?.id).toBe(folder.id);
+
+				const filtered = await api.decks.folders({ filter: 'moxfield integration', pageSize: 10 });
+				expect(filtered.data.some(candidate => candidate.id === folder.id)).toBe(true);
+
+				const updated = await api.decks.update(reference(), {
+					description: 'phase 1 integration',
+					format: 'commander',
+					name: `moxfield-api [e2e] phase 1 updated ${suffix}`,
+					visibility: 'unlisted',
+				});
+				expect(updated.exportId).toBeString();
+				expect(Array.isArray(updated.mediaLinks)).toBe(true);
+				await api.decks.setVisibility(reference(), 'public');
+				await refreshDeck();
+				expect(deck.visibility).toBe('public');
+
+				const importedText = await api.decks.importText(deckId, '1 Command Tower');
+				expect(importedText.isSuccessful).toBe(true);
+				const importedFile = await api.decks.importFile(
+					deckId,
+					new File(['1 Sol Ring\n1 Arcane Signet\n1 Sol Talisman\n'], 'deck.txt', { type: 'text/plain' }),
+					{ replaceAll: true }
+				);
+				expect(importedFile.isSuccessful).toBe(true);
+				await refreshDeck();
+
+				const saved = await api.decks.saveBoards(reference(), {
+					boards: { mainboard: '1 Sol Ring\n1 Arcane Signet\n1 Sol Talisman', sideboard: '' },
+				});
+				expect(saved.isSuccessful).toBe(true);
+				expect(saved.boardSummary.boardCounts.mainboard).toBe(3);
+				await refreshDeck();
+
+				const bulk = await api.decks.bulkEdit(publicId);
+				expect(bulk.boards.mainboard).toContain('Sol Talisman');
+
+				const view = {
+					collectionStyle: 'arena',
+					foilMode: 'animated',
+					groupBy: 'type',
+					ignoreAuthorOverrides: false,
+					sortBy: 'name',
+					useMana: true,
+					usePrice: false,
+					useSet: false,
+					viewMode: 'table',
+				};
+				await api.decks.setViewSettings(reference(), view);
+				await api.decks.setMyViewSettings(reference(), view);
+				await api.decks.resetMyViewSettings(reference());
+				await api.decks.resetViewSettings(reference());
+
+				await api.decks.setPrimer(reference(), '# Phase 1 integration');
+				const primer = await api.deckList.primer(publicId);
+				expect(primer.content).toBe('# Phase 1 integration');
+				const bracket = await api.decks.setBracket(reference(), { userBracket: 2 });
+				expect(bracket.userBracket).toBe(2);
+				await refreshDeck();
+				expect(deck.userBracket).toBe(2);
+
+				await api.decks.removeDeckFromFolder(folder.id, deckId);
+				await refreshDeck();
+				expect(deck.folder).toBeUndefined();
+				await api.decks.deleteFolder(folder.id);
+				folderId = undefined;
+			}, 60_000);
+
+			it('pins, reorders and bookmarks the deck', async () => {
+				await api.decks.pin(deckId);
+				const pinned = await api.decks.list();
+				expect(pinned.decks.find(candidate => candidate.id === deckId)?.isPinned).toBe(true);
+				await api.decks.reorderPins([deckId]);
+				await api.decks.unpin(deckId);
+
+				await api.decks.bookmark(deckId);
+				const bookmarked = await api.decks.viewer(publicId);
+				expect(bookmarked.isBookmarked).toBe(true);
+				await api.decks.unbookmark(deckId);
+				const unbookmarked = await api.decks.viewer(publicId);
+				expect(unbookmarked.isBookmarked).toBe(false);
+			}, 30_000);
+
+			it('manages cards, printings, overrides and companions', async () => {
+				await refreshDeck();
+				const commandTower = await api.cardsNamed.findFirstByName('Command Tower');
+				const atraxa = await api.cardsNamed.findFirstByName(`Atraxa, Praetors' Voice`);
+				const lurrus = await api.cardsNamed.findFirstByName('Lurrus of the Dream-Den');
+				if (commandTower === undefined || atraxa === undefined || lurrus === undefined) {
+					throw new TypeError('expected the live card lookups to resolve');
+				}
+
+				const added = await api.decks.addCard(reference(), 'sideboard', {
+					cardId: commandTower.id,
+					quantity: 1,
+				});
+				expect(added.card.card.name).toBe('Command Tower');
+				await refreshDeck();
+
+				const talisman = findCard('mainboard', 'Sol Talisman');
+				const updated = await api.decks.updateCard(reference(), 'mainboard', talisman.card.id, {
+					finish: 'nonFoil',
+					quantity: 2,
+				});
+				expect(updated.card.uniqueCardId).toBe(talisman.card.uniqueCardId);
+				await refreshDeck();
+
+				const finished = await api.decks.setFinish(reference(), talisman.card.id, 'foil');
+				expect(finished.finish).toBe('foil');
+				expect(finished.isFoil).toBe(true);
+				await refreshDeck();
+
+				const solRing = findCard('mainboard', 'Sol Ring');
+				const printings = await api.cardsNamed.findByName('Sol Ring', 20);
+				const otherPrinting = printings.cards.find(
+					candidate =>
+						candidate.uniqueCardId === solRing.card.uniqueCardId && candidate.id !== solRing.card.id
+				);
+				if (otherPrinting === undefined) {
+					throw new TypeError('expected another printing of Sol Ring');
+				}
+				const edition = await api.decks.setEdition(reference(), solRing.card.id, {
+					newEditionCardId: otherPrinting.id,
+				});
+				expect(edition.card.uniqueCardId).toBe(solRing.card.uniqueCardId);
+				await refreshDeck();
+
+				const commanders = await api.decks.setCommanders(reference(), { commanderCardId: atraxa.id });
+				expect(commanders.deck.publicId).toBe(publicId);
+				await refreshDeck();
+				const companion = await api.decks.setCompanion(reference(), lurrus.id);
+				expect(companion.boardType).toBe('companions');
+				await refreshDeck();
+				await api.decks.unsetCompanion(reference());
+				await refreshDeck();
+
+				const tags = await api.decks.setCardTags(reference(), talisman.card.id, [
+					`#${suffix}tag`,
+					`#!${suffix}global`,
+				]);
+				expect(tags).toContain(`#${suffix}tag`);
+
+				await api.decks.setCmcOverride(reference(), talisman.card.id);
+				await refreshDeck();
+				expect(findCard('mainboard', 'Sol Talisman').useCmcOverride).toBe(true);
+				await api.decks.unsetCmcOverride(reference(), talisman.card.id);
+				await api.decks.setManaCostOverride(reference(), talisman.card.id);
+				await api.decks.unsetManaCostOverride(reference(), talisman.card.id);
+				await api.decks.setColorIdentityOverride(reference(), talisman.card.id, ['R']);
+				await refreshDeck();
+				expect(findCard('mainboard', 'Sol Talisman').colorIdentityOverride).toEqual(['R']);
+				await api.decks.unsetColorIdentityOverride(reference(), talisman.card.id);
+				await api.decks.setPrimaryTypeOverride(reference(), talisman.card.id);
+				await refreshDeck();
+				expect(findCard('mainboard', 'Sol Talisman').usePrimaryTypeOverride).toBe(true);
+				await api.decks.unsetPrimaryTypeOverride(reference(), talisman.card.id);
+
+				const currentSol = findCard('mainboard', 'Sol Ring');
+				await api.decks.excludeColor(reference(), currentSol.card.uniqueCardId);
+				await refreshDeck();
+				expect(findCard('mainboard', 'Sol Ring').excludedFromColor).toBe(true);
+				await api.decks.includeColor(reference(), currentSol.card.uniqueCardId);
+				await refreshDeck();
+				expect(findCard('mainboard', 'Sol Ring').excludedFromColor).toBe(false);
+
+				const cheapest = await api.decks.useCheapestCard(reference(), currentSol.card.id);
+				expect(cheapest.name).toBe('Sol Ring');
+				await api.decks.useCheapest(reference());
+				await api.decks.usePreferred(reference());
+				await refreshDeck();
+
+				const currentTalisman = findCard('mainboard', 'Sol Talisman');
+				const moved = await api.decks.moveCard(reference(), 'mainboard', currentTalisman.card.id, 'sideboard', {
+					quantity: 1,
+				});
+				expect(moved.destinationQuantity).toBe(1);
+				await refreshDeck();
+				const sideboardTalisman = findCard('sideboard', 'Sol Talisman');
+				await api.decks.removeCard(reference(), 'sideboard', sideboardTalisman.card.id);
+				await refreshDeck();
+				expect(cards('sideboard').some(card => card.card.name === 'Sol Talisman')).toBe(false);
+			}, 90_000);
+
+			it('lists, updates, renames and deletes card tags', async () => {
+				await refreshDeck();
+				const talisman = findCard('mainboard', 'Sol Talisman');
+				await api.decks.setCardTags(reference(), talisman.card.id, [`#${suffix}tag`, `#!${suffix}global`]);
+				const page = await api.tags.list({ pageSize: 100 });
+				const deckTag = page.data.find(tag => tag.name === `${suffix}tag`);
+				const globalTag = page.data.find(tag => tag.name === `${suffix}global` && tag.deck === undefined);
+				if (deckTag === undefined || globalTag === undefined) {
+					throw new TypeError('expected the integration tags to be listed');
+				}
+				expect(deckTag.deckId).toBe(deckId);
+
+				await api.tags.update(deckTag.id, { deckId, name: `${suffix}updated` });
+				const updatedPage = await api.tags.list({ deckId, pageSize: 100 });
+				expect(updatedPage.data.some(tag => tag.name === `${suffix}updated`)).toBe(true);
+
+				const renamed = await api.tags.rename(`${suffix}updated`, `${suffix}renamed`);
+				expect(renamed.renamedDeckTagCount).toBeGreaterThanOrEqual(1);
+				const renamedPage = await api.tags.list({ deckId, pageSize: 100 });
+				const renamedTag = renamedPage.data.find(tag => tag.name === `${suffix}renamed`);
+				if (renamedTag === undefined) {
+					throw new TypeError('expected the renamed tag');
+				}
+				const recentDeck = await api.tags.recentDeckTags(deckId, { pageSize: 10 });
+				expect(recentDeck.data).toContain(`${suffix}renamed`);
+				const recentCards = await api.tags.recentCardTags({ pageSize: 10 });
+				expect(recentCards.data).toContain(`${suffix}global`);
+
+				await api.tags.delete(renamedTag.id, { deckId, pageSize: 100 });
+				await api.tags.delete(globalTag.id, { pageSize: 100 });
+				await api.tags.deleteDeck(deckId);
+			}, 60_000);
+
+			it('likes, comments, replies and reacts, and allows co-authors to edit', async () => {
+				const liked = await api.decks.like(publicId);
+				expect(liked.likeCount).toBeGreaterThan(0);
+				const unliked = await api.decks.unlike(publicId);
+				expect(unliked.likeCount).toBeGreaterThanOrEqual(0);
+
+				await api.decks.allowEditing(reference());
+				await refreshDeck();
+				expect(deck.authorsCanEdit).toBe(true);
+				const authorRequests = await api.decks.authorRequests();
+				expect(Array.isArray(authorRequests)).toBe(true);
+
+				const comment = await api.decks.addComment(publicId, `phase 1 comment ${suffix}`);
+				let replyId: string | undefined;
+				try {
+					const reply = await api.comments.reply(comment.id, `phase 1 reply ${suffix}`);
+					replyId = reply.id;
+					await api.comments.edit(comment.id, `phase 1 edited ${suffix}`);
+					const likedComment = await api.comments.like(comment.id);
+					expect(likedComment.likeCount).toBeGreaterThan(0);
+					const unlikedComment = await api.comments.unlike(comment.id);
+					expect(unlikedComment.likeCount).toBeGreaterThanOrEqual(0);
+					const page = await api.deckList.comments(publicId, { pageSize: 10 });
+					const listed = page.data.find(candidate => candidate.id === comment.id);
+					expect(listed?.text).toBe(`phase 1 edited ${suffix}`);
+					expect(listed?.replies?.some(replyComment => replyComment.id === reply.id)).toBe(true);
+				} finally {
+					if (replyId !== undefined) {
+						await api.comments.delete(replyId, { remove: true });
+					}
+					await api.comments.delete(comment.id, { remove: true });
+				}
+			}, 60_000);
+
+			it('deletes the deck', async () => {
+				await api.decks.delete(deckId);
+				isDeckDeleted = true;
+				const overview = await api.decks.list();
+				expect(overview.decks.some(candidate => candidate.id === deckId)).toBe(false);
+			}, 30_000);
+		});
 	});
 }
 

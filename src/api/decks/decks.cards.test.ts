@@ -133,7 +133,7 @@ describe('deck card surface on the strict entrypoint', () => {
 		expect(removed.autoBracket).toBe(2);
 		expect(moved.sourceQuantity).toBe(0);
 		expect(commanders.deck.publicId).toBe('deck-06-public');
-		expect(companion.isCompanion).toBe(true);
+		expect(companion.boardType).toBe('companions');
 		expect(finished.finish).toBe('foil');
 		expect(edition.card.uniqueCardId).toBe('EgDRZ');
 		expect(cheapestCard.uniqueCardId).toBe('EgDRZ');

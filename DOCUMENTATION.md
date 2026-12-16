@@ -1225,22 +1225,21 @@ const { deck: updated } = await moxfield.decks.setCommanders(handle, {
 
 ### `setCompanion(deck: DeckReference, cardId: string): Promise<BoardCardType>`
 
-Fixes the companion of a deck. `cardId` is the printing id of the companion,
-which Moxfield also moves into the sideboard. The answer is the companion as a
-board card, with `isCompanion: true`.
+Fixes the companion of a deck. `cardId` is the printing id of the companion.
+The answer is the companion as a board card on the `companions` board.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/companions`
 
 ```typescript
 const companion = await moxfield.decks.setCompanion(handle, 'LGNXZ');
 
-console.log(companion.isCompanion); // true
+console.log(companion.boardType); // 'companions'
 ```
 
 ### `unsetCompanion(deck: DeckReference): Promise<void>`
 
-Clears the companion of a deck. Moxfield answers without a body and leaves the
-card in the sideboard, so read the deck again when you need the decklist.
+Clears the companion of a deck. Moxfield answers without a body, so read the
+deck again when you need the decklist.
 
 - **Endpoint**: `DELETE /v2/decks/{id}/cards/companions`
 

@@ -1434,8 +1434,7 @@ describe('DecksApi.setCompanion', () => {
 		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
 		expect(request?.headers.get('x-deck-version')).toBe('7');
 
-		expect(companion.isCompanion).toBe(true);
-		expect(companion.boardType).toBe('sideboard');
+		expect(companion.boardType).toBe('companions');
 	});
 
 	it('rejects a blank card id before sending the request', async () => {
@@ -1459,7 +1458,7 @@ describe('DecksApi.setCompanion', () => {
 
 		const companion = await strict.setCompanion(DECK_REF, 'LGNXZ');
 
-		expect(companion.isCompanion).toBe(true);
+		expect(companion.boardType).toBe('companions');
 		expect(BoardCardSchema.safeParse(deckCompanion).success).toBe(true);
 	});
 });
