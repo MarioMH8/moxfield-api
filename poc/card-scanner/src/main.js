@@ -6,6 +6,7 @@ const previewCanvas = document.querySelector('#preview');
 const previewContext = previewCanvas.getContext('2d');
 const stage = document.querySelector('#stage');
 const guide = document.querySelector('#guide');
+const guideLabel = document.querySelector('#guide-label');
 const placeholder = document.querySelector('#placeholder');
 const uploadPreview = document.querySelector('#upload-preview');
 const startButton = document.querySelector('#start-camera');
@@ -25,6 +26,8 @@ const resultName = document.querySelector('#result-name');
 const resultPrint = document.querySelector('#result-print');
 const resultConfidence = document.querySelector('#result-confidence');
 const resultTime = document.querySelector('#result-time');
+const resumeButton = document.querySelector('#resume-camera');
+const lockNote = document.querySelector('#lock-note');
 const traceElement = document.querySelector('#trace');
 const metricsSummary = document.querySelector('#metrics-summary');
 const scanLogElement = document.querySelector('#scan-log');
@@ -42,6 +45,7 @@ const ENGINE_LABELS = { hash: 'Hash DCT', mobilenet: 'MobileNetV2', ocr: 'OCR' }
 const ENGINE_NAMES = ['hash', 'ocr', 'mobilenet'];
 const cardAspect = CARD_WIDTH / CARD_HEIGHT;
 const MAX_LOGS = 1000;
+const STABLE_REQUIRED = 2;
 
 const sessionStartedAt = new Date().toISOString();
 const logs = [];
@@ -61,8 +65,10 @@ const metrics = {
 let stream;
 let isCameraActive = false;
 let isScanning = false;
+let isLocked = false;
 let scanTimer;
 let previewFrame;
+let stableCandidate;
 let guideRect = { height: 1, width: 1, x: 0, y: 0 };
 let uploadedImage;
 let uploadedUrl;
@@ -334,6 +340,8 @@ function setRotation(nextRotation) {
 		resizeStageForRotation();
 		renderPreview();
 		layoutGuide();
+		resetScanState('Buscando carta… manténla dentro de la guía');
+		scheduleCameraLoop();
 	}
 	logEvent('rotation', `Rotación de cámara: ${rotationDegrees}°`);
 }
@@ -432,12 +440,41 @@ function formatPrint(card) {
 	return parts.length === 0 ? 'Resolviendo impresión…' : parts.join(' · ');
 }
 
+function showSearchingState(message = 'Buscando carta… manténla dentro de la guía') {
+	if (isLocked) {
+		return;
+	}
+	resultRenderToken++;
+	resultPanel.hidden = true;
+	resultEmpty.hidden = false;
+	resultEmpty.dataset['state'] = 'searching';
+	resultEmpty.textContent = message;
+	lockNote.hidden = true;
+}
+
+function resetScanState(message = 'Activa la cámara y coloca una carta dentro de la guía.') {
+	isLocked = false;
+	stableCandidate = undefined;
+	guide.dataset['locked'] = 'false';
+	guideLabel.textContent = 'Alinea la carta';
+	resumeButton.hidden = true;
+	lockNote.hidden = true;
+	resultPanel.dataset['locked'] = 'false';
+	resultRenderToken++;
+	resultPanel.hidden = true;
+	resultEmpty.hidden = false;
+	resultEmpty.dataset['state'] = '';
+	resultEmpty.textContent = message;
+}
+
 function renderResult(result) {
 	renderTrace(result.trace);
 	const token = ++resultRenderToken;
+	lockNote.hidden = true;
 	if (result.card === undefined) {
 		resultPanel.hidden = true;
 		resultEmpty.hidden = false;
+		resultEmpty.dataset['state'] = '';
 		resultEmpty.textContent = 'Sin lectura fiable.';
 		setStatus('Sin lectura fiable; recoloca la carta e inténtalo de nuevo.');
 
@@ -480,16 +517,62 @@ function renderResult(result) {
 	}
 }
 
+function handleCameraResult(result) {
+	const accepted =
+		result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+	if (!accepted) {
+		stableCandidate = undefined;
+		showSearchingState();
+		setStatus('Buscando carta… manténla dentro de la guía');
+
+		return;
+	}
+	const key = result.card.name.toLowerCase();
+	if (stableCandidate?.key === key) {
+		stableCandidate.count++;
+	} else {
+		stableCandidate = { count: 1, key, result };
+	}
+	if (stableCandidate.count < STABLE_REQUIRED) {
+		const message = `Estabilizando lectura… (${stableCandidate.count}/${STABLE_REQUIRED})`;
+		showSearchingState(message);
+		setStatus(message);
+
+		return;
+	}
+	isLocked = true;
+	stableCandidate = undefined;
+	clearTimeout(scanTimer);
+	guide.dataset['locked'] = 'true';
+	guideLabel.textContent = 'Carta detectada';
+	renderResult(result);
+	resultPanel.dataset['locked'] = 'true';
+	resumeButton.hidden = false;
+	lockNote.hidden = false;
+	lockNote.textContent = `Lectura estable en ${STABLE_REQUIRED} escaneos consecutivos. Pulsa “Escanear otra” para seguir.`;
+	logEvent('lock', `Carta bloqueada: ${result.card.name}`, `${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed} · ${result.confidence}`);
+}
+
 async function scanCurrentCanvas(source) {
-	if (isScanning) {
+	if (isScanning || (isLocked && source === 'camera')) {
 		return;
 	}
 	isScanning = true;
 	try {
 		const mode = modeSelect.value;
-		const result = await scanCanvas(cropCanvas, mode, message => setStatus(message));
-		renderResult(result);
+		const result = await scanCanvas(cropCanvas, mode, message => {
+			if (!isLocked) {
+				setStatus(message);
+			}
+		});
 		recordScan(source, mode, result);
+		if (source === 'upload') {
+			renderResult(result);
+			resultPanel.dataset['locked'] = result.card === undefined ? 'false' : 'true';
+
+			return;
+		}
+		handleCameraResult(result);
 	} catch (error) {
 		console.error(error);
 		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
@@ -500,12 +583,12 @@ async function scanCurrentCanvas(source) {
 }
 
 function scheduleCameraLoop() {
-	if (!isCameraActive) {
+	if (!isCameraActive || isLocked) {
 		return;
 	}
 	clearTimeout(scanTimer);
 	scanTimer = setTimeout(async () => {
-		if (!isCameraActive) {
+		if (!isCameraActive || isLocked) {
 			return;
 		}
 		if (!isScanning) {
@@ -513,7 +596,17 @@ function scheduleCameraLoop() {
 			await scanCurrentCanvas('camera');
 		}
 		scheduleCameraLoop();
-	}, 180);
+	}, 220);
+}
+
+function resumeScanning() {
+	if (!isCameraActive) {
+		return;
+	}
+	resetScanState('Buscando carta… manténla dentro de la guía');
+	setStatus('Buscando carta… manténla dentro de la guía');
+	logEvent('resume', 'Reanudando búsqueda');
+	scheduleCameraLoop();
 }
 
 async function openCameraStream() {
@@ -566,6 +659,7 @@ async function startCamera() {
 		resizeStageForRotation();
 		renderPreview();
 		layoutGuide();
+		resetScanState('Buscando carta… manténla dentro de la guía');
 		previewFrame = requestAnimationFrame(previewLoop);
 		startButton.disabled = true;
 		stopButton.disabled = false;
@@ -612,6 +706,7 @@ function stopCamera() {
 	video.style.display = 'none';
 	previewCanvas.hidden = true;
 	guide.hidden = true;
+	resetScanState('Cámara detenida. Activa la cámara o carga una imagen de carta.');
 	startButton.disabled = false;
 	stopButton.disabled = true;
 	rotateLeftButton.disabled = true;
@@ -629,6 +724,7 @@ startButton.addEventListener('click', () => {
 	void startCamera();
 });
 stopButton.addEventListener('click', stopCamera);
+resumeButton.addEventListener('click', resumeScanning);
 rotateLeftButton.addEventListener('click', () => setRotation(rotationDegrees - 90));
 rotateRightButton.addEventListener('click', () => setRotation(rotationDegrees + 90));
 window.addEventListener('resize', layoutGuide);
@@ -668,6 +764,10 @@ modeSelect.addEventListener('change', async () => {
 	if (uploadedImage !== undefined && !uploadPreview.hidden) {
 		drawUploadedImage(uploadedImage);
 		await scanCurrentCanvas('upload');
+	} else if (isCameraActive) {
+		resetScanState('Buscando carta… manténla dentro de la guía');
+		setStatus('Buscando carta… manténla dentro de la guía');
+		scheduleCameraLoop();
 	}
 });
 

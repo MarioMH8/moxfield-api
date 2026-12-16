@@ -32,7 +32,10 @@ pruebas de subida y evaluación offline.
 ### Controles de la web
 
 - **Activar cámara**: pide permiso (preferentemente cámara trasera) y muestra el
-  vídeo con la guía de la carta.
+  vídeo con la guía de la carta. El escáner exige **2 lecturas consecutivas de la
+  misma carta** antes de mostrar un resultado; cuando lo consigue, bloquea el
+  resultado y se detiene hasta pulsar **Escanear otra**. Así no parpadean
+  candidatos distintos en pantalla.
 - **Girar ⟲ / Girar ⟳**: rota el vídeo y el recorte 90° para corregir cámaras que
   entregan la imagen girada; la orientación se recuerda en el navegador.
 - **Modo**: híbrido, hash, OCR o MobileNet.

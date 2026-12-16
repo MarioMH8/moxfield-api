@@ -3,7 +3,7 @@ import index from '../../data/index.json';
 
 import { hammingDistanceOffset, hashCardFromPixels, hashFromPixels } from '../shared/hash.js';
 import { parseMoxfieldIndex } from '../shared/moxfield-index.js';
-import { ART_REGION, TITLE_REGION } from '../shared/regions.js';
+import { ART_REGION, CARD_HEIGHT, CARD_WIDTH, TITLE_REGION } from '../shared/regions.js';
 import { cosineSimilarity, normalizeVector } from '../shared/similarity.js';
 import { createNameMatcher } from '../shared/text.js';
 import { HASH_MAX_DISTANCE, HASH_MIN_MARGIN, HYBRID_OCR_MIN } from '../shared/thresholds.js';
@@ -13,6 +13,13 @@ const MOXFIELD_INDEX_FILE = /^scanner-index\.[0-9a-f]{16}\.bin$/;
 const OCR_ACCEPT_MIN = Math.max(0.55, HYBRID_OCR_MIN);
 const MOBILENET_MIN_SCORE = 0.6;
 const MOBILENET_MIN_MARGIN = 0.01;
+const TITLE_REGION_TIGHT = { height: 0.09, width: 0.7, x: 0.04, y: 0.035 };
+const HASH_REGIONS = [
+	{ height: 1, width: 1, x: 0, y: 0 },
+	{ height: 0.93, width: 0.93, x: 0.035, y: 0.035 },
+	{ height: 0.86, width: 0.86, x: 0.07, y: 0.07 },
+	{ height: 0.79, width: 0.79, x: 0.105, y: 0.105 },
+];
 
 const cardIndexById = new Map(catalog.map((card, position) => [card.id, position]));
 const demoByName = new Map(catalog.map(card => [card.name, card]));
@@ -178,14 +185,7 @@ function resolveMoxfieldPrinting(moxfield, nameIndex, frameHash) {
 	};
 }
 
-async function scanHash(canvas, onStatus) {
-	const started = performance.now();
-	const moxfield = await getMoxfieldIndex(onStatus);
-	const context = canvas.getContext('2d', { willReadFrequently: true });
-	const image = context.getImageData(0, 0, canvas.width, canvas.height);
-	const hash = hashCardFromPixels(image.data, canvas.width, canvas.height, 4);
-
-	let bestEntry = -1;
+function matchMoxfieldHash(moxfield, hash) {
 	let bestName = -1;
 	let bestDistance = 257;
 	let runnerUpName = -1;
@@ -198,7 +198,6 @@ async function scanHash(canvas, onStatus) {
 				runnerUpName = bestName;
 				runnerUpDistance = bestDistance;
 			}
-			bestEntry = entry;
 			bestName = nameIndex;
 			bestDistance = distance;
 		} else if (distance < runnerUpDistance && nameIndex !== bestName) {
@@ -219,8 +218,57 @@ async function scanHash(canvas, onStatus) {
 		distance: bestDistance,
 		engine: 'hash',
 		margin,
-		timeMs: performance.now() - started,
 	};
+}
+
+function hashForRegion(canvas, region) {
+	if (region.x === 0 && region.y === 0 && region.width === 1 && region.height === 1) {
+		const context = canvas.getContext('2d', { willReadFrequently: true });
+		const image = context.getImageData(0, 0, canvas.width, canvas.height);
+		return hashCardFromPixels(image.data, canvas.width, canvas.height, 4);
+	}
+	const { canvas: cropped, context } = createCanvas(CARD_WIDTH, CARD_HEIGHT, true);
+	context.drawImage(
+		canvas,
+		region.x * canvas.width,
+		region.y * canvas.height,
+		region.width * canvas.width,
+		region.height * canvas.height,
+		0,
+		0,
+		CARD_WIDTH,
+		CARD_HEIGHT
+	);
+	const image = context.getImageData(0, 0, CARD_WIDTH, CARD_HEIGHT);
+	return hashCardFromPixels(image.data, CARD_WIDTH, CARD_HEIGHT, 4);
+}
+
+async function scanHash(canvas, onStatus) {
+	const started = performance.now();
+	const moxfield = await getMoxfieldIndex(onStatus);
+	let bestRejected;
+	for (const region of HASH_REGIONS) {
+		const hash = hashForRegion(canvas, region);
+		const result = matchMoxfieldHash(moxfield, hash);
+		if (result.accepted) {
+			result.timeMs = performance.now() - started;
+			return result;
+		}
+		if (bestRejected === undefined || result.distance < bestRejected.distance) {
+			bestRejected = result;
+		}
+	}
+	const fallback = bestRejected ?? {
+		accepted: false,
+		card: undefined,
+		catalogIndex: -1,
+		confidence: 'sin candidato',
+		distance: 257,
+		engine: 'hash',
+		margin: 0,
+	};
+	fallback.timeMs = performance.now() - started;
+	return fallback;
 }
 
 function createCanvas(width, height, willReadFrequently = false) {
@@ -237,11 +285,11 @@ function createCanvas(width, height, willReadFrequently = false) {
 	return { canvas, context };
 }
 
-function createTitleCanvas(canvas) {
-	const left = Math.round(canvas.width * TITLE_REGION.x);
-	const top = Math.round(canvas.height * TITLE_REGION.y);
-	const cropWidth = Math.round(canvas.width * TITLE_REGION.width);
-	const cropHeight = Math.round(canvas.height * TITLE_REGION.height);
+function createTitleCanvas(canvas, region = TITLE_REGION) {
+	const left = Math.round(canvas.width * region.x);
+	const top = Math.round(canvas.height * region.y);
+	const cropWidth = Math.round(canvas.width * region.width);
+	const cropHeight = Math.round(canvas.height * region.height);
 	const { canvas: output, context } = createCanvas(cropWidth * 5, cropHeight * 5, true);
 	context.drawImage(canvas, left, top, cropWidth, cropHeight, 0, 0, output.width, output.height);
 	const pixels = context.getImageData(0, 0, output.width, output.height);
@@ -282,17 +330,30 @@ async function getOcrWorker() {
 	return ocrWorkerPromise;
 }
 
-async function scanOcr(canvas) {
-	const started = performance.now();
-	const moxfield = await getMoxfieldIndex();
-	const worker = await getOcrWorker();
-	const titleCanvas = createTitleCanvas(canvas);
+async function recognizeTitle(worker, canvas, region) {
+	const titleCanvas = createTitleCanvas(canvas, region);
 	const titleBlob = await new Promise(resolve => {
 		titleCanvas.toBlob(resolve, 'image/png');
 	});
 	const recognition = await worker.recognize(titleBlob);
-	const text = recognition.data.text;
-	const match = moxfield.matchName(text);
+
+	return recognition.data.text;
+}
+
+async function scanOcr(canvas) {
+	const started = performance.now();
+	const moxfield = await getMoxfieldIndex();
+	const worker = await getOcrWorker();
+	let text = await recognizeTitle(worker, canvas, TITLE_REGION);
+	let match = moxfield.matchName(text);
+	if (match.score < 0.8) {
+		const tightText = await recognizeTitle(worker, canvas, TITLE_REGION_TIGHT);
+		const tightMatch = moxfield.matchName(tightText);
+		if (tightMatch.score > match.score) {
+			text = tightText;
+			match = tightMatch;
+		}
+	}
 	const name = match.index >= 0 ? moxfield.names[match.index] : undefined;
 	const accepted = name !== undefined && match.score >= OCR_ACCEPT_MIN;
 

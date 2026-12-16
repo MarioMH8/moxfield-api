@@ -26,8 +26,8 @@
 						<strong>La cámara está apagada</strong>
 						<span>Activa la cámara o carga una imagen de carta para probar el pipeline.</span>
 					</div>
-					<div class="guide" id="guide">
-						<span>Alinea la carta</span>
+					<div class="guide" id="guide" data-locked="false">
+						<span id="guide-label">Alinea la carta</span>
 					</div>
 				</div>
 
@@ -66,9 +66,14 @@
 			</section>
 
 			<aside class="result-panel">
-				<h2>Resultado</h2>
-				<div class="result-empty" id="result-empty">Aún no hay lecturas.</div>
-				<div class="result" id="result" hidden>
+				<div class="result-header">
+					<h2>Resultado</h2>
+					<button class="resume-button" id="resume-camera" type="button" hidden>Escanear otra</button>
+				</div>
+				<div class="result-empty" id="result-empty">
+					Activa la cámara y coloca una carta dentro de la guía.
+				</div>
+				<div class="result" id="result" hidden data-locked="false">
 					<img id="result-image" alt="" />
 					<div class="result-copy">
 						<span class="engine-badge" id="result-engine">—</span>
@@ -78,9 +83,20 @@
 						<p class="timing" id="result-time">—</p>
 					</div>
 				</div>
+				<p class="lock-note" id="lock-note" hidden></p>
 
-				<h2>Traza del pipeline</h2>
-				<ol class="trace" id="trace"></ol>
+				<details class="engine-info technical-details">
+					<summary>Ver traza, métricas y logs</summary>
+					<h3>Traza del pipeline</h3>
+					<ol class="trace" id="trace"></ol>
+					<h3>Métricas de sesión</h3>
+					<dl class="metrics-grid" id="metrics-summary"></dl>
+					<div class="log-toolbar">
+						<button id="export-logs" type="button">Descargar logs JSON</button>
+						<button id="clear-logs" type="button">Reiniciar</button>
+					</div>
+					<pre class="scan-log" id="scan-log">Sin eventos todavía.</pre>
+				</details>
 
 				<p class="fineprint">
 					El modo hash usa el índice público de Moxfield (35 215 nombres, ~4,6 MB
@@ -88,14 +104,6 @@
 					sigue usando el catálogo demo de 40 cartas como comparativa/fallback con umbral
 					de confianza.
 				</p>
-
-				<h2>Métricas de sesión</h2>
-				<dl class="metrics-grid" id="metrics-summary"></dl>
-				<div class="log-toolbar">
-					<button id="export-logs" type="button">Descargar logs JSON</button>
-					<button id="clear-logs" type="button">Reiniciar</button>
-				</div>
-				<pre class="scan-log" id="scan-log">Sin eventos todavía.</pre>
 			</aside>
 		</main>
 
