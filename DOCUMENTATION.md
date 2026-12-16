@@ -2066,6 +2066,23 @@ Public lookup tools:
 | `preview_remote_deck` | `decks.remotePreview` |
 | `get_deck_edhrec` | `decks.edhrec` |
 
+Public card tools (compact card summaries by default; `detail: "full"`/`fields` opt
+into raw payloads):
+
+| Tool | Library method |
+|---|---|
+| `get_card_by_id` | `cards.byId` |
+| `get_card_by_set` | `cards.bySet` |
+| `get_cheapest_printings` | `cards.cheapestPrintings` |
+| `get_card_details` | `cards.details` |
+| `get_card_editions` | `cards.editions` |
+| `lookup_card` | `cards.lookup` |
+| `get_card_by_name_fuzzy` | `cards.named` |
+| `get_card_prices` | `cards.prices` |
+| `get_card_rulings` | `cards.rulings` |
+| `scan_card` | `cards.scan` |
+| `search_cards` | `cards.search` |
+
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens):
 
