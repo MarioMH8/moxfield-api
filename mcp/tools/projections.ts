@@ -1,13 +1,19 @@
 import type {
+	AccountContextType,
+	BookmarkType,
 	CardType,
 	DeckCommentType,
 	DeckEdhrecType,
+	DeckFolderType,
 	DeckHistoryItemType,
 	DeckListType,
+	DeckOverviewType,
 	DeckPrimerType,
 	DeckRemotePreviewType,
 	DeckSearchItemType,
+	DeckSummaryType,
 	HubItemType,
+	PersonalDeckType,
 	UserProfileType,
 	UserSummaryType,
 	UserTopType,
@@ -36,6 +42,20 @@ class Projections {
 		}
 
 		return picked;
+	}
+
+	static projectAccountContext(context: AccountContextType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return this.redactAccountContext(context);
+		}
+
+		return this.project(this.redactAccountContext(context), options, () =>
+			this.projectAccountContextSummary(context)
+		);
+	}
+
+	static projectBookmark(bookmark: BookmarkType): unknown {
+		return this.projectBookmarkSummary(bookmark);
 	}
 
 	static projectCard(card: CardType, options?: ProjectionOptions): unknown {
@@ -120,30 +140,32 @@ class Projections {
 		};
 	}
 
-	static projectDeckSearchItem(item: DeckSearchItemType): unknown {
+	static projectDeckOverview(overview: DeckOverviewType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return overview;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return {
+				...overview,
+				decks: overview.decks.map(deck => this.pickFields(deck, options.fields ?? [])),
+			};
+		}
+
 		return {
-			author: this.projectAuthor(item.createdByUser),
-			bookmarkCount: item.bookmarkCount,
-			bracket: item.bracket,
-			colorIdentity: item.colorIdentity,
-			colors: item.colors,
-			commentCount: item.commentCount,
-			createdAtUtc: item.createdAtUtc,
-			format: item.format,
-			hasPrimer: item.hasPrimer,
-			hubNames: item.hubNames,
-			id: item.id,
-			isLegal: item.isLegal,
-			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
-			likeCount: item.likeCount,
-			mainboardCount: item.mainboardCount,
-			maybeboardCount: item.maybeboardCount,
-			name: item.name,
-			publicId: item.publicId,
-			publicUrl: item.publicUrl,
-			sideboardCount: item.sideboardCount,
-			viewCount: item.viewCount,
-			visibility: item.visibility,
+			decks: overview.decks.map(deck => this.projectDeckSummary(deck)),
+			pinnedDeckIds: overview.pinnedDeckIds,
+		};
+	}
+
+	static projectDeckSearchItem(item: DeckSearchItemType): unknown {
+		return this.deckSearchItemSummary(item);
+	}
+
+	static projectDeckSummary(item: DeckSummaryType): unknown {
+		return {
+			...this.deckSearchItemSummary(item),
+			folder: item.folder,
+			isPinned: item.isPinned,
 		};
 	}
 
@@ -156,6 +178,10 @@ class Projections {
 		}
 
 		return this.projectEdhrecSummary(result);
+	}
+
+	static projectFolder(folder: DeckFolderType): unknown {
+		return this.projectFolderSummary(folder);
 	}
 
 	static projectHistoryItem(item: DeckHistoryItemType, options?: ProjectionOptions): unknown {
@@ -200,6 +226,13 @@ class Projections {
 		};
 	}
 
+	static projectPersonalDeckItem(item: PersonalDeckType): unknown {
+		return {
+			...this.deckSearchItemSummary(item),
+			folder: item.folder,
+		};
+	}
+
 	static projectPrimer(primer: DeckPrimerType, options?: ProjectionOptions): unknown {
 		return this.project(primer, options, value => this.projectPrimerSummary(value));
 	}
@@ -235,6 +268,33 @@ class Projections {
 		return counts;
 	}
 
+	private static deckSearchItemSummary(item: DeckSearchItemType): Record<string, unknown> {
+		return {
+			author: this.projectAuthor(item.createdByUser),
+			bookmarkCount: item.bookmarkCount,
+			bracket: item.bracket,
+			colorIdentity: item.colorIdentity,
+			colors: item.colors,
+			commentCount: item.commentCount,
+			createdAtUtc: item.createdAtUtc,
+			format: item.format,
+			hasPrimer: item.hasPrimer,
+			hubNames: item.hubNames,
+			id: item.id,
+			isLegal: item.isLegal,
+			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
+			likeCount: item.likeCount,
+			mainboardCount: item.mainboardCount,
+			maybeboardCount: item.maybeboardCount,
+			name: item.name,
+			publicId: item.publicId,
+			publicUrl: item.publicUrl,
+			sideboardCount: item.sideboardCount,
+			viewCount: item.viewCount,
+			visibility: item.visibility,
+		};
+	}
+
 	private static isRecord(value: unknown): value is Record<string, unknown> {
 		return typeof value === 'object' && value !== null && !Array.isArray(value);
 	}
@@ -254,11 +314,45 @@ class Projections {
 		return summary(value);
 	}
 
+	private static projectAccountContextSummary(context: AccountContextType): unknown {
+		const refresh = context.refresh;
+
+		return {
+			allLists: Object.fromEntries(
+				Object.entries(context.allLists).map(([key, value]) => [key, Object.keys(value).length])
+			),
+			collectionVisibility: refresh.collectionVisibility,
+			emailAddress: refresh.email_address,
+			expiration: refresh.expiration,
+			followersCount: Object.values(context.follows.followers ?? {}).filter(Boolean).length,
+			followingCount: Object.values(context.follows.following ?? {}).filter(Boolean).length,
+			mutedCount: context.muted.length,
+			permissions: refresh.permissions,
+			preferences: refresh.preferences,
+			userName: refresh.user_name,
+			wishListDeckId: context.wishList.deck.id,
+		};
+	}
+
 	private static projectAuthor(author: { displayName?: null | string | undefined; userName: string }): {
 		displayName: null | string | undefined;
 		userName: string;
 	} {
 		return { displayName: author.displayName, userName: author.userName };
+	}
+
+	private static projectBookmarkSummary(bookmark: BookmarkType): unknown {
+		return {
+			author: this.projectAuthor(bookmark.createdByUser),
+			createdAtUtc: bookmark.createdAtUtc,
+			deckCount: bookmark.deckCount,
+			description: bookmark.description,
+			id: bookmark.id,
+			lastUpdatedAtUtc: bookmark.lastUpdatedAtUtc,
+			likeCount: bookmark.likeCount,
+			name: bookmark.name,
+			visibility: bookmark.visibility,
+		};
 	}
 
 	private static projectEdhrecSummary(result: DeckEdhrecType): unknown {
@@ -268,6 +362,15 @@ class Projections {
 				score: rec.score,
 				types: rec.info.types,
 			})),
+		};
+	}
+
+	private static projectFolderSummary(folder: DeckFolderType): unknown {
+		return {
+			createdAtUtc: folder.createdAtUtc,
+			id: folder.id,
+			lastUpdatedAtUtc: folder.lastUpdatedAtUtc,
+			name: folder.name,
 		};
 	}
 
@@ -304,6 +407,16 @@ class Projections {
 			topNewestUsers: top.topNewestUsers.map(user => this.projectUserSummary(user)),
 			topViewedUsers: top.topViewedUsers.map(user => this.projectUserSummary(user)),
 		};
+	}
+
+	private static redactAccountContext(context: AccountContextType): Record<string, unknown> {
+		const refresh = Object.fromEntries(
+			Object.entries(context.refresh).filter(
+				([key]) => key !== 'access_token' && key !== 'refresh_token' && key !== 'nolt_token'
+			)
+		);
+
+		return { ...context, refresh };
 	}
 }
 

@@ -6,6 +6,7 @@ import McpVersion from './version';
 
 interface CreateMcpServerOptions {
 	api: MoxfieldApi;
+	hasAuth?: boolean | undefined;
 }
 
 /**
@@ -22,7 +23,7 @@ class McpServerFactory {
 			},
 			{ capabilities: { tools: {} } }
 		);
-		McpTools.register(server, options.api);
+		McpTools.register(server, options.api, options.hasAuth ?? false);
 
 		return server;
 	}

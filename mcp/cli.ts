@@ -26,7 +26,7 @@ class McpCli {
 			...(auth !== undefined && { auth }),
 			fetcher: transport.fetcher,
 		});
-		const handle = serveStdio(() => McpServerFactory.create({ api }), {
+		const handle = serveStdio(() => McpServerFactory.create({ api, hasAuth: auth !== undefined }), {
 			onerror: error => this.writeError(error),
 		});
 

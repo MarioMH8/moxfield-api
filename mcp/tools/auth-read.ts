@@ -1,0 +1,226 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+
+import type MoxfieldApi from '../../src';
+import AuthGuard from './auth-guard';
+import Projections from './projections';
+import ToolRegistrar from './register';
+import { paginationFields, projectionFields } from './schemas';
+
+class AuthReadTools {
+	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description:
+				'Bootstrap the signed-in Moxfield account context (profile, preferences, follows, wish list, commander lists). Tokens are never returned.',
+			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) => {
+				AuthGuard.require(hasAuth, 'get_account_context');
+
+				return Projections.projectAccountContext(await api.account.startup(), input);
+			},
+			inputSchema: z.object(projectionFields),
+			name: 'get_account_context',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description:
+				'Log out the current Moxfield session. This invalidates the stored refresh token; capture a new session before using authenticated tools.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'logout_account');
+				await api.account.logout();
+
+				return 'Session closed. The stored refresh token is now invalid; capture a new session from the browser before using authenticated tools.';
+			},
+			inputSchema: z.object({}),
+			name: 'logout_account',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description:
+				'Log out every Moxfield session of the account, including other devices. The stored refresh token stops working; capture a new session.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'logout_account_everywhere');
+				await api.account.logoutEverywhere();
+
+				return 'Every session was revoked. The stored refresh token is now invalid; capture a new session from the browser before using authenticated tools.';
+			},
+			inputSchema: z.object({}),
+			name: 'logout_account_everywhere',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List the bookmark lists that contain one deck by its internal id.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				internalId: string;
+			}) => {
+				AuthGuard.require(hasAuth, 'get_deck_bookmarks');
+				const { detail, fields } = input;
+				const page = await api.decks.bookmarks(input.internalId);
+
+				return Projections.projectPage(page, { detail, fields }, value => Projections.projectBookmark(value));
+			},
+			inputSchema: z.object({
+				...projectionFields,
+				internalId: z.string().trim().min(1).describe('Internal deck id from list_my_decks.'),
+			}),
+			name: 'get_deck_bookmarks',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the signed-in viewer state for one deck (owner, like, pin, bookmark and card maps).',
+			handler: async (input: { publicId: string }) => {
+				AuthGuard.require(hasAuth, 'get_deck_viewer');
+
+				return await api.decks.viewer(input.publicId);
+			},
+			inputSchema: z.object({
+				publicId: z.string().trim().min(1).describe('Public deck id.'),
+			}),
+			name: 'get_deck_viewer',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the bulk edit view of a deck: decklist text per board and editor flags.',
+			handler: async (input: { publicId: string }) => {
+				AuthGuard.require(hasAuth, 'get_deck_bulk_edit');
+
+				return await api.decks.bulkEdit(input.publicId);
+			},
+			inputSchema: z.object({
+				publicId: z.string().trim().min(1).describe('Public deck id.'),
+			}),
+			name: 'get_deck_bulk_edit',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Search the signed-in account liked decks with pagination; returns compact deck summaries.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'search_liked_decks');
+				const { detail, fields, ...options } = input;
+				const page = await api.decks.searchLiked(options);
+
+				return Projections.projectPage(page, { detail, fields }, value =>
+					Projections.projectDeckSearchItem(value)
+				);
+			},
+			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			name: 'search_liked_decks',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Search the signed-in account followed decks with pagination; returns compact deck summaries.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'search_followed_decks');
+				const { detail, fields, ...options } = input;
+				const page = await api.decks.searchFollowed(options);
+
+				return Projections.projectPage(page, { detail, fields }, value =>
+					Projections.projectDeckSearchItem(value)
+				);
+			},
+			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			name: 'search_followed_decks',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Search the signed-in account decks with pagination; each result includes its folder.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'search_personal_decks');
+				const { detail, fields, ...options } = input;
+				const page = await api.decks.searchPersonal(options);
+
+				return Projections.projectPage(page, { detail, fields }, value =>
+					Projections.projectPersonalDeckItem(value)
+				);
+			},
+			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			name: 'search_personal_decks',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description:
+				'Search the signed-in account bookmarked decks with pagination; returns compact deck summaries.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'search_bookmarked_decks');
+				const { detail, fields, ...options } = input;
+				const page = await api.decks.searchBookmarked(options);
+
+				return Projections.projectPage(page, { detail, fields }, value =>
+					Projections.projectDeckSearchItem(value)
+				);
+			},
+			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			name: 'search_bookmarked_decks',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List the folders of the signed-in deck library with pagination and an optional name filter.',
+			handler: async (input: {
+				detail?: 'full' | 'summary' | undefined;
+				fields?: string[] | undefined;
+				filter?: string | undefined;
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'list_folders');
+				const { detail, fields, ...options } = input;
+				const page = await api.decks.folders(options);
+
+				return Projections.projectPage(page, { detail, fields }, value => Projections.projectFolder(value));
+			},
+			inputSchema: z.object({
+				...paginationFields,
+				...projectionFields,
+				filter: z.string().optional().describe('Case-insensitive substring match on the folder name.'),
+			}),
+			name: 'list_folders',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description:
+				'List every deck in the signed-in account including private and unlisted decks, with folders and pinned ids.',
+			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) => {
+				AuthGuard.require(hasAuth, 'list_my_decks');
+
+				return Projections.projectDeckOverview(await api.decks.list(), input);
+			},
+			inputSchema: z.object(projectionFields),
+			name: 'list_my_decks',
+		});
+	}
+}
+
+export default AuthReadTools;

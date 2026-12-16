@@ -33,9 +33,10 @@ async function callToolJson(client: Client, name: string, arguments_: Record<str
 
 async function withMcpClient<T>(
 	run: (client: Client, api: MoxfieldApi) => Promise<T>,
-	api: MoxfieldApi = createApi()
+	api: MoxfieldApi = createApi(),
+	hasAuth = false
 ): Promise<T> {
-	const server = McpServerFactory.create({ api });
+	const server = McpServerFactory.create({ api, hasAuth });
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 	const client = new Client({ name: 'moxfield-api-tests', version: '1.0.0' });
 
