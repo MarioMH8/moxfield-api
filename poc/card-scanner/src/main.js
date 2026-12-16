@@ -7,6 +7,7 @@ const previewContext = previewCanvas.getContext('2d');
 const stage = document.querySelector('#stage');
 const guide = document.querySelector('#guide');
 const guideLabel = document.querySelector('#guide-label');
+const selectionElement = document.querySelector('#selection');
 const placeholder = document.querySelector('#placeholder');
 const uploadPreview = document.querySelector('#upload-preview');
 const startButton = document.querySelector('#start-camera');
@@ -66,6 +67,8 @@ let stream;
 let isCameraActive = false;
 let isScanning = false;
 let isLocked = false;
+let isSelecting = false;
+let selectionStart;
 let scanTimer;
 let previewFrame;
 let stableCandidate;
@@ -381,6 +384,84 @@ function drawVideoCrop() {
 	cropContext.drawImage(previewCanvas, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
 
+function canvasPointFromEvent(event) {
+	const bounds = previewCanvas.getBoundingClientRect();
+
+	return {
+		x: ((event.clientX - bounds.left) / bounds.width) * previewCanvas.width,
+		y: ((event.clientY - bounds.top) / bounds.height) * previewCanvas.height,
+	};
+}
+
+function selectionBounds(start, current) {
+	const left = Math.min(start.x, current.x);
+	const top = Math.min(start.y, current.y);
+	const right = Math.max(start.x, current.x);
+	const bottom = Math.max(start.y, current.y);
+
+	return { height: bottom - top, left, top, width: right - left };
+}
+
+function showSelection(bounds) {
+	selectionElement.hidden = false;
+	selectionElement.style.left = `${(bounds.left / previewCanvas.width) * 100}%`;
+	selectionElement.style.top = `${(bounds.top / previewCanvas.height) * 100}%`;
+	selectionElement.style.width = `${(bounds.width / previewCanvas.width) * 100}%`;
+	selectionElement.style.height = `${(bounds.height / previewCanvas.height) * 100}%`;
+}
+
+function hideSelection() {
+	selectionElement.hidden = true;
+}
+
+function clampedSelectionRect(start, current) {
+	let bounds = selectionBounds(start, current);
+	if (bounds.width < 20 || bounds.height < 20) {
+		const guideWidth = Math.max(60, guideRect.width * previewCanvas.width);
+		const guideHeight = Math.max(84, guideRect.height * previewCanvas.height);
+		bounds = {
+			height: guideHeight,
+			left: start.x - guideWidth / 2,
+			top: start.y - guideHeight / 2,
+			width: guideWidth,
+		};
+	}
+	const left = Math.max(0, Math.min(previewCanvas.width - 20, bounds.left));
+	const top = Math.max(0, Math.min(previewCanvas.height - 20, bounds.top));
+	const width = Math.max(20, Math.min(previewCanvas.width - left, bounds.width));
+	const height = Math.max(20, Math.min(previewCanvas.height - top, bounds.height));
+
+	return { height, left, top, width };
+}
+
+function drawSelectedRegion(rect) {
+	renderPreview();
+	cropContext.drawImage(
+		previewCanvas,
+		rect.left,
+		rect.top,
+		rect.width,
+		rect.height,
+		0,
+		0,
+		CARD_WIDTH,
+		CARD_HEIGHT
+	);
+}
+
+async function scanSelectedRegion(rect) {
+	for (let attempt = 0; attempt < 50 && isScanning; attempt++) {
+		// Espera a que termine el escaneo automático en curso antes de reemplazarlo.
+		// eslint-disable-next-line no-await-in-loop
+		await new Promise(resolve => setTimeout(resolve, 20));
+	}
+	clearTimeout(scanTimer);
+	resetScanState('Analizando la zona seleccionada…');
+	drawSelectedRegion(rect);
+	setStatus('Analizando la zona seleccionada…');
+	await scanCurrentCanvas('region');
+}
+
 function drawUploadedImage(image) {
 	const sourceWidth = image.naturalWidth || image.width;
 	const sourceHeight = image.naturalHeight || image.height;
@@ -572,6 +653,39 @@ async function scanCurrentCanvas(source) {
 
 			return;
 		}
+		if (source === 'region') {
+			const accepted = result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+			if (accepted) {
+				isLocked = true;
+				guide.dataset['locked'] = 'true';
+				guideLabel.textContent = 'Carta detectada';
+				renderResult(result);
+				resultPanel.dataset['locked'] = 'true';
+				resumeButton.hidden = false;
+				lockNote.hidden = false;
+				lockNote.textContent =
+					'Lectura de la zona seleccionada. Selecciona otra zona o pulsa “Escanear otra” para volver a la guía.';
+				logEvent(
+					'lock',
+					`Carta bloqueada en zona: ${result.card.name}`,
+					`${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed} · ${result.confidence}`
+				);
+			} else {
+				isLocked = false;
+				guide.dataset['locked'] = 'false';
+				guideLabel.textContent = 'Selecciona una zona';
+				resultRenderToken++;
+				resultPanel.hidden = true;
+				resultEmpty.hidden = false;
+				resultEmpty.dataset['state'] = '';
+				resultEmpty.textContent = 'Sin lectura fiable en esa zona. Selecciona otra zona o pulsa “Escanear otra”.';
+				resumeButton.hidden = false;
+				lockNote.hidden = true;
+				setStatus('Sin lectura fiable en esa zona.');
+			}
+
+			return;
+		}
 		handleCameraResult(result);
 	} catch (error) {
 		console.error(error);
@@ -603,6 +717,8 @@ function resumeScanning() {
 	if (!isCameraActive) {
 		return;
 	}
+	isSelecting = false;
+	hideSelection();
 	resetScanState('Buscando carta… manténla dentro de la guía');
 	setStatus('Buscando carta… manténla dentro de la guía');
 	logEvent('resume', 'Reanudando búsqueda');
@@ -652,6 +768,7 @@ async function startCamera() {
 		const videoTrack = stream.getVideoTracks()[0];
 		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
 		isCameraActive = true;
+		stage.dataset['camera'] = 'true';
 		video.style.display = 'none';
 		previewCanvas.hidden = false;
 		guide.hidden = false;
@@ -675,6 +792,7 @@ async function startCamera() {
 		scheduleCameraLoop();
 	} catch (error) {
 		isCameraActive = false;
+		stage.dataset['camera'] = 'false';
 		stopButton.disabled = true;
 		startButton.disabled = false;
 		rotateLeftButton.disabled = true;
@@ -694,6 +812,9 @@ async function startCamera() {
 
 function stopCamera() {
 	isCameraActive = false;
+	isSelecting = false;
+	hideSelection();
+	stage.dataset['camera'] = 'false';
 	clearTimeout(scanTimer);
 	cancelAnimationFrame(previewFrame);
 	if (stream !== undefined) {
@@ -728,6 +849,47 @@ resumeButton.addEventListener('click', resumeScanning);
 rotateLeftButton.addEventListener('click', () => setRotation(rotationDegrees - 90));
 rotateRightButton.addEventListener('click', () => setRotation(rotationDegrees + 90));
 window.addEventListener('resize', layoutGuide);
+
+previewCanvas.addEventListener('pointerdown', event => {
+	if (!isCameraActive) {
+		return;
+	}
+	event.preventDefault();
+	previewCanvas.setPointerCapture(event.pointerId);
+	selectionStart = canvasPointFromEvent(event);
+	isSelecting = true;
+	clearTimeout(scanTimer);
+	showSelection(selectionBounds(selectionStart, selectionStart));
+	setStatus('Arrastra para marcar la carta o suelta para usar esta zona…');
+});
+
+previewCanvas.addEventListener('pointermove', event => {
+	if (!isSelecting || selectionStart === undefined) {
+		return;
+	}
+	showSelection(selectionBounds(selectionStart, canvasPointFromEvent(event)));
+});
+
+previewCanvas.addEventListener('pointerup', event => {
+	if (!isSelecting || selectionStart === undefined) {
+		return;
+	}
+	isSelecting = false;
+	const rect = clampedSelectionRect(selectionStart, canvasPointFromEvent(event));
+	selectionStart = undefined;
+	hideSelection();
+	void scanSelectedRegion(rect);
+});
+
+previewCanvas.addEventListener('pointercancel', () => {
+	if (!isSelecting) {
+		return;
+	}
+	isSelecting = false;
+	selectionStart = undefined;
+	hideSelection();
+	scheduleCameraLoop();
+});
 
 fileInput.addEventListener('change', async event => {
 	const file = event.target.files?.[0];

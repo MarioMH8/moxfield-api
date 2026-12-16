@@ -170,6 +170,18 @@ h1 span {
 	color: var(--accent-2);
 }
 
+.selection {
+	position: absolute;
+	border: 2px dashed var(--accent-2);
+	background: rgb(167 243 208 / 12%);
+	pointer-events: none;
+	z-index: 2;
+}
+
+.stage[data-camera='true'] #preview {
+	cursor: crosshair;
+}
+
 .controls {
 	display: flex;
 	flex-wrap: wrap;
@@ -248,6 +260,17 @@ button.primary {
 
 .status[data-kind='ok'] {
 	color: var(--accent-2);
+}
+
+.hint {
+	margin: 0.45rem 0 0;
+	color: var(--muted);
+	font-size: 0.78rem;
+	line-height: 1.4;
+}
+
+.hint strong {
+	color: var(--text);
 }
 
 .engine-info {

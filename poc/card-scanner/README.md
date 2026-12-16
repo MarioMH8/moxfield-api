@@ -38,6 +38,10 @@ pruebas de subida y evaluación offline.
   candidatos distintos en pantalla.
 - **Girar ⟲ / Girar ⟳**: rota el vídeo y el recorte 90° para corregir cámaras que
   entregan la imagen girada; la orientación se recuerda en el navegador.
+- **Seleccionar zona**: arrastra un recuadro sobre una carta en la vista previa
+  (o haz clic para usar un recuadro centrado en ese punto). Se escanea solo esa
+  zona, útil para cartas fuera de la guía o para ir carta por carta cuando hay
+  varias sobre la mesa. “Escanear otra” vuelve al modo guía automático.
 - **Modo**: híbrido, hash, OCR o MobileNet.
 - **Probar con imagen**: carga una imagen de carta y ejecuta el mismo pipeline
   sin cámara. Al cambiar de modo se vuelve a analizar la imagen cargada.
