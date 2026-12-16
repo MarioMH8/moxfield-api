@@ -20,6 +20,7 @@
 			<section class="scanner-panel">
 				<div class="stage" id="stage">
 					<video id="video" playsinline muted></video>
+					<canvas id="preview" hidden></canvas>
 					<img id="upload-preview" alt="Imagen cargada para probar" hidden />
 					<div class="placeholder" id="placeholder">
 						<strong>La cámara está apagada</strong>
@@ -33,6 +34,9 @@
 				<div class="controls">
 					<button class="primary" id="start-camera" type="button">Activar cámara</button>
 					<button id="stop-camera" type="button" disabled>Detener</button>
+					<button id="rotate-left" type="button" disabled>⟲ Girar</button>
+					<button id="rotate-right" type="button" disabled>Girar ⟳</button>
+					<span class="rotation-label" id="rotation-label">0°</span>
 					<label class="select-label">
 						Modo
 						<select id="mode">

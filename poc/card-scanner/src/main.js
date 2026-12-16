@@ -2,12 +2,17 @@ import { catalog, index, scanCanvas } from './browser/engines.js';
 import { CARD_HEIGHT, CARD_WIDTH } from './shared/regions.js';
 
 const video = document.querySelector('#video');
+const previewCanvas = document.querySelector('#preview');
+const previewContext = previewCanvas.getContext('2d');
 const stage = document.querySelector('#stage');
 const guide = document.querySelector('#guide');
 const placeholder = document.querySelector('#placeholder');
 const uploadPreview = document.querySelector('#upload-preview');
 const startButton = document.querySelector('#start-camera');
 const stopButton = document.querySelector('#stop-camera');
+const rotateLeftButton = document.querySelector('#rotate-left');
+const rotateRightButton = document.querySelector('#rotate-right');
+const rotationLabel = document.querySelector('#rotation-label');
 const modeSelect = document.querySelector('#mode');
 const fileInput = document.querySelector('#file-input');
 const statusElement = document.querySelector('#status');
@@ -57,9 +62,12 @@ let stream;
 let isCameraActive = false;
 let isScanning = false;
 let scanTimer;
+let previewFrame;
 let guideRect = { height: 1, width: 1, x: 0, y: 0 };
 let uploadedImage;
 let uploadedUrl;
+let rotationDegrees = Number.parseInt(localStorage.getItem('poc-rotation') ?? '0', 10) || 0;
+rotationDegrees = ((rotationDegrees % 360) + 360) % 360;
 
 function newEngineMetrics() {
 	return { accepted: 0, calls: 0, fallback: 0, maxMs: 0, minMs: null, rejected: 0, totalMs: 0 };
@@ -272,11 +280,71 @@ function exportLogs() {
 	console.info('[scanner] logs exported', { events: logs.length });
 }
 
+function updateRotationLabel() {
+	rotationLabel.textContent = `${rotationDegrees}°`;
+}
+
+function rotatedVideoSize() {
+	const isQuarterTurn = rotationDegrees % 180 !== 0;
+
+	return isQuarterTurn
+		? { height: video.videoWidth, width: video.videoHeight }
+		: { height: video.videoHeight, width: video.videoWidth };
+}
+
+function resizeStageForRotation() {
+	if (!isCameraActive || video.videoWidth === 0 || video.videoHeight === 0) {
+		return;
+	}
+	const size = rotatedVideoSize();
+	stage.style.aspectRatio = `${size.width} / ${size.height}`;
+}
+
+function renderPreview() {
+	if (!isCameraActive || video.videoWidth === 0 || video.videoHeight === 0) {
+		return;
+	}
+	const size = rotatedVideoSize();
+	if (previewCanvas.width !== size.width || previewCanvas.height !== size.height) {
+		previewCanvas.width = size.width;
+		previewCanvas.height = size.height;
+	}
+	previewContext.clearRect(0, 0, size.width, size.height);
+	previewContext.save();
+	previewContext.translate(size.width / 2, size.height / 2);
+	previewContext.rotate((rotationDegrees * Math.PI) / 180);
+	previewContext.drawImage(video, -video.videoWidth / 2, -video.videoHeight / 2, video.videoWidth, video.videoHeight);
+	previewContext.restore();
+}
+
+function previewLoop() {
+	if (!isCameraActive) {
+		return;
+	}
+	renderPreview();
+	previewFrame = requestAnimationFrame(previewLoop);
+}
+
+function setRotation(nextRotation) {
+	rotationDegrees = ((nextRotation % 360) + 360) % 360;
+	localStorage.setItem('poc-rotation', String(rotationDegrees));
+	updateRotationLabel();
+	if (isCameraActive) {
+		resizeStageForRotation();
+		renderPreview();
+		layoutGuide();
+	}
+	logEvent('rotation', `Rotación de cámara: ${rotationDegrees}°`);
+}
+
 function layoutGuide() {
 	if (!isCameraActive) {
 		return;
 	}
-	const aspect = video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 16 / 9;
+	const aspect =
+		previewCanvas.width > 0 && previewCanvas.height > 0
+			? previewCanvas.width / previewCanvas.height
+			: 16 / 9;
 	let heightFraction = 0.82;
 	let widthFraction = (heightFraction * cardAspect) / aspect;
 	if (widthFraction > 0.82) {
@@ -296,11 +364,12 @@ function layoutGuide() {
 }
 
 function drawVideoCrop() {
-	const sourceX = guideRect.x * video.videoWidth;
-	const sourceY = guideRect.y * video.videoHeight;
-	const sourceWidth = guideRect.width * video.videoWidth;
-	const sourceHeight = guideRect.height * video.videoHeight;
-	cropContext.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, CARD_WIDTH, CARD_HEIGHT);
+	renderPreview();
+	const sourceX = guideRect.x * previewCanvas.width;
+	const sourceY = guideRect.y * previewCanvas.height;
+	const sourceWidth = guideRect.width * previewCanvas.width;
+	const sourceHeight = guideRect.height * previewCanvas.height;
+	cropContext.drawImage(previewCanvas, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
 
 function drawUploadedImage(image) {
@@ -449,29 +518,33 @@ async function startCamera() {
 		const videoTrack = stream.getVideoTracks()[0];
 		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
 		isCameraActive = true;
-		video.style.display = 'block';
-		// El escáner necesita la imagen sin espejar: el iPhone usa la trasera por defecto.
-		video.style.transform = 'none';
+		video.style.display = 'none';
+		previewCanvas.hidden = false;
 		guide.hidden = false;
 		placeholder.hidden = true;
-		if (video.videoWidth > 0 && video.videoHeight > 0) {
-			stage.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
-		}
+		resizeStageForRotation();
+		renderPreview();
 		layoutGuide();
+		previewFrame = requestAnimationFrame(previewLoop);
 		startButton.disabled = true;
 		stopButton.disabled = false;
+		rotateLeftButton.disabled = false;
+		rotateRightButton.disabled = false;
 		setStatus(
 			facingMode === 'user'
-				? 'Cámara frontal activa. Si se ve en espejo, gira el iPhone o usa la cámara trasera.'
-				: 'Cámara activa. Alinea la carta dentro de la guía.',
+				? 'Cámara frontal activa. Si se ve en espejo, usa la cámara trasera.'
+				: 'Cámara activa. Alinea la carta dentro de la guía. Si sale girada, usa Girar.',
 			facingMode === 'user' ? '' : 'ok'
 		);
-		logEvent('camera', 'Cámara activa', `facingMode=${facingMode}`);
+		logEvent('camera', 'Cámara activa', `facingMode=${facingMode} · rotación=${rotationDegrees}°`);
 		scheduleCameraLoop();
 	} catch (error) {
 		isCameraActive = false;
 		stopButton.disabled = true;
 		startButton.disabled = false;
+		rotateLeftButton.disabled = true;
+		rotateRightButton.disabled = true;
+		previewCanvas.hidden = true;
 		video.style.display = 'none';
 		placeholder.hidden = false;
 		placeholder.querySelector('strong').textContent = 'No se pudo abrir la cámara';
@@ -487,6 +560,7 @@ async function startCamera() {
 function stopCamera() {
 	isCameraActive = false;
 	clearTimeout(scanTimer);
+	cancelAnimationFrame(previewFrame);
 	if (stream !== undefined) {
 		for (const track of stream.getTracks()) {
 			track.stop();
@@ -495,9 +569,12 @@ function stopCamera() {
 	}
 	video.srcObject = undefined;
 	video.style.display = 'none';
+	previewCanvas.hidden = true;
 	guide.hidden = true;
 	startButton.disabled = false;
 	stopButton.disabled = true;
+	rotateLeftButton.disabled = true;
+	rotateRightButton.disabled = true;
 	if (uploadPreview.hidden) {
 		placeholder.hidden = false;
 		placeholder.querySelector('strong').textContent = 'La cámara está apagada';
@@ -511,6 +588,8 @@ startButton.addEventListener('click', () => {
 	void startCamera();
 });
 stopButton.addEventListener('click', stopCamera);
+rotateLeftButton.addEventListener('click', () => setRotation(rotationDegrees - 90));
+rotateRightButton.addEventListener('click', () => setRotation(rotationDegrees + 90));
 window.addEventListener('resize', layoutGuide);
 
 fileInput.addEventListener('change', async event => {
@@ -555,6 +634,7 @@ exportLogsButton.addEventListener('click', exportLogs);
 clearLogsButton.addEventListener('click', resetMetrics);
 
 catalogChip.textContent = `${catalog.length} cartas · ${index.hash.entries.length} hashes · ${index.mobilenet.dimension}d`;
+updateRotationLabel();
 renderMetrics();
 renderLogs();
 

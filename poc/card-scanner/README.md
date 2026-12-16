@@ -26,7 +26,10 @@ pruebas de subida y evaluación offline.
 
 ### Controles de la web
 
-- **Activar cámara**: pide permiso y muestra el vídeo con la guía de la carta.
+- **Activar cámara**: pide permiso (preferentemente cámara trasera) y muestra el
+  vídeo con la guía de la carta.
+- **Girar ⟲ / Girar ⟳**: rota el vídeo y el recorte 90° para corregir cámaras que
+  entregan la imagen girada; la orientación se recuerda en el navegador.
 - **Modo**: híbrido, hash, OCR o MobileNet.
 - **Probar con imagen**: carga una imagen de carta y ejecuta el mismo pipeline
   sin cámara. Al cambiar de modo se vuelve a analizar la imagen cargada.

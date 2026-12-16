@@ -99,7 +99,11 @@ h1 span {
 	justify-content: center;
 }
 
-#video,
+#video {
+	display: none;
+}
+
+#preview,
 #upload-preview {
 	width: 100%;
 	height: 100%;
@@ -107,8 +111,11 @@ h1 span {
 	display: block;
 }
 
-#video {
-	display: none;
+.rotation-label {
+	color: var(--muted);
+	font-size: 0.78rem;
+	min-width: 3rem;
+	font-variant-numeric: tabular-nums;
 }
 
 .placeholder {
