@@ -2,10 +2,12 @@
 
 const DATE_KEYS: ReadonlySet<string> = new Set([
 	"createdAtUtc",
+	"date",
 	"expiration",
 	"lastUpdatedAtUtc",
 	"mutedAtUtc",
 	"released_at",
+	"releasedAt",
 	"updatedAtUtc",
 	"userSinceUtc",
 ]);

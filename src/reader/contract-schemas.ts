@@ -6,6 +6,8 @@ import {
 	AuthorSchema,
 	BoardCardSchema,
 	BookmarksSchema,
+	CardEditionSchema,
+	CardPricePointSchema,
 	CardSchema,
 	CardSearchSchema,
 	CardTagNamesSchema,
@@ -51,13 +53,17 @@ import {
 
 const CardsNamedSchema = z.object({ cards: z.array(CardSchema) });
 
+const CardDetailsSchema = z.strictObject({ card: CardSchema, editions: z.array(CardEditionSchema) });
+
 const CONTRACT_SCHEMAS: ContractSchemas = {
 	accountLogout: z.undefined(),
 	accountLogoutEverywhere: z.undefined(),
 	accountStartup: AccountContextSchema,
+	cardsDetails: CardDetailsSchema,
 	cardsLookup: CardSchema,
 	cardsNamedFindByName: CardsNamedSchema,
 	cardsNamedFuzzy: CardSchema,
+	cardsPrices: z.array(CardPricePointSchema),
 	cardsSearch: CardSearchSchema,
 	commanderCards: CommanderCardsSchema,
 	commentsDelete: z.undefined(),
