@@ -230,6 +230,14 @@ interface DeckBracketOptions {
 	userBracket?: number | undefined;
 }
 
+interface DeckCardTagsOptions {
+	/**
+	 *Tags the card carries, in the form Moxfield stores them: `#tag` for a deck
+	 *tag and `#!tag` for a global one. An empty list clears every tag.
+	 */
+	tags: string[];
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
@@ -243,6 +251,7 @@ export type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,

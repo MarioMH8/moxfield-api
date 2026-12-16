@@ -5,6 +5,7 @@ import type {
 	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
+	CardTagNamesType,
 	CardType,
 	ColorIdentityType,
 	DeckBracketType,
@@ -34,6 +35,7 @@ import type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
@@ -147,6 +149,19 @@ class DecksApi {
 	 */
 	private static cardPath(deck: DeckReference, board: BoardTypeType): string {
 		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
+	}
+
+	/**
+	 * Body of `decks.setCardTags()`: every tag is a non-empty string, and the
+	 * array travels whole, empty included, because Moxfield replaces the tags
+	 * of the card with it.
+	 */
+	private static cardTagsPayload(options: DeckCardTagsOptions): { tags: string[] } {
+		if (!Array.isArray(options.tags) || options.tags.some(tag => typeof tag !== 'string' || tag.trim() === '')) {
+			throw new TypeError('tags must be an array of non-empty strings');
+		}
+
+		return { tags: options.tags };
 	}
 
 	/**
@@ -683,6 +698,27 @@ class DecksApi {
 			'decksSetBracket',
 			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/bracket`,
 			DecksApi.mutationInit(deck, 'PUT', DecksApi.bracketPayload(options))
+		);
+	}
+
+	/**
+	 * Replaces the tags of one board card
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/tags`). Each tag travels as
+	 * Moxfield stores it, `#tag` for a deck tag and `#!tag` for a global one;
+	 * an empty list clears them all. The answer is the list of tags the card
+	 * now carries.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType> {
+		this.requireSession('setCardTags');
+		const payload = DecksApi.cardTagsPayload({ tags });
+
+		return this.reader.json(
+			'decksSetCardTags',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/tags`,
+			DecksApi.mutationInit(deck, 'PUT', payload)
 		);
 	}
 
