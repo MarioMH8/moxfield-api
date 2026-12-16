@@ -6,14 +6,12 @@ import type {
 	default as MoxfieldApi,
 	PrintCardType,
 } from '@lib/moxfield-api';
-import {
-	DeckCardAddOptionsSchema,
-	DeckCardEditionOptionsSchema,
-	DeckCardMoveOptionsSchema,
-	DeckCardUpdateOptionsSchema,
-	DeckCheapestOptionsSchema,
-	DeckCommandersOptionsSchema,
-} from '@lib/schemas/input';
+import DeckCardAddOptionsSchema from '@lib/schemas/input/decks/deck-card-add-options.schema';
+import DeckCardEditionOptionsSchema from '@lib/schemas/input/decks/deck-card-edition-options.schema';
+import DeckCardUpdateOptionsSchema from '@lib/schemas/input/decks/deck-card-update-options.schema';
+import DeckCheapestOptionsSchema from '@lib/schemas/input/decks/deck-cheapest-options.schema';
+import DeckCommandersOptionsSchema from '@lib/schemas/input/decks/deck-commanders-options.schema';
+import { quantity as QuantitySchema } from '@lib/schemas/input/internal';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -42,9 +40,10 @@ const updateCardSchema = DeckCardUpdateOptionsSchema.extend({
 });
 type UpdateCardInput = z.infer<typeof updateCardSchema>;
 
-const moveCardSchema = DeckCardMoveOptionsSchema.omit({ sourcePrintingData: true, targetPrintingData: true }).extend({
+const moveCardSchema = z.object({
 	cardId: cardIdField,
 	deck: deckReferenceSchema,
+	quantity: QuantitySchema.describe('Copies to move; the rest stay on the source board.'),
 	source: boardTypeSchema.describe('Source board.'),
 	sourcePrintingData: movePrintingDataSchema,
 	target: boardTypeSchema.describe('Target board.'),

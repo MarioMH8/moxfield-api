@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FinishSchema } from '../../output';
+import FinishSchema from '../../output/finish/finish.schema';
 import { nonEmptyString, quantity } from '../internal';
 
 const DeckCardAddOptionsSchema = z.strictObject({

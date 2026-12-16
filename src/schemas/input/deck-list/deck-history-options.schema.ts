@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { BoardTypeSchema } from '../../output';
+import BoardTypeSchema from '../../output/board-type/board-type.schema';
 import PaginationOptionsSchema from '../pagination/pagination-options.schema';
 
 const DeckHistoryOptionsSchema = z.strictObject({

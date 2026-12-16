@@ -1,11 +1,9 @@
 import type { CardTagPageType, CardTagType, default as MoxfieldApi } from '@lib/moxfield-api';
-import {
-	CardTagDeleteOptionsSchema,
-	CardTagsOptionsSchema,
-	CardTagUpdateOptionsSchema,
-	CommentDeleteOptionsSchema,
-	PaginationOptionsSchema,
-} from '@lib/schemas/input';
+import CardTagDeleteOptionsSchema from '@lib/schemas/input/card-tags/card-tag-delete-options.schema';
+import CardTagUpdateOptionsSchema from '@lib/schemas/input/card-tags/card-tag-update-options.schema';
+import CardTagsOptionsSchema from '@lib/schemas/input/card-tags/card-tags-options.schema';
+import CommentDeleteOptionsSchema from '@lib/schemas/input/comments/comment-delete-options.schema';
+import PaginationOptionsSchema from '@lib/schemas/input/pagination/pagination-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 

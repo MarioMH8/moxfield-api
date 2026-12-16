@@ -1,15 +1,13 @@
 import { Buffer } from 'node:buffer';
 
 import type { DeckListType, default as MoxfieldApi } from '@lib/moxfield-api';
-import {
-	DeckBracketOptionsSchema,
-	DeckCloneOptionsSchema,
-	DeckCreateOptionsSchema,
-	DeckImportOptionsSchema,
-	DeckSaveBoardsOptionsSchema,
-	DeckUpdateOptionsSchema,
-	DeckViewSettingsOptionsSchema,
-} from '@lib/schemas/input';
+import DeckBracketOptionsSchema from '@lib/schemas/input/decks/deck-bracket-options.schema';
+import DeckCloneOptionsSchema from '@lib/schemas/input/decks/deck-clone-options.schema';
+import DeckCreateOptionsSchema from '@lib/schemas/input/decks/deck-create-options.schema';
+import DeckImportOptionsSchema from '@lib/schemas/input/decks/deck-import-options.schema';
+import DeckSaveBoardsOptionsSchema from '@lib/schemas/input/decks/deck-save-boards-options.schema';
+import DeckUpdateOptionsSchema from '@lib/schemas/input/decks/deck-update-options.schema';
+import DeckViewSettingsOptionsSchema from '@lib/schemas/input/decks/deck-view-settings-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 

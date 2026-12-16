@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FinishSchema } from '../../output';
+import FinishSchema from '../../output/finish/finish.schema';
 import { quantity } from '../internal';
 import DeckCardPrintingDataSchema from './deck-card-printing-data.schema';
 

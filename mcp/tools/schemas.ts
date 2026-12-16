@@ -1,5 +1,9 @@
-import { DeckReferenceSchema, PaginationOptionsSchema } from '@lib/schemas/input';
-import { BoardTypeSchema, ColorIdentitySchema, FinishSchema, VisibilitySchema } from '@lib/schemas/output';
+import DeckReferenceSchema from '@lib/schemas/input/deck-reference/deck-reference.schema';
+import PaginationOptionsSchema from '@lib/schemas/input/pagination/pagination-options.schema';
+import BoardTypeSchema from '@lib/schemas/output/board-type/board-type.schema';
+import ColorIdentitySchema from '@lib/schemas/output/color-identity/color-identity.schema';
+import FinishSchema from '@lib/schemas/output/finish/finish.schema';
+import VisibilitySchema from '@lib/schemas/output/visibility/visibility.schema';
 import { z } from 'zod';
 
 const boardTypeSchema = BoardTypeSchema;

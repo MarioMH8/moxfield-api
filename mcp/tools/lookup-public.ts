@@ -4,7 +4,9 @@ import type {
 	default as MoxfieldApi,
 	UserSearchOptions,
 } from '@lib/moxfield-api';
-import { DeckEdhrecOptionsSchema, DeckRemotePreviewOptionsSchema, UserSearchOptionsSchema } from '@lib/schemas/input';
+import DeckEdhrecOptionsSchema from '@lib/schemas/input/decks/deck-edhrec-options.schema';
+import DeckRemotePreviewOptionsSchema from '@lib/schemas/input/decks/deck-remote-preview-options.schema';
+import UserSearchOptionsSchema from '@lib/schemas/input/users/user-search-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 

@@ -1,5 +1,6 @@
 import type MoxfieldApi from '@lib/moxfield-api';
-import { DeckFoldersOptionsSchema, LibrarySearchOptionsSchema } from '@lib/schemas/input';
+import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
+import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 

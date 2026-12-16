@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PrintCardSchema } from '../../output';
+import PrintCardSchema from '../../output/print-card/print-card.schema';
 import { quantity } from '../internal';
 
 const DeckCardMoveOptionsSchema = z.strictObject({

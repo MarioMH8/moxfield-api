@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { BoardTypeSchema, ColorIdentitySchema, FinishSchema, VisibilitySchema } from '../output';
+import BoardTypeSchema from '../output/board-type/board-type.schema';
+import ColorIdentitySchema from '../output/color-identity/color-identity.schema';
+import FinishSchema from '../output/finish/finish.schema';
+import VisibilitySchema from '../output/visibility/visibility.schema';
 import CardTagDeleteOptionsSchema from './card-tags/card-tag-delete-options.schema';
 import CardTagUpdateOptionsSchema from './card-tags/card-tag-update-options.schema';
 import CardTagsOptionsSchema from './card-tags/card-tags-options.schema';
@@ -9,6 +12,7 @@ import CardNamedOptionsSchema from './cards/card-named-options.schema';
 import CardScanOptionsSchema from './cards/card-scan-options.schema';
 import CardSearchOptionsSchema from './cards/card-search-options.schema';
 import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
+import type { InputContractKey } from './contract-names';
 import DeckCommentRepliesOptionsSchema from './deck-list/deck-comment-replies-options.schema';
 import DeckCommentsOptionsSchema from './deck-list/deck-comments-options.schema';
 import DeckExportFormatSchema from './deck-list/deck-export-format.schema';
@@ -208,9 +212,6 @@ const INPUT_CONTRACTS = {
 	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
-};
-
-type InputContractKey = keyof typeof INPUT_CONTRACTS;
+} satisfies Record<InputContractKey, { parse: (value: unknown) => unknown }>;
 
 export default INPUT_CONTRACTS;
-export type { InputContractKey };

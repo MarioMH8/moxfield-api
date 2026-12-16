@@ -1,5 +1,5 @@
 import type { default as MoxfieldApi, HubListOptions } from '@lib/moxfield-api';
-import { HubListOptionsSchema } from '@lib/schemas/input';
+import HubListOptionsSchema from '@lib/schemas/input/hubs/hub-list-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import Projections from './projections';

@@ -1,5 +1,6 @@
 import type { DeckSearchOptions, DeckSearchTopOptions, default as MoxfieldApi } from '@lib/moxfield-api';
-import { DeckSearchOptionsSchema, DeckSearchTopOptionsSchema } from '@lib/schemas/input';
+import DeckSearchOptionsSchema from '@lib/schemas/input/deck-search/deck-search-options.schema';
+import DeckSearchTopOptionsSchema from '@lib/schemas/input/deck-search/deck-search-top-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import Projections from './projections';

@@ -6,13 +6,11 @@ import type {
 	CardType,
 	default as MoxfieldApi,
 } from '@lib/moxfield-api';
-import {
-	CardLookupOptionsSchema,
-	CardNamedOptionsSchema,
-	CardScanOptionsSchema,
-	CardSearchOptionsSchema,
-	CollectorNumberSchema,
-} from '@lib/schemas/input';
+import CardLookupOptionsSchema from '@lib/schemas/input/cards/card-lookup-options.schema';
+import CardNamedOptionsSchema from '@lib/schemas/input/cards/card-named-options.schema';
+import CardScanOptionsSchema from '@lib/schemas/input/cards/card-scan-options.schema';
+import CardSearchOptionsSchema from '@lib/schemas/input/cards/card-search-options.schema';
+import { collectorNumber as CollectorNumberSchema } from '@lib/schemas/input/internal';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 

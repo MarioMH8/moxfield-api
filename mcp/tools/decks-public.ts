@@ -5,12 +5,10 @@ import type {
 	DeckHistoryOptions,
 	default as MoxfieldApi,
 } from '@lib/moxfield-api';
-import {
-	DeckCommentRepliesOptionsSchema,
-	DeckCommentsOptionsSchema,
-	DeckExportFormatSchema,
-	DeckHistoryOptionsSchema,
-} from '@lib/schemas/input';
+import DeckCommentRepliesOptionsSchema from '@lib/schemas/input/deck-list/deck-comment-replies-options.schema';
+import DeckCommentsOptionsSchema from '@lib/schemas/input/deck-list/deck-comments-options.schema';
+import DeckExportFormatSchema from '@lib/schemas/input/deck-list/deck-export-format.schema';
+import DeckHistoryOptionsSchema from '@lib/schemas/input/deck-list/deck-history-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
