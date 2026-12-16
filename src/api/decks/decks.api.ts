@@ -173,11 +173,18 @@ class DecksApi {
 	}
 
 	/**
+	 * Base path every card route of one deck shares.
+	 */
+	private static cardBase(deck: DeckReference, version: 'v1' | 'v2' = 'v2'): string {
+		return `${API_BASE_URL}/${version}/decks/${Input.path(deck.id, 'id')}/cards`;
+	}
+
+	/**
 	 * Path of one board of one deck, with both identifiers validated before
 	 * they reach the route.
 	 */
 	private static cardPath(deck: DeckReference, board: BoardTypeType): string {
-		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
+		return `${this.cardBase(deck)}/${Input.path(board, 'board')}`;
 	}
 
 	/**
@@ -199,9 +206,7 @@ class DecksApi {
 	 * is always explicit.
 	 */
 	private static cardUrl(deck: DeckReference, cardId: string, suffix: string, version: 'v1' | 'v2' = 'v2'): string {
-		const path = `${API_BASE_URL}/${version}/decks/${Input.path(deck.id, 'id')}`;
-
-		return `${path}/cards/${Input.path(cardId, 'cardId')}/${suffix}`;
+		return `${this.cardBase(deck, version)}/${Input.path(cardId, 'cardId')}/${suffix}`;
 	}
 
 	private static createPayload(options: DeckCreateOptions): string {
