@@ -57,6 +57,13 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Deck delete coverage
+
+`decks.delete()` and `decks.restore()` run on `moxfield-api/strict` against the
+empty contract in `decks.delete.test.ts` and `decks.delete.surface.test.ts`, not
+by `test:integration`: deleting or restoring a deck writes to the signed-in
+account. Both calls answer without a body and reject blank ids before sending.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
