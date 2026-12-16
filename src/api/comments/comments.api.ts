@@ -5,14 +5,7 @@ import type { DeckCommentType, LikeCountType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Query from '../query';
-
-interface CommentDeleteOptions {
-	/**
-	 *Mark the comment as removed while keeping its place in the thread.
-	 * Omitted, Moxfield chooses its default.
-	 */
-	remove?: boolean | undefined;
-}
+import type { CommentDeleteOptions } from './comments.options';
 
 class CommentsApi {
 	constructor(
@@ -129,4 +122,3 @@ class CommentsApi {
 }
 
 export default CommentsApi;
-export type { CommentDeleteOptions };
