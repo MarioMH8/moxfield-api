@@ -81,6 +81,13 @@ the deck editor's response handling and the reverse-engineered API surface; `PUT
 /v1/decks/{id}/primer`, the tag updates, the rename and the delete calls answer
 without a body and use the empty contract.
 
+## Deck delete coverage
+
+`decks.delete()` and `decks.restore()` run on `moxfield-api/strict` against the
+empty contract in `decks.delete.test.ts` and `decks.delete.surface.test.ts`, not
+by `test:integration`: deleting or restoring a deck writes to the signed-in
+account. Both calls answer without a body and reject blank ids before sending.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
