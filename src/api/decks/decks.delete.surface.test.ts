@@ -13,7 +13,7 @@ async function capture(run: () => Promise<unknown>): Promise<unknown> {
 }
 
 describe('deck delete surface on the strict entrypoint', () => {
-	it('drives delete and restore through the empty contract', async () => {
+	it('drives delete through the empty contract', async () => {
 		const calls: string[] = [];
 		const fetcher = ((input: Request | string | URL, init?: RequestInit) => {
 			const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
@@ -24,8 +24,7 @@ describe('deck delete surface on the strict entrypoint', () => {
 		const api = new StrictMoxfieldApi({ auth: { accessToken: 'token', userId: 'APbWA' }, fetcher });
 
 		expect(await api.decks.delete('GoaeQ')).toBeUndefined();
-		expect(await api.decks.restore('GoaeQ')).toBeUndefined();
-		expect(calls).toEqual(['DELETE /v1/decks/GoaeQ', 'DELETE /decks/deleted/GoaeQ']);
+		expect(calls).toEqual(['DELETE /v1/decks/GoaeQ']);
 	});
 
 	it('rejects blank ids before touching the network', async () => {
@@ -38,9 +37,7 @@ describe('deck delete surface on the strict entrypoint', () => {
 		const api = new StrictMoxfieldApi({ auth: { accessToken: 'token', userId: 'APbWA' }, fetcher });
 
 		const deleteError = await capture(() => api.decks.delete(' '));
-		const restoreError = await capture(() => api.decks.restore(''));
 		expect(deleteError).toBeInstanceOf(TypeError);
-		expect(restoreError).toBeInstanceOf(TypeError);
 		expect(isCalled).toBe(false);
 	});
 });

@@ -101,7 +101,6 @@ interface ContractMap {
 	decksRequestAuthor: AuthorType;
 	decksResetMyViewSettings: undefined;
 	decksResetViewSettings: undefined;
-	decksRestore: undefined;
 	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;

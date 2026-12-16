@@ -1080,25 +1080,6 @@ class DecksApi {
 	}
 
 	/**
-	 * Restores one deleted deck (`DELETE /decks/deleted/{id}`). `internalId` is
-	 * the internal id of the deleted deck, and a blank id is rejected before
-	 * sending. Moxfield answers without a body, so list the library again to
-	 * see the restored deck.
-	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
-	 */
-	async restore(internalId: string): Promise<void> {
-		this.requireSession('restore');
-
-		await this.reader.empty(
-			'decksRestore',
-			`${API_BASE_URL}/decks/deleted/${Input.path(internalId, 'internalId')}`,
-			{ method: 'DELETE' }
-		);
-	}
-
-	/**
 	 * Replaces every board of the deck with decklist text
 	 * (`PUT /v3/decks/{publicId}/bulk-edit`). The request sends the deck
 	 * handle's `X-Public-Deck-ID` and `X-Deck-Version`, and the answer says

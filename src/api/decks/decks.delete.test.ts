@@ -11,7 +11,6 @@ import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DELETE_URL = `${BASE}/v1/decks/GoaeQ`;
-const RESTORE_URL = `${BASE}/decks/deleted/GoaeQ`;
 
 const api = new DecksApi(new JsonReader());
 const authenticator: RequestAuthenticator = {
@@ -85,38 +84,5 @@ describe('DecksApi.delete', () => {
 		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
 
 		expect(await strict.delete('GoaeQ')).toBeUndefined();
-	});
-});
-
-describe('DecksApi.restore', () => {
-	it('restores the deleted deck with no body', async () => {
-		await authenticated.restore('GoaeQ');
-
-		expect(requests).toHaveLength(1);
-		expect(requests.at(0)?.method).toBe('DELETE');
-		expect(requestedUrl(0).href).toBe(RESTORE_URL);
-		expect(requests.at(0)?.body).toBeNull();
-	});
-
-	it('rejects a blank id before sending the request', async () => {
-		const error = await captureError(() => authenticated.restore(''));
-
-		expect(error).toBeInstanceOf(TypeError);
-		expect((error as TypeError).message).toBe('internalId must not be empty');
-		expect(requests).toHaveLength(0);
-	});
-
-	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
-		const error = await captureError(() => api.restore('GoaeQ'));
-
-		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
-		expect((error as Error).message).toBe('decks.restore() needs a session');
-		expect(requests).toHaveLength(0);
-	});
-
-	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
-
-		expect(await strict.restore('GoaeQ')).toBeUndefined();
 	});
 });

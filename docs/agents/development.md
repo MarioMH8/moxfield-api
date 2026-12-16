@@ -83,10 +83,13 @@ without a body and use the empty contract.
 
 ## Deck delete coverage
 
-`decks.delete()` and `decks.restore()` run on `moxfield-api/strict` against the
-empty contract in `decks.delete.test.ts` and `decks.delete.surface.test.ts`, not
-by `test:integration`: deleting or restoring a deck writes to the signed-in
-account. Both calls answer without a body and reject blank ids before sending.
+`decks.delete()` runs on `moxfield-api/strict` against the empty contract in
+`decks.delete.test.ts` and `decks.delete.surface.test.ts`, not by
+`test:integration`: deleting a deck writes to the signed-in account. The call
+answers without a body and rejects blank ids before sending. Restoring deleted
+decks is not exposed: `DELETE /decks/deleted/{id}` answers `401` to a normal
+session and the web app stores its result under `modDeletedDecks`, so it is a
+moderator-only endpoint.
 
 ## Deck organization coverage
 

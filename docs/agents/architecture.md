@@ -37,7 +37,7 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
 | `decks.setPrimer(deck, content)` / `decks.setBracket(deck, options)` | Writes the deck primer markdown and sets or ignores the Commander bracket; both send the deck headers and need `auth` |
 | `decks.setCardTags(deck, cardId, tags)` / `tags.*`                 | Replaces the tags of a board card and manages the account's card tags through `CardTagsApi` (`/card-tags`, `/v1/cards/tags`, `/v1/decks/{id}/tags`); needs `auth` |
-| `decks.delete(internalId)` / `restore(internalId)`            | Deletes a deck (`DELETE /v1/decks/{id}`) or restores a deleted one (`DELETE /decks/deleted/{id}`); both reject blank ids and need `auth` |
+| `decks.delete(internalId)`                                    | Deletes a deck (`DELETE /v1/decks/{id}`); rejects blank ids and needs `auth`; restoring is moderator-only and not exposed |
 | `decks.pin` / `unpin` / `reorderPins` / `bookmark` / `unbookmark` | Pins, reorders and bookmarks decks (`/decks/pins`, `/v1/deck-bookmarks`); every mutation needs `auth` |
 | `decks.createFolder` / `updateFolder` / `deleteFolder` / `addDeckToFolder` / `removeDeckFromFolder` | Manages the library folders and moves decks in and out (`/v1/deck-folders`, `/v1/deck-folders/{folderId}/decks/{deckId}`); needs `auth` |
 | `decks.authorRequests` / `requestAuthor` / `acceptAuthorRequest` / `rejectAuthorRequest` / `removeAuthor` / `allowEditing` | Manages co-authors and their requests (`/v2/decks/author-requests`, `/v2/decks/{id}/authors...`); need `auth` |

@@ -197,7 +197,6 @@ const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v1/deck-bookmarks/:deckId`),
 	serveEmptyDelete(`${BASE_URL}/v1/deck-bookmarks/:deckId`),
 	serveEmptyDelete(`${BASE_URL}/v1/decks/:deckId`),
-	serveEmptyDelete(`${BASE_URL}/decks/deleted/:deckId`),
 	servePost(`${BASE_URL}/v1/deck-folders`, deckFolder),
 	servePut(`${BASE_URL}/v1/deck-folders/:folderId`, deckFolder),
 	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId`),

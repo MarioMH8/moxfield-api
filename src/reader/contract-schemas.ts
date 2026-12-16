@@ -101,7 +101,6 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	decksRequestAuthor: AuthorSchema,
 	decksResetMyViewSettings: z.undefined(),
 	decksResetViewSettings: z.undefined(),
-	decksRestore: z.undefined(),
 	decksSaveBoards: DeckBulkEditResultSchema,
 	decksSearchBookmarked: DeckSearchSchema,
 	decksSearchFollowed: DeckSearchSchema,

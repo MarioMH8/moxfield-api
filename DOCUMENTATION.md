@@ -37,7 +37,6 @@
     - [`pin(internalId: string): Promise<void>` / `unpin(internalId: string): Promise<void>`](#pininternalid-string-promisevoid--unpininternalid-string-promisevoid)
     - [`reorderPins(deckIds: string[]): Promise<void>`](#reorderpinsdeckids-string-promisevoid)
     - [`delete(internalId: string): Promise<void>`](#deleteinternalid-string-promisevoid)
-    - [`restore(internalId: string): Promise<void>`](#restoreinternalid-string-promisevoid)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
     - [`bulkEdit(publicId: string): Promise<DeckBulkEditType>`](#bulkeditpublicid-string-promisedeckbulkedittype)
@@ -737,17 +736,6 @@ again to see the deletion. Needs `auth`; without a session it throws
 
 ```typescript
 await moxfield.decks.delete('GoaeQ');
-```
-
-### `restore(internalId: string): Promise<void>`
-
-Restores one deleted deck (`DELETE /decks/deleted/{id}`). `internalId` is the
-internal id of the deleted deck; a blank id is rejected before sending.
-Moxfield answers without a body. Needs `auth`; without a session it throws
-`UnauthenticatedMoxfieldError` before sending the request.
-
-```typescript
-await moxfield.decks.restore('GoaeQ');
 ```
 
 ### `bookmarks(internalId: string): Promise<BookmarksType>`
