@@ -88,6 +88,9 @@
     - [`logout(): Promise<void>`](#logout-promisevoid)
     - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
 - [Cards](#cards)
+    - [`byId(id: string): Promise<CardType>`](#byidid-string-promisecardtype)
+    - [`bySet(set: string, collectorNumber: string | number): Promise<CardType>`](#bysetset-string-collectornumber-string--number-promisecardtype)
+    - [`cheapestPrintings(uniqueCardIds: string[]): Promise<CheapestPrintingsType>`](#cheapestprintingsuniquecardids-string-promisecheapestprintingstype)
     - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
     - [`details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`](#detailsid-string-promise-card-cardtype-editions-cardeditiontype)
     - [`editions(uniqueCardId: string): Promise<CardEditionType[]>`](#editionsuniquecardid-string-promisecardeditiontype)
@@ -95,6 +98,7 @@
     - [`named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`](#namedfuzzy-string-options-cardnamedoptions-promisecardtype)
     - [`prices(id: string): Promise<CardPricePointType[]>`](#pricesid-string-promisecardpricepointtype)
     - [`rulings(uniqueCardId: string): Promise<CardRulingType[]>`](#rulingsuniquecardid-string-promisecardrulingtype)
+    - [`scan(name: string, options?: CardScanOptions): Promise<CardScanType>`](#scanname-string-options-cardscanoptions-promisescantype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1567,6 +1571,87 @@ Both logout calls resolve with nothing: Moxfield answers `204 No Content`, so th
 ## Cards
 
 Methods on `moxfield.cards`.
+
+### `byId(id: string): Promise<CardType>`
+
+Resolves one card from its Moxfield id or its Scryfall id and answers the card
+itself, unwrapped from the `card` field Moxfield sends. A blank id is rejected
+with a `TypeError`; an unknown id throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v1/cards/{id}`
+
+```typescript
+const card = await moxfield.cards.byId('6gveR');
+```
+
+### `bySet(set: string, collectorNumber: string | number): Promise<CardType>`
+
+Resolves one card from its set code and collector number and answers the card
+itself. A blank set code or collector number is rejected with a `TypeError`; an
+unknown pair throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v1/cards/{setCode}/{collectorNumber}`
+
+```typescript
+const card = await moxfield.cards.bySet('mh1', 254);
+```
+
+### `cheapestPrintings(uniqueCardIds: string[]): Promise<CheapestPrintingsType>`
+
+Answers, per card and per provider, the printing Moxfield considers the cheapest.
+The result is the map keyed by `uniqueCardId`, unwrapped from the
+`cheapestPrintings` field, and each entry carries the `cardId`, the `finish` and
+the `price` when Moxfield has one.
+
+The ids travel as one comma-separated list, so a whole decklist is resolved in a
+single request. An empty list, or one with a blank id, is rejected with a
+`TypeError` before any request.
+
+- **Endpoint**: `GET /v1/cards/cheapest-printings`
+
+```typescript
+const cheapest = await moxfield.cards.cheapestPrintings(['EZyKV', 'LK7Nd']);
+
+const tcgplayer = cheapest.EZyKV?.tcgplayer;
+console.log(tcgplayer?.cardId, tcgplayer?.price);
+```
+
+### `scan(name: string, options?: CardScanOptions): Promise<CardScanType>`
+
+Resolves a card from the name a card scanner read, the way the scan feature of
+the deck editor does, and reports how Moxfield matched the scanner locator. The
+web scanner recognises the card locally and sends only the name and, when its
+index knows them, the set code and collector number; no image is uploaded.
+
+`match` is one of:
+
+| Value | Meaning |
+|---|---|
+| `exact` | The name resolved and, when `set` and `collectorNumber` were sent, both matched. A name-only lookup is also `exact`. |
+| `set` | The set matched but the collector number was missing or did not match; Moxfield answers one printing from that set. |
+| `fallback` | The set or collector number did not apply to that card; Moxfield answers its default printing. |
+
+A `set` or `collectorNumber` that does not apply does not throw: the call answers
+the card with `match: 'fallback'`. Only a name that does not resolve throws a
+`MoxfieldError` with status `404`; a blank name, or a `collectorNumber` without a
+`set`, is rejected with a `TypeError` before any request. Without `set` and
+`collectorNumber` the printing is Moxfield's default and is not guaranteed to
+stay the same.
+
+- **Endpoint**: `GET /v1/card-scanning/lookup`
+
+```typescript
+const { card, match } = await moxfield.cards.scan('Sol Ring', { collectorNumber: 57, set: 'ecc' });
+
+if (match === 'fallback') {
+  console.log('the scanner set did not match; using', card.set);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `set` | `string` | Set code the scanner read; matched case-insensitively |
+| `collectorNumber` | `string \| number` | Collector number the scanner read; sent as `cn`, matched as text, and requires `set` |
 
 ### `search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`
 

@@ -25,4 +25,15 @@ interface CardSearchOptions {
 	pageNumber?: number | undefined;
 }
 
-export type { CardLookupOptions, CardNamedOptions, CardSearchOptions };
+/**
+ * `scan()` resolves the name a card scanner read, optionally narrowed by the set
+ * and collector number the scanner printed next to it. `collectorNumber`
+ * requires `set`: Moxfield rejects a collector number on its own with `400`, so
+ * `scan()` rejects that pair with a `TypeError` before sending.
+ */
+interface CardScanOptions {
+	collectorNumber?: number | string | undefined;
+	set?: string | undefined;
+}
+
+export type { CardLookupOptions, CardNamedOptions, CardScanOptions, CardSearchOptions };

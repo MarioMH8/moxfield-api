@@ -1,6 +1,9 @@
 import accountContext from './account-context.json';
 import author from './author.json';
 import bookmarks from './bookmarks.json';
+import cardById from './card-by-id.json';
+import cardBySet from './card-by-set.json';
+import cardCheapest from './card-cheapest.json';
 import cardDetails from './card-details.json';
 import cardEditions from './card-editions.json';
 import cardLookup from './card-lookup.json';
@@ -8,6 +11,7 @@ import cardNamedFuzzy from './card-named-fuzzy.json';
 import cardPriceHistory from './card-price-history.json';
 import cardPrices from './card-prices.json';
 import cardRulings from './card-rulings.json';
+import cardScan from './card-scan.json';
 import cardSearch from './card-search.json';
 import cardTagNames from './card-tag-names.json';
 import cardTagRenameResult from './card-tag-rename-result.json';
@@ -72,6 +76,9 @@ export {
 	accountContext,
 	author,
 	bookmarks,
+	cardById,
+	cardBySet,
+	cardCheapest,
 	cardDetails,
 	cardEditions,
 	cardLookup,
@@ -79,6 +86,7 @@ export {
 	cardPriceHistory,
 	cardPrices,
 	cardRulings,
+	cardScan,
 	cardSearch,
 	cardTagNames,
 	cardTagRenameResult,
