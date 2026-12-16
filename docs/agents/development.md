@@ -88,6 +88,16 @@ empty contract in `decks.delete.test.ts` and `decks.delete.surface.test.ts`, not
 by `test:integration`: deleting or restoring a deck writes to the signed-in
 account. Both calls answer without a body and reject blank ids before sending.
 
+## Deck organization coverage
+
+The folder, pin and bookmark mutations (`deckFolders.create()`, `update()`,
+`delete()`, `addDeck()`, `removeDeck()` and `decks.pin()`, `unpin()`,
+`reorderPins()`, `bookmark()`, `unbookmark()`) run on `moxfield-api/strict`
+against their fixtures in `deck-folders.api.test.ts`, `decks.organize.test.ts`
+and `decks.organize.surface.test.ts`, not by `test:integration`: they write to
+the signed-in account. Folder create and update answer with a folder; the other
+calls answer without a body.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
