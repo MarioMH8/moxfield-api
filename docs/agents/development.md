@@ -57,6 +57,37 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Deck editing coverage
+
+The deck editing surface (`decks.update()`, `decks.setVisibility()`,
+`decks.saveBoards()`, `decks.setViewSettings()`, `decks.resetViewSettings()`,
+`decks.setMyViewSettings()` and `decks.resetMyViewSettings()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.edit.test.ts` and
+`decks.edit.surface.test.ts`, not by `test:integration`: the mutations need a
+signed-in account. The view-settings calls answer without a body; the update and
+visibility answers reuse the full deck fixture, and the bulk-edit result is a
+derived `{ isSuccessful }` answer.
+
+## Deck settings and tag coverage
+
+The primer, bracket and card-tag surface (`decks.setPrimer()`,
+`decks.setBracket()`, `decks.setCardTags()` and the `tags` class: `list()`,
+`update()`, `delete()`, `rename()`, `deleteAll()`, `deleteGlobal()`,
+`deleteDeck()`, `recentCardTags()` and `recentDeckTags()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.tags.test.ts` and
+`card-tags.api.test.ts`, not by `test:integration`: the mutations need a
+signed-in account. The bracket answer and the card-tag pages are **derived** from
+the deck editor's response handling and the reverse-engineered API surface; `PUT
+/v1/decks/{id}/primer`, the tag updates, the rename and the delete calls answer
+without a body and use the empty contract.
+
+## Deck delete coverage
+
+`decks.delete()` and `decks.restore()` run on `moxfield-api/strict` against the
+empty contract in `decks.delete.test.ts` and `decks.delete.surface.test.ts`, not
+by `test:integration`: deleting or restoring a deck writes to the signed-in
+account. Both calls answer without a body and reject blank ids before sending.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
