@@ -2,8 +2,12 @@ import type {
 	AccountContextType,
 	BoardCardType,
 	BookmarksType,
+	CardTagNamesType,
+	CardTagPageType,
 	CardType,
 	CommanderCardsType,
+	DeckBracketType,
+	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCardMoveType,
@@ -25,6 +29,7 @@ import type {
 	DeckViewerType,
 	HubSearchType,
 	PersonalDeckSearchType,
+	RecentTagsType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -59,6 +64,7 @@ interface ContractMap {
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
+	decksDelete: undefined;
 	decksEdhrec: DeckEdhrecType;
 	decksExcludeColor: undefined;
 	decksFolders: DeckFolderListType;
@@ -69,10 +75,16 @@ interface ContractMap {
 	decksMoveCard: DeckCardMoveType;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveCard: DeckCardRemovalType;
+	decksResetMyViewSettings: undefined;
+	decksResetViewSettings: undefined;
+	decksRestore: undefined;
+	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetBracket: DeckBracketType;
+	decksSetCardTags: CardTagNamesType;
 	decksSetCmcOverride: undefined;
 	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
@@ -80,18 +92,32 @@ interface ContractMap {
 	decksSetEdition: BoardCardType;
 	decksSetFinish: BoardCardType;
 	decksSetManaCostOverride: undefined;
+	decksSetMyViewSettings: undefined;
 	decksSetPrimaryTypeOverride: undefined;
+	decksSetPrimer: undefined;
+	decksSetViewSettings: undefined;
+	decksSetVisibility: DeckListType;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
 	decksUnsetManaCostOverride: undefined;
 	decksUnsetPrimaryTypeOverride: undefined;
+	decksUpdate: DeckListType;
 	decksUpdateCard: DeckCardMutationType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	tagsDelete: CardTagPageType;
+	tagsDeleteAll: undefined;
+	tagsDeleteDeck: undefined;
+	tagsDeleteGlobal: undefined;
+	tagsList: CardTagPageType;
+	tagsRecentCards: RecentTagsType;
+	tagsRecentDeck: RecentTagsType;
+	tagsRename: undefined;
+	tagsUpdate: undefined;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
