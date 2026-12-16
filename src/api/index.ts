@@ -6,6 +6,7 @@ import type { ResponseReader } from '../reader/response-reader.type';
 import AccountApi from './account';
 import CardsNamedApi from './cards-named';
 import CommanderApi from './commander';
+import DeckFoldersApi from './deck-folders';
 import DeckListApi from './deck-list';
 import DeckSearchApi from './deck-search';
 import DecksApi from './decks';
@@ -17,6 +18,7 @@ class MoxfieldApi {
 	readonly account: AccountApi;
 	readonly cardsNamed: CardsNamedApi;
 	readonly commander: CommanderApi;
+	readonly deckFolders: DeckFoldersApi;
 	readonly deckList: DeckListApi;
 	readonly deckSearch: DeckSearchApi;
 	readonly decks: DecksApi;
@@ -31,6 +33,7 @@ class MoxfieldApi {
 		this.account = new AccountApi(reader, authenticator);
 		this.cardsNamed = new CardsNamedApi(reader);
 		this.commander = new CommanderApi(reader);
+		this.deckFolders = new DeckFoldersApi(reader, authenticator);
 		this.deckList = new DeckListApi(reader);
 		this.deckSearch = new DeckSearchApi(reader);
 		this.decks = new DecksApi(reader, authenticator);

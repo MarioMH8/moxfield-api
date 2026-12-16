@@ -23,6 +23,7 @@ import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
 import deckEdhrec from './deck-edhrec.json';
+import deckFolder from './deck-folder.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckImported from './deck-imported.json';
@@ -166,6 +167,11 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
 	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
+	servePost(`${BASE_URL}/v1/deck-folders`, deckFolder),
+	servePut(`${BASE_URL}/v1/deck-folders/:folderId`, deckFolder),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId`),
+	serveEmpty(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
@@ -241,6 +247,7 @@ export {
 	deckEdhrec,
 	deckExportText,
 	deckFilter,
+	deckFolder,
 	deckFolders,
 	deckHistory,
 	deckImported,
