@@ -360,7 +360,7 @@ function rawTransform(targetZoom, targetPanX, targetPanY) {
 	if (sourceWidth === 0 || sourceHeight === 0) {
 		return { baseScale: 1, scale: 1, tx: 0, ty: 0, viewHeight, viewWidth };
 	}
-	const baseScale = Math.max(viewWidth / sourceWidth, viewHeight / sourceHeight);
+	const baseScale = Math.min(viewWidth / sourceWidth, viewHeight / sourceHeight);
 	const scale = baseScale * targetZoom;
 
 	return {
@@ -388,7 +388,7 @@ function currentTransform() {
 }
 
 function resizeViewport() {
-	const dpr = Math.min(2, window.devicePixelRatio || 1);
+	const dpr = Math.min(3, window.devicePixelRatio || 1);
 	const bounds = stage.getBoundingClientRect();
 	const width = Math.max(1, Math.round(bounds.width * dpr));
 	const height = Math.max(1, Math.round(bounds.height * dpr));
@@ -904,18 +904,61 @@ function shutdownCamera() {
 	updateToolbarState();
 }
 
+async function ensureHighResolution(track) {
+	if (track === undefined || typeof track.applyConstraints !== 'function') {
+		return;
+	}
+	const settings = track.getSettings();
+	const width = settings.width ?? 0;
+	const height = settings.height ?? 0;
+	const longSide = Math.max(width, height);
+	const shortSide = Math.min(width, height);
+	if (longSide >= 1280 && shortSide >= 720) {
+		return;
+	}
+	try {
+		const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+		const capWidth = capabilities.width?.max ?? 1920;
+		const capHeight = capabilities.height?.max ?? 1080;
+		const targetLong = Math.min(1920, Math.max(capWidth, capHeight));
+		const targetShort = Math.min(1080, Math.min(capWidth, capHeight));
+		const targetWidth = width >= height ? targetLong : targetShort;
+		const targetHeight = width >= height ? targetShort : targetLong;
+		await track.applyConstraints({
+			height: { ideal: targetHeight },
+			width: { ideal: targetWidth },
+		});
+	} catch {
+		// Algunos Safari/iOS rechazan reaplicar constraints; nos quedamos con el stream inicial.
+	}
+}
+
 async function openCameraStream() {
-	const baseVideo = { height: { ideal: 720 }, width: { ideal: 1280 } };
+	const high = { height: { ideal: 1080 }, width: { ideal: 1920 } };
+	const medium = { height: { ideal: 720 }, width: { ideal: 1280 } };
 	const attempts = [
-		{ audio: false, video: { ...baseVideo, facingMode: { exact: 'environment' } } },
-		{ audio: false, video: { ...baseVideo, facingMode: { ideal: 'environment' } } },
-		{ audio: false, video: baseVideo },
+		{
+			audio: false,
+			video: {
+				facingMode: { exact: 'environment' },
+				height: { ideal: 1080, min: 720 },
+				width: { ideal: 1920, min: 1280 },
+			},
+		},
+		{ audio: false, video: { ...high, facingMode: { exact: 'environment' } } },
+		{ audio: false, video: { ...high, facingMode: { ideal: 'environment' } } },
+		{ audio: false, video: { ...medium, facingMode: { ideal: 'environment' } } },
+		{ audio: false, video: medium },
+		{ audio: false, video: true },
 	];
 	let lastError;
 	for (const constraints of attempts) {
 		try {
 			// eslint-disable-next-line no-await-in-loop -- fallback constraints are tried in order
-			return await navigator.mediaDevices.getUserMedia(constraints);
+			const stream = await navigator.mediaDevices.getUserMedia(constraints);
+			// eslint-disable-next-line no-await-in-loop -- best effort upgrade when the device starts low
+			await ensureHighResolution(stream.getVideoTracks()[0]);
+			return stream;
 		} catch (error) {
 			lastError = error;
 			if (error instanceof DOMException && error.name === 'NotAllowedError') {
@@ -944,6 +987,7 @@ async function startCamera() {
 		await video.play();
 		const videoTrack = stream.getVideoTracks()[0];
 		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
+		const resolution = `${video.videoWidth}x${video.videoHeight}`;
 		isCameraActive = true;
 		stage.dataset['camera'] = 'true';
 		placeholder.hidden = true;
@@ -955,11 +999,11 @@ async function startCamera() {
 		updateToolbarState();
 		setStatus(
 			facingMode === 'user'
-				? 'Cámara frontal activa. Arrastra un recuadro o haz clic sobre una carta.'
-				: 'Cámara activa. Arrastra un recuadro o haz clic sobre una carta.',
+				? `Cámara frontal activa (${resolution}). Arrastra un recuadro o haz clic sobre una carta.`
+				: `Cámara activa (${resolution}). Arrastra un recuadro o haz clic sobre una carta.`,
 			'ok'
 		);
-		logEvent('camera', 'Cámara activa', `facingMode=${facingMode} · rotación=${rotationDegrees}°`);
+		logEvent('camera', 'Cámara activa', `facingMode=${facingMode} · stream=${resolution} · rotación=${rotationDegrees}°`);
 	} catch (error) {
 		isCameraActive = false;
 		updateToolbarState();
