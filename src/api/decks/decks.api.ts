@@ -2,11 +2,16 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	AuthorType,
 	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
+	CardTagNamesType,
 	CardType,
 	ColorIdentityType,
+	DeckAuthorRequestsType,
+	DeckBracketType,
+	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardMoveType,
 	DeckCardMutationType,
@@ -25,15 +30,18 @@ import type {
 	FinishType,
 	LikeCountType,
 	PersonalDeckSearchType,
+	VisibilityType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
 import type {
+	DeckBracketOptions,
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
@@ -44,6 +52,9 @@ import type {
 	DeckImportOptions,
 	DeckReference,
 	DeckRemotePreviewOptions,
+	DeckSaveBoardsOptions,
+	DeckUpdateOptions,
+	DeckViewSettingsOptions,
 	LibrarySearchOptions,
 } from './decks.options';
 
@@ -120,11 +131,46 @@ class DecksApi {
 	}
 
 	/**
+	 * Body of `decks.setBracket()`: only the fields the caller set travel, and
+	 * a call without either is rejected before it reaches Moxfield.
+	 */
+	private static bracketPayload(options: DeckBracketOptions): Record<string, unknown> {
+		const payload: Record<string, unknown> = {};
+		if (options.userBracket !== undefined) {
+			if (!Number.isSafeInteger(options.userBracket) || options.userBracket < 1 || options.userBracket > 5) {
+				throw new RangeError('userBracket must be an integer between 1 and 5');
+			}
+			payload['userBracket'] = options.userBracket;
+		}
+		if (options.ignoreBrackets !== undefined) {
+			payload['ignoreBrackets'] = options.ignoreBrackets;
+		}
+		if (Object.keys(payload).length === 0) {
+			throw new TypeError('setBracket() needs userBracket or ignoreBrackets');
+		}
+
+		return payload;
+	}
+
+	/**
 	 * Path of one board of one deck, with both identifiers validated before
 	 * they reach the route.
 	 */
 	private static cardPath(deck: DeckReference, board: BoardTypeType): string {
 		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
+	}
+
+	/**
+	 * Body of `decks.setCardTags()`: every tag is a non-empty string, and the
+	 * array travels whole, empty included, because Moxfield replaces the tags
+	 * of the card with it.
+	 */
+	private static cardTagsPayload(options: DeckCardTagsOptions): { tags: string[] } {
+		if (!Array.isArray(options.tags) || options.tags.some(tag => typeof tag !== 'string' || tag.trim() === '')) {
+			throw new TypeError('tags must be an array of non-empty strings');
+		}
+
+		return { tags: options.tags };
 	}
 
 	/**
@@ -155,6 +201,53 @@ class DecksApi {
 		}
 
 		return JSON.stringify(payload);
+	}
+
+	/**
+	 * Body of `decks.update()`: the fields the deck settings form sends to
+	 * `PUT /v2/decks/{id}`. The required four identify and configure the deck;
+	 * the rest is only sent when the caller sets it.
+	 */
+	private static deckUpdatePayload(options: DeckUpdateOptions): Record<string, unknown> {
+		const payload: Record<string, unknown> = {
+			areCommentsEnabled: options.areCommentsEnabled ?? true,
+			clearCommanders: options.clearCommanders ?? true,
+			description: options.description,
+			format: Input.required(options.format, 'format'),
+			ignoreBrackets: options.ignoreBrackets ?? false,
+			mainCardIdIsBackFace: options.mainCardIdIsBackFace ?? false,
+			name: Input.required(options.name, 'name'),
+			visibility: Input.required(options.visibility, 'visibility'),
+		};
+		if (options.mainCardId !== undefined) {
+			payload['mainCardId'] = options.mainCardId;
+		}
+		if (options.allowPrimerClone !== undefined) {
+			payload['allowPrimerClone'] = options.allowPrimerClone;
+		}
+		if (options.deckFolderId !== undefined) {
+			payload['deckFolderId'] = options.deckFolderId;
+		}
+		if (options.hubs !== undefined) {
+			if (
+				!Array.isArray(options.hubs) ||
+				options.hubs.some(hub => typeof hub !== 'string' || hub.trim() === '')
+			) {
+				throw new TypeError('hubs must be an array of non-empty strings');
+			}
+			payload['hubs'] = options.hubs.map(hub => hub.trim());
+		}
+		if (options.setId !== undefined) {
+			payload['setId'] = options.setId;
+		}
+		if (options.userBracket !== undefined && options.userBracket !== null) {
+			if (!Number.isSafeInteger(options.userBracket) || options.userBracket < 1 || options.userBracket > 5) {
+				throw new RangeError('userBracket must be an integer between 1 and 5');
+			}
+			payload['userBracket'] = options.userBracket;
+		}
+
+		return payload;
 	}
 
 	/**
@@ -207,6 +300,35 @@ class DecksApi {
 	}
 
 	/**
+	 * Body of `decks.saveBoards()`: every board key maps to decklist text and
+	 * the flags choose how Moxfield resolves the lines. A call without a
+	 * board is rejected instead of sending an empty edit.
+	 */
+	private static saveBoardsPayload(options: DeckSaveBoardsOptions): Record<string, unknown> {
+		const boards: unknown = options.boards;
+		if (boards === null || typeof boards !== 'object' || Array.isArray(boards)) {
+			throw new TypeError('boards must be an object of decklist text per board');
+		}
+		const entries = Object.entries(boards as Record<string, unknown>);
+		if (entries.length === 0) {
+			throw new TypeError('boards must contain at least one board');
+		}
+		for (const [board, text] of entries) {
+			if (typeof text !== 'string') {
+				throw new TypeError(`boards.${board} must be a string`);
+			}
+		}
+
+		return {
+			allowMultiplePrintings: options.allowMultiplePrintings ?? false,
+			boards,
+			ignoreFlavorNames: options.ignoreFlavorNames ?? false,
+			pricingProvider: Input.optional(options.pricingProvider) ?? 'cardMarket',
+			usePrefPrintings: options.usePrefPrintings ?? true,
+		};
+	}
+
+	/**
 	 * The fields of a board card the payload rewrites. A mutation without a
 	 * single field is a no-op Moxfield would still apply, so it is rejected
 	 * here instead of sent.
@@ -239,6 +361,64 @@ class DecksApi {
 		}
 
 		return String(deck.version);
+	}
+
+	/**
+	 * Body of the four view-settings calls: Moxfield reads the nine keys the
+	 * deck editor sends and replaces the stored settings with them. A missing
+	 * or mistyped key is rejected before the request, because the endpoint
+	 * would otherwise store a partial view.
+	 */
+	private static viewSettingsPayload(options: DeckViewSettingsOptions): Record<string, unknown> {
+		const raw: unknown = options;
+		if (raw === null || typeof raw !== 'object') {
+			throw new TypeError('viewSettings options are required');
+		}
+		const values = options as unknown as Record<string, unknown>;
+		const strings = ['collectionStyle', 'foilMode', 'groupBy', 'sortBy', 'viewMode'] as const;
+		const booleans = ['ignoreAuthorOverrides', 'useMana', 'usePrice', 'useSet'] as const;
+		for (const key of strings) {
+			if (typeof values[key] !== 'string') {
+				throw new TypeError(`viewSettings.${key} must be a string`);
+			}
+		}
+		for (const key of booleans) {
+			if (typeof values[key] !== 'boolean') {
+				throw new TypeError(`viewSettings.${key} must be a boolean`);
+			}
+		}
+
+		return {
+			collectionStyle: values['collectionStyle'],
+			foilMode: values['foilMode'],
+			groupBy: values['groupBy'],
+			ignoreAuthorOverrides: values['ignoreAuthorOverrides'],
+			sortBy: values['sortBy'],
+			useMana: values['useMana'],
+			usePrice: values['usePrice'],
+			useSet: values['useSet'],
+			viewMode: values['viewMode'],
+		};
+	}
+
+	/**
+	 * Accepts the pending co-author request of one deck
+	 * (`POST /v2/decks/{id}/authors/requests/accept`). `internalId` is the
+	 * internal `decks[].id`; a blank id is rejected before sending. Moxfield
+	 * answers without a body, so call `authorRequests()` again to refresh the
+	 * inbox.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async acceptAuthorRequest(internalId: string): Promise<void> {
+		this.requireSession('acceptAuthorRequest');
+
+		await this.reader.empty(
+			'decksAcceptAuthorRequest',
+			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/accept`,
+			{ method: 'POST' }
+		);
 	}
 
 	/**
@@ -296,6 +476,60 @@ class DecksApi {
 				headers: { 'Content-Type': 'application/json' },
 				method: 'POST',
 			}
+		);
+	}
+
+	/**
+	 * Lets the other authors edit the deck
+	 * (`POST /v2/decks/{id}/authors-editing-opt-in`). The request sends the
+	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers
+	 * without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async allowEditing(deck: DeckReference): Promise<void> {
+		this.requireSession('allowEditing');
+
+		await this.reader.empty(
+			'decksAllowEditing',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors-editing-opt-in`,
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Lists the pending co-author requests of the signed-in account
+	 * (`GET /v2/decks/author-requests`). Each item carries the `deck` and the
+	 * `user` who asked to become an author.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async authorRequests(): Promise<DeckAuthorRequestsType> {
+		this.requireSession('authorRequests');
+
+		return this.reader.json('decksAuthorRequests', `${API_BASE_URL}/v2/decks/author-requests`, {
+			method: 'GET',
+		});
+	}
+
+	/**
+	 * Bookmarks one deck (`POST /v1/deck-bookmarks/{id}`). `internalId` is the
+	 * internal `decks[].id` from `decks.list()`; a blank id is rejected before
+	 * sending. Moxfield answers without a body, so read the viewer state again
+	 * to see `isBookmarked`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async bookmark(internalId: string): Promise<void> {
+		this.requireSession('bookmark');
+
+		await this.reader.empty(
+			'decksBookmark',
+			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
+			{ method: 'POST' }
 		);
 	}
 
@@ -376,6 +610,23 @@ class DecksApi {
 			body: DecksApi.createPayload(options),
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
+		});
+	}
+
+	/**
+	 * Deletes one deck of the signed-in account (`DELETE /v1/decks/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`, and a
+	 * blank id is rejected before sending. Moxfield answers without a body, so
+	 * list the library again to see the deletion.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async delete(internalId: string): Promise<void> {
+		this.requireSession('delete');
+
+		await this.reader.empty('decksDelete', `${API_BASE_URL}/v1/decks/${Input.path(internalId, 'internalId')}`, {
+			method: 'DELETE',
 		});
 	}
 
@@ -588,6 +839,42 @@ class DecksApi {
 	}
 
 	/**
+	 * Pins one deck of the signed-in account (`POST /decks/pins/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`; a blank id
+	 * is rejected before sending. Moxfield answers without a body, so list the
+	 * library again to see the pinned order.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async pin(internalId: string): Promise<void> {
+		this.requireSession('pin');
+
+		await this.reader.empty('decksPin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
+			method: 'POST',
+		});
+	}
+
+	/**
+	 * Rejects the pending co-author request of one deck
+	 * (`POST /v2/decks/{id}/authors/requests/reject`). `internalId` is the
+	 * internal `decks[].id`; a blank id is rejected before sending. Moxfield
+	 * answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async rejectAuthorRequest(internalId: string): Promise<void> {
+		this.requireSession('rejectAuthorRequest');
+
+		await this.reader.empty(
+			'decksRejectAuthorRequest',
+			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/reject`,
+			{ method: 'POST' }
+		);
+	}
+
+	/**
 	 * Previews a deck hosted on a site Moxfield can import from
 	 * (`POST /v2/decks/remote-preview`), typically Archidekt. It reads the
 	 * remote deck and returns its decklist text per board, its commander, the
@@ -607,6 +894,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Removes one co-author from a deck
+	 * (`DELETE /v2/decks/{id}/authors/{username}`). The request sends the deck
+	 * handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers
+	 * without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async removeAuthor(deck: DeckReference, username: string): Promise<void> {
+		this.requireSession('removeAuthor');
+
+		await this.reader.empty(
+			'decksRemoveAuthor',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
 	 * Removes one card from a board of a deck
 	 * (`DELETE /v2/decks/{id}/cards/{board}/{cardId}`). `cardId` is the
 	 * printing id the board card carries, not its `uniqueCardId`. The answer is
@@ -623,6 +929,116 @@ class DecksApi {
 			'decksRemoveCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Rewrites the order of the pinned decks (`PUT /decks/pins/order`). The
+	 * body carries `{ deckIds }` with the internal ids from `decks.list()`.
+	 * Every entry must be a non-empty string; Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async reorderPins(deckIds: string[]): Promise<void> {
+		this.requireSession('reorderPins');
+		if (!Array.isArray(deckIds) || deckIds.some(id => typeof id !== 'string' || id.trim() === '')) {
+			throw new TypeError('deckIds must be an array of non-empty strings');
+		}
+
+		await this.reader.empty('decksReorderPins', `${API_BASE_URL}/decks/pins/order`, {
+			body: JSON.stringify({ deckIds: deckIds.map(id => id.trim()) }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * Sends a co-author request for one deck
+	 * (`POST /v2/decks/{id}/authors/{username}/request`). The request sends the
+	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; the answer is the
+	 * `AuthorType` of the invited user. Needs `auth`; without a session it
+	 * throws `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async requestAuthor(deck: DeckReference, username: string): Promise<AuthorType> {
+		this.requireSession('requestAuthor');
+
+		return this.reader.json(
+			'decksRequestAuthor',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}/request`,
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Clears the signed-in viewer's view settings for one deck
+	 * (`DELETE /v2/decks/{id}/view-settings`). Moxfield answers without a body,
+	 * so read the deck again to see the view the author intended.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async resetMyViewSettings(deck: DeckReference): Promise<void> {
+		this.requireSession('resetMyViewSettings');
+
+		await this.reader.empty(
+			'decksResetMyViewSettings',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Clears the deck's saved view settings (`DELETE /v2/decks/all/{id}/view-settings`).
+	 * Moxfield answers without a body, so read the deck again to see the
+	 * defaults the deck now carries.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async resetViewSettings(deck: DeckReference): Promise<void> {
+		this.requireSession('resetViewSettings');
+
+		await this.reader.empty(
+			'decksResetViewSettings',
+			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Restores one deleted deck (`DELETE /decks/deleted/{id}`). `internalId` is
+	 * the internal id of the deleted deck, and a blank id is rejected before
+	 * sending. Moxfield answers without a body, so list the library again to
+	 * see the restored deck.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async restore(internalId: string): Promise<void> {
+		this.requireSession('restore');
+
+		await this.reader.empty(
+			'decksRestore',
+			`${API_BASE_URL}/decks/deleted/${Input.path(internalId, 'internalId')}`,
+			{ method: 'DELETE' }
+		);
+	}
+
+	/**
+	 * Replaces every board of the deck with decklist text
+	 * (`PUT /v3/decks/{publicId}/bulk-edit`). The request sends the deck
+	 * handle's `X-Public-Deck-ID` and `X-Deck-Version`, and the answer says
+	 * whether Moxfield applied the edit. Needs `auth`; without a session it
+	 * throws `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType> {
+		this.requireSession('saveBoards');
+
+		return this.reader.json(
+			'decksSaveBoards',
+			`${API_BASE_URL}/v3/decks/${Input.path(deck.publicId, 'publicId')}/bulk-edit`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.saveBoardsPayload(options))
 		);
 	}
 
@@ -679,6 +1095,47 @@ class DecksApi {
 		return this.reader.json('decksSearchPersonal', this.librarySearchUrl('personal', options), {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Fixes the bracket of a deck (`PUT /v1/decks/{id}/bracket`). The payload
+	 * carries the `userBracket` (1–5) and/or the `ignoreBrackets` flag the
+	 * caller passes; a call with neither is rejected before sending the
+	 * request. The answer is the bracket Moxfield recalculated, the bracket
+	 * the deck carries and the ignore flag.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType> {
+		this.requireSession('setBracket');
+
+		return this.reader.json(
+			'decksSetBracket',
+			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/bracket`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.bracketPayload(options))
+		);
+	}
+
+	/**
+	 * Replaces the tags of one board card
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/tags`). Each tag travels as
+	 * Moxfield stores it, `#tag` for a deck tag and `#!tag` for a global one;
+	 * an empty list clears them all. The answer is the list of tags the card
+	 * now carries.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType> {
+		this.requireSession('setCardTags');
+		const payload = DecksApi.cardTagsPayload({ tags });
+
+		return this.reader.json(
+			'decksSetCardTags',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/tags`,
+			DecksApi.mutationInit(deck, 'PUT', payload)
+		);
 	}
 
 	/**
@@ -844,6 +1301,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Saves the signed-in viewer's own view settings for one deck
+	 * (`PUT /v2/decks/{id}/view-settings`). The nine keys mirror the deck
+	 * editor; the request sends the deck handle's `X-Public-Deck-ID` and
+	 * `X-Deck-Version`, and Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
+		this.requireSession('setMyViewSettings');
+
+		await this.reader.empty(
+			'decksSetMyViewSettings',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
+		);
+	}
+
+	/**
 	 * Turns the primary type override of one card on, so the deck groups it by
 	 * the type the board card carries instead of the printed one
 	 * (`POST /v1/decks/{id}/cards/{cardId}/use-primary-type-override`).
@@ -864,6 +1340,84 @@ class DecksApi {
 	}
 
 	/**
+	 * Writes the primer of a deck (`PUT /v1/decks/{id}/primer`), the long-form
+	 * markdown the deck page shows. `content` travels verbatim, including an
+	 * empty string, which is how a primer is cleared. Moxfield answers without
+	 * a body, so read the primer again to see its updated timestamp.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setPrimer(deck: DeckReference, content: string): Promise<void> {
+		this.requireSession('setPrimer');
+		if (typeof content !== 'string') {
+			throw new TypeError('content must be a string');
+		}
+
+		await this.reader.empty('decksSetPrimer', `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`, {
+			body: JSON.stringify({ content }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * Saves the deck's default view settings (`PUT /v2/decks/all/{id}/view-settings`).
+	 * The nine keys mirror the deck editor; the request sends the deck handle's
+	 * `X-Public-Deck-ID` and `X-Deck-Version`, and Moxfield answers without a
+	 * body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
+		this.requireSession('setViewSettings');
+
+		await this.reader.empty(
+			'decksSetViewSettings',
+			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
+		);
+	}
+
+	/**
+	 * Changes the visibility of one deck (`PUT /v2/decks/{id}/visibility`).
+	 * The request sends the deck handle's `X-Public-Deck-ID` and
+	 * `X-Deck-Version`; the answer is the deck with its new visibility.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType> {
+		this.requireSession('setVisibility');
+
+		return this.reader.json(
+			'decksSetVisibility',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/visibility`,
+			DecksApi.mutationInit(deck, 'PUT', { visibility: Input.required(visibility, 'visibility') })
+		);
+	}
+
+	/**
+	 * Removes the bookmark from one deck (`DELETE /v1/deck-bookmarks/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`; a blank id
+	 * is rejected before sending. Moxfield answers without a body, so read the
+	 * viewer state again to see `isBookmarked`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unbookmark(internalId: string): Promise<void> {
+		this.requireSession('unbookmark');
+
+		await this.reader.empty(
+			'decksUnbookmark',
+			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
+			{ method: 'DELETE' }
+		);
+	}
+
+	/**
 	 * Removes the like from one public deck
 	 * (`POST /v1/decks/all/{publicId}/unlike`). The answer is the new total of
 	 * likes.
@@ -879,6 +1433,23 @@ class DecksApi {
 			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/unlike`,
 			{ method: 'POST' }
 		);
+	}
+
+	/**
+	 * Removes the pin from one deck (`DELETE /decks/pins/{id}`). `internalId`
+	 * is the internal `decks[].id` from `decks.list()`; a blank id is rejected
+	 * before sending. Moxfield answers without a body, so list the library
+	 * again to see the pinned order.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unpin(internalId: string): Promise<void> {
+		this.requireSession('unpin');
+
+		await this.reader.empty('decksUnpin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
+			method: 'DELETE',
+		});
 	}
 
 	/**
@@ -973,6 +1544,25 @@ class DecksApi {
 			'decksUnsetPrimaryTypeOverride',
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Updates the deck settings (`PUT /v2/decks/{id}`): name, format,
+	 * description, visibility, hubs and the remaining fields the settings form
+	 * sends. The request carries `X-Public-Deck-ID` and `X-Deck-Version` from
+	 * the deck handle, and the answer is the updated deck.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType> {
+		this.requireSession('update');
+
+		return this.reader.json(
+			'decksUpdate',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.deckUpdatePayload(options))
 		);
 	}
 
