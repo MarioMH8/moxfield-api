@@ -1,4 +1,7 @@
+import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+
+import serializeRequestBody from './body';
 
 const CURL = 'curl';
 const MAX_BUFFER = 64 * 1024 * 1024;
@@ -11,7 +14,7 @@ const META_MARKER = '\n--moxfield-meta--\n';
  * text/html`, while curl's handshake passes. This keeps the live integration
  * suite runnable without adding a native dependency to the package.
  */
-export const curlFetcher = ((input: Request | string | URL, init?: RequestInit) => {
+export const curlFetcher = (async (input: Request | string | URL, init?: RequestInit) => {
 	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 	const method = init?.method ?? 'GET';
 	const curlArguments = [
@@ -27,6 +30,7 @@ export const curlFetcher = ((input: Request | string | URL, init?: RequestInit) 
 		method,
 	];
 	const headers = new Headers(init?.headers);
+	const { body } = await serializeRequestBody(init?.body, headers);
 
 	for (const [name, value] of headers) {
 		curlArguments.push('-H', `${name}: ${value}`);
@@ -34,17 +38,24 @@ export const curlFetcher = ((input: Request | string | URL, init?: RequestInit) 
 
 	curlArguments.push(url);
 
-	const output = execFileSync(CURL, curlArguments, { maxBuffer: MAX_BUFFER }).toString('utf8');
-	const metaStart = output.lastIndexOf(META_MARKER);
-	const body = output.slice(0, metaStart);
-	const [rawStatus = '', contentType = ''] = output.slice(metaStart + META_MARKER.length).split('\n', 2);
+	let requestBody: Buffer | string | undefined;
+	if (body !== undefined) {
+		requestBody = typeof body === 'string' ? body : Buffer.from(body);
+	}
+	const options =
+		requestBody === undefined ? { maxBuffer: MAX_BUFFER } : { input: requestBody, maxBuffer: MAX_BUFFER };
+	const text = execFileSync(CURL, curlArguments, options).toString('utf8');
+	const metaStart = text.lastIndexOf(META_MARKER);
+	const responseBody = text.slice(0, metaStart);
+	const [rawStatus = '', contentType = ''] = text.slice(metaStart + META_MARKER.length).split('\n', 2);
 	const status = Number.parseInt(rawStatus, 10);
 	const isBodyless = status === 204 || status === 205 || status === 304;
 	const responseHeaders = contentType === '' ? undefined : { 'content-type': contentType };
 
-	return Promise.resolve(
-		new Response(isBodyless || body === '' ? undefined : body, { headers: responseHeaders ?? {}, status })
-	);
+	return new Response(isBodyless || responseBody === '' ? undefined : responseBody, {
+		headers: responseHeaders ?? {},
+		status,
+	});
 }) as typeof fetch;
 
 export default curlFetcher;

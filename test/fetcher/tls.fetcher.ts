@@ -1,4 +1,5 @@
 import type { FetcherType } from '../../src/fetcher';
+import serializeRequestBody from './body';
 
 interface TlsResponse {
 	body: string;
@@ -7,7 +8,7 @@ interface TlsResponse {
 }
 
 interface TlsRequestOptions {
-	body?: string;
+	body?: string | Uint8Array | undefined;
 	headers?: Record<string, string>;
 }
 
@@ -82,9 +83,12 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 	return (async (input: Request | string | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 		const method = (init?.method ?? 'GET').toUpperCase();
-		const headers = Object.fromEntries(new Headers(init?.headers));
-		const body = typeof init?.body === 'string' ? init.body : undefined;
-		const response = await request(session, method, url, body === undefined ? { headers } : { body, headers });
+		const headers = new Headers(init?.headers);
+		const { body } = await serializeRequestBody(init?.body, headers);
+		const response = await request(session, method, url, {
+			body,
+			headers: Object.fromEntries(headers),
+		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;
 
 		return new Response(isBodyless ? undefined : response.body, {
