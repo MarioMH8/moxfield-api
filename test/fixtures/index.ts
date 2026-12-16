@@ -28,6 +28,7 @@ import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
 import deckEdhrec from './deck-edhrec.json';
+import deckFolder from './deck-folder.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckImported from './deck-imported.json';
@@ -183,6 +184,11 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serveEmptyDelete(`${BASE_URL}/v1/decks/:deckId`),
 	serveEmptyDelete(`${BASE_URL}/decks/deleted/:deckId`),
+	servePost(`${BASE_URL}/v1/deck-folders`, deckFolder),
+	servePut(`${BASE_URL}/v1/deck-folders/:folderId`, deckFolder),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId`),
+	serveEmpty(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serveEmptyPut(`${BASE_URL}/v1/decks/:deckId/primer`),
 	servePut(`${BASE_URL}/v1/decks/:deckId/bracket`, deckBracket),
@@ -274,6 +280,7 @@ export {
 	deckEdhrec,
 	deckExportText,
 	deckFilter,
+	deckFolder,
 	deckFolders,
 	deckHistory,
 	deckImported,

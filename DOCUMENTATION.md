@@ -49,6 +49,12 @@
     - [`resetViewSettings(deck: DeckReference): Promise<void>`](#resetviewsettingsdeck-deckreference-promisevoid)
     - [`setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setmyviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
     - [`resetMyViewSettings(deck: DeckReference): Promise<void>`](#resetmyviewsettingsdeck-deckreference-promisevoid)
+- [Deck Folders](#deck-folders)
+    - [`create(name: string): Promise<DeckFolderType>`](#createname-string-promisedeckfoldertype)
+    - [`update(folderId: string, name: string): Promise<DeckFolderType>`](#updatefolderid-string-name-string-promisedeckfoldertype)
+    - [`delete(folderId: string): Promise<void>`](#deletefolderid-string-promisevoid)
+    - [`addDeck(folderId: string, deckId: string): Promise<void>`](#adddeckfolderid-string-deckid-string-promisevoid)
+    - [`removeDeck(folderId: string, deckId: string): Promise<void>`](#removedeckfolderid-string-deckid-string-promisevoid)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -1334,6 +1340,46 @@ page at a time. `internalId` is the internal `decks[].id` from `decks.list()`.
 ```typescript
 const suggestions = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
 console.log(suggestions.data);
+```
+
+## Deck Folders
+
+Methods on `moxfield.deckFolders` that change the folders of the signed-in
+account's deck library. Read the folders with `decks.folders()`; these methods
+create, rename, delete them and move decks in and out. Every method needs `auth`
+and throws `UnauthenticatedMoxfieldError` before sending the request without a
+session.
+
+### `create(name: string): Promise<DeckFolderType>`
+
+Creates a folder (`POST /v1/deck-folders`). `name` is the full path
+(`Commander/Precons` for a nested folder), trimmed and required; Moxfield
+returns the created folder.
+
+### `update(folderId: string, name: string): Promise<DeckFolderType>`
+
+Renames a folder (`PUT /v1/deck-folders/{id}`) and returns the updated folder.
+
+### `delete(folderId: string): Promise<void>`
+
+Deletes a folder (`DELETE /v1/deck-folders/{id}`). Moxfield answers without a
+body.
+
+### `addDeck(folderId: string, deckId: string): Promise<void>`
+
+Adds a deck to a folder (`POST /v1/deck-folders/{folderId}/decks/{deckId}`).
+`folderId` is a folder `id` from `decks.folders()` and `deckId` the internal
+deck id from `decks.list()`.
+
+### `removeDeck(folderId: string, deckId: string): Promise<void>`
+
+Removes a deck from a folder (`DELETE /v1/deck-folders/{folderId}/decks/{deckId}`).
+
+```typescript
+const folder = await moxfield.deckFolders.create('Commander/Precons');
+await moxfield.deckFolders.addDeck(folder.id, deck.id);
+await moxfield.deckFolders.removeDeck(folder.id, deck.id);
+await moxfield.deckFolders.delete(folder.id);
 ```
 
 ## My Account

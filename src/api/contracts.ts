@@ -18,6 +18,7 @@ import type {
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
+	DeckFolderType,
 	DeckHistoryType,
 	DeckImportType,
 	DeckListType,
@@ -45,6 +46,11 @@ interface ContractMap {
 	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
 	commanderCards: CommanderCardsType;
+	deckFoldersAddDeck: undefined;
+	deckFoldersCreate: DeckFolderType;
+	deckFoldersDelete: undefined;
+	deckFoldersRemoveDeck: undefined;
+	deckFoldersUpdate: DeckFolderType;
 	deckListComments: DeckCommentsType;
 	deckListFilter: DeckCardFilterType;
 	deckListFindById: DeckListType;
