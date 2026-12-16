@@ -352,12 +352,13 @@ class DecksApi {
 	}
 
 	/**
-	 * The revision Moxfield compares against, as the header value: a positive
-	 * integer, so a deck handle read from anywhere else cannot send garbage.
+	 * The revision Moxfield compares against, as the header value: a
+	 * non-negative integer (a freshly created deck starts at `0`), so a deck
+	 * handle read from anywhere else cannot send garbage.
 	 */
 	private static version(deck: DeckReference): string {
-		if (!Number.isSafeInteger(deck.version) || deck.version < 1) {
-			throw new RangeError('version must be a positive integer');
+		if (!Number.isSafeInteger(deck.version) || deck.version < 0) {
+			throw new RangeError('version must be a non-negative integer');
 		}
 
 		return String(deck.version);

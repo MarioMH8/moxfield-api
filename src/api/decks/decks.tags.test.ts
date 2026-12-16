@@ -158,10 +158,10 @@ describe('DecksApi.setBracket', () => {
 		expect((idError as TypeError).message).toBe('id must not be empty');
 
 		const versionError = await captureError(() =>
-			authenticated.setBracket({ ...DECK_REF, version: 0 }, { userBracket: 2 })
+			authenticated.setBracket({ ...DECK_REF, version: -1 }, { userBracket: 2 })
 		);
 		expect(versionError).toBeInstanceOf(RangeError);
-		expect((versionError as RangeError).message).toBe('version must be a positive integer');
+		expect((versionError as RangeError).message).toBe('version must be a non-negative integer');
 		expect(requests).toHaveLength(0);
 	});
 

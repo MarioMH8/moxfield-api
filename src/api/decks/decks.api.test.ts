@@ -1094,11 +1094,11 @@ describe('DecksApi.addCard', () => {
 
 	it('rejects a deck handle without a usable version', async () => {
 		const error = await captureError(() =>
-			authenticated.addCard({ ...DECK_REF, version: 0 }, 'mainboard', { cardId: 'LGNXZ', quantity: 1 })
+			authenticated.addCard({ ...DECK_REF, version: -1 }, 'mainboard', { cardId: 'LGNXZ', quantity: 1 })
 		);
 
 		expect(error).toBeInstanceOf(RangeError);
-		expect((error as RangeError).message).toBe('version must be a positive integer');
+		expect((error as RangeError).message).toBe('version must be a non-negative integer');
 		expect(requests).toHaveLength(0);
 	});
 
