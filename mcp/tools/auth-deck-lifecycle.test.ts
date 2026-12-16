@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 
 import { cardTagNames, deckBracket, deckCloned, deckImported, deckUpdateResult } from '@test/fixtures';
 import { callToolJson, callToolText, withMcpClient } from '@test/mcp';
-import { createApi, DECK_REF, PUBLIC_ID, TEST_AUTH } from '@test/support';
+import { createApi, DECK_REF, PUBLIC_ID, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 const VIEW_SETTINGS = {
@@ -147,11 +147,45 @@ describe('MCP authenticated deck lifecycle tools', () => {
 					expect((result as Record<string, unknown>)['success']).toBe(true);
 				}
 
-				const deleted = (await callToolJson(client, 'delete_deck', { internalId: DECK_REF.id })) as Record<
+				const preview = (await callToolJson(client, 'delete_deck', {
+					dryRun: true,
+					internalId: 'deck-01',
+				})) as { deck: Record<string, unknown>; dryRun: boolean; success: boolean };
+				expect(preview.dryRun).toBe(true);
+				expect(preview.success).toBe(true);
+				expect(preview.deck['id']).toBe('deck-01');
+				expect(preview.deck['name']).toBe('Deck 01');
+
+				const deleted = (await callToolJson(client, 'delete_deck', { internalId: 'deck-01' })) as Record<
 					string,
 					unknown
 				>;
-				expect(deleted).toEqual({ deleted: DECK_REF.id, success: true });
+				expect(deleted).toEqual({ deleted: 'deck-01', name: 'Deck 01', success: true });
+			},
+			createApi({ auth: TEST_AUTH }),
+			true
+		);
+	});
+
+	it('rejects public ids, public URLs and ids outside the library without deleting', async () => {
+		await withMcpClient(
+			async client => {
+				const byPublicId = await callToolText(client, 'delete_deck', { internalId: 'deck-01-public' });
+				expect(byPublicId.isError).toBe(true);
+				expect(byPublicId.content).toContain('expects the internal deck id (deck-01)');
+				expect(byPublicId.content).toContain('not the publicId');
+
+				const byUrl = await callToolText(client, 'delete_deck', {
+					internalId: 'https://moxfield.com/decks/deck-01-public',
+				});
+				expect(byUrl.isError).toBe(true);
+				expect(byUrl.content).toContain('expects the internal deck id (deck-01)');
+
+				const missing = await callToolText(client, 'delete_deck', { internalId: 'missing-deck' });
+				expect(missing.isError).toBe(true);
+				expect(missing.content).toContain('was not found in the signed-in library');
+
+				expect(requests.some(request => request.method === 'DELETE')).toBe(false);
 			},
 			createApi({ auth: TEST_AUTH }),
 			true

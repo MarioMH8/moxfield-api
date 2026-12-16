@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 
-import type { DeckListType, default as MoxfieldApi } from '@lib/moxfield-api';
+import type { DeckListType, DeckSummaryType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckBracketOptionsSchema from '@lib/schemas/input/decks/deck-bracket-options.schema';
 import DeckCloneOptionsSchema from '@lib/schemas/input/decks/deck-clone-options.schema';
 import DeckCreateOptionsSchema from '@lib/schemas/input/decks/deck-create-options.schema';
@@ -176,14 +176,22 @@ class AuthDeckLifecycleTools {
 		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
-				'Delete one deck from the signed-in account by internal id. This cannot be undone through the API.',
-			handler: async (input: { internalId: string }) => {
+				'Delete one deck from the signed-in account by internal id (the `id` field from list_my_decks, never `publicId` or the public URL). Resolves the deck first and rejects ids outside the library. This cannot be undone through the API; pass dryRun=true to preview the target.',
+			handler: async (input: { dryRun?: boolean | undefined; internalId: string }) => {
 				AuthGuard.require(hasAuth, 'delete_deck');
-				await api.decks.delete(input.internalId);
+				const deck = await this.findDeckForDelete(api, input.internalId);
+				if (input.dryRun === true) {
+					return { deck: Projections.projectDeckSummary(deck), dryRun: true, success: true };
+				}
+				await api.decks.delete(deck.id);
 
-				return { deleted: input.internalId, success: true };
+				return { deleted: deck.id, name: deck.name, success: true };
 			},
 			inputSchema: z.object({
+				dryRun: z
+					.boolean()
+					.optional()
+					.describe('Resolve and return the deck that would be deleted without deleting it.'),
 				internalId: internalIdField,
 			}),
 			name: 'delete_deck',
@@ -299,6 +307,27 @@ class AuthDeckLifecycleTools {
 		const bytes = Buffer.from(normalized, 'base64');
 
 		return new File([bytes], filename, { type: 'text/plain' });
+	}
+
+	private static async findDeckForDelete(api: MoxfieldApi, internalId: string): Promise<DeckSummaryType> {
+		const overview = await api.decks.list();
+		const target = overview.decks.find(deck => deck.id === internalId);
+		if (target !== undefined) {
+			return target;
+		}
+		const publicMatch = overview.decks.find(
+			deck =>
+				deck.publicId === internalId ||
+				deck.publicUrl === internalId ||
+				internalId.includes(`/decks/${deck.publicId}`)
+		);
+		if (publicMatch !== undefined) {
+			throw new TypeError(
+				`delete_deck expects the internal deck id (${publicMatch.id}) from list_my_decks, not the publicId (${publicMatch.publicId}) or its public URL.`
+			);
+		}
+
+		throw new TypeError(`Deck ${internalId} was not found in the signed-in library.`);
 	}
 }
 
