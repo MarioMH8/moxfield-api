@@ -10,8 +10,9 @@ import createFetcher from './fetcher';
 
 /*
  * The authenticated surface is opt-in: set `MOXFIELD_AUTH_FILE` to the JSON
- * written by `moxfield-api login` and run the integration suite. The rotated
- * refresh token is written back, so the file stays usable.
+ * session captured manually from browser DevTools (see DOCUMENTATION.md) and
+ * run the integration suite. The rotated refresh token is written back, so
+ * the file stays usable.
  */
 const authFile = process.env['MOXFIELD_AUTH_FILE'];
 

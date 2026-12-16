@@ -4,16 +4,28 @@ import process from 'node:process';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
 import MoxfieldApi from '../src';
+import McpArgumentsParser from './arguments';
+import AuthFile, { AuthFileManager } from './auth-file';
 import McpServerFactory from './server';
 import NodeTlsFetcher from './transport/node-tls.fetcher';
 
 /**
- * Stdio entrypoint of the MCP server with the Cloudflare-capable transport.
+ * Stdio entrypoint of the MCP server: parses `--auth-file`, loads the optional
+ * session, wires the Cloudflare-capable transport and owns its shutdown.
  */
 class McpCli {
-	static async main(): Promise<number> {
+	static async main(argv: readonly string[]): Promise<number> {
+		const cliArguments = McpArgumentsParser.parse(argv);
+		const authFile = AuthFile.resolvePath({ file: cliArguments.authFile });
+		const authState = await AuthFile.load(authFile);
 		const transport = await NodeTlsFetcher.create();
-		const api = new MoxfieldApi({ fetcher: transport.fetcher });
+		const auth =
+			authState === undefined ? undefined : new AuthFileManager(authFile, authState).toMoxfieldAuthOptions();
+
+		const api = new MoxfieldApi({
+			...(auth !== undefined && { auth }),
+			fetcher: transport.fetcher,
+		});
 		const handle = serveStdio(() => McpServerFactory.create({ api }), {
 			onerror: error => this.writeError(error),
 		});
@@ -46,7 +58,7 @@ class McpCli {
 }
 
 try {
-	process.exitCode = await McpCli.main();
+	process.exitCode = await McpCli.main(process.argv.slice(2));
 } catch (error) {
 	McpCli.writeError(error);
 	process.exitCode = 1;
