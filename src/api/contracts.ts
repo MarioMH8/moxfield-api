@@ -6,11 +6,13 @@ import type {
 	CardEditionType,
 	CardPricePointType,
 	CardRulingType,
+	CardScanType,
 	CardSearchType,
 	CardTagNamesType,
 	CardTagPageType,
 	CardTagRenameResultType,
 	CardType,
+	CheapestPrintingsType,
 	CommanderCardsType,
 	DeckAuthorRequestsType,
 	DeckBracketType,
@@ -58,6 +60,9 @@ interface ContractMap {
 	accountLogout: undefined;
 	accountLogoutEverywhere: undefined;
 	accountStartup: AccountContextType;
+	cardsById: { card: CardType };
+	cardsBySet: { card: CardType };
+	cardsCheapestPrintings: { cheapestPrintings: CheapestPrintingsType };
 	cardsDetails: { card: CardType; editions: CardEditionType[] };
 	cardsEditions: CardEditionType[];
 	cardsLookup: CardType;
@@ -65,6 +70,7 @@ interface ContractMap {
 	cardsNamedFuzzy: CardType;
 	cardsPrices: CardPricePointType[];
 	cardsRulings: CardRulingType[];
+	cardsScan: CardScanType;
 	cardsSearch: CardSearchType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;

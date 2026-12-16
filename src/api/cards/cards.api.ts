@@ -1,13 +1,82 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardEditionType, CardPricePointType, CardRulingType, CardSearchType, CardType } from '../../schema/types';
+import type {
+	CardEditionType,
+	CardPricePointType,
+	CardRulingType,
+	CardScanType,
+	CardSearchType,
+	CardType,
+	CheapestPrintingsType,
+} from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
-import type { CardLookupOptions, CardNamedOptions, CardSearchOptions } from './cards.options';
+import type { CardLookupOptions, CardNamedOptions, CardScanOptions, CardSearchOptions } from './cards.options';
 
 class CardsApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Resolves one card from its Moxfield id or its Scryfall id. The answer is
+	 * the card itself, unwrapped from the `card` field Moxfield sends.
+	 *
+	 * The id is an `id` or a `uniqueCardId`; `bySet()` is the same read by set
+	 * code and collector number, and `lookup()` by name.
+	 *
+	 * @param id Moxfield card id (or Scryfall id) to resolve.
+	 * @throws {TypeError} When the id is blank.
+	 * @throws {MoxfieldError} `404` for an unknown id.
+	 */
+	async byId(id: string): Promise<CardType> {
+		const path = Input.path(id, 'id');
+		const { card } = await this.reader.json('cardsById', `${API_BASE_URL}/v1/cards/${path}`, { method: 'GET' });
+
+		return card;
+	}
+
+	/**
+	 * Resolves one card from its set code and collector number. The answer is the
+	 * card itself, unwrapped from the `card` field Moxfield sends.
+	 *
+	 * @param set Set code, for example `mh1`.
+	 * @param collectorNumber Collector number inside the set, for example `254`.
+	 * @throws {TypeError} When the set code or the collector number is blank.
+	 * @throws {MoxfieldError} `404` for an unknown set and number pair.
+	 */
+	async bySet(set: string, collectorNumber: number | string): Promise<CardType> {
+		const code = Input.path(set, 'set');
+		const number = Input.path(collectorNumber.toString(), 'collectorNumber');
+		const { card } = await this.reader.json('cardsBySet', `${API_BASE_URL}/v1/cards/${code}/${number}`, {
+			method: 'GET',
+		});
+
+		return card;
+	}
+
+	/**
+	 * Answers, per card and per provider, the printing Moxfield considers the
+	 * cheapest. The answer is the map keyed by `uniqueCardId`, unwrapped from the
+	 * `cheapestPrintings` field the endpoint sends.
+	 *
+	 * `uniqueCardIds` is sent as one comma-separated list, so the whole
+	 * collection is resolved in a single request.
+	 *
+	 * @param uniqueCardIds Oracle identities to resolve, at least one.
+	 * @throws {TypeError} When the list is empty or one of its values is blank.
+	 */
+	async cheapestPrintings(uniqueCardIds: string[]): Promise<CheapestPrintingsType> {
+		if (uniqueCardIds.length === 0) {
+			throw new TypeError('uniqueCardIds must not be empty');
+		}
+
+		const ids = uniqueCardIds.map(id => Input.required(id, 'uniqueCardId')).join(',');
+		const parameters = new URLSearchParams({ uniqueCardIds: ids });
+		const url = Query.withParameters(`${API_BASE_URL}/v1/cards/cheapest-printings`, parameters);
+		const { cheapestPrintings } = await this.reader.json('cardsCheapestPrintings', url, { method: 'GET' });
+
+		return cheapestPrintings;
+	}
 
 	/**
 	 * Reads the card page payload: the card itself plus every printing Moxfield
@@ -109,6 +178,27 @@ class CardsApi {
 		const path = Input.path(uniqueCardId, 'uniqueCardId');
 
 		return this.reader.json('cardsRulings', `${API_BASE_URL}/v3/cards/rulings/${path}`, { method: 'GET' });
+	}
+
+	/**
+	 * Resolves a card from the name a card scanner read, the way the scan feature
+	 * of the deck editor does, and reports the kind of match Moxfield found.
+	 *
+	 * A name that does not resolve throws a `MoxfieldError` with status `404`
+	 * instead of answering an empty result.
+	 *
+	 * @param name Card name read by the scanner.
+	 * @param options Set code and collector number, when the scanner knows them.
+	 * @throws {TypeError} When the name is blank.
+	 */
+	async scan(name: string, options: CardScanOptions = {}): Promise<CardScanType> {
+		const parameters = new URLSearchParams({ name: Input.required(name, 'name') });
+		Query.optional(parameters, 'set', options.set);
+		Query.optional(parameters, 'cn', options.collectorNumber?.toString());
+
+		const url = Query.withParameters(`${API_BASE_URL}/v1/card-scanning/lookup`, parameters);
+
+		return this.reader.json('cardsScan', url, { method: 'GET' });
 	}
 
 	/**

@@ -1,0 +1,88 @@
+{
+	"cheapestPrintings": {
+		"EZyKV": {
+			"manapool": {
+				"cardId": "LmavK",
+				"finish": "nonFoil",
+				"price": 0.9
+			},
+			"journeysend": {
+				"cardId": "kXneK",
+				"finish": "nonFoil",
+				"price": 0.05
+			},
+			"cardmarket": {
+				"cardId": "EbvOn",
+				"finish": "nonFoil",
+				"price": 0.75
+			},
+			"cardhoarder": {
+				"cardId": "D8WA5",
+				"finish": "nonFoil",
+				"price": 0.02
+			},
+			"cardtrader": {
+				"cardId": "D8WA5",
+				"finish": "nonFoil",
+				"price": 1.27
+			},
+			"tcgplayer": {
+				"cardId": "AJ8BD",
+				"finish": "nonFoil",
+				"price": 1.1
+			},
+			"cardkingdom": {
+				"cardId": "504Wd",
+				"finish": "nonFoil",
+				"price": 2.49
+			},
+			"coolstuffinc": {
+				"cardId": "1q5Av",
+				"finish": "foil"
+			},
+			"starcitygames": {
+				"cardId": "1q5Av",
+				"finish": "nonFoil",
+				"price": 1.89
+			}
+		},
+		"LK7Nd": {
+			"cardkingdom": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"cardhoarder": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"journeysend": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"coolstuffinc": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"starcitygames": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"manapool": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"cardtrader": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"cardmarket": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			},
+			"tcgplayer": {
+				"cardId": "6gveR",
+				"finish": "nonFoil"
+			}
+		}
+	}
+}

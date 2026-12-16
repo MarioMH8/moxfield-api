@@ -25,4 +25,13 @@ interface CardSearchOptions {
 	pageNumber?: number | undefined;
 }
 
-export type { CardLookupOptions, CardNamedOptions, CardSearchOptions };
+/**
+ * `scan()` resolves the name a card scanner read, optionally narrowed by the set
+ * and collector number the scanner printed next to it.
+ */
+interface CardScanOptions {
+	collectorNumber?: number | string | undefined;
+	set?: string | undefined;
+}
+
+export type { CardLookupOptions, CardNamedOptions, CardScanOptions, CardSearchOptions };

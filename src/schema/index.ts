@@ -22,6 +22,7 @@ export * from './card-edition';
 export * from './card-face';
 export * from './card-price-point';
 export * from './card-ruling';
+export * from './card-scan';
 export * from './card-search';
 export * from './card-tag';
 export * from './card-tag-deck';
