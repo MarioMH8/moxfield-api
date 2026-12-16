@@ -17,15 +17,21 @@ function popcount(value) {
 	return (((x + (x >>> 4)) & 0x0f_0f_0f_0f) * 0x01_01_01_01) >>> 24;
 }
 
-function sampleLuma(pixels, width, height, channels) {
+function sampleLuma(pixels, width, height, channels, region = { x0: 0, x1: 1, y0: 0, y1: 1 }) {
 	const luma = new Float64Array(GRID * GRID);
 	for (let y = 0; y < GRID; y++) {
-		const sourceY = Math.min(height - 1, Math.max(0, ((y + 0.5) * height) / GRID - 0.5));
+		const sourceY = Math.min(
+			height - 1,
+			Math.max(0, (region.y0 + ((y + 0.5) / GRID) * (region.y1 - region.y0)) * height - 0.5)
+		);
 		const y0 = Math.floor(sourceY);
 		const y1 = Math.min(height - 1, y0 + 1);
 		const fy = sourceY - y0;
 		for (let x = 0; x < GRID; x++) {
-			const sourceX = Math.min(width - 1, Math.max(0, ((x + 0.5) * width) / GRID - 0.5));
+			const sourceX = Math.min(
+				width - 1,
+				Math.max(0, (region.x0 + ((x + 0.5) / GRID) * (region.x1 - region.x0)) * width - 0.5)
+			);
 			const x0 = Math.floor(sourceX);
 			const x1 = Math.min(width - 1, x0 + 1);
 			const fx = sourceX - x0;
@@ -89,6 +95,12 @@ function hashFromPixels(pixels, width, height, channels = 4) {
 	return dctHash(sampleLuma(pixels, width, height, channels));
 }
 
+// Moxfield's scanner worker hashes the inner 90% x 92% of the card instead of
+// the full rectangle; matching that crop lets us reuse their public index.
+function hashCardFromPixels(pixels, width, height, channels = 4) {
+	return dctHash(sampleLuma(pixels, width, height, channels, { x0: 0.05, x1: 0.95, y0: 0.04, y1: 0.96 }));
+}
+
 function hammingDistance(left, right) {
 	let distance = 0;
 	for (let index = 0; index < WORDS; index++) {
@@ -98,4 +110,13 @@ function hammingDistance(left, right) {
 	return distance;
 }
 
-export { DCT_SIZE, GRID, WORDS, hammingDistance, hashFromPixels };
+function hammingDistanceOffset(left, right, offset) {
+	let distance = 0;
+	for (let index = 0; index < WORDS; index++) {
+		distance += popcount((left[index] ^ right[offset + index]) >>> 0);
+	}
+
+	return distance;
+}
+
+export { DCT_SIZE, GRID, WORDS, hammingDistance, hammingDistanceOffset, hashCardFromPixels, hashFromPixels };

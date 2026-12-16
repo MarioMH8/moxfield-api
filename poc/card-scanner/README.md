@@ -2,13 +2,18 @@
 
 Pequeña web para probar un escáner de cartas híbrido en el navegador:
 
-1. **Hash DCT** de 256 bits al estilo del worker de Moxfield: rápido y determinista.
-2. **OCR** de la franja del título con `tesseract.js`.
-3. **MobileNetV2** (`@tensorflow/tfjs`) como embedding del arte + similitud coseno.
+1. **Hash DCT** de 256 bits con el índice público de Moxfield (35 215 nombres,
+   106 947 hashes, 109 118 impresiones): rápido y para todo el catálogo.
+2. **OCR** de la franja del título con `tesseract.js`, comparado contra los
+   35 215 nombres del índice de Moxfield.
+3. **MobileNetV2** (`@tensorflow/tfjs`) como embedding del arte + similitud
+   coseno sobre el catálogo demo de 40 cartas.
 
-El modo **Híbrido** ejecuta en cascada: hash si supera el umbral; si no, OCR; y si
-tampoco, MobileNet. La cámara se abre con `getUserMedia`, se encuadra la carta en
-la guía y todo ocurre en el cliente: no se sube ninguna imagen.
+El modo **Híbrido** ejecuta en cascada: hash si supera el umbral; si no, OCR; y
+si tampoco, MobileNet (solo si supera un umbral de confianza). La cámara se abre
+con `getUserMedia`, se encuadra la carta en la guía y todo ocurre en el cliente:
+no se sube ninguna imagen. El índice de Moxfield se descarga a través del proxy
+de Vite (`vite.config.js`) desde `assets.moxfield.net/scanner/v3/`.
 
 ## Arrancar
 

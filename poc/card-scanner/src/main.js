@@ -1,4 +1,4 @@
-import { catalog, index, scanCanvas } from './browser/engines.js';
+import { catalog, getMoxfieldIndex, index, resolveCardDetails, scanCanvas } from './browser/engines.js';
 import { CARD_HEIGHT, CARD_WIDTH } from './shared/regions.js';
 
 const video = document.querySelector('#video');
@@ -66,6 +66,7 @@ let previewFrame;
 let guideRect = { height: 1, width: 1, x: 0, y: 0 };
 let uploadedImage;
 let uploadedUrl;
+let resultRenderToken = 0;
 let rotationDegrees = Number.parseInt(localStorage.getItem('poc-rotation') ?? '0', 10) || 0;
 rotationDegrees = ((rotationDegrees % 360) + 360) % 360;
 
@@ -416,27 +417,67 @@ function renderTrace(trace) {
 	}
 }
 
+function formatPrint(card) {
+	const parts = [];
+	if (card.set) {
+		parts.push(card.set.toUpperCase());
+	}
+	if (card.collectorNumber) {
+		parts.push(`#${card.collectorNumber}`);
+	}
+	if (card.setName) {
+		parts.push(card.setName);
+	}
+
+	return parts.length === 0 ? 'Resolviendo impresión…' : parts.join(' · ');
+}
+
 function renderResult(result) {
 	renderTrace(result.trace);
+	const token = ++resultRenderToken;
 	if (result.card === undefined) {
 		resultPanel.hidden = true;
 		resultEmpty.hidden = false;
 		resultEmpty.textContent = 'Sin lectura fiable.';
-		setStatus('Sin lectura fiable.');
+		setStatus('Sin lectura fiable; recoloca la carta e inténtalo de nuevo.');
 
 		return;
 	}
 	resultEmpty.hidden = true;
 	resultPanel.hidden = false;
-	resultImage.src = result.card.imageUrl;
+	if (result.card.imageUrl) {
+		resultImage.src = result.card.imageUrl;
+	} else {
+		resultImage.removeAttribute('src');
+	}
 	resultImage.alt = result.card.name;
 	resultEngine.textContent = ENGINE_LABELS[result.engineUsed] ?? result.engineUsed;
 	resultEngine.dataset['engine'] = result.engineUsed;
 	resultName.textContent = result.card.name;
-	resultPrint.textContent = `${result.card.set.toUpperCase()} · #${result.card.collectorNumber} · ${result.card.setName}`;
+	resultPrint.textContent = formatPrint(result.card);
 	resultConfidence.textContent = result.confidence;
 	resultTime.textContent = `${result.timeMs.toFixed(1)} ms en total`;
 	setStatus(`Leído: ${result.card.name} (${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed})`, 'ok');
+	if (!result.card.imageUrl) {
+		void resolveCardDetails(result.card)
+			.then(resolved => {
+				if (token !== resultRenderToken) {
+					return;
+				}
+				if (resolved.imageUrl) {
+					resultImage.src = resolved.imageUrl;
+				}
+				resultImage.alt = resolved.name;
+				resultName.textContent = resolved.name;
+				resultPrint.textContent = formatPrint(resolved);
+			})
+			.catch(error => {
+				if (token === resultRenderToken) {
+					resultPrint.textContent = 'No se pudo cargar la ficha en Scryfall';
+				}
+				console.warn('[scanner] no se pudo resolver la carta en Scryfall', error);
+			});
+	}
 }
 
 async function scanCurrentCanvas(source) {
@@ -633,9 +674,22 @@ modeSelect.addEventListener('change', async () => {
 exportLogsButton.addEventListener('click', exportLogs);
 clearLogsButton.addEventListener('click', resetMetrics);
 
-catalogChip.textContent = `${catalog.length} cartas · ${index.hash.entries.length} hashes · ${index.mobilenet.dimension}d`;
+catalogChip.textContent = `Índice Moxfield + demo ${catalog.length} · ${index.mobilenet.dimension}d`;
 updateRotationLabel();
 renderMetrics();
 renderLogs();
+
+void getMoxfieldIndex()
+	.then(moxfield => {
+		catalogChip.textContent = `Moxfield ${moxfield.nameCount} nombres · ${moxfield.entryCount} hashes`;
+		logEvent(
+			'index',
+			'Índice de Moxfield cargado',
+			`${moxfield.nameCount} nombres · ${moxfield.entryCount} hashes · ${moxfield.printingCount} impresiones · build ${moxfield.buildDate.toISOString()} · newestSet=${moxfield.newestSet}`
+		);
+	})
+	.catch(error => {
+		logEvent('index-error', 'No se pudo cargar el índice de Moxfield', error instanceof Error ? error.message : String(error));
+	});
 
 window.scannerPoc = { catalog, index, logs, metrics, scanCanvas };

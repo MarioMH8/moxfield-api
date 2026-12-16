@@ -1,5 +1,10 @@
 # Resultados de la POC
 
+> Nota: la web en vivo usa desde la última iteración el índice público completo de
+> Moxfield para hash y OCR (35 215 nombres / 106 947 hashes). La tabla siguiente
+> se midió con el catálogo demo offline de 40 cartas para comparar los motores;
+> se conserva como referencia de la comparativa inicial.
+
 Evaluación offline con Bun + `sharp` + los modelos reales de la POC. Catálogo de
 40 cartas únicas, 20 en `tune` y 20 en `test`; 5 condiciones por carta (200
 frames). Umbrales del híbrido: hash `distancia <= 56` y `margen >= 10` (los del

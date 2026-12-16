@@ -83,8 +83,10 @@
 				<ol class="trace" id="trace"></ol>
 
 				<p class="fineprint">
-					El catálogo por defecto son 40 cartas de Scryfall. El índice hash pesa ~1 KB y el
-					de embeddings ~338 KB; MobileNet se descarga aparte al usarse por primera vez.
+					El modo hash usa el índice público de Moxfield (35 215 nombres, ~4,6 MB
+					descargados vía el proxy de Vite) y OCR compara contra esos nombres. MobileNet
+					sigue usando el catálogo demo de 40 cartas como comparativa/fallback con umbral
+					de confianza.
 				</p>
 
 				<h2>Métricas de sesión</h2>
