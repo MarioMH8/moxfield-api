@@ -31,6 +31,7 @@ describe('CardsApi.search', () => {
 		const page: CardSearchType = await api.search('sol ring');
 
 		expect(requestedUrl(0).href).toBe(`${SEARCH_URL}?q=sol+ring`);
+		expect(requests.at(0)?.method).toBe('GET');
 		expect(page.totalCards).toBe(3);
 		expect(page.hasMore).toBe(false);
 		expect(page.data.map(card => card.name)).toEqual(['Searing Soloist', 'Solemn Offering', 'Sol Ring']);
