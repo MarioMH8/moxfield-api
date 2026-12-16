@@ -23,6 +23,7 @@
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`like(publicId: string): Promise<LikeCountType>`](#likepublicid-string-promiselikecounttype)
     - [`unlike(publicId: string): Promise<LikeCountType>`](#unlikepublicid-string-promiselikecounttype)
+    - [`addComment(publicId: string, text: string): Promise<DeckCommentType>`](#addcommentpublicid-string-text-string-promisedeckcommenttype)
     - [`authorRequests(): Promise<DeckAuthorRequestsType>`](#authorrequests-promisedeckauthorrequeststype)
     - [`requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
     - [`acceptAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid)
@@ -45,6 +46,12 @@
     - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
+- [Comments](#comments)
+    - [`edit(commentId: string, text: string): Promise<void>`](#editcommentid-string-text-string-promisevoid)
+    - [`delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`](#deletecommentid-string-options-commentdeleteoptions-promisevoid)
+    - [`reply(commentId: string, text: string): Promise<DeckCommentType>`](#replycommentid-string-text-string-promisedeckcommenttype)
+    - [`like(commentId: string): Promise<LikeCountType>`](#likecommentid-string-promiselikecounttype)
+    - [`unlike(commentId: string): Promise<LikeCountType>`](#unlikecommentid-string-promiselikecounttype)
     - [`saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType>`](#saveboardsdeck-deckreference-options-decksaveboardsoptions-promisedeckbulkeditresulttype)
     - [`setPrimer(deck: DeckReference, content: string): Promise<void>`](#setprimerdeck-deckreference-content-string-promisevoid)
     - [`setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`](#setbracketdeck-deckreference-options-deckbracketoptions-promisedeckbrackettype)
@@ -626,6 +633,14 @@ Likes or unlikes one public deck (`POST /v1/decks/all/{publicId}/like` and `/unl
 ```typescript
 const liked = await moxfield.decks.like('oEWXWHM5eEGMmopExLWRCA');
 console.log(liked.likeCount);
+```
+
+### `addComment(publicId: string, text: string): Promise<DeckCommentType>`
+
+Adds a comment to one public deck (`POST /v1/decks/all/{publicId}/comments`). `publicId` is the id in the deck URL; the text is trimmed and required; the answer is the new comment. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+```typescript
+await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
 ```
 
 ### `authorRequests(): Promise<DeckAuthorRequestsType>`
@@ -1337,6 +1352,34 @@ await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
 
 `setColorIdentityOverride()` takes the identity the deck should count
 (`('W' | 'U' | 'B' | 'R' | 'G')[]`), which can differ from the printed one.
+
+## Comments
+
+Methods on `moxfield.comments` that edit, delete, reply to and react to comments. Every method needs `auth` and throws `UnauthenticatedMoxfieldError` before sending the request without a session.
+
+### `edit(commentId: string, text: string): Promise<void>`
+
+Edits the text of one comment (`PUT /v1/comments/{commentId}`). Moxfield answers without a body.
+
+### `delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`
+
+Deletes one comment (`DELETE /v1/comments/{commentId}`). `options.remove` travels as the `remove` query parameter when set; Moxfield answers without a body.
+
+### `reply(commentId: string, text: string): Promise<DeckCommentType>`
+
+Replies to one comment (`POST /v1/comments/{commentId}/replies`) and returns the new reply comment.
+
+### `like(commentId: string): Promise<LikeCountType>` / `unlike(commentId: string): Promise<LikeCountType>`
+
+Likes or unlikes one comment (`POST /v1/comments/{commentId}/like` and `/unlike`) and returns `{ likeCount }`.
+
+```typescript
+const comment = await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
+const reply = await moxfield.comments.reply(comment.id, 'Thanks!');
+const liked = await moxfield.comments.like(reply.id);
+await moxfield.comments.edit(reply.id, 'Thanks again!');
+await moxfield.comments.delete(reply.id);
+```
 
 ## Card Tags
 
