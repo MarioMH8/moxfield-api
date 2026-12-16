@@ -5,6 +5,7 @@ import type {
 	BookmarksType,
 	CardEditionType,
 	CardPricePointType,
+	CardRulingType,
 	CardSearchType,
 	CardTagNamesType,
 	CardTagPageType,
@@ -58,10 +59,12 @@ interface ContractMap {
 	accountLogoutEverywhere: undefined;
 	accountStartup: AccountContextType;
 	cardsDetails: { card: CardType; editions: CardEditionType[] };
+	cardsEditions: CardEditionType[];
 	cardsLookup: CardType;
 	cardsNamedFindByName: { cards: CardType[] };
 	cardsNamedFuzzy: CardType;
 	cardsPrices: CardPricePointType[];
+	cardsRulings: CardRulingType[];
 	cardsSearch: CardSearchType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;

@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardEditionType, CardPricePointType, CardSearchType, CardType } from '../../schema/types';
+import type { CardEditionType, CardPricePointType, CardRulingType, CardSearchType, CardType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
@@ -22,6 +22,21 @@ class CardsApi {
 		const path = Input.path(id, 'id');
 
 		return this.reader.json('cardsDetails', `${API_BASE_URL}/v2/cards/details/${path}`, { method: 'GET' });
+	}
+
+	/**
+	 * Lists every printing of one card, identified by its `uniqueCardId`.
+	 *
+	 * This is the printing list on its own; `details()` returns the same shape
+	 * next to the card, so prefer it when the card is needed as well.
+	 *
+	 * @param uniqueCardId Oracle identity shared by every printing of the card.
+	 * @throws {TypeError} When the id is blank.
+	 */
+	async editions(uniqueCardId: string): Promise<CardEditionType[]> {
+		const path = Input.path(uniqueCardId, 'uniqueCardId');
+
+		return this.reader.json('cardsEditions', `${API_BASE_URL}/v3/cards/editions/${path}`, { method: 'GET' });
 	}
 
 	/**
@@ -80,6 +95,20 @@ class CardsApi {
 		const path = Input.path(id, 'id');
 
 		return this.reader.json('cardsPrices', `${API_BASE_URL}/v2/cards/${path}/prices`, { method: 'GET' });
+	}
+
+	/**
+	 * Lists the official rulings of one card, identified by its `uniqueCardId`,
+	 * oldest first. A card without rulings answers an empty list, so an empty
+	 * array is not an error.
+	 *
+	 * @param uniqueCardId Oracle identity shared by every printing of the card.
+	 * @throws {TypeError} When the id is blank.
+	 */
+	async rulings(uniqueCardId: string): Promise<CardRulingType[]> {
+		const path = Input.path(uniqueCardId, 'uniqueCardId');
+
+		return this.reader.json('cardsRulings', `${API_BASE_URL}/v3/cards/rulings/${path}`, { method: 'GET' });
 	}
 
 	/**
