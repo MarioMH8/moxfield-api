@@ -9,6 +9,7 @@ export type CardEditionType = {
 	cardId: string;
 	cn: string;
 	frame?: string | null | undefined;
+	frame_effects?: string[] | null | undefined;
 	hasEtched: boolean;
 	hasFoil: boolean;
 	hasGlossy: boolean;

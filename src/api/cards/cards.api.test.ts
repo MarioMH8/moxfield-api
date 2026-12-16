@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 
 import { NotFoundMoxfieldError } from '../../error';
 import type { CardSearchType } from '../../schema';
-import { CardSearchSchema } from '../../schema';
+import { CardSearchResultSchema, CardSearchSchema } from '../../schema';
 
 const SEARCH_URL = `${BASE}/v2/cards/search`;
 
@@ -90,6 +90,19 @@ describe('CardsApi.search', () => {
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 	});
 
+	it('maps the 200 no-match payload to NotFoundMoxfieldError on both entrypoints', async () => {
+		serveSearch(() =>
+			HttpResponse.json({
+				code: 'not_found',
+				details: 'Your query didn’t match any cards.',
+				status: 404,
+			})
+		);
+
+		expect(await captureError(() => api.search('zzzzzzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(await captureError(() => strictApi.search('zzzzzzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+	});
+
 	it('validates the recorded page on the strict entrypoint', async () => {
 		const page = await strictApi.search('sol ring');
 
@@ -101,6 +114,11 @@ describe('CardsApi.search', () => {
 describe('card search schema', () => {
 	it('parses a recorded search page', () => {
 		const result = CardSearchSchema.safeParse(cardSearch);
+
+		expect(CardSearchResultSchema.safeParse(cardSearch).success).toBe(true);
+		expect(
+			CardSearchResultSchema.safeParse({ code: 'not_found', details: 'No matches', status: 404 }).success
+		).toBe(true);
 
 		expect(result.success).toBe(true);
 		if (result.success) {

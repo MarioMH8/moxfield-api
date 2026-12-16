@@ -262,3 +262,71 @@ describe('moxfield-api/strict', () => {
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 	}, 20_000);
 });
+
+describe('cards (public)', () => {
+	let api: StrictMoxfieldApi;
+	beforeAll(async () => {
+		api = new StrictMoxfieldApi({ fetcher: await createFetcher() });
+	});
+
+	it('reads the whole card surface on the strict entrypoint', async () => {
+		const found = await api.cards.search('sol ring');
+		expect(found.totalCards).toBeGreaterThan(0);
+		const solRing = found.data.find(card => card.name === 'Sol Ring');
+		expect(solRing).toBeDefined();
+		if (solRing === undefined) {
+			throw new TypeError('expected Sol Ring in the search page');
+		}
+
+		const lookup = await api.cards.lookup({
+			collectorNumber: solRing.cn,
+			name: solRing.name,
+			set: solRing.set,
+		});
+		expect(lookup.id).toBe(solRing.id);
+		const named = await api.cards.named('sol rin');
+		expect(named.name).toBe('Sol Ring');
+		const byId = await api.cards.byId(solRing.id);
+		expect(byId.id).toBe(solRing.id);
+		const bySet = await api.cards.bySet(solRing.set, solRing.cn);
+		expect(bySet.id).toBe(solRing.id);
+
+		const details = await api.cards.details(solRing.id);
+		expect(details.card.id).toBe(solRing.id);
+		expect(details.editions.length).toBeGreaterThan(0);
+		const editions = await api.cards.editions(solRing.uniqueCardId);
+		expect(editions.length).toBeGreaterThan(0);
+		const prices = await api.cards.prices(solRing.id);
+		expect(Array.isArray(prices)).toBe(true);
+		const rulings = await api.cards.rulings('kpxN0');
+		expect(rulings.length).toBeGreaterThan(0);
+
+		const cheapest = await api.cards.cheapestPrintings([solRing.uniqueCardId]);
+		expect(cheapest[solRing.uniqueCardId]).toBeDefined();
+		const scan = await api.cards.scan(solRing.name, {
+			collectorNumber: solRing.cn,
+			set: solRing.set,
+		});
+		expect(scan.match).toBe('exact');
+		expect(scan.card.id).toBe(solRing.id);
+
+		const page2 = await api.cards.search('t:goblin cmc<=2', { pageNumber: 2 });
+		expect(page2.data.length).toBeGreaterThan(0);
+	}, 30_000);
+
+	it('normalizes the 200 not-found card bodies', async () => {
+		const capture = async (run: () => Promise<unknown>): Promise<unknown> => {
+			try {
+				await run();
+			} catch (error) {
+				return error;
+			}
+
+			throw new Error('expected the call to throw');
+		};
+
+		expect(await capture(() => api.cards.search('zzzzzzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(await capture(() => api.cards.named('zzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(await capture(() => api.cards.named('sol'))).toBeInstanceOf(NotFoundMoxfieldError);
+	}, 20_000);
+});

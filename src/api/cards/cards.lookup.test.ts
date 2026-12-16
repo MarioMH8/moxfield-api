@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 
 import { NotFoundMoxfieldError } from '../../error';
 import type { CardType } from '../../schema';
-import { CardSchema } from '../../schema';
+import { CardNamedResultSchema, CardSchema } from '../../schema';
 
 const LOOKUP_URL = `${BASE}/v2/cards/lookup`;
 const NAMED_URL = `${BASE}/v2/cards/named`;
@@ -120,6 +120,27 @@ describe('CardsApi.named', () => {
 		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
 	});
 
+	it('maps the 200 null answer to NotFoundMoxfieldError on both entrypoints', async () => {
+		// eslint-disable-next-line unicorn/no-null -- Moxfield answers a JSON null body when nothing matches
+		serveNamed(() => HttpResponse.json(null));
+
+		expect(await captureError(() => api.named('zzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(await captureError(() => strictApi.named('zzzzzzzzzz'))).toBeInstanceOf(NotFoundMoxfieldError);
+	});
+
+	it('maps the 200 not-found payload to NotFoundMoxfieldError on both entrypoints', async () => {
+		serveNamed(() =>
+			HttpResponse.json({
+				code: 'not_found',
+				details: 'Too many cards match ambiguous name “sol”.',
+				status: 404,
+			})
+		);
+
+		expect(await captureError(() => api.named('sol'))).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(await captureError(() => strictApi.named('sol'))).toBeInstanceOf(NotFoundMoxfieldError);
+	});
+
 	it('validates the recorded card on the strict entrypoint', async () => {
 		const card = await strictApi.named('sol rin');
 
@@ -130,6 +151,11 @@ describe('CardsApi.named', () => {
 describe('card lookup and fuzzy-name fixtures', () => {
 	it('parse as cards', () => {
 		expect(CardSchema.safeParse(cardLookup).success).toBe(true);
-		expect(CardSchema.safeParse(cardNamedFuzzy).success).toBe(true);
+		expect(CardNamedResultSchema.safeParse(cardNamedFuzzy).success).toBe(true);
+		// eslint-disable-next-line unicorn/no-null -- the endpoint answers a JSON null body when nothing matches
+		expect(CardNamedResultSchema.safeParse(null).success).toBe(true);
+		expect(
+			CardNamedResultSchema.safeParse({ code: 'not_found', details: 'No cards found', status: 404 }).success
+		).toBe(true);
 	});
 });

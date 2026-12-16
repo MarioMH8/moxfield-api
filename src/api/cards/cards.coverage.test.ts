@@ -148,6 +148,7 @@ describe('card fixtures and schemas', () => {
 	it('parse the edition, ruling, price and cheapest payloads', () => {
 		expect(cardDetails.editions.every(edition => CardEditionSchema.safeParse(edition).success)).toBe(true);
 		expect(cardEditions.every(edition => CardEditionSchema.safeParse(edition).success)).toBe(true);
+		expect(CardEditionSchema.safeParse({ ...cardEditions[0], frame_effects: ['showcase'] }).success).toBe(true);
 		expect(cardRulings.every(ruling => CardRulingSchema.safeParse(ruling).success)).toBe(true);
 		expect(cardPriceHistory.every(point => CardPricePointSchema.safeParse(point).success)).toBe(true);
 		expect(CheapestPrintingsSchema.safeParse(cardCheapest.cheapestPrintings).success).toBe(true);

@@ -1,3 +1,4 @@
+import { NotFoundMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	CardEditionType,
@@ -142,18 +143,26 @@ class CardsApi {
 	 * This is the fuzzy endpoint; `cardsNamed.findByName()` is the plural search
 	 * (`GET /v3/cards/named`) and `lookup()` is the exact one.
 	 *
+	 * Moxfield answers `200` with a `null` body when the fuzzy name resolves to
+	 * nothing, or with a not-found error object when the name is ambiguous; both
+	 * become `NotFoundMoxfieldError`.
+	 *
 	 * @param fuzzy Partial card name, for example `sol rin`.
 	 * @param options Set code to restrict the answer to one set.
 	 * @throws {TypeError} When the name is blank.
-	 * @throws {MoxfieldError} `404` when nothing matches.
+	 * @throws {NotFoundMoxfieldError} When Moxfield has no card for the name.
 	 */
 	async named(fuzzy: string, options: CardNamedOptions = {}): Promise<CardType> {
 		const parameters = new URLSearchParams({ fuzzy: Input.required(fuzzy, 'fuzzy') });
 		Query.optional(parameters, 'set', options.set);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/named`, parameters);
+		const result = await this.reader.json('cardsNamedFuzzy', url, { method: 'GET' });
+		if (result === null || !('uniqueCardId' in result)) {
+			throw new NotFoundMoxfieldError();
+		}
 
-		return this.reader.json('cardsNamedFuzzy', url, { method: 'GET' });
+		return result;
 	}
 
 	/**
@@ -226,9 +235,13 @@ class CardsApi {
 	 * cards, so there is no page size to configure; `hasMore` tells whether
 	 * another page exists. An empty query is rejected before any request is made.
 	 *
+	 * Moxfield answers `200` with a not-found object when the query matches nothing;
+	 * that becomes `NotFoundMoxfieldError`.
+	 *
 	 * @param query Scryfall syntax, for example `t:goblin cmc<=2` or `sol ring`.
 	 * @param options Page number, starting at 1.
 	 * @throws {TypeError} When the query is blank or the page number is not a positive integer.
+	 * @throws {NotFoundMoxfieldError} When the query matches no cards.
 	 */
 	async search(query: string, options: CardSearchOptions = {}): Promise<CardSearchType> {
 		const parameters = new URLSearchParams({ q: Input.required(query, 'query') });
@@ -237,8 +250,12 @@ class CardsApi {
 		}
 
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/search`, parameters);
+		const result = await this.reader.json('cardsSearch', url, { method: 'GET' });
+		if (!('data' in result)) {
+			throw new NotFoundMoxfieldError();
+		}
 
-		return this.reader.json('cardsSearch', url, { method: 'GET' });
+		return result;
 	}
 }
 

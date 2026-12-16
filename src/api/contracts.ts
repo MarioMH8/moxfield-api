@@ -4,10 +4,11 @@ import type {
 	BoardCardType,
 	BookmarksType,
 	CardEditionType,
+	CardNamedResultType,
 	CardPricePointType,
 	CardRulingType,
 	CardScanType,
-	CardSearchType,
+	CardSearchResultType,
 	CardTagNamesType,
 	CardTagPageType,
 	CardTagRenameResultType,
@@ -67,11 +68,11 @@ interface ContractMap {
 	cardsEditions: CardEditionType[];
 	cardsLookup: CardType;
 	cardsNamedFindByName: { cards: CardType[] };
-	cardsNamedFuzzy: CardType;
+	cardsNamedFuzzy: CardNamedResultType;
 	cardsPrices: CardPricePointType[];
 	cardsRulings: CardRulingType[];
 	cardsScan: CardScanType;
-	cardsSearch: CardSearchType;
+	cardsSearch: CardSearchResultType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;
 	commentsEdit: undefined;

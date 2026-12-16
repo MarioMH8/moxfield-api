@@ -1643,7 +1643,8 @@ const { card, editions } = await moxfield.cards.details('6gveR');
 
 An edition carries `cardId`, `uniqueCardId`, `name`, `abbreviation`, `cn`,
 `rarity`, `releasedAt`, the finish flags (`hasFoil`, `hasNonFoil`, `hasEtched`,
-`hasGlossy`), `frame`, `border_color`, `promo_types`, `imageCardId` and `prices`.
+`hasGlossy`), `frame`, the optional `frame_effects`, `border_color`, `promo_types`,
+`imageCardId` and `prices`.
 Its `name` is the name of the **set** and its `abbreviation` is the set code, so
 read `card.name` and `card.set` for the card itself.
 
@@ -1693,7 +1694,9 @@ Resolves a card from a partial name, the way the deck editor's card box does, an
 answers the best match. It is the fuzzy endpoint: `cards.search()` runs a whole
 Scryfall query, `lookup()` is the exact one and `cardsNamed.findByName()` is the
 plural search over `GET /v3/cards/named`. A blank name is rejected with a
-`TypeError`; nothing matching throws a `MoxfieldError` with status `404`.
+`TypeError`; when Moxfield answers `200` with a `null` body or a not-found
+payload (an ambiguous or unmatched name), `named()` throws
+`NotFoundMoxfieldError`.
 
 - **Endpoint**: `GET /v2/cards/named`
 
@@ -1788,9 +1791,10 @@ if (match === 'fallback') {
 
 Runs a Scryfall-style query against the public card search and returns one page
 of matching cards with the total Moxfield counted. It is the discovery entry:
-`lookup()`, `named()`, `byId()`, `bySet()` and the rest of the card reads land in
-the following deliveries of #293. An empty query is rejected with a `TypeError`
-before any request is made.
+`lookup()`, `named()`, `byId()`, `bySet()` and the rest of the card reads are the
+companion single-card reads. An empty query is rejected with a `TypeError`
+before any request is made; when Moxfield answers `200` with a not-found payload
+because the query matches no cards, `search()` throws `NotFoundMoxfieldError`.
 
 The endpoint pages with `page` (one-based) and answers a fixed page of cards, so
 there is no page size to configure; `hasMore` tells whether another page exists.

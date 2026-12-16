@@ -15,6 +15,7 @@ const CardEditionSchema = z.strictObject({
 	cardId: z.string(),
 	cn: z.string(),
 	frame: z.string().nullish(),
+	frame_effects: z.array(z.string()).nullish(),
 	hasEtched: z.boolean(),
 	hasFoil: z.boolean(),
 	hasGlossy: z.boolean(),
