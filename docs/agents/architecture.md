@@ -35,6 +35,8 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.clone(publicId, options)`                              | Clones a public deck into the signed-in account (`POST /v2/decks/{publicId}/clone`) and returns the full new deck; needs `auth` |
 | `decks.importText(internalId, text, options)` / `importFile(internalId, file, options)` | Imports decklist text or a multipart file into a deck (`POST /v3/decks/{id}/import`, `/import-file`) and returns the deck after the import; needs `auth` |
 | `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
+| `decks.setPrimer(deck, content)` / `decks.setBracket(deck, options)` | Writes the deck primer markdown and sets or ignores the Commander bracket; both need `auth` |
+| `decks.setCardTags(deck, cardId, tags)` / `tags.*`                 | Replaces the tags of a board card and manages the account's card tags through `CardTagsApi` (`/card-tags`, `/v1/cards/tags`, `/v1/decks/{id}/tags`); needs `auth` |
 | `decks.addCard` / `updateCard` / `removeCard`                 | Adds, rewrites or removes one board card (`POST`/`PUT`/`DELETE /v2/decks/{id}/cards/{board}[/{cardId}]`); each sends `X-Public-Deck-ID` and `X-Deck-Version` and needs `auth` |
 | `decks.update` / `setVisibility`                              | Rewrites the deck settings and changes its visibility (`PUT /v2/decks/{id}`, `PUT /v2/decks/{id}/visibility`); both send the deck headers and need `auth` |
 | `decks.moveCard(deck, source, cardId, target, options)`       | Moves copies between boards (`POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}`); needs `auth` |
