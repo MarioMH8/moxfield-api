@@ -8,4 +8,4 @@ feat: manage card tags and recent tag suggestions
 - `MoxfieldApi#tags.list(options)` — lists one page of the account's card tags (`GET /card-tags`), filterable by deck, name and pricing provider.
 - `MoxfieldApi#tags.update(id, options)`, `rename(oldName, newName)`, `delete(id, options)`, `deleteAll()`, `deleteGlobal()` and `deleteDeck(internalId)` manage the tags; every call needs `auth`.
 - `MoxfieldApi#tags.recentCardTags()` and `recentDeckTags(internalId)` read the most recent tag names (`GET /v1/cards/tags`, `GET /v1/decks/{id}/tags`).
-- New exported types: `CardTagType`, `CardTagDeckType`, `CardTagPageType`, `CardTagNamesType`, `RecentTagsType`, `CardTagsOptions`, `CardTagUpdateOptions`, `CardTagDeleteOptions` and `DeckCardTagsOptions`.
+- New exported types: `CardTagType`, `CardTagDeckType`, `CardTagPageType`, `CardTagNamesType`, `RecentTagsType`, `CardTagsOptions`, `CardTagUpdateOptions` and `CardTagDeleteOptions`.

@@ -230,14 +230,6 @@ interface DeckBracketOptions {
 	userBracket?: number | undefined;
 }
 
-interface DeckCardTagsOptions {
-	/**
-	 *Tags the card carries, in the form Moxfield stores them: `#tag` for a deck
-	 *tag and `#!tag` for a global one. An empty list clears every tag.
-	 */
-	tags: string[];
-}
-
 interface DeckUpdateOptions {
 	/**
 	 *Allow other users to clone the primer of the deck.
@@ -373,7 +365,6 @@ export type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
-	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,

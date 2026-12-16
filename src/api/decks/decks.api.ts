@@ -41,7 +41,6 @@ import type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
-	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
@@ -165,12 +164,12 @@ class DecksApi {
 	 * array travels whole, empty included, because Moxfield replaces the tags
 	 * of the card with it.
 	 */
-	private static cardTagsPayload(options: DeckCardTagsOptions): { tags: string[] } {
-		if (!Array.isArray(options.tags) || options.tags.some(tag => typeof tag !== 'string' || tag.trim() === '')) {
+	private static cardTagsPayload(tags: string[]): { tags: string[] } {
+		if (!Array.isArray(tags) || tags.some(tag => typeof tag !== 'string' || tag.trim() === '')) {
 			throw new TypeError('tags must be an array of non-empty strings');
 		}
 
-		return { tags: options.tags };
+		return { tags };
 	}
 
 	/**
@@ -1129,7 +1128,7 @@ class DecksApi {
 	 */
 	async setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType> {
 		this.requireSession('setCardTags');
-		const payload = DecksApi.cardTagsPayload({ tags });
+		const payload = DecksApi.cardTagsPayload(tags);
 
 		return this.reader.json(
 			'decksSetCardTags',
