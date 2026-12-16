@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import type MoxfieldApi from '../../src';
+import AuthDeckCardTools from './auth-deck-cards';
 import AuthDeckLifecycleTools from './auth-deck-lifecycle';
 import AuthReadTools from './auth-read';
 import DeckSearchTools from './deck-search';
@@ -23,6 +24,7 @@ class McpTools {
 		LookupPublicTools,
 		AuthReadTools,
 		AuthDeckLifecycleTools,
+		AuthDeckCardTools,
 	];
 
 	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {
