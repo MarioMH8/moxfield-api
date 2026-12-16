@@ -4,6 +4,7 @@ import type MoxfieldApi from '../../src';
 import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
+import LookupPublicTools from './lookup-public';
 
 interface ToolRegistrar {
 	register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void;
@@ -13,7 +14,12 @@ interface ToolRegistrar {
  * Registers every MCP tool domain on the server.
  */
 class McpTools {
-	private static readonly registrars: ToolRegistrar[] = [DeckPublicTools, DeckSearchTools, HubTools];
+	private static readonly registrars: ToolRegistrar[] = [
+		DeckPublicTools,
+		DeckSearchTools,
+		HubTools,
+		LookupPublicTools,
+	];
 
 	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {
 		for (const registrar of this.registrars) {

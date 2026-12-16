@@ -2051,6 +2051,21 @@ Public deck tools:
 | `search_decks_top` | `deckSearch.searchTop` |
 | `list_hubs` | `hubs.list` |
 
+Public lookup tools:
+
+| Tool | Library method |
+|---|---|
+| `get_user` | `users.findById` |
+| `search_users` | `users.search` |
+| `get_top_users` | `users.top` |
+| `find_cards_by_name` | `cardsNamed.findByName` |
+| `find_first_card_by_name` | `cardsNamed.findFirstByName` |
+| `list_commander_game_changers` | `commander.gameChangers` |
+| `list_commander_extra_turns` | `commander.extraTurns` |
+| `list_commander_mass_land_denial` | `commander.massLandDenial` |
+| `preview_remote_deck` | `decks.remotePreview` |
+| `get_deck_edhrec` | `decks.edhrec` |
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
