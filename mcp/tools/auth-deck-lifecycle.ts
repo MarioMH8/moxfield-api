@@ -126,7 +126,8 @@ class AuthDeckLifecycleTools {
 		});
 
 		ToolRegistrar.register(server, {
-			description: 'Write the primer markdown of a deck; an empty string clears it.',
+			description:
+				'Write the primer markdown of a deck using its handle (id, publicId and version); no separate enable flag is needed, and an empty string clears it. Read the deck or get_deck_primer again to verify hasPrimer and the new timestamp.',
 			handler: async (input: { content: string; deck: z.infer<typeof deckReferenceSchema> }) => {
 				AuthGuard.require(hasAuth, 'set_deck_primer');
 				await api.decks.setPrimer(input.deck, input.content);
@@ -228,7 +229,8 @@ class AuthDeckLifecycleTools {
 		});
 
 		ToolRegistrar.register(server, {
-			description: 'Replace every board with decklist text using the bulk edit endpoint.',
+			description:
+				'Replace every board with decklist text using the bulk edit endpoint. Pass the exact board keys and text shape returned by get_deck_bulk_edit; an empty string clears a board.',
 			handler: async (input: SaveBoardsInput & { deck: z.infer<typeof deckReferenceSchema> }) => {
 				AuthGuard.require(hasAuth, 'save_deck_boards');
 				const { boards, deck, ...rest } = input;

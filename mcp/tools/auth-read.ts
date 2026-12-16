@@ -1,4 +1,4 @@
-import type MoxfieldApi from '@lib/moxfield-api';
+import type { BoardCardType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
 import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -92,11 +92,20 @@ class AuthReadTools {
 
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
-			description: 'Read the bulk edit view of a deck: decklist text per board and editor flags.',
+			description:
+				'Read the bulk edit view of a deck: decklist text per board and editor flags. Moxfield bulk-edit text omits commanders and partners even when mainboard counts include them, so this tool also returns `commanders` and `partners` decklist lines; those keys are not part of `boards` and cannot be passed to save_deck_boards.',
 			handler: async (input: { publicId: string }) => {
 				AuthGuard.require(hasAuth, 'get_deck_bulk_edit');
+				const [bulk, deck] = await Promise.all([
+					api.decks.bulkEdit(input.publicId),
+					api.deckList.findById(input.publicId),
+				]);
 
-				return await api.decks.bulkEdit(input.publicId);
+				return {
+					...bulk,
+					commanders: this.boardLines(deck.boards.commanders?.cards),
+					partners: this.boardLines(deck.boards.partners?.cards),
+				};
 			},
 			inputSchema: z.object({
 				publicId: publicIdField,
@@ -221,6 +230,10 @@ class AuthReadTools {
 			inputSchema: z.object(projectionFields),
 			name: 'list_my_decks',
 		});
+	}
+
+	private static boardLines(cards: Record<string, BoardCardType> | undefined): string[] {
+		return Object.values(cards ?? {}).map(entry => `${String(entry.quantity)} ${entry.card.name}`);
 	}
 }
 
