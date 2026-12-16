@@ -1,58 +1,19 @@
+import { cardTagRenameResult, cardTags, cardTagsDeleted, recentTagsCards, recentTagsDeck } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import {
-	cardTagRenameResult,
-	cardTags,
-	cardTagsDeleted,
-	recentTagsCards,
-	recentTagsDeck,
-	requests,
-} from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
 import { CardTagPageSchema, CardTagRenameResultSchema, CardTagSchema, RecentTagsSchema } from '../../schema';
-import CardTagsApi from './card-tags.api';
 
 const BASE = 'https://api2.moxfield.com';
 const LIST_URL = `${BASE}/card-tags`;
 
-const api = new CardTagsApi(new JsonReader());
-
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
-
-function without(value: Record<string, unknown>, key: string): Record<string, unknown> {
-	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
-}
+const api = createApi().tags;
 
 describe('CardTagsApi.list', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('requests the card tags and parses the page', async () => {
 		const page = await authenticated.list();
@@ -102,7 +63,7 @@ describe('CardTagsApi.list', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		const page = await strict.list();
 
@@ -111,7 +72,7 @@ describe('CardTagsApi.list', () => {
 });
 
 describe('CardTagsApi.update', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('renames a deck tag with its deck id in the query', async () => {
 		await authenticated.update('tag-01', { deckId: 'GoaeQ', name: '  mana ramp  ' });
@@ -143,14 +104,14 @@ describe('CardTagsApi.update', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		expect(await strict.update('tag-01', { name: 'mana ramp' })).toBeUndefined();
 	});
 });
 
 describe('CardTagsApi.delete', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('deletes the tag with the list filters and parses the replacement page', async () => {
 		const page = await authenticated.delete('tag-01', {
@@ -185,7 +146,7 @@ describe('CardTagsApi.delete', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		const page = await strict.delete('tag-01');
 
@@ -194,7 +155,7 @@ describe('CardTagsApi.delete', () => {
 });
 
 describe('CardTagsApi.rename', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('renames every tag with the old name', async () => {
 		const result = await authenticated.rename('  ramp  ', '  mana ramp  ');
@@ -220,7 +181,7 @@ describe('CardTagsApi.rename', () => {
 	});
 
 	it('validates the rename answer on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		const result = await strict.rename('ramp', 'mana ramp');
 
@@ -230,7 +191,7 @@ describe('CardTagsApi.rename', () => {
 });
 
 describe('CardTagsApi delete-all calls', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('deletes all tags, global tags and deck tags with their own routes', async () => {
 		await authenticated.deleteAll();
@@ -268,7 +229,7 @@ describe('CardTagsApi delete-all calls', () => {
 	});
 
 	it('accepts the empty answers on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		await strict.deleteAll();
 		await strict.deleteGlobal();
@@ -277,7 +238,7 @@ describe('CardTagsApi delete-all calls', () => {
 });
 
 describe('CardTagsApi recent tags', () => {
-	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).tags;
 
 	it('requests the recent card tags', async () => {
 		const tags = await authenticated.recentCardTags({ pageNumber: 2, pageSize: 5 });
@@ -318,7 +279,7 @@ describe('CardTagsApi recent tags', () => {
 	});
 
 	it('validates both fixtures on the strict entrypoint', async () => {
-		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).tags;
 
 		const cards = await strict.recentCardTags();
 		const deck = await strict.recentDeckTags('GoaeQ');

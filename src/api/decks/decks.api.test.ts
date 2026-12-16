@@ -1,6 +1,3 @@
-import { describe, expect, it } from 'bun:test';
-import { http, HttpResponse } from 'msw';
-
 import {
 	bookmarks,
 	deckBulkEdit,
@@ -23,13 +20,22 @@ import {
 	deckViewer,
 	librarySearch,
 	personalSearch,
+} from '@test/fixtures';
+import network from '@test/setup';
+import {
+	captureError,
+	createApi,
+	createStrictApi,
+	first,
+	requestedUrl,
 	requests,
-} from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
+	TEST_AUTH,
+	without,
+} from '@test/support';
+import { describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
+
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
 import type {
 	BoardCardType,
 	CardType,
@@ -71,7 +77,7 @@ import {
 	DeckViewerSchema,
 	PersonalDeckSearchSchema,
 } from '../../schema';
-import DecksApi from './decks.api';
+import type DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DECKS_URL = `${BASE}/v3/decks`;
@@ -86,49 +92,7 @@ const LIBRARY_SEARCHES = {
 	personal: `${BASE}/v2/decks/personal/search`,
 } as const;
 
-const api = new DecksApi(new JsonReader());
-
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
-
-function without(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> {
-	if (value === undefined) {
-		throw new TypeError(`expected an object with a ${key} property`);
-	}
-
-	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
-}
-
-function first<T>(values: T[]): T {
-	const value = values.at(0);
-	if (value === undefined) {
-		throw new TypeError('expected a fixture value');
-	}
-
-	return value;
-}
+const api = createApi().decks;
 
 describe('DecksApi.list', () => {
 	it('requests the signed-in deck library and parses every deck', async () => {
@@ -168,7 +132,7 @@ describe('DecksApi.list', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.list();
 
@@ -188,7 +152,7 @@ describe('DecksApi.list', () => {
 
 describe('DecksApi.create', () => {
 	const CREATE_URL = `${BASE}/v3/decks`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('creates the deck with the full payload and parses the answer', async () => {
 		const created: DeckCreateType = await authenticated.create({
@@ -283,7 +247,7 @@ describe('DecksApi.create', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const created = await strict.create({ format: 'commander', name: 'Deck 06', visibility: 'private' });
 
@@ -294,7 +258,7 @@ describe('DecksApi.create', () => {
 
 describe('DecksApi.clone', () => {
 	const CLONE_URL = `${BASE}/v2/decks/deck-01-public/clone`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('clones the deck and parses the new deck ids', async () => {
 		const clone: DeckCloneResultType = await authenticated.clone('deck-01-public', {
@@ -349,7 +313,7 @@ describe('DecksApi.clone', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const clone = await strict.clone('deck-01-public', { name: 'Clone' });
 
@@ -394,7 +358,7 @@ describe('DecksApi.remotePreview', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const preview = await strict.remotePreview(REMOTE_URL);
 
@@ -405,7 +369,7 @@ describe('DecksApi.remotePreview', () => {
 
 describe('DecksApi.importText', () => {
 	const IMPORT_URL = `${BASE}/v3/decks/deck-01/import`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('imports the text and parses the deck after the import', async () => {
 		const imported = await authenticated.importText('deck-01', '1 Sol Ring\n1 Island');
@@ -455,7 +419,7 @@ describe('DecksApi.importText', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const imported = await strict.importText('deck-01', '1 Sol Ring');
 
@@ -465,7 +429,7 @@ describe('DecksApi.importText', () => {
 
 describe('DecksApi.importFile', () => {
 	const file = new Blob(['1 Sol Ring\n'], { type: 'text/plain' });
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('sends the file as multipart and parses the deck after the import', async () => {
 		const imported = await authenticated.importFile('deck-01', file);
@@ -517,7 +481,7 @@ describe('DecksApi.importFile', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const imported = await strict.importFile('deck-01', file);
 
@@ -592,7 +556,7 @@ describe('DecksApi.folders', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.folders();
 
@@ -610,7 +574,7 @@ describe('DecksApi.folders', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const page = await strict.folders({ filter: 'Commander' });
 
@@ -651,7 +615,7 @@ describe('DecksApi.bookmarks', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.bookmarks('deck-01');
 
@@ -669,7 +633,7 @@ describe('DecksApi.bookmarks', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const lists = await strict.bookmarks('deck-01');
 
@@ -699,7 +663,7 @@ describe('DecksApi.bulkEdit', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.bulkEdit('deck-01-public');
 
@@ -717,7 +681,7 @@ describe('DecksApi.bulkEdit', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const bulk = await strict.bulkEdit('deck-01-public');
 
@@ -773,7 +737,7 @@ describe('DecksApi library searches', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.searchLiked();
 
@@ -800,7 +764,7 @@ describe('DecksApi library searches', () => {
 	});
 
 	it('validates every fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const pages = await Promise.all([
 			strict.searchBookmarked(),
@@ -859,7 +823,7 @@ describe('DecksApi.viewer', () => {
 	});
 
 	it('attaches the session headers', async () => {
-		const authenticated = new DecksApi(new JsonReader(fetch, authenticator));
+		const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 		await authenticated.viewer('deck-01-public');
 
@@ -877,7 +841,7 @@ describe('DecksApi.viewer', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator));
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const viewer = await strict.viewer('deck-01-public');
 
@@ -1055,7 +1019,7 @@ const DECK_REF = { id: 'GoaeQ', publicId: 'deck-01-public', version: 7 } as cons
 
 describe('DecksApi.addCard', () => {
 	const ADD_URL = `${BASE}/v2/decks/GoaeQ/cards/mainboard`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('adds the card with the mutation headers and parses the new board card', async () => {
 		const added: DeckCardMutationType = await authenticated.addCard(DECK_REF, 'mainboard', {
@@ -1138,7 +1102,7 @@ describe('DecksApi.addCard', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const added = await strict.addCard(DECK_REF, 'mainboard', { cardId: 'LGNXZ', quantity: 1 });
 
@@ -1153,7 +1117,7 @@ describe('DecksApi.addCard', () => {
 
 describe('DecksApi.updateCard', () => {
 	const UPDATE_URL = `${BASE}/v2/decks/GoaeQ/cards/mainboard/EgDRZ`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('updates the quantity and finish and parses the answer', async () => {
 		const updated: DeckCardUpdateResultType = await authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {
@@ -1204,6 +1168,19 @@ describe('DecksApi.updateCard', () => {
 		});
 	});
 
+	it('rejects printingData that is not an array', async () => {
+		const error = await captureError(() =>
+			authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {
+				printingData: 'invalid',
+				quantity: 1,
+			} as unknown as Parameters<DecksApi['updateCard']>[3])
+		);
+
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toBe('printingData must be an array');
+		expect(requests).toHaveLength(0);
+	});
+
 	it('requires a valid quantity', async () => {
 		const error = await captureError(() =>
 			authenticated.updateCard(
@@ -1245,7 +1222,7 @@ describe('DecksApi.updateCard', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const updated = await strict.updateCard(DECK_REF, 'mainboard', 'EgDRZ', { quantity: 4 });
 
@@ -1256,7 +1233,7 @@ describe('DecksApi.updateCard', () => {
 
 describe('DecksApi.removeCard', () => {
 	const REMOVE_URL = `${BASE}/v2/decks/GoaeQ/cards/mainboard/EgDRZ`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('removes the card and reads the recalculated bracket', async () => {
 		const removed: DeckCardRemovalType = await authenticated.removeCard(DECK_REF, 'mainboard', 'EgDRZ');
@@ -1290,7 +1267,7 @@ describe('DecksApi.removeCard', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const removed = await strict.removeCard(DECK_REF, 'mainboard', 'EgDRZ');
 
@@ -1302,7 +1279,7 @@ describe('DecksApi.removeCard', () => {
 
 describe('DecksApi.moveCard', () => {
 	const MOVE_URL = `${BASE}/v4/decks/GoaeQ/mainboard/cards/EgDRZ/move-to/sideboard`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('moves the copies with the quantity in the query and reads both boards', async () => {
 		const moved: DeckCardMoveType = await authenticated.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', {
@@ -1327,10 +1304,11 @@ describe('DecksApi.moveCard', () => {
 	it('sends the printing data the caller provides', async () => {
 		await authenticated.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', {
 			quantity: 2,
+			sourcePrintingData: [],
 			targetPrintingData: [],
 		});
 
-		expect(await requests.at(0)?.json()).toEqual({ targetPrintingData: [] });
+		expect(await requests.at(0)?.json()).toEqual({ sourcePrintingData: [], targetPrintingData: [] });
 	});
 
 	it('rejects a quantity Moxfield cannot store', async () => {
@@ -1353,7 +1331,7 @@ describe('DecksApi.moveCard', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const moved = await strict.moveCard(DECK_REF, 'mainboard', 'EgDRZ', 'sideboard', { quantity: 1 });
 
@@ -1365,7 +1343,7 @@ describe('DecksApi.moveCard', () => {
 
 describe('DecksApi.setCommanders', () => {
 	const COMMANDERS_URL = `${BASE}/v4/decks/GoaeQ/commanders`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('replaces the commander board and reads the deck back', async () => {
 		const answer = await authenticated.setCommanders(DECK_REF, {
@@ -1409,7 +1387,7 @@ describe('DecksApi.setCommanders', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.setCommanders(DECK_REF, { commanderCardId: 'L39zN' });
 
@@ -1420,7 +1398,7 @@ describe('DecksApi.setCommanders', () => {
 
 describe('DecksApi.setCompanion', () => {
 	const COMPANIONS_URL = `${BASE}/v2/decks/GoaeQ/cards/companions`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('fixes the companion and reads it as a board card', async () => {
 		const companion: BoardCardType = await authenticated.setCompanion(DECK_REF, 'LGNXZ');
@@ -1454,7 +1432,7 @@ describe('DecksApi.setCompanion', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const companion = await strict.setCompanion(DECK_REF, 'LGNXZ');
 
@@ -1465,7 +1443,7 @@ describe('DecksApi.setCompanion', () => {
 
 describe('DecksApi.unsetCompanion', () => {
 	const COMPANIONS_URL = `${BASE}/v2/decks/GoaeQ/cards/companions`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('clears the companion without a payload', async () => {
 		await authenticated.unsetCompanion(DECK_REF);
@@ -1489,7 +1467,7 @@ describe('DecksApi.unsetCompanion', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.unsetCompanion(DECK_REF);
 
@@ -1499,7 +1477,7 @@ describe('DecksApi.unsetCompanion', () => {
 
 describe('DecksApi.setFinish', () => {
 	const FINISH_URL = `${BASE}/v2/decks/GoaeQ/cards/EgDRZ/finish`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('changes the finish and reads the board card back', async () => {
 		const card: DeckCardFinishResultType = await authenticated.setFinish(DECK_REF, 'EgDRZ', 'foil');
@@ -1527,7 +1505,7 @@ describe('DecksApi.setFinish', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const card = await strict.setFinish(DECK_REF, 'EgDRZ', 'foil');
 
@@ -1538,7 +1516,7 @@ describe('DecksApi.setFinish', () => {
 
 describe('DecksApi.setEdition', () => {
 	const EDITION_URL = `${BASE}/v2/decks/GoaeQ/cards/EgDRZ/edition`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('switches the printing with the finish and reads the board card back', async () => {
 		const card: DeckCardEditionResultType = await authenticated.setEdition(DECK_REF, 'EgDRZ', {
@@ -1581,7 +1559,7 @@ describe('DecksApi.setEdition', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const card = await strict.setEdition(DECK_REF, 'EgDRZ', { newEditionCardId: 'Y8PPa' });
 
@@ -1592,7 +1570,7 @@ describe('DecksApi.setEdition', () => {
 
 describe('DecksApi.useCheapest', () => {
 	const CHEAPEST_URL = `${BASE}/v3/decks/GoaeQ/use-cheapest`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('repoints the deck with the pricing provider and accepts the empty answer', async () => {
 		const answer = await authenticated.useCheapest(DECK_REF, { pricingProvider: 'cardkingdom' });
@@ -1623,7 +1601,7 @@ describe('DecksApi.useCheapest', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.useCheapest(DECK_REF);
 
@@ -1633,7 +1611,7 @@ describe('DecksApi.useCheapest', () => {
 
 describe('DecksApi.useCheapestCard', () => {
 	const CHEAPEST_CARD_URL = `${BASE}/v2/decks/GoaeQ/cards/EgDRZ/use-cheapest`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('repoints one card and reads the printing it now carries', async () => {
 		const card: CardType = await authenticated.useCheapestCard(DECK_REF, 'EgDRZ', {
@@ -1662,7 +1640,7 @@ describe('DecksApi.useCheapestCard', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const card = await strict.useCheapestCard(DECK_REF, 'EgDRZ');
 
@@ -1673,7 +1651,7 @@ describe('DecksApi.useCheapestCard', () => {
 
 describe('DecksApi.usePreferred', () => {
 	const PREFERRED_URL = `${BASE}/v3/decks/GoaeQ/use-preferred`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('repoints the deck without a payload and accepts the empty answer', async () => {
 		const answer = await authenticated.usePreferred(DECK_REF);
@@ -1698,7 +1676,7 @@ describe('DecksApi.usePreferred', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.usePreferred(DECK_REF);
 
@@ -1741,7 +1719,7 @@ describe('DecksApi.edhrec', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader());
+		const strict = createStrictApi().decks;
 
 		const answer = await strict.edhrec('deck-01-public');
 
@@ -1752,7 +1730,7 @@ describe('DecksApi.edhrec', () => {
 });
 
 describe('DecksApi colour exclusions', () => {
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 	const INCLUDE_URL = `${BASE}/v1/decks/GoaeQ/colors/include/EgDRZ`;
 	const EXCLUDE_URL = `${BASE}/v1/decks/GoaeQ/colors/exclude/EgDRZ`;
 
@@ -1790,7 +1768,7 @@ describe('DecksApi colour exclusions', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		await strict.excludeColor(DECK_REF, 'EgDRZ');
 		const answer = await strict.includeColor(DECK_REF, 'EgDRZ');
@@ -1823,7 +1801,7 @@ async function applyOverride(decks: DecksApi, override: CardOverride): Promise<u
 const OVERRIDE_NAMES = Object.keys(CARD_OVERRIDES) as CardOverride[];
 
 describe('DecksApi card overrides', () => {
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('turns every override on and off with the deck headers', async () => {
 		await Promise.all(OVERRIDE_NAMES.map(override => applyOverride(authenticated, override)));
@@ -1872,7 +1850,7 @@ describe('DecksApi card overrides', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answers = await Promise.all(OVERRIDE_NAMES.map(override => applyOverride(strict, override)));
 

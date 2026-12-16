@@ -1,6 +1,6 @@
+import { deckSearchItem } from '@test/fixtures';
 import { describe, expect, it } from 'bun:test';
 
-import { deckSearchItem } from '../../../test/fixtures';
 import DeckSearchItemSchema from './deck-search-item.schema';
 
 describe('DeckSearchItemSchema', () => {

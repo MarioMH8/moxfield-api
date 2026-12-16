@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -80,5 +80,27 @@ describe('writeAuthState', () => {
 		expect(stored.refreshToken).toBe('refresh');
 		expect(stored.userId).toBe('APbWA');
 		expect(await readdir(path.join(directory, 'nested'))).toEqual(['auth.json']);
+	});
+
+	it('removes the temporary file when the final rename fails', async () => {
+		const directory = await mkdtemp(path.join(tmpdir(), 'moxfield-login-'));
+		onTestFinished(async () => {
+			await rm(directory, { force: true, recursive: true });
+		});
+		const file = path.join(directory, 'auth.json');
+		await mkdir(file);
+		let error: unknown;
+		try {
+			await LoginState.writeAuthState(
+				file,
+				LoginState.buildAuthState({ refreshToken: 'refresh', userId: 'APbWA' }, 'token')
+			);
+		} catch (error_) {
+			error = error_;
+		}
+
+		expect(error).toBeInstanceOf(Error);
+		const entries = await readdir(directory);
+		expect(entries.filter(name => name !== 'auth.json')).toEqual([]);
 	});
 });

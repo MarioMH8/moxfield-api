@@ -1,42 +1,14 @@
+import { userProfile, userSearch, userTop } from '@test/fixtures';
+import { captureError, createApi, requestedUrl, requests, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
-import { requests, userProfile, userSearch, userTop } from '../../../test/fixtures';
-import JsonReader from '../../reader/json.reader';
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
 import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
-import UsersApi from './users.api';
 
 const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/users/search-sfw`;
 
-const api = new UsersApi(new JsonReader());
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
-
-function without(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> {
-	if (value === undefined) {
-		throw new TypeError(`expected an object with a ${key} property`);
-	}
-
-	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
-}
+const api = createApi().users;
 
 describe('UsersApi', () => {
 	it('parses a profile from findById', async () => {

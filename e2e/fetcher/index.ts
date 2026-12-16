@@ -1,5 +1,5 @@
 import type { FetcherType } from '../../src/fetcher';
-import curlFetcher from './curl.fetcher';
+import curlTransport from './curl.fetcher';
 import createTlsFetcher from './tls.fetcher';
 
 /**
@@ -9,10 +9,10 @@ import createTlsFetcher from './tls.fetcher';
 export default async function createFetcher(): Promise<FetcherType> {
 	// eslint-disable-next-line node/prefer-global/process
 	if (process.env['MOXFIELD_FETCHER'] === 'curl') {
-		return curlFetcher;
+		return curlTransport;
 	}
 
 	const tlsFetcher = await createTlsFetcher();
 
-	return tlsFetcher ?? curlFetcher;
+	return tlsFetcher ?? curlTransport;
 }

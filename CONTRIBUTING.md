@@ -97,7 +97,7 @@ bun run test
 Run the API integration tests against the real Moxfield API:
 
 ```bash
-bun run test:integration
+bun run test:e2e
 ```
 
 Run the complete suite:
@@ -109,7 +109,7 @@ bun run test:all
 Run tests for a specific file:
 
 ```bash
-bun test ./test/moxfield-api.integration.ts
+bun test ./e2e/public.e2e.ts
 ```
 
 ---

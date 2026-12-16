@@ -5,8 +5,8 @@
 const config = {
 	'*': 'bun run lint:fix',
 	/*
-	 * The `test/` tree is opt-in (`bun run test:integration`) and needs network
-	 * access, so the pre-commit hook only runs the unit suite.
+	 * The `e2e/` tree is opt-in (`bun run test:e2e`) and needs network access, so
+	 * the pre-commit hook only runs the deterministic unit suite.
 	 */
 	'src/**/*.test.ts': 'bun run test',
 };

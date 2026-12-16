@@ -1,9 +1,9 @@
+import network from '@test/setup';
+import { lastRequest } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
 
-import { lastRequest } from '../../test/fixtures';
-import network from '../../test/setup';
 import MoxfieldSession from '../auth/session';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import MoxfieldFetcher, { MOXFIELD_USER_AGENT } from './moxfield.fetcher';

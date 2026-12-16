@@ -1,43 +1,16 @@
+import { deckComment, likeCount } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckComment, likeCount, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
 import { DeckCommentSchema, LikeCountSchema } from '../../schema';
-import CommentsApi from './comments.api';
 
 const BASE = 'https://api2.moxfield.com';
 const COMMENT_ID = 'rKGXb';
-const api = new CommentsApi(new JsonReader());
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-const authenticated = new CommentsApi(new JsonReader(fetch, authenticator), authenticator);
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
+const api = createApi().comments;
+const authenticated = createApi({ auth: TEST_AUTH }).comments;
 
 describe('CommentsApi.edit', () => {
 	it('edits the comment text', async () => {
@@ -62,7 +35,7 @@ describe('CommentsApi.edit', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new CommentsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).comments;
 
 		expect(await strict.edit(COMMENT_ID, 'text')).toBeUndefined();
 	});
@@ -89,7 +62,7 @@ describe('CommentsApi.delete', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new CommentsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).comments;
 
 		expect(await strict.delete(COMMENT_ID)).toBeUndefined();
 	});
@@ -151,7 +124,7 @@ describe('CommentsApi.reply and reactions', () => {
 	});
 
 	it('validates the fixtures on the strict entrypoint', async () => {
-		const strict = new CommentsApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).comments;
 
 		const reply = await strict.reply(COMMENT_ID, 'text');
 		const liked = await strict.like(COMMENT_ID);

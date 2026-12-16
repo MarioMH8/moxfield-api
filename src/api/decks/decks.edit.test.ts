@@ -1,47 +1,21 @@
+import { deckBulkEditResult, deckList, deckUpdateResult } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckBulkEditResult, deckList, deckUpdateResult, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
 import { DeckBulkEditResultSchema, DeckListSchema, DeckUpdateResultSchema } from '../../schema';
 import { VisibilitySchema } from '../../schema/visibility';
-import DecksApi from './decks.api';
+import type DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const DECK = { id: 'deck-06', publicId: 'deck-06-public', version: 1 };
 const UPDATE_URL = `${BASE}/v2/decks/deck-06`;
 const VISIBILITY_URL = `${BASE}/v2/decks/deck-06/visibility`;
 
-const api = new DecksApi(new JsonReader());
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
+const api = createApi().decks;
+const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 const VIEW_SETTINGS = {
 	collectionStyle: 'arena',
@@ -127,7 +101,7 @@ describe('DecksApi view settings', () => {
 	});
 
 	it('accepts the empty answers on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		await strict.setViewSettings(DECK, VIEW_SETTINGS);
 		await strict.resetViewSettings(DECK);
@@ -254,7 +228,7 @@ describe('DecksApi.update', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const deck = await strict.update(DECK, {
 			description: '',
@@ -346,7 +320,7 @@ describe('DecksApi.saveBoards', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const result = await strict.saveBoards(DECK, { boards: { mainboard: '1 Island' } });
 
@@ -394,7 +368,7 @@ describe('DecksApi.setVisibility', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const result = await strict.setVisibility(DECK, 'unlisted');
 

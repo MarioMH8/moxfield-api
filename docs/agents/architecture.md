@@ -99,7 +99,7 @@ performs the refresh.
   values. There is no `NODE_ENV`-dependent mode, so a consumer gets the same
   behaviour in tests and in production.
 - The drift alarm therefore lives in the test suite, which is what runs `/strict`
-  against recorded fixtures and against the live API (`bun run test:integration`).
+  against recorded fixtures and against the live API (`bun run test:e2e`).
 
 ## Schemas and types
 

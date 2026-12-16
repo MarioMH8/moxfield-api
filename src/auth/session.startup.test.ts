@@ -121,6 +121,15 @@ describe('MoxfieldSession.startup', () => {
 		expect(calls).toHaveLength(0);
 	});
 
+	it('throws UnauthenticatedMoxfieldError when the answer is not an object', async () => {
+		const { fetcher } = scriptedFetcher(
+			() => new Response('null', { headers: { 'content-type': 'application/json' } })
+		);
+		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });
+
+		expect(await rejection(() => session.startup())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
 	it('throws UnauthenticatedMoxfieldError when the answer carries no token', async () => {
 		const { fetcher } = scriptedFetcher(() => Response.json({ refresh: {} }));
 		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });

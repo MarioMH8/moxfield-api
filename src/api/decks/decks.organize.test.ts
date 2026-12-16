@@ -1,41 +1,13 @@
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
-import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
-const api = new DecksApi(new JsonReader());
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
+const api = createApi().decks;
+const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 describe('DecksApi pins', () => {
 	it('pins and unpins a deck with its internal id', async () => {
@@ -98,7 +70,7 @@ describe('DecksApi pins', () => {
 	});
 
 	it('accepts the empty answers on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		await strict.pin('GoaeQ');
 		await strict.unpin('GoaeQ');
@@ -141,7 +113,7 @@ describe('DecksApi bookmarks mutation', () => {
 	});
 
 	it('accepts the empty answers on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		await strict.bookmark('GoaeQ');
 		await strict.unbookmark('GoaeQ');

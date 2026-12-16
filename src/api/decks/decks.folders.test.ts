@@ -1,42 +1,15 @@
+import { deckFolder } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckFolder, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
-import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const FOLDERS_URL = `${BASE}/v1/deck-folders`;
-const api = new DecksApi(new JsonReader());
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
+const api = createApi().decks;
+const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 describe('DecksApi.createFolder', () => {
 	it('creates a folder with the trimmed name and parses the answer', async () => {
@@ -68,7 +41,7 @@ describe('DecksApi.createFolder', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const folder = await strict.createFolder('Commander');
 
@@ -98,7 +71,7 @@ describe('DecksApi.updateFolder', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const folder = await strict.updateFolder('folder-01', 'Commander');
 
@@ -121,7 +94,7 @@ describe('DecksApi.deleteFolder', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		expect(await strict.deleteFolder('folder-01')).toBeUndefined();
 	});
@@ -173,7 +146,7 @@ describe('DecksApi folder deck assignment', () => {
 	});
 
 	it('accepts the empty answers on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		await strict.addDeckToFolder('folder-01', 'GoaeQ');
 		await strict.removeDeckFromFolder('folder-01', 'GoaeQ');

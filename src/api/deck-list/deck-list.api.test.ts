@@ -1,10 +1,10 @@
+import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, first, requestedUrl, requests, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
 import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
 import {
 	DeckCardFilterSchema,
@@ -14,7 +14,6 @@ import {
 	DeckHistorySchema,
 	DeckPrimerSchema,
 } from '../../schema';
-import DeckListApi from './deck-list.api';
 import type { DeckExportFormat } from './deck-list.options';
 
 const BASE = 'https://api2.moxfield.com';
@@ -28,16 +27,7 @@ const COMMENTS_URL = `${BASE}/v1/decks/all/${PUBLIC_ID}/comments`;
 const HISTORY_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/history`;
 const FILTER_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/filter`;
 
-const api = new DeckListApi(new JsonReader());
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
+const api = createApi().deckList;
 
 function textResponse(body: string): Response {
 	return new HttpResponse(body, {
@@ -59,33 +49,6 @@ function serveExport(response: () => Response): void {
 	);
 }
 
-function first<T>(values: T[]): T {
-	const value = values.at(0);
-	if (value === undefined) {
-		throw new TypeError('expected a fixture value');
-	}
-
-	return value;
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
-
-function without(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> {
-	if (value === undefined) {
-		throw new TypeError(`expected an object with a ${key} property`);
-	}
-
-	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
-}
-
 describe('DeckListApi.export', () => {
 	it('returns the raw text body verbatim', async () => {
 		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
@@ -97,6 +60,13 @@ describe('DeckListApi.export', () => {
 		expect(typeof result).toBe('string');
 		expect(requests).toHaveLength(2);
 		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+	});
+
+	it('returns the text body through the strict entrypoint as well', async () => {
+		const strict = createStrictApi().deckList;
+		const result = await strict.export(PUBLIC_ID, 'plaintext');
+
+		expect(result).toContain('1 Aang, at the Crossroads');
 	});
 
 	it('takes the exportId from the resolved deck and sends it with the format', async () => {

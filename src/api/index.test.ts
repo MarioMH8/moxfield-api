@@ -1,6 +1,6 @@
+import { accountContext, deckOverview, hubs } from '@test/fixtures';
 import { describe, expect, it } from 'bun:test';
 
-import { accountContext, deckOverview, hubs } from '../../test/fixtures';
 import StrictMoxfieldApi from '../moxfield-api.strict';
 import MoxfieldApi from './index';
 

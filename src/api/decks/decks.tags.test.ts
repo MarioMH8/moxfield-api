@@ -1,14 +1,11 @@
+import { cardTagNames, deckBracket } from '@test/fixtures';
+import network from '@test/setup';
+import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { cardTagNames, deckBracket, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
-import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
-import JsonReader from '../../reader/json.reader';
-import StrictReader from '../../reader/strict.reader';
 import { CardTagNamesSchema, DeckBracketSchema } from '../../schema';
-import DecksApi from './decks.api';
 
 const BASE = 'https://api2.moxfield.com';
 const PRIMER_URL = `${BASE}/v1/decks/GoaeQ/primer`;
@@ -16,39 +13,10 @@ const BRACKET_URL = `${BASE}/v1/decks/GoaeQ/bracket`;
 
 const DECK_REF = { id: 'GoaeQ', publicId: 'deck-01-public', version: 7 };
 
-const api = new DecksApi(new JsonReader());
-
-const authenticator: RequestAuthenticator = {
-	canRefresh: false,
-	headers: () => Promise.resolve({ authorization: 'Bearer token', 'x-session-user': 'APbWA' }),
-	refresh: () => Promise.resolve(),
-};
-
-function requestedUrl(index: number): URL {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return new URL(request.url);
-}
-
-async function captureError(run: () => Promise<unknown>): Promise<unknown> {
-	try {
-		await run();
-	} catch (error) {
-		return error;
-	}
-
-	throw new Error('expected the call to throw');
-}
-
-function without(value: Record<string, unknown>, key: string): Record<string, unknown> {
-	return Object.fromEntries(Object.entries(value).filter(([property]) => property !== key));
-}
+const api = createApi().decks;
 
 describe('DecksApi.setPrimer', () => {
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('writes the primer with the internal deck id', async () => {
 		await authenticated.setPrimer(DECK_REF, '## Introduction\n\nPlay the commander.');
@@ -99,7 +67,7 @@ describe('DecksApi.setPrimer', () => {
 	});
 
 	it('accepts the empty answer on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.setPrimer(DECK_REF, 'intro');
 
@@ -108,7 +76,7 @@ describe('DecksApi.setPrimer', () => {
 });
 
 describe('DecksApi.setBracket', () => {
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('sets the bracket with the deck headers and parses the answer', async () => {
 		const answer = await authenticated.setBracket(DECK_REF, { ignoreBrackets: false, userBracket: 2 });
@@ -183,7 +151,7 @@ describe('DecksApi.setBracket', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const answer = await strict.setBracket(DECK_REF, { userBracket: 2 });
 
@@ -193,7 +161,7 @@ describe('DecksApi.setBracket', () => {
 
 describe('DecksApi.setCardTags', () => {
 	const TAGS_URL = `${BASE}/v2/decks/GoaeQ/cards/LGNXZ/tags`;
-	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
+	const authenticated = createApi({ auth: TEST_AUTH }).decks;
 
 	it('replaces the card tags with the deck headers and parses the answer', async () => {
 		const tags = await authenticated.setCardTags(DECK_REF, 'LGNXZ', ['#ramp', '#!removal']);
@@ -245,7 +213,7 @@ describe('DecksApi.setCardTags', () => {
 	});
 
 	it('validates the fixture on the strict entrypoint', async () => {
-		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
 
 		const tags = await strict.setCardTags(DECK_REF, 'LGNXZ', ['#ramp', '#!removal']);
 

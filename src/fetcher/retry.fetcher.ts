@@ -1,8 +1,15 @@
 import Timer from '../timer';
 import type { FetcherType } from './fetcher.type';
 
+type Sleeper = (ms: number) => Promise<void>;
+
 class RetryFetcher {
-	static create(fetcher: FetcherType, maxRetries = 3, backoffMs = 1000): FetcherType {
+	static create(
+		fetcher: FetcherType,
+		maxRetries = 3,
+		backoffMs = 1000,
+		wait: Sleeper = ms => Timer.wait(ms)
+	): FetcherType {
 		return (async (...arguments_: Parameters<FetcherType>): Promise<Response> => {
 			let response: Response | undefined;
 
@@ -12,9 +19,15 @@ class RetryFetcher {
 				if (response.ok || response.status !== 429) {
 					return response;
 				}
-				const retryAfter = Number.parseInt(response.headers.get('Retry-After') ?? String(backoffMs / 1000), 10);
+				if (attempt === maxRetries - 1) {
+					break;
+				}
+
+				const retryAfterHeader = response.headers.get('Retry-After');
+				const parsed = retryAfterHeader === null ? NaN : Number.parseInt(retryAfterHeader, 10);
+				const delay = Number.isNaN(parsed) ? backoffMs : Math.max(parsed * 1000, 0);
 				// eslint-disable-next-line no-await-in-loop
-				await this.sleep(Math.max(retryAfter * 1000, backoffMs));
+				await wait(delay);
 			}
 
 			if (response === undefined) {
@@ -23,10 +36,6 @@ class RetryFetcher {
 
 			return response;
 		}) as FetcherType;
-	}
-
-	private static async sleep(ms: number): Promise<void> {
-		await Timer.wait(ms);
 	}
 }
 

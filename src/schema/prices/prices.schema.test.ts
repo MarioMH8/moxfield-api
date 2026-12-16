@@ -1,6 +1,6 @@
+import { cardPrices } from '@test/fixtures';
 import { describe, expect, it } from 'bun:test';
 
-import { cardPrices } from '../../../test/fixtures';
 import PricesSchema from './prices.schema';
 
 describe('PricesSchema', () => {

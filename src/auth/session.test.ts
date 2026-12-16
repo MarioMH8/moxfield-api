@@ -4,6 +4,7 @@ import MoxfieldError from '../error/moxfield.error';
 import RateLimitedMoxfieldError from '../error/rate-limited.error';
 import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
 import type { FetcherType } from '../fetcher/fetcher.type';
+import type { MoxfieldAuthOptions } from './auth.type';
 import MoxfieldSession from './session';
 
 const REFRESH_URL = 'https://api2.moxfield.com/v1/account/token/refresh';
@@ -217,6 +218,40 @@ describe('MoxfieldSession', () => {
 
 		expect(await rejection(() => session.refresh())).toHaveProperty('message', 'disk full');
 		expect(await session.headers()).toMatchObject({ authorization: 'Bearer fresh-token' });
+	});
+
+	it('ignores malformed and empty Set-Cookie values', async () => {
+		const { calls, fetcher } = scriptedFetcher(() =>
+			accessTokenResponse('fresh-token', {
+				'set-cookie': 'malformed, refresh_token_APbWA=, refresh_token=; path=/',
+			})
+		);
+		const session = new MoxfieldSession(fetcher, {
+			onRefresh: () => {
+				throw new Error('should not rotate');
+			},
+			refreshToken: 'original',
+			userId: USER_ID,
+		});
+
+		await session.refresh();
+
+		expect(calls).toHaveLength(1);
+		expect(await session.headers()).toMatchObject({ authorization: 'Bearer fresh-token' });
+	});
+
+	it('returns no headers for a session without an access token that cannot refresh', async () => {
+		const { fetcher } = scriptedFetcher(validToken);
+		const session = new MoxfieldSession(fetcher, { userId: USER_ID } as unknown as MoxfieldAuthOptions);
+
+		expect(await session.headers()).toEqual({});
+	});
+
+	it('throws UnauthenticatedMoxfieldError when refreshing without a refresh token', async () => {
+		const { fetcher } = scriptedFetcher(validToken);
+		const session = new MoxfieldSession(fetcher, { accessToken: 'token', userId: USER_ID });
+
+		expect(await rejection(() => session.refresh())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 
 	it('throws UnauthenticatedMoxfieldError when the refresh carries no access token', async () => {

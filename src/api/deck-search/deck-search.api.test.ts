@@ -1,31 +1,17 @@
+import { deckSearchPage1, deckSearchPage2 } from '@test/fixtures';
+import network from '@test/setup';
+import { createApi, requestAt, requestedUrl, requests } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
-import { deckSearchPage1, deckSearchPage2, requests } from '../../../test/fixtures';
-import network from '../../../test/setup';
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
-import JsonReader from '../../reader/json.reader';
 import type { DeckSearchType } from '../../schema';
-import DeckSearchApi from './deck-search.api';
 
 const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/decks/search-sfw`;
 const SEARCH_ANY_URL = `${BASE}/v2/decks/search`;
 
-const api = new DeckSearchApi(new JsonReader());
-
-function requestAt(index: number): Request {
-	const request = requests.at(index);
-	if (request === undefined) {
-		throw new TypeError(`expected a recorded request at index ${String(index)}`);
-	}
-
-	return request;
-}
-
-function requestedUrl(index: number): URL {
-	return new URL(requestAt(index).url);
-}
+const api = createApi().deckSearch;
 
 function lastSearchParameters(): URLSearchParams {
 	const request = requests.at(-1);
@@ -52,6 +38,12 @@ describe('DeckSearchApi.search', () => {
 		const parameters = lastSearchParameters();
 		expect(parameters.get('deckName')).toBe('lathril');
 		expect(parameters.has('q')).toBe(false);
+	});
+
+	it('skips options explicitly set to undefined', async () => {
+		await api.search({ fmt: undefined });
+
+		expect(lastSearchParameters().has('fmt')).toBe(false);
 	});
 
 	it('does not send options that were not provided', async () => {

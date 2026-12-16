@@ -46,8 +46,11 @@
 		"prepare": "husky",
 		"prepublishOnly": "bun run types:check && tsdown",
 		"test": "bun test src",
-		"test:all": "bun test src && bun run test:integration",
-		"test:integration": "MOXFIELD_INTEGRATION=1 bun test ./test/moxfield-api.integration.ts",
+		"test:all": "bun run test && bun run test:e2e",
+		"test:coverage": "bun test src --coverage",
+		"test:e2e": "bun test ./e2e/public.e2e.ts ./e2e/authenticated.e2e.ts",
+		"test:e2e:authenticated": "bun test ./e2e/authenticated.e2e.ts",
+		"test:e2e:public": "bun test ./e2e/public.e2e.ts",
 		"typecheck": "tsc --noEmit",
 		"types:check": "bun run scripts/generate-types.ts --check",
 		"types:generate": "bun run scripts/generate-types.ts"

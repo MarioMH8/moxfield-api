@@ -7,7 +7,8 @@ import { afterAll, afterEach } from 'bun:test';
 import type { NetworkApi } from 'msw/experimental';
 import { defineNetwork, InterceptorSource } from 'msw/experimental';
 
-import { defaultHandlers, resetRequests } from './fixtures';
+import defaultHandlers from './handlers';
+import { resetRequests } from './support';
 
 /*
  * Bun cannot load the Node interceptor: `msw/node` evaluates `llhttp.wasm` and
@@ -20,8 +21,8 @@ import { defaultHandlers, resetRequests } from './fixtures';
  * `globalThis.fetch` when they are evaluated, so enabling interception here
  * means a plain static `import MoxfieldApi from '../src'` already sees it.
  *
- * `MOXFIELD_INTEGRATION=1` (set by `test:integration`) skips the interception so
- * the live contract test in `test/moxfield-api.integration.ts` reaches the real API.
+ * `MOXFIELD_E2E=1` (set by the `test:e2e*` scripts) skips the interception so
+ * the live end-to-end suite under `e2e/` reaches the real API.
  */
 type TestNetwork = NetworkApi<[InterceptorSource]>;
 
@@ -49,11 +50,11 @@ function createNetwork(): TestNetwork {
 	});
 }
 
-const isIntegration = process.env['MOXFIELD_INTEGRATION'] === '1';
+const isEndToEnd = process.env['MOXFIELD_E2E'] === '1';
 
 const network = createNetwork();
 
-if (!isIntegration) {
+if (!isEndToEnd) {
 	/*
 	 * `InterceptorSource` reports a synchronous lifecycle in the network types,
 	 * but the network API allows sources to enable asynchronously, so the result
