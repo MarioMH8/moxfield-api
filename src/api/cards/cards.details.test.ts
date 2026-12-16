@@ -110,6 +110,24 @@ describe('card details and price schemas', () => {
 		expect(cardPriceHistory.every(point => CardPricePointSchema.safeParse(point).success)).toBe(true);
 	});
 
+	it('accepts the live foil price fields in a price point', () => {
+		const point = {
+			...cardPriceHistory[0],
+			ck_buy_foil: 2,
+			ck_foil: 4.99,
+			csi_buy_foil: 1.5,
+			csi_foil: 3,
+			ct_foil: 4.72,
+			eur_foil: 4.03,
+			mp_foil: 2.55,
+			scg_foil: 4.49,
+			scg_foil_buy: 1.5,
+			usd_foil: 3.36,
+		};
+
+		expect(CardPricePointSchema.safeParse(point).success).toBe(true);
+	});
+
 	it('rejects an edition missing a required field', () => {
 		expect(CardEditionSchema.safeParse(without(cardDetails.editions[0], 'abbreviation')).success).toBe(false);
 		expect(CardEditionSchema.safeParse(without(cardDetails.editions[0], 'cardId')).success).toBe(false);

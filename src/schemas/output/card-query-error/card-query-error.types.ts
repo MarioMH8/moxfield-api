@@ -4,4 +4,5 @@ export type CardQueryErrorType = {
 	code: string;
 	details: string;
 	status: number;
+	type?: string | undefined;
 };
