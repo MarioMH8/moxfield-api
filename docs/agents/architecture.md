@@ -53,6 +53,7 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.includeColor(deck, uniqueCardId)` / `excludeColor`     | Moves one card in or out of the deck's colour identity (`POST /v1/decks/{id}/colors/{include\|exclude}/{uniqueCardId}`); needs `auth` |
 | `decks.edhrec(publicDeckId, options)`                         | Reads the EDHREC recommendations of a public Commander deck (`POST /v2/decks/{publicId}/edhrec`, `/edhrec/for-user`); no session needed |
 | `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, muted users, wish list and its viewer state, Commander card lists, Commander bracket data), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
+| `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |

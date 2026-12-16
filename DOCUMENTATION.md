@@ -87,6 +87,8 @@
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
     - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
+- [Cards](#cards)
+    - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1555,6 +1557,46 @@ await moxfield.account.logoutEverywhere();
 ```
 
 Both logout calls resolve with nothing: Moxfield answers `204 No Content`, so there is no body to read.
+
+## Cards
+
+Methods on `moxfield.cards`.
+
+### `search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`
+
+Runs a Scryfall-style query against the public card search and returns one page
+of matching cards with the total Moxfield counted. It is the discovery entry:
+`lookup()`, `named()`, `byId()`, `bySet()` and the rest of the card reads land in
+the following deliveries of #293. An empty query is rejected with a `TypeError`
+before any request is made.
+
+The endpoint pages with `page` (one-based) and answers a fixed page of cards, so
+there is no page size to configure; `hasMore` tells whether another page exists.
+`totalCards` is the size of the whole result set, not of the page.
+
+- **Endpoint**: `GET /v2/cards/search`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const page = await moxfield.cards.search('t:goblin cmc<=2', { pageNumber: 2 });
+
+for (const card of page.data) {
+  console.log(card.name, card.set, card.rarity);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to read, starting at 1; sent as `page`. A page below 1 is rejected with a `TypeError` |
+
+The page carries `data` (the cards), `hasMore` (whether another page exists) and
+`totalCards` (matches for the whole query). Each card has the same shape the rest
+of the library returns: `id` (the printing id), `uniqueCardId`, `name`, `set`,
+`set_name`, `cn`, `rarity`, `mana_cost`, `type_line`, `oracle_text`, `legalities`,
+`prices`, `card_faces` and the rest of `CardType`.
 
 ## Cards Named
 

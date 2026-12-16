@@ -20,6 +20,7 @@ export type * from './boards/boards.types';
 export type * from './bookmark/bookmark.types';
 export type * from './bookmarks/bookmarks.types';
 export type * from './card-face/card-face.types';
+export type * from './card-search/card-search.types';
 export type * from './card-tag-deck/card-tag-deck.types';
 export type * from './card-tag-names/card-tag-names.types';
 export type * from './card-tag-page/card-tag-page.types';
