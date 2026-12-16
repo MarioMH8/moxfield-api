@@ -134,6 +134,7 @@ describe('CardsApi.named', () => {
 				code: 'not_found',
 				details: 'Too many cards match ambiguous name “sol”.',
 				status: 404,
+				type: 'ambiguous',
 			})
 		);
 
@@ -155,7 +156,12 @@ describe('card lookup and fuzzy-name fixtures', () => {
 		// eslint-disable-next-line unicorn/no-null -- the endpoint answers a JSON null body when nothing matches
 		expect(CardNamedResultSchema.safeParse(null).success).toBe(true);
 		expect(
-			CardNamedResultSchema.safeParse({ code: 'not_found', details: 'No cards found', status: 404 }).success
+			CardNamedResultSchema.safeParse({
+				code: 'not_found',
+				details: 'No cards found',
+				status: 404,
+				type: 'ambiguous',
+			}).success
 		).toBe(true);
 	});
 });

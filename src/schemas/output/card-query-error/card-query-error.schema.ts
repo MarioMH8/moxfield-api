@@ -9,6 +9,7 @@ const CardQueryErrorSchema = z.strictObject({
 	code: z.string(),
 	details: z.string(),
 	status: z.number(),
+	type: z.string().optional(),
 });
 
 export default CardQueryErrorSchema;
