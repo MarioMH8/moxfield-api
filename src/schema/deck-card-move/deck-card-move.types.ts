@@ -14,4 +14,5 @@ export type DeckCardMoveType = {
 	sourceQuantity: number;
 	targetDeckCard?: BoardCardType | null | undefined;
 	tokens?: CardType[] | null | undefined;
+	userBracket?: number | null | undefined;
 };

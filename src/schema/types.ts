@@ -45,6 +45,7 @@ export type * from './deck-card-move/deck-card-move.types';
 export type * from './deck-card-mutation/deck-card-mutation.types';
 export type * from './deck-card-removal/deck-card-removal.types';
 export type * from './deck-card-update-result/deck-card-update-result.types';
+export type * from './deck-clone-result/deck-clone-result.types';
 export type * from './deck-commanders/deck-commanders.types';
 export type * from './deck-comment/deck-comment.types';
 export type * from './deck-comments/deck-comments.types';

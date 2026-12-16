@@ -32,7 +32,7 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.folders(options)`                                      | Lists the folders of the signed-in library with pagination and a case-insensitive `filter`; needs `auth`      |
 | `decks.list()`                                                | Fetches every deck of the signed-in account, including private and unlisted ones, with its folder and the pinned ids; needs `auth` |
 | `decks.create(options)`                                       | Creates a deck (`POST /v3/decks`) with the editor's full payload and returns its `publicId`, imported card count and unresolved lines; needs `auth` |
-| `decks.clone(publicId, options)`                              | Clones a public deck into the signed-in account (`POST /v2/decks/{publicId}/clone`) and returns the full new deck; needs `auth` |
+| `decks.clone(publicId, options)`                              | Clones a public deck into the signed-in account (`POST /v2/decks/{publicId}/clone`) and returns its `id` and `publicId`; needs `auth` |
 | `decks.importText(internalId, text, options)` / `importFile(internalId, file, options)` | Imports decklist text or a multipart file into a deck (`POST /v3/decks/{id}/import`, `/import-file`) and returns the deck after the import; needs `auth` |
 | `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
 | `decks.setPrimer(deck, content)` / `decks.setBracket(deck, options)` | Writes the deck primer markdown and sets or ignores the Commander bracket; both send the deck headers and need `auth` |

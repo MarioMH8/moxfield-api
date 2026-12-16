@@ -19,6 +19,7 @@ import type {
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCardUpdateResultType,
+	DeckCloneResultType,
 	DeckCommandersType,
 	DeckCommentsType,
 	DeckCommentType,
@@ -77,7 +78,7 @@ interface ContractMap {
 	decksBookmark: undefined;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
-	decksClone: DeckListType;
+	decksClone: DeckCloneResultType;
 	decksCreate: DeckCreateType;
 	decksCreateFolder: DeckFolderType;
 	decksDelete: undefined;

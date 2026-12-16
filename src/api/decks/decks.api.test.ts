@@ -39,6 +39,7 @@ import type {
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCardUpdateResultType,
+	DeckCloneResultType,
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
@@ -56,13 +57,13 @@ import {
 	DeckCardMutationSchema,
 	DeckCardRemovalSchema,
 	DeckCardUpdateResultSchema,
+	DeckCloneResultSchema,
 	DeckCommandersSchema,
 	DeckCreateSchema,
 	DeckEdhrecSchema,
 	DeckFolderListSchema,
 	DeckFolderSchema,
 	DeckImportSchema,
-	DeckListSchema,
 	DeckOverviewSchema,
 	DeckRemotePreviewSchema,
 	DeckSearchSchema,
@@ -295,8 +296,8 @@ describe('DecksApi.clone', () => {
 	const CLONE_URL = `${BASE}/v2/decks/deck-01-public/clone`;
 	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
 
-	it('clones the deck and parses the full new deck', async () => {
-		const clone = await authenticated.clone('deck-01-public', {
+	it('clones the deck and parses the new deck ids', async () => {
+		const clone: DeckCloneResultType = await authenticated.clone('deck-01-public', {
 			includePrimer: true,
 			includeTags: true,
 			name: '  Clone of Deck 01  ',
@@ -311,8 +312,8 @@ describe('DecksApi.clone', () => {
 			includeTags: true,
 			name: 'Clone of Deck 01',
 		});
+		expect(clone.id).toBe('deck-07');
 		expect(clone.publicId).toBe('deck-07-public');
-		expect(clone.name).toBe('Clone of Migrated Fixture Deck');
 	});
 
 	it('defaults the primer and tags flags to false', async () => {
@@ -943,8 +944,9 @@ describe('deck remote preview schemas', () => {
 		expect(DeckRemotePreviewSchema.safeParse(without(deckRemotePreview, 'provider')).success).toBe(false);
 	});
 
-	it('parses the cloned deck with the deck list schema', () => {
-		expect(DeckListSchema.safeParse(deckCloned).success).toBe(true);
+	it('parses the clone answer with its own schema', () => {
+		expect(DeckCloneResultSchema.safeParse(deckCloned).success).toBe(true);
+		expect(DeckCloneResultSchema.safeParse(without(deckCloned, 'id')).success).toBe(false);
 	});
 });
 

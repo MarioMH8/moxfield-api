@@ -43,6 +43,7 @@ export * from './deck-card-move';
 export * from './deck-card-mutation';
 export * from './deck-card-removal';
 export * from './deck-card-update-result';
+export * from './deck-clone-result';
 export * from './deck-commanders';
 export * from './deck-comment';
 export * from './deck-comments';

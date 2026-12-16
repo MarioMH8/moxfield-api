@@ -19,6 +19,7 @@ import type {
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCardUpdateResultType,
+	DeckCloneResultType,
 	DeckCommandersType,
 	DeckCommentType,
 	DeckCreateType,
@@ -26,7 +27,6 @@ import type {
 	DeckFolderListType,
 	DeckFolderType,
 	DeckImportType,
-	DeckListType,
 	DeckOverviewType,
 	DeckRemotePreviewType,
 	DeckSearchType,
@@ -592,13 +592,13 @@ class DecksApi {
 	 * Clones a public deck into the signed-in account
 	 * (`POST /v2/decks/{publicId}/clone`). `publicId` is the id in the deck
 	 * URL, the same one `deckList.findById()` takes, and the clone gets the
-	 * `name` the caller passes. The answer is the full new deck, as
-	 * `deckList.findById()` would return it.
+	 * `name` the caller passes. The answer carries the new deck's internal
+	 * `id` and `publicId`, so `deckList.findById(clone.publicId)` reads it.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType> {
+	async clone(publicId: string, options: DeckCloneOptions): Promise<DeckCloneResultType> {
 		this.requireSession('clone');
 
 		return this.reader.json('decksClone', `${API_BASE_URL}/v2/decks/${Input.path(publicId, 'publicId')}/clone`, {

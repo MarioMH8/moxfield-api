@@ -16,7 +16,7 @@
     - [`searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType>`](#searchtopoptions-decksearchtopoptions-promisedecksearchtype)
 - [My Decks](#my-decks)
     - [`create(options: DeckCreateOptions): Promise<DeckCreateType>`](#createoptions-deckcreateoptions-promisedeckcreatetype)
-    - [`clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`](#clonepublicid-string-options-deckcloneoptions-promisedecklisttype)
+    - [`clone(publicId: string, options: DeckCloneOptions): Promise<DeckCloneResultType>`](#clonepublicid-string-options-deckcloneoptions-promisedeckcloneresulttype)
     - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
     - [`createFolder(name: string): Promise<DeckFolderType>`](#createfoldername-string-promisedeckfoldertype)
     - [`updateFolder(folderId: string, name: string): Promise<DeckFolderType>`](#updatefolderfolderid-string-name-string-promisedeckfoldertype)
@@ -515,9 +515,9 @@ const deck = await moxfield.deckList.findById(created.publicId);
 | `deckFolderId` | `string` | Folder that receives the deck |
 | `usePrefPrintings` | `boolean` | Resolve the cards with the viewer's preferred printings |
 
-### `clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`
+### `clone(publicId: string, options: DeckCloneOptions): Promise<DeckCloneResultType>`
 
-Clones a public deck into the signed-in account. `publicId` is the id in the deck URL — the same one `deckList.findById()` takes — and the clone gets the `name` you pass. The answer is the full new deck, shaped exactly like `deckList.findById()`: `publicId`, `id`, `version`, the boards and the deck settings.
+Clones a public deck into the signed-in account. `publicId` is the id in the deck URL — the same one `deckList.findById()` takes — and the clone gets the `name` you pass. The answer carries the new deck's internal `id` and `publicId`; read the full deck with `deckList.findById(clone.publicId)`.
 
 - **Endpoint**: `POST /v2/decks/{publicId}/clone`
 
@@ -533,7 +533,7 @@ const clone = await moxfield.decks.clone('oEWXWHM5eEGMmopExLWRCA', {
   name: 'My copy',
 });
 
-const url = clone.publicUrl;
+const deck = await moxfield.deckList.findById(clone.publicId);
 ```
 
 | Option | Type | Description |

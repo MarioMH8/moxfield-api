@@ -20,6 +20,7 @@ const DeckCardMoveSchema = z.strictObject({
 	sourceQuantity: z.number(),
 	targetDeckCard: BoardCardSchema.nullish(),
 	tokens: z.array(CardSchema).nullish(),
+	userBracket: z.number().nullish(),
 });
 
 export default DeckCardMoveSchema;

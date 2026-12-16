@@ -162,5 +162,6 @@
 	"tokens": [],
 	"companionIsMissing": false,
 	"destinationQuantity": 1,
-	"newMainCardId": 174552
+	"newMainCardId": 174552,
+	"userBracket": null
 }
