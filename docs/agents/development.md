@@ -98,6 +98,16 @@ and `decks.organize.surface.test.ts`, not by `test:integration`: they write to
 the signed-in account. Folder create and update answer with a folder; the other
 calls answer without a body.
 
+## Co-author coverage
+
+The co-author surface (`decks.authorRequests()`, `requestAuthor()`,
+`acceptAuthorRequest()`, `rejectAuthorRequest()`, `removeAuthor()` and
+`allowEditing()`) runs on `moxfield-api/strict` against its fixtures in
+`decks.authors.test.ts` and `decks.authors.surface.test.ts`, not by
+`test:integration`: every mutation writes to the signed-in account. The
+requests list answers with the pending items; the mutations answer without a
+body except `requestAuthor()`, which returns the invited author.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
