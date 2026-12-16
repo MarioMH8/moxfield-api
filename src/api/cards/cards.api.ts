@@ -157,9 +157,10 @@ class CardsApi {
 	}
 
 	/**
-	 * Reads the price history of one printing, one point per day, oldest first.
-	 * Each point carries whatever providers Moxfield had a price for that day, so
-	 * a missing provider is an absent value, not a zero.
+	 * Reads the price history of one printing, one point per day, in the order
+	 * Moxfield returns them (oldest first in the observed payload). Each point
+	 * carries whatever providers had a price that day, so a missing provider is
+	 * an absent value, not a zero.
 	 *
 	 * @param id Printing id (`id`), not the `uniqueCardId`.
 	 * @throws {TypeError} When the id is blank.
@@ -171,9 +172,9 @@ class CardsApi {
 	}
 
 	/**
-	 * Lists the official rulings of one card, identified by its `uniqueCardId`,
-	 * oldest first. A card without rulings answers an empty list, so an empty
-	 * array is not an error.
+	 * Lists the official rulings of one card, identified by its `uniqueCardId`, in
+	 * the order Moxfield returns them. A card without rulings answers an empty
+	 * list, so an empty array is not an error.
 	 *
 	 * @param uniqueCardId Oracle identity shared by every printing of the card.
 	 * @throws {TypeError} When the id is blank.
