@@ -1,7 +1,7 @@
+import type { AuthorType, default as MoxfieldApi } from '@lib/moxfield-api';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type { AuthorType, default as MoxfieldApi } from '../../src';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';

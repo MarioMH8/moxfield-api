@@ -1,6 +1,6 @@
+import type MoxfieldApi from '@lib/moxfield-api';
 import { McpServer } from '@modelcontextprotocol/server';
 
-import type MoxfieldApi from '../src';
 import McpTools from './tools';
 import McpVersion from './version';
 

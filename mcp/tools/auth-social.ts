@@ -1,11 +1,18 @@
+import type { CardTagPageType, CardTagType, default as MoxfieldApi } from '@lib/moxfield-api';
+import {
+	CardTagDeleteOptionsSchema,
+	CardTagsOptionsSchema,
+	CardTagUpdateOptionsSchema,
+	CommentDeleteOptionsSchema,
+	PaginationOptionsSchema,
+} from '@lib/schemas/input';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type { CardTagPageType, CardTagType, default as MoxfieldApi } from '../../src';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { paginationFields, projectionFields } from './schemas';
+import { projectionFields } from './schemas';
 
 const publicIdField = z.string().trim().min(1).describe('Public deck id.');
 const commentIdField = z.string().trim().min(1).describe('Comment id.');
@@ -13,17 +20,15 @@ const tagIdField = z.string().trim().min(1).describe('Card tag id.');
 const internalIdField = z.string().trim().min(1).describe('Internal deck id from list_my_decks.');
 const commentTextField = z.string().trim().min(1).describe('Comment or reply text.');
 
-const tagListFields = {
-	deckId: z.string().trim().min(1).optional().describe('Narrow tags to one deck.'),
-	filter: z.string().optional().describe('Case-insensitive substring match on tag or card name.'),
-	pricingProvider: z.string().optional().describe('Affiliate pricing provider.'),
-};
-
-const tagDeleteFields = {
-	...tagListFields,
-	filterDeckId: z.string().trim().min(1).optional().describe('Deck the caller was filtering the list by.'),
-	...paginationFields,
-};
+const listCardTagsSchema = CardTagsOptionsSchema.extend(projectionFields);
+const updateCardTagSchema = CardTagUpdateOptionsSchema.extend({ id: tagIdField });
+const cardTagDeleteSchema = CardTagDeleteOptionsSchema.extend({
+	...projectionFields,
+	id: tagIdField,
+});
+const commentDeleteSchema = CommentDeleteOptionsSchema.extend({ commentId: commentIdField });
+const recentCardTagsSchema = PaginationOptionsSchema;
+const recentDeckTagsSchema = PaginationOptionsSchema.extend({ internalId: internalIdField });
 
 class AuthSocialTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
@@ -81,10 +86,7 @@ class AuthSocialTools {
 
 				return { success: true };
 			},
-			inputSchema: z.object({
-				commentId: commentIdField,
-				remove: z.boolean().optional().describe('Mark as removed while keeping thread placement.'),
-			}),
+			inputSchema: commentDeleteSchema,
 			name: 'delete_comment',
 		});
 
@@ -138,7 +140,7 @@ class AuthSocialTools {
 
 				return this.projectTagPage(await api.tags.list(options), { detail, fields });
 			},
-			inputSchema: z.object({ ...tagListFields, ...paginationFields, ...projectionFields }),
+			inputSchema: listCardTagsSchema,
 			name: 'list_card_tags',
 		});
 
@@ -153,16 +155,7 @@ class AuthSocialTools {
 
 				return { success: true };
 			},
-			inputSchema: z.object({
-				deckId: z
-					.string()
-					.trim()
-					.min(1)
-					.optional()
-					.describe('Deck that owns the tag; omitted for global tags.'),
-				id: tagIdField,
-				name: z.string().trim().min(1).describe('New tag name.'),
-			}),
+			inputSchema: updateCardTagSchema,
 			name: 'update_card_tag',
 		});
 
@@ -185,7 +178,7 @@ class AuthSocialTools {
 
 				return this.projectTagPage(await api.tags.delete(id, options), { detail, fields });
 			},
-			inputSchema: z.object({ ...tagDeleteFields, ...projectionFields, id: tagIdField }),
+			inputSchema: cardTagDeleteSchema,
 			name: 'delete_card_tag',
 		});
 
@@ -251,7 +244,7 @@ class AuthSocialTools {
 
 				return await api.tags.recentCardTags(input);
 			},
-			inputSchema: z.object(paginationFields),
+			inputSchema: recentCardTagsSchema,
 			name: 'recent_card_tags',
 		});
 
@@ -268,7 +261,7 @@ class AuthSocialTools {
 
 				return await api.tags.recentDeckTags(internalId, options);
 			},
-			inputSchema: z.object({ ...paginationFields, internalId: internalIdField }),
+			inputSchema: recentDeckTagsSchema,
 			name: 'recent_deck_tags',
 		});
 	}

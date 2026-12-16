@@ -8,5 +8,6 @@ export * from './deck-reference';
 export * from './deck-search';
 export * from './decks';
 export * from './hubs';
+export { collectorNumber as CollectorNumberSchema } from './internal';
 export * from './pagination';
 export * from './users';

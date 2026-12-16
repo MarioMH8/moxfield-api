@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 
+import MoxfieldApi from '@lib/moxfield-api';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import MoxfieldApi from '../src';
 import McpServerFactory from './server';
 import McpVersion from './version';
 

@@ -162,6 +162,15 @@ because the schema barrels pull the zod modules into the type graph of the
 default entrypoint. `src/api/` contains no option or schema definitions; it
 only imports the generated types.
 
+`mcp/` is a separate consumer of the library: it imports `src/` through the
+`@lib/*` path alias (for example `@lib/moxfield-api`, `@lib/schemas/input` and
+`@lib/schemas/output`) instead of relative paths. MCP tools reuse the shared
+input option schemas, enums, `DeckReference` and pagination fields; `mcp/tools`
+keeps only MCP-specific wrappers: flat tool arguments, `detail`/`fields`
+projections, `searchTop.limit`, base64 `importFile` payloads and the permissive
+`printingData` for board-card moves. Field descriptions for LLM JSON Schemas
+come from the shared `.describe()` annotations.
+
 ## Build output
 
 `tsdown.config.ts` runs one build per entrypoint on purpose: a shared chunk would

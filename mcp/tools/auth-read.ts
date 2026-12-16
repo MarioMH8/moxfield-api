@@ -1,11 +1,15 @@
+import type MoxfieldApi from '@lib/moxfield-api';
+import { DeckFoldersOptionsSchema, LibrarySearchOptionsSchema } from '@lib/schemas/input';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type MoxfieldApi from '../../src';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { paginationFields, projectionFields } from './schemas';
+import { projectionFields } from './schemas';
+
+const librarySearchSchema = LibrarySearchOptionsSchema.extend(projectionFields);
+const foldersSchema = DeckFoldersOptionsSchema.extend(projectionFields);
 
 class AuthReadTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
@@ -116,7 +120,7 @@ class AuthReadTools {
 					Projections.projectDeckSearchItem(value)
 				);
 			},
-			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			inputSchema: librarySearchSchema,
 			name: 'search_liked_decks',
 		});
 
@@ -137,7 +141,7 @@ class AuthReadTools {
 					Projections.projectDeckSearchItem(value)
 				);
 			},
-			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			inputSchema: librarySearchSchema,
 			name: 'search_followed_decks',
 		});
 
@@ -158,7 +162,7 @@ class AuthReadTools {
 					Projections.projectPersonalDeckItem(value)
 				);
 			},
-			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			inputSchema: librarySearchSchema,
 			name: 'search_personal_decks',
 		});
 
@@ -180,7 +184,7 @@ class AuthReadTools {
 					Projections.projectDeckSearchItem(value)
 				);
 			},
-			inputSchema: z.object({ ...paginationFields, ...projectionFields }),
+			inputSchema: librarySearchSchema,
 			name: 'search_bookmarked_decks',
 		});
 
@@ -200,11 +204,7 @@ class AuthReadTools {
 
 				return Projections.projectPage(page, { detail, fields }, value => Projections.projectFolder(value));
 			},
-			inputSchema: z.object({
-				...paginationFields,
-				...projectionFields,
-				filter: z.string().optional().describe('Case-insensitive substring match on the folder name.'),
-			}),
+			inputSchema: foldersSchema,
 			name: 'list_folders',
 		});
 

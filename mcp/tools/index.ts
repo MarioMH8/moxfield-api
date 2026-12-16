@@ -1,6 +1,6 @@
+import type MoxfieldApi from '@lib/moxfield-api';
 import type { McpServer } from '@modelcontextprotocol/server';
 
-import type MoxfieldApi from '../../src';
 import AuthDeckCardTools from './auth-deck-cards';
 import AuthDeckLifecycleTools from './auth-deck-lifecycle';
 import AuthDeckOrgTools from './auth-deck-org';
