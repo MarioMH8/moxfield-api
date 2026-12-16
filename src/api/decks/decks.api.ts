@@ -25,6 +25,7 @@ import type {
 	DeckViewerType,
 	FinishType,
 	PersonalDeckSearchType,
+	VisibilityType,
 } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
@@ -46,6 +47,7 @@ import type {
 	DeckImportOptions,
 	DeckReference,
 	DeckRemotePreviewOptions,
+	DeckUpdateOptions,
 	LibrarySearchOptions,
 } from './decks.options';
 
@@ -192,6 +194,53 @@ class DecksApi {
 		}
 
 		return JSON.stringify(payload);
+	}
+
+	/**
+	 * Body of `decks.update()`: the fields the deck settings form sends to
+	 * `PUT /v2/decks/{id}`. The required four identify and configure the deck;
+	 * the rest is only sent when the caller sets it.
+	 */
+	private static deckUpdatePayload(options: DeckUpdateOptions): Record<string, unknown> {
+		const payload: Record<string, unknown> = {
+			areCommentsEnabled: options.areCommentsEnabled ?? true,
+			clearCommanders: options.clearCommanders ?? true,
+			description: options.description,
+			format: Input.required(options.format, 'format'),
+			ignoreBrackets: options.ignoreBrackets ?? false,
+			mainCardIdIsBackFace: options.mainCardIdIsBackFace ?? false,
+			name: Input.required(options.name, 'name'),
+			visibility: Input.required(options.visibility, 'visibility'),
+		};
+		if (options.mainCardId !== undefined) {
+			payload['mainCardId'] = options.mainCardId;
+		}
+		if (options.allowPrimerClone !== undefined) {
+			payload['allowPrimerClone'] = options.allowPrimerClone;
+		}
+		if (options.deckFolderId !== undefined) {
+			payload['deckFolderId'] = options.deckFolderId;
+		}
+		if (options.hubs !== undefined) {
+			if (
+				!Array.isArray(options.hubs) ||
+				options.hubs.some(hub => typeof hub !== 'string' || hub.trim() === '')
+			) {
+				throw new TypeError('hubs must be an array of non-empty strings');
+			}
+			payload['hubs'] = options.hubs.map(hub => hub.trim());
+		}
+		if (options.setId !== undefined) {
+			payload['setId'] = options.setId;
+		}
+		if (options.userBracket !== undefined && options.userBracket !== null) {
+			if (!Number.isSafeInteger(options.userBracket) || options.userBracket < 1 || options.userBracket > 5) {
+				throw new RangeError('userBracket must be an integer between 1 and 5');
+			}
+			payload['userBracket'] = options.userBracket;
+		}
+
+		return payload;
 	}
 
 	/**
@@ -927,6 +976,24 @@ class DecksApi {
 	}
 
 	/**
+	 * Changes the visibility of one deck (`PUT /v2/decks/{id}/visibility`).
+	 * The request sends the deck handle's `X-Public-Deck-ID` and
+	 * `X-Deck-Version`; the answer is the deck with its new visibility.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType> {
+		this.requireSession('setVisibility');
+
+		return this.reader.json(
+			'decksSetVisibility',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/visibility`,
+			DecksApi.mutationInit(deck, 'PUT', { visibility: Input.required(visibility, 'visibility') })
+		);
+	}
+
+	/**
 	 * Turns the mana value override of one card off, so the deck reads the
 	 * printed mana value again
 	 * (`DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override`). Moxfield
@@ -1018,6 +1085,25 @@ class DecksApi {
 			'decksUnsetPrimaryTypeOverride',
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Updates the deck settings (`PUT /v2/decks/{id}`): name, format,
+	 * description, visibility, hubs and the remaining fields the settings form
+	 * sends. The request carries `X-Public-Deck-ID` and `X-Deck-Version` from
+	 * the deck handle, and the answer is the updated deck.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType> {
+		this.requireSession('update');
+
+		return this.reader.json(
+			'decksUpdate',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.deckUpdatePayload(options))
 		);
 	}
 

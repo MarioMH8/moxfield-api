@@ -40,6 +40,8 @@
     - [`deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`](#deleteall--deleteglobal--deletedeckinternalid)
     - [`recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`](#recentcardtagsoptions-paginationoptions-promiserecenttagstype)
     - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
+    - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedecklisttype)
+    - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisedecklisttype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -760,6 +762,57 @@ const mainboard = preview.mainboard;
 
 The answer carries `name`, `format`, the decklist text per board (`mainboard`, `sideboard`, `maybeboard`, `attractions`, `stickers`), the `commander` (`name`, `cardId` and `finish`, or `null` when the deck has none), the `provider` it came from (`provider`, `siteName`, `siteUrl` and `deckUrl`) and the lines Moxfield could not resolve (`errors`).
 
+### `update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`
+
+Updates the deck settings (`PUT /v2/decks/{id}`): name, format, description,
+visibility, hubs and the remaining fields the settings form sends. The request
+carries `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle, and the
+answer is the updated deck. `name`, `format`, `description` and `visibility`
+are required; the other fields are sent only when the caller sets them. Needs
+`auth`; without a session it throws `UnauthenticatedMoxfieldError` before
+sending the request.
+
+- **Endpoint**: `PUT /v2/decks/{id}`
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Deck name; trimmed and required |
+| `format` | `string` | Format as Moxfield names it (`commander`, `modern`, …) |
+| `description` | `string` | Description shown under the deck name; an empty string clears it |
+| `visibility` | `VisibilityType` | Who can see the deck |
+| `hubs` | `string[]` | Hub names the deck belongs to |
+| `mainCardId` | `string \| null` | Printing id of the thumbnail card; `null` clears it |
+| `mainCardIdIsBackFace` | `boolean` | Show the back face of the main card |
+| `areCommentsEnabled` | `boolean` | Enable comments (default: `true`) |
+| `ignoreBrackets` | `boolean` | Ignore the automatic bracket (default: `false`) |
+| `userBracket` | `number \| null` | Owner bracket, 1–5 |
+| `allowPrimerClone` | `boolean` | Allow cloning the primer |
+| `clearCommanders` | `boolean` | Clear the commander board (default: `true`) |
+| `deckFolderId` | `string \| null` | Folder that holds the deck |
+| `setId` | `string \| null` | Set the deck belongs to |
+
+```typescript
+const updated = await moxfield.decks.update(handle, {
+  description: 'A tuned list',
+  format: 'commander',
+  hubs: ['Commander'],
+  name: 'Tuned Deck',
+  visibility: 'public',
+});
+```
+
+### `setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`
+
+Changes who can see the deck (`PUT /v2/decks/{id}/visibility`). The request
+sends the deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; the answer is
+the deck with its new visibility. Needs `auth`; without a session it throws
+`UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v2/decks/{id}/visibility`
+
+```typescript
+const updated = await moxfield.decks.setVisibility(handle, 'public');
+```
 ### `setPrimer(deck: DeckReference, content: string): Promise<void>`
 
 Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id`. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.

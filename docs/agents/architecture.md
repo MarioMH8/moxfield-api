@@ -38,6 +38,7 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.setPrimer(deck, content)` / `decks.setBracket(deck, options)` | Writes the deck primer markdown and sets or ignores the Commander bracket; both need `auth` |
 | `decks.setCardTags(deck, cardId, tags)` / `tags.*`                 | Replaces the tags of a board card and manages the account's card tags through `CardTagsApi` (`/card-tags`, `/v1/cards/tags`, `/v1/decks/{id}/tags`); needs `auth` |
 | `decks.addCard` / `updateCard` / `removeCard`                 | Adds, rewrites or removes one board card (`POST`/`PUT`/`DELETE /v2/decks/{id}/cards/{board}[/{cardId}]`); each sends `X-Public-Deck-ID` and `X-Deck-Version` and needs `auth` |
+| `decks.update` / `setVisibility`                              | Rewrites the deck settings and changes its visibility (`PUT /v2/decks/{id}`, `PUT /v2/decks/{id}/visibility`); both send the deck headers and need `auth` |
 | `decks.moveCard(deck, source, cardId, target, options)`       | Moves copies between boards (`POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}`); needs `auth` |
 | `decks.setCommanders(deck, options)` / `setCompanion` / `unsetCompanion` | Replaces the commander board (`PUT /v4/decks/{id}/commanders`) or fixes and clears the companion (`PUT`/`DELETE /v2/decks/{id}/cards/companions`); need `auth` |
 | `decks.setFinish` / `setEdition` / `useCheapest` / `useCheapestCard` / `usePreferred` | Changes the finish, switches a card's printing and repoints the deck or one card to a cheaper or preferred printing; need `auth` |

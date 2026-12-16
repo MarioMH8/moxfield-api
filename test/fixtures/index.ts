@@ -191,6 +191,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
 	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
+	servePut(`${BASE_URL}/v2/decks/:deckId/visibility`, deckList),
+	servePut(`${BASE_URL}/v2/decks/:deckId`, deckList),
 	servePut(`${BASE_URL}/v4/decks/:deckId/commanders`, deckCommanders),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/companions`, deckCompanion),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/companions`),

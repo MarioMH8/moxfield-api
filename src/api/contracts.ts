@@ -82,11 +82,13 @@ interface ContractMap {
 	decksSetManaCostOverride: undefined;
 	decksSetPrimaryTypeOverride: undefined;
 	decksSetPrimer: undefined;
+	decksSetVisibility: DeckListType;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
 	decksUnsetManaCostOverride: undefined;
 	decksUnsetPrimaryTypeOverride: undefined;
+	decksUpdate: DeckListType;
 	decksUpdateCard: DeckCardMutationType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;
