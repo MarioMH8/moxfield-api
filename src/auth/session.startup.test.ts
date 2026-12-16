@@ -1,13 +1,11 @@
+import { STARTUP_URL, USER_ID } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import MoxfieldError from '../error/moxfield.error';
 import RateLimitedMoxfieldError from '../error/rate-limited.error';
 import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
-import type { FetcherType } from '../fetcher/fetcher.type';
+import type { FetcherType } from '../fetcher';
 import MoxfieldSession from './session';
-
-const STARTUP_URL = 'https://api2.moxfield.com/v1/startup/authenticated';
-const USER_ID = 'APbWA';
 
 interface RecordedCall {
 	body: string;

@@ -1,6 +1,6 @@
 import { deckBulkEditResult, deckList, deckUpdateResult } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
+import { BASE, captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
@@ -9,7 +9,6 @@ import { DeckBulkEditResultSchema, DeckListSchema, DeckUpdateResultSchema } from
 import { VisibilitySchema } from '../../schema/visibility';
 import type DecksApi from './decks.api';
 
-const BASE = 'https://api2.moxfield.com';
 const DECK = { id: 'deck-06', publicId: 'deck-06-public', version: 1 };
 const UPDATE_URL = `${BASE}/v2/decks/deck-06`;
 const VISIBILITY_URL = `${BASE}/v2/decks/deck-06/visibility`;

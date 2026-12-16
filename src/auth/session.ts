@@ -1,6 +1,6 @@
 import API_BASE_URL from '../api/base-url';
 import { MoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
-import type { FetcherType } from '../fetcher/fetcher.type';
+import type { FetcherType } from '../fetcher';
 import MOXFIELD_USER_AGENT from '../fetcher/user-agent';
 import type { MoxfieldAuthOptions, RequestAuthenticator, SessionStarter } from './auth.type';
 

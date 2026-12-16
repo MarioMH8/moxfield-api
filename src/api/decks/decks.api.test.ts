@@ -23,10 +23,13 @@ import {
 } from '@test/fixtures';
 import network from '@test/setup';
 import {
+	BASE,
 	captureError,
 	createApi,
 	createStrictApi,
+	DECK_REF,
 	first,
+	FOLDERS_URL,
 	requestedUrl,
 	requests,
 	TEST_AUTH,
@@ -79,9 +82,7 @@ import {
 } from '../../schema';
 import type DecksApi from './decks.api';
 
-const BASE = 'https://api2.moxfield.com';
 const DECKS_URL = `${BASE}/v3/decks`;
-const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 const BOOKMARKS_URL = `${BASE}/v2/decks/all/deck-01/bookmarks`;
 const VIEWER_URL = `${BASE}/v2/decks/all/deck-01-public/viewer`;
 const BULK_EDIT_URL = `${BASE}/v2/decks/deck-01-public/bulk-edit`;
@@ -1014,8 +1015,6 @@ describe('deck overview schemas', () => {
 		expect(DeckOverviewSchema.safeParse(without(deckOverview, 'decks')).success).toBe(false);
 	});
 });
-
-const DECK_REF = { id: 'GoaeQ', publicId: 'deck-01-public', version: 7 } as const;
 
 describe('DecksApi.addCard', () => {
 	const ADD_URL = `${BASE}/v2/decks/GoaeQ/cards/mainboard`;

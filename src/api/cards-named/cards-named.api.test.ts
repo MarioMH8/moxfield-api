@@ -1,12 +1,11 @@
 import { cardsNamed } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, recordRequest, requestedUrl, requests } from '@test/support';
+import { BASE, captureError, createApi, createStrictApi, recordRequest, requestedUrl, requests } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { CardSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const NAMED_URL = `${BASE}/v3/cards/named`;
 
 const api = createApi().cardsNamed;

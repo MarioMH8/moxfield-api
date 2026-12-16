@@ -1,14 +1,22 @@
 import { author, deckAuthorRequests } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	PUBLIC_ID,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 import { AuthorSchema, DeckAuthorRequestsSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
-const DECK = { id: 'GoaeQ', publicId: 'oEWXWHM5eEGMmopExLWRCA', version: 1 };
+const DECK = { id: 'GoaeQ', publicId: PUBLIC_ID, version: 1 };
 const api = createApi().decks;
 const authenticated = createApi({ auth: TEST_AUTH }).decks;
 

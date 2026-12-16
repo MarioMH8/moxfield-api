@@ -1,15 +1,22 @@
 import { accountContext } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, lastRequest, requests, TEST_AUTH, without } from '@test/support';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	lastRequest,
+	requests,
+	STARTUP_URL,
+	TEST_AUTH,
+	USER_ID,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 import { AccountContextSchema } from '../../schema';
-
-const BASE = 'https://api2.moxfield.com';
-const STARTUP_URL = `${BASE}/v1/startup/authenticated`;
-const USER_ID = 'APbWA';
 
 function authenticated(rotated: string[] = []) {
 	const api = createApi({

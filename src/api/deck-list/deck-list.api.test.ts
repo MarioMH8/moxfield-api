@@ -1,6 +1,17 @@
 import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, first, requestedUrl, requests, without } from '@test/support';
+import {
+	BASE,
+	captureError,
+	COMMENT_ID,
+	createApi,
+	createStrictApi,
+	first,
+	PUBLIC_ID,
+	requestedUrl,
+	requests,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
@@ -16,11 +27,8 @@ import {
 } from '../../schema';
 import type { DeckExportFormat } from './deck-list.options';
 
-const BASE = 'https://api2.moxfield.com';
 const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';
-const PUBLIC_ID = 'oEWXWHM5eEGMmopExLWRCA';
 const INTERNAL_ID = 'GoaeQ';
-const COMMENT_ID = 'rKGXb';
 
 const EXPORT_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/export`;
 const COMMENTS_URL = `${BASE}/v1/decks/all/${PUBLIC_ID}/comments`;

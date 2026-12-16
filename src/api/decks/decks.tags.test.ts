@@ -1,17 +1,24 @@
 import { cardTagNames, deckBracket } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH, without } from '@test/support';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	DECK_REF,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 import { CardTagNamesSchema, DeckBracketSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const PRIMER_URL = `${BASE}/v1/decks/GoaeQ/primer`;
 const BRACKET_URL = `${BASE}/v1/decks/GoaeQ/bracket`;
-
-const DECK_REF = { id: 'GoaeQ', publicId: 'deck-01-public', version: 7 };
 
 const api = createApi().decks;
 

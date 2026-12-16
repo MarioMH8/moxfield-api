@@ -1,13 +1,12 @@
 import { commanderExtraTurns, commanderGameChangers } from '@test/fixtures';
 import network from '@test/setup';
-import { createApi, requestedUrl, requests, without } from '@test/support';
+import { BASE, createApi, requestedUrl, requests, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import type { CardType, CommanderCardsType } from '../../schema';
 import { CardSchema, CommanderCardsSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const GAME_CHANGERS_URL = `${BASE}/v1/commander/game-changers`;
 
 const api = createApi().commander;

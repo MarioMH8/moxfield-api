@@ -1,5 +1,5 @@
 import network from '@test/setup';
-import { lastRequest } from '@test/support';
+import { BASE, lastRequest, REFRESH_URL, USER_ID } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
@@ -8,7 +8,6 @@ import MoxfieldSession from '../auth/session';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import MoxfieldFetcher, { MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
-const BASE = 'https://api2.moxfield.com';
 const DECK_URL = `${BASE}/v3/decks/all/abc`;
 const EXPORT_URL = `${BASE}/v2/decks/all/abc/export`;
 
@@ -226,9 +225,6 @@ describe('createMoxfieldTextFetcher', () => {
 });
 
 describe('session authentication', () => {
-	const REFRESH_URL = `${BASE}/v1/account/token/refresh`;
-	const USER_ID = 'APbWA';
-
 	function session(accessToken = 'old-token'): MoxfieldSession {
 		return new MoxfieldSession(fetch, { accessToken, refreshToken: 'refresh', userId: USER_ID });
 	}

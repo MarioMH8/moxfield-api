@@ -1,14 +1,21 @@
 import { deckComment, likeCount } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
+import {
+	BASE,
+	captureError,
+	COMMENT_ID,
+	createApi,
+	createStrictApi,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 import { DeckCommentSchema, LikeCountSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
-const COMMENT_ID = 'rKGXb';
 const api = createApi().comments;
 const authenticated = createApi({ auth: TEST_AUTH }).comments;
 

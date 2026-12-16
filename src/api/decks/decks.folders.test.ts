@@ -1,13 +1,19 @@
 import { deckFolder } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
+import {
+	captureError,
+	createApi,
+	createStrictApi,
+	FOLDERS_URL,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 
-const BASE = 'https://api2.moxfield.com';
-const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 const api = createApi().decks;
 const authenticated = createApi({ auth: TEST_AUTH }).decks;
 

@@ -1,13 +1,12 @@
 import { deckSearchPage1, deckSearchPage2 } from '@test/fixtures';
 import network from '@test/setup';
-import { createApi, requestAt, requestedUrl, requests } from '@test/support';
+import { BASE, createApi, requestAt, requestedUrl, requests } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
 import type { DeckSearchType } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const SEARCH_URL = `${BASE}/v2/decks/search-sfw`;
 const SEARCH_ANY_URL = `${BASE}/v2/decks/search`;
 

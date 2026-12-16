@@ -1,13 +1,12 @@
 import { hubs, hubsFilteredByCommander, hubsUnfiltered } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, requestedUrl, requests, without } from '@test/support';
+import { BASE, captureError, createApi, requestedUrl, requests, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import type { HubItemType, HubSearchType } from '../../schema';
 import { HubItemSchema, HubSearchSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const HUBS_URL = `${BASE}/v1/hubs`;
 
 const api = createApi().hubs;
@@ -29,7 +28,7 @@ describe('HubsApi.list', () => {
 	it('builds the expected URL and parses the page', async () => {
 		const page: HubSearchType = await api.list({ filter: 'Com', pageNumber: 1, pageSize: 3 });
 
-		expect(requestedUrl(0).href).toBe('https://api2.moxfield.com/v1/hubs?filter=Com&pageNumber=1&pageSize=3');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/hubs?filter=Com&pageNumber=1&pageSize=3`);
 		expect(requestedUrl(0).pathname).toBe('/v1/hubs');
 		expect(page.pageNumber).toBe(1);
 		expect(page.pageSize).toBe(3);
@@ -75,7 +74,7 @@ describe('HubsApi.list', () => {
 		await api.list();
 
 		const url = requestedUrl(0).href;
-		expect(url).toBe('https://api2.moxfield.com/v1/hubs');
+		expect(url).toBe(`${BASE}/v1/hubs`);
 		expect(requestedUrl(0).search).toBe('');
 	});
 

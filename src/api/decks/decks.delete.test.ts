@@ -1,11 +1,10 @@
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
+import { BASE, captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 
-const BASE = 'https://api2.moxfield.com';
 const DELETE_URL = `${BASE}/v1/decks/GoaeQ`;
 
 const api = createApi().decks;

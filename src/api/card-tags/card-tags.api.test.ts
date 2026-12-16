@@ -1,13 +1,21 @@
 import { cardTagRenameResult, cardTags, cardTagsDeleted, recentTagsCards, recentTagsDeck } from '@test/fixtures';
 import network from '@test/setup';
-import { captureError, createApi, createStrictApi, requestedUrl, requests, TEST_AUTH, without } from '@test/support';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 import { CardTagPageSchema, CardTagRenameResultSchema, CardTagSchema, RecentTagsSchema } from '../../schema';
 
-const BASE = 'https://api2.moxfield.com';
 const LIST_URL = `${BASE}/card-tags`;
 
 const api = createApi().tags;

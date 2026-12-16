@@ -1,4 +1,5 @@
 import { accountContext, deckOverview, hubs } from '@test/fixtures';
+import { BASE, USER_ID } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import StrictMoxfieldApi from '../moxfield-api.strict';
@@ -57,14 +58,14 @@ describe('MoxfieldApi auth option', () => {
 	it('sends the session headers on every request', async () => {
 		const captured: Headers[] = [];
 		const api = new MoxfieldApi({
-			auth: { accessToken: 'token', userId: 'APbWA' },
+			auth: { accessToken: 'token', userId: USER_ID },
 			fetcher: recordingFetcher([], HUBS_PAGE, captured),
 		});
 
 		await api.hubs.list();
 
 		expect(captured[0]?.get('authorization')).toBe('Bearer token');
-		expect(captured[0]?.get('x-session-user')).toBe('APbWA');
+		expect(captured[0]?.get('x-session-user')).toBe(USER_ID);
 	});
 
 	it('stays anonymous without the auth option', async () => {
@@ -80,19 +81,19 @@ describe('MoxfieldApi auth option', () => {
 	it('keeps the session on the strict entrypoint', async () => {
 		const captured: Headers[] = [];
 		const api = new StrictMoxfieldApi({
-			auth: { accessToken: 'token', userId: 'APbWA' },
+			auth: { accessToken: 'token', userId: USER_ID },
 			fetcher: recordingFetcher([], hubs, captured),
 		});
 
 		await api.hubs.list();
 
 		expect(captured[0]?.get('authorization')).toBe('Bearer token');
-		expect(captured[0]?.get('x-session-user')).toBe('APbWA');
+		expect(captured[0]?.get('x-session-user')).toBe(USER_ID);
 	});
 
 	it('validates the signed-in deck library on the strict entrypoint', async () => {
 		const api = new StrictMoxfieldApi({
-			auth: { accessToken: 'token', userId: 'APbWA' },
+			auth: { accessToken: 'token', userId: USER_ID },
 			fetcher: recordingFetcher([], deckOverview),
 		});
 
@@ -128,11 +129,11 @@ describe('MoxfieldApi account surface', () => {
 		const calls = [[] as string[], [] as string[]];
 
 		const api = new MoxfieldApi({
-			auth: { refreshToken: 'refresh', userId: 'APbWA' },
+			auth: { refreshToken: 'refresh', userId: USER_ID },
 			fetcher: accountFetcher(calls[0] ?? []),
 		});
 		const strict = new StrictMoxfieldApi({
-			auth: { refreshToken: 'refresh', userId: 'APbWA' },
+			auth: { refreshToken: 'refresh', userId: USER_ID },
 			fetcher: accountFetcher(calls[1] ?? []),
 		});
 
@@ -153,7 +154,7 @@ describe('MoxfieldApi account surface', () => {
 		const { refresh, ...rest } = accountContext;
 		const { user_name: _userName, ...session } = refresh;
 		const api = new StrictMoxfieldApi({
-			auth: { refreshToken: 'refresh', userId: 'APbWA' },
+			auth: { refreshToken: 'refresh', userId: USER_ID },
 			fetcher: accountFetcher([], { ...rest, refresh: session }),
 		});
 
@@ -170,16 +171,13 @@ describe('MoxfieldApi account surface', () => {
 	it('closes the session on the strict entrypoint', async () => {
 		const calls: string[] = [];
 		const api = new StrictMoxfieldApi({
-			auth: { accessToken: 'token', userId: 'APbWA' },
+			auth: { accessToken: 'token', userId: USER_ID },
 			fetcher: accountFetcher(calls),
 		});
 
 		await api.account.logout();
 		await api.account.logoutEverywhere();
 
-		expect(calls).toEqual([
-			'https://api2.moxfield.com/v2/account/logout',
-			'https://api2.moxfield.com/v1/account/logout-everywhere',
-		]);
+		expect(calls).toEqual([`${BASE}/v2/account/logout`, `${BASE}/v1/account/logout-everywhere`]);
 	});
 });

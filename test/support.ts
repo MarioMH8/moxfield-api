@@ -1,12 +1,45 @@
 import type { MoxfieldAuthOptions } from '../src';
 import MoxfieldApi from '../src';
+import API_BASE_URL from '../src/api/base-url';
 import type { FetcherType } from '../src/fetcher';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
 
 /**
+ *Base URL of the Moxfield API, shared with the source.
+ */
+const BASE = API_BASE_URL;
+/**
+ *User id of the signed-in test account.
+ */
+const USER_ID = 'APbWA';
+/**
  *Credentials used by the tests that need a signed-in session.
  */
-const TEST_AUTH: MoxfieldAuthOptions = { accessToken: 'token', userId: 'APbWA' };
+const TEST_AUTH: MoxfieldAuthOptions = { accessToken: 'token', userId: USER_ID };
+/**
+ *Public id of the recorded fixture deck.
+ */
+const PUBLIC_ID = 'oEWXWHM5eEGMmopExLWRCA';
+/**
+ *Comment id of the recorded fixture comment.
+ */
+const COMMENT_ID = 'rKGXb';
+/**
+ *Deck reference used by the card and tag mutations.
+ */
+const DECK_REF = { id: 'GoaeQ', publicId: 'deck-01-public', version: 7 };
+/**
+ *URL of the authenticated startup endpoint.
+ */
+const STARTUP_URL = `${BASE}/v1/startup/authenticated`;
+/**
+ *URL of the token refresh endpoint.
+ */
+const REFRESH_URL = `${BASE}/v1/account/token/refresh`;
+/**
+ *URL of the deck folder collection.
+ */
+const FOLDERS_URL = `${BASE}/v1/deck-folders`;
 
 interface TestApiOptions {
 	auth?: MoxfieldAuthOptions;
@@ -96,17 +129,25 @@ function without(value: Record<string, unknown> | undefined, key: string): Recor
 }
 
 export {
+	BASE,
 	captureError,
+	COMMENT_ID,
 	createApi,
 	createStrictApi,
+	DECK_REF,
 	first,
+	FOLDERS_URL,
 	lastRequest,
+	PUBLIC_ID,
 	recordRequest,
+	REFRESH_URL,
 	requestAt,
 	requestedUrl,
 	requests,
 	resetRequests,
+	STARTUP_URL,
 	TEST_AUTH,
+	USER_ID,
 	without,
 };
 export type { TestApiOptions };
