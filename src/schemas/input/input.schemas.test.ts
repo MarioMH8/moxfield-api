@@ -68,7 +68,8 @@ describe('input schemas', () => {
 	});
 
 	it('rejects invalid positional arguments and unions', () => {
-		expect(CardScanOptionsSchema.safeParse({ collectorNumber: 1.5 }).success).toBe(true);
+		expect(CardScanOptionsSchema.safeParse({ collectorNumber: true }).success).toBe(false);
+		expect(DeckCardMoveOptionsSchema.safeParse({ quantity: 1, sourcePrintingData: [{}] }).success).toBe(false);
 		expect(DeckReferenceSchema.safeParse({ id: ' '.repeat(3), publicId: 'deck', version: 0 }).success).toBe(false);
 		expect(DeckReferenceSchema.safeParse({ id: 'deck', publicId: 'deck', version: -1 }).success).toBe(false);
 		expect(DeckSearchOptionsSchema.safeParse({ sort: 'oldest' }).success).toBe(false);

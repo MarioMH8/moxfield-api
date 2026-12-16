@@ -1,4 +1,4 @@
-import { UnauthenticatedMoxfieldError } from '../../src';
+import { UnauthenticatedMoxfieldError } from '@lib/moxfield-api';
 
 /**
  * Authenticated MCP tools refuse to run when the server started without an auth

@@ -1,107 +1,54 @@
 import { Buffer } from 'node:buffer';
 
+import type { DeckListType, default as MoxfieldApi } from '@lib/moxfield-api';
+import DeckBracketOptionsSchema from '@lib/schemas/input/decks/deck-bracket-options.schema';
+import DeckCloneOptionsSchema from '@lib/schemas/input/decks/deck-clone-options.schema';
+import DeckCreateOptionsSchema from '@lib/schemas/input/decks/deck-create-options.schema';
+import DeckImportOptionsSchema from '@lib/schemas/input/decks/deck-import-options.schema';
+import DeckSaveBoardsOptionsSchema from '@lib/schemas/input/decks/deck-save-boards-options.schema';
+import DeckUpdateOptionsSchema from '@lib/schemas/input/decks/deck-update-options.schema';
+import DeckViewSettingsOptionsSchema from '@lib/schemas/input/decks/deck-view-settings-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type { BoardTypeType, DeckListType, default as MoxfieldApi } from '../../src';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { boardTypes, deckReferenceSchema, visibilitySchema } from './schemas';
+import { deckReferenceSchema, visibilitySchema } from './schemas';
 
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 const visibilityField = visibilitySchema.describe('Deck visibility.');
-const importOptionsFields = {
-	pricingProvider: z.string().optional().describe('Affiliate pricing provider.'),
-	replaceAll: z.boolean().optional().describe('Replace every board instead of appending (default false).'),
-	usePrefPrintings: z.boolean().optional().describe('Resolve preferred printings (default true).'),
-};
-
-const viewSettingsFields = {
-	collectionStyle: z.string().describe('Collection style shown in the editor.'),
-	foilMode: z.string().describe('Foil display mode.'),
-	groupBy: z.string().describe('How cards are grouped.'),
-	ignoreAuthorOverrides: z.boolean().describe('Ignore author view overrides.'),
-	sortBy: z.string().describe('Card sort order.'),
-	useMana: z.boolean().describe('Show mana costs.'),
-	usePrice: z.boolean().describe('Show prices.'),
-	useSet: z.boolean().describe('Show set names.'),
-	viewMode: z.string().describe('Editor layout mode.'),
-};
-
-const boardTextFields = {
-	attractions: z.string().optional(),
-	commanders: z.string().optional(),
-	companions: z.string().optional(),
-	contraptions: z.string().optional(),
-	mainboard: z.string().optional(),
-	maybeboard: z.string().optional(),
-	partners: z.string().optional(),
-	planes: z.string().optional(),
-	schemes: z.string().optional(),
-	sideboard: z.string().optional(),
-	signatureSpells: z.string().optional(),
-	stickers: z.string().optional(),
-	tokens: z.string().optional(),
-} as const satisfies Record<(typeof boardTypes)[number], z.ZodOptional<z.ZodString>>;
-
 const tagListSchema = z.array(z.string()).describe('Tags to store; an empty list clears them.');
-const deckViewSettingsSchema = z.object(viewSettingsFields);
+
+const deckViewSettingsSchema = DeckViewSettingsOptionsSchema;
 type DeckViewSettingsInput = z.infer<typeof deckViewSettingsSchema>;
 
-const deckCreateSchema = z.object({
-	commanderCardId: z.string().optional().describe('Commander printing id.'),
-	commanderSignatureSpellCardId: z.string().optional().describe('Commander signature spell printing id.'),
-	deckFolderId: z.string().optional().describe('Folder that receives the deck.'),
-	format: z.string().min(1).describe('Moxfield format identifier, for example commander.'),
-	importText: z.string().optional().describe('Decklist text imported into the new deck.'),
-	mainboard: z.string().optional().describe('Initial mainboard decklist text.'),
-	maybeboard: z.string().optional().describe('Initial maybeboard decklist text.'),
-	name: z.string().trim().min(1).describe('Deck name.'),
-	partnerCardId: z.string().optional().describe('Partner printing id.'),
-	partnerSignatureSpellCardId: z.string().optional().describe('Partner signature spell printing id.'),
-	pricingProvider: z.string().optional().describe('Affiliate pricing provider.'),
-	setId: z.string().optional().describe('Set id.'),
-	sideboard: z.string().optional().describe('Initial sideboard decklist text.'),
-	usePrefPrintings: z.boolean().optional().describe('Use preferred printings.'),
-	visibility: visibilityField,
-});
+const deckCreateSchema = DeckCreateOptionsSchema;
 type DeckCreateInput = z.infer<typeof deckCreateSchema>;
 
-const deckUpdateSchema = z.object({
-	allowPrimerClone: z.boolean().optional().describe('Allow others to clone the primer.'),
-	areCommentsEnabled: z.boolean().optional().describe('Enable deck comments.'),
-	clearCommanders: z.boolean().optional().describe('Clear the commander board.'),
-	deckFolderId: z.string().nullable().optional().describe('Folder id; null leaves the deck unfiled.'),
-	description: z.string().describe('Deck description; empty string clears it.'),
-	format: z.string().min(1).describe('Moxfield format identifier.'),
-	hubs: z.array(z.string()).optional().describe('Hub names the deck belongs to.'),
-	ignoreBrackets: z.boolean().optional().describe('Ignore the derived bracket.'),
-	mainCardId: z.string().nullable().optional().describe('Thumbnail printing id; null clears it.'),
-	mainCardIdIsBackFace: z.boolean().optional().describe('Show the back face of the thumbnail.'),
-	name: z.string().trim().min(1).describe('Deck name.'),
-	setId: z.string().nullable().optional().describe('Set id; null clears it.'),
-	userBracket: z
-		.number()
-		.int()
-		.min(1)
-		.max(5)
-		.nullable()
-		.optional()
-		.describe('Owner bracket, 1-5; null uses automatic.'),
-	visibility: visibilityField,
-});
+const deckUpdateSchema = DeckUpdateOptionsSchema;
 type DeckUpdateInput = z.infer<typeof deckUpdateSchema>;
 
-const saveBoardsSchema = z.object({
-	allowMultiplePrintings: z.boolean().optional().describe('Allow resolving a card to several printings.'),
-	boards: z.object(boardTextFields).describe('Decklist text keyed by board; empty string clears that board.'),
-	ignoreFlavorNames: z.boolean().optional().describe('Ignore flavor names when resolving lines.'),
-	pricingProvider: z.string().optional().describe('Affiliate pricing provider (default cardMarket).'),
-	usePrefPrintings: z.boolean().optional().describe('Resolve preferred printings (default true).'),
-});
+const saveBoardsSchema = DeckSaveBoardsOptionsSchema;
 type SaveBoardsInput = z.infer<typeof saveBoardsSchema>;
+
+const cloneDeckSchema = DeckCloneOptionsSchema.extend({
+	publicId: z.string().trim().min(1).describe('Public id of the source deck.'),
+});
+
+const importTextSchema = DeckImportOptionsSchema.extend({
+	importText: z.string().min(1).describe('Decklist text, one card per line.'),
+	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+});
+
+const importFileSchema = DeckImportOptionsSchema.extend({
+	contentBase64: z.string().min(1).describe('Base64 content of the decklist file.'),
+	filename: z.string().trim().min(1).describe('Filename for the uploaded file.'),
+	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+});
+
+const bracketOptionsSchema = DeckBracketOptionsSchema.extend({ deck: deckReferenceSchema });
 
 class AuthDeckLifecycleTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
@@ -132,12 +79,7 @@ class AuthDeckLifecycleTools {
 					name: input.name,
 				});
 			},
-			inputSchema: z.object({
-				includePrimer: z.boolean().optional().describe('Copy the primer into the clone.'),
-				includeTags: z.boolean().optional().describe('Copy author tags into the clone.'),
-				name: z.string().trim().min(1).describe('Name of the clone.'),
-				publicId: z.string().trim().min(1).describe('Public id of the source deck.'),
-			}),
+			inputSchema: cloneDeckSchema,
 			name: 'clone_deck',
 		});
 
@@ -155,11 +97,7 @@ class AuthDeckLifecycleTools {
 
 				return this.compactDeck(await api.decks.importText(internalId, importText, options));
 			},
-			inputSchema: z.object({
-				...importOptionsFields,
-				importText: z.string().min(1).describe('Decklist text, one card per line.'),
-				internalId: z.string().trim().min(1).describe('Internal deck id.'),
-			}),
+			inputSchema: importTextSchema,
 			name: 'import_deck_text',
 		});
 
@@ -183,12 +121,7 @@ class AuthDeckLifecycleTools {
 
 				return this.compactDeck(await api.decks.importFile(input.internalId, file, options));
 			},
-			inputSchema: z.object({
-				...importOptionsFields,
-				contentBase64: z.string().min(1).describe('Base64 content of the decklist file.'),
-				filename: z.string().trim().min(1).describe('Filename for the uploaded file.'),
-				internalId: z.string().trim().min(1).describe('Internal deck id.'),
-			}),
+			inputSchema: importFileSchema,
 			name: 'import_deck_file',
 		});
 
@@ -221,11 +154,7 @@ class AuthDeckLifecycleTools {
 					userBracket: input.userBracket,
 				});
 			},
-			inputSchema: z.object({
-				deck: deckReferenceSchema,
-				ignoreBrackets: z.boolean().optional().describe('Ignore the derived bracket.'),
-				userBracket: z.number().int().min(1).max(5).optional().describe('Owner bracket, 1-5.'),
-			}),
+			inputSchema: bracketOptionsSchema,
 			name: 'set_deck_bracket',
 		});
 
@@ -276,7 +205,7 @@ class AuthDeckLifecycleTools {
 			description: 'Change the visibility of a deck (unlisted, private, public).',
 			handler: async (input: {
 				deck: z.infer<typeof deckReferenceSchema>;
-				visibility: 'deleted' | 'private' | 'public' | 'unlisted';
+				visibility: z.infer<typeof visibilitySchema>;
 			}) => {
 				AuthGuard.require(hasAuth, 'set_deck_visibility');
 				await api.decks.setVisibility(input.deck, input.visibility);
@@ -295,11 +224,8 @@ class AuthDeckLifecycleTools {
 			handler: async (input: SaveBoardsInput & { deck: z.infer<typeof deckReferenceSchema> }) => {
 				AuthGuard.require(hasAuth, 'save_deck_boards');
 				const { boards, deck, ...rest } = input;
-				const definedBoards = Object.fromEntries(
-					Object.entries(boards).filter(([, value]) => value !== undefined)
-				) as Partial<Record<BoardTypeType, string>>;
 
-				return this.compactDeck(await api.decks.saveBoards(deck, { ...rest, boards: definedBoards }));
+				return this.compactDeck(await api.decks.saveBoards(deck, { ...rest, boards }));
 			},
 			inputSchema: saveBoardsSchema.extend({ deck: deckReferenceSchema }),
 			name: 'save_deck_boards',

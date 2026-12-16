@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import process from 'node:process';
 
+import MoxfieldApi from '@lib/moxfield-api';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
-import MoxfieldApi from '../src';
 import McpArgumentsParser from './arguments';
 import AuthFile, { AuthFileManager } from './auth-file';
 import McpServerFactory from './server';

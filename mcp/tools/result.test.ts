@@ -1,6 +1,6 @@
+import { NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '@lib/moxfield-api';
 import { describe, expect, it } from 'bun:test';
 
-import { NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../../src';
 import ToolResult from './result';
 
 describe('MCP tool results', () => {

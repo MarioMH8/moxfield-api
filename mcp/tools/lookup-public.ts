@@ -1,25 +1,49 @@
+import type {
+	DeckEdhrecOptions,
+	DeckRemotePreviewOptions,
+	default as MoxfieldApi,
+	UserSearchOptions,
+} from '@lib/moxfield-api';
+import DeckEdhrecOptionsSchema from '@lib/schemas/input/decks/deck-edhrec-options.schema';
+import DeckRemotePreviewOptionsSchema from '@lib/schemas/input/decks/deck-remote-preview-options.schema';
+import UserSearchOptionsSchema from '@lib/schemas/input/users/user-search-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import type MoxfieldApi from '../../src';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { paginationFields, projectionFields } from './schemas';
+import { projectionFields } from './schemas';
 
 const projectionInput = {
 	...projectionFields,
 };
+
+interface ProjectionInput {
+	detail?: 'full' | 'summary' | undefined;
+	fields?: string[] | undefined;
+}
+
+const searchUsersSchema = UserSearchOptionsSchema.extend({
+	...projectionInput,
+	filter: z.string().trim().min(3).describe('Free-text user name filter (at least 3 characters).'),
+});
+
+const previewRemoteDeckSchema = DeckRemotePreviewOptionsSchema.extend({
+	remoteUrl: z.string().trim().min(1).describe('URL of the external deck to preview.'),
+});
+
+const deckEdhrecSchema = DeckEdhrecOptionsSchema.extend({
+	...projectionInput,
+	publicDeckId: z.string().trim().min(1).describe('Public id of a Commander deck.'),
+});
 
 class LookupPublicTools {
 	static register(server: McpServer, api: MoxfieldApi): void {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'Fetch a public Moxfield user profile by exact user name.',
-			handler: async (input: {
-				detail?: 'full' | 'summary' | undefined;
-				fields?: string[] | undefined;
-				username: string;
-			}) => Projections.projectUserProfile(await api.users.findById(input.username), input),
+			handler: async (input: ProjectionInput & { username: string }) =>
+				Projections.projectUserProfile(await api.users.findById(input.username), input),
 			inputSchema: z.object({
 				...projectionInput,
 				username: z.string().trim().min(1).describe('Exact Moxfield user name.'),
@@ -30,36 +54,22 @@ class LookupPublicTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'Search public Moxfield users by a user name filter of at least 3 characters.',
-			handler: async (input: {
-				detail?: 'full' | 'summary' | undefined;
-				fields?: string[] | undefined;
-				filter: string;
-				pageNumber?: number | undefined;
-				pageSize?: number | undefined;
-			}) => {
-				const { detail, fields, ...options } = input;
-				const page = await api.users.search(options.filter, {
-					pageNumber: options.pageNumber,
-					pageSize: options.pageSize,
-				});
+			handler: async (input: ProjectionInput & UserSearchOptions & { filter: string }) => {
+				const { detail, fields, filter, ...options } = input;
+				const page = await api.users.search(filter, options);
 
 				return Projections.projectPage(page, { detail, fields }, value =>
 					Projections.projectUserSummary(value)
 				);
 			},
-			inputSchema: z.object({
-				...paginationFields,
-				...projectionInput,
-				filter: z.string().trim().min(3).describe('Free-text user name filter (at least 3 characters).'),
-			}),
+			inputSchema: searchUsersSchema,
 			name: 'search_users',
 		});
 
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'Fetch Moxfield top, newest, most viewed and most followed users plus the spotlight profile.',
-			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) =>
-				Projections.projectUserTop(await api.users.top(), input),
+			handler: async (input: ProjectionInput) => Projections.projectUserTop(await api.users.top(), input),
 			inputSchema: z.object(projectionInput),
 			name: 'get_top_users',
 		});
@@ -113,7 +123,7 @@ class LookupPublicTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'List the Commander bracket game changer cards with compact card summaries.',
-			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) =>
+			handler: async (input: ProjectionInput) =>
 				Projections.projectCardList(await api.commander.gameChangers(), input),
 			inputSchema: z.object(projectionInput),
 			name: 'list_commander_game_changers',
@@ -122,7 +132,7 @@ class LookupPublicTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'List the Commander bracket extra turn cards with compact card summaries.',
-			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) =>
+			handler: async (input: ProjectionInput) =>
 				Projections.projectCardList(await api.commander.extraTurns(), input),
 			inputSchema: z.object(projectionInput),
 			name: 'list_commander_extra_turns',
@@ -131,7 +141,7 @@ class LookupPublicTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'List the Commander bracket mass land denial cards with compact card summaries.',
-			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) =>
+			handler: async (input: ProjectionInput) =>
 				Projections.projectCardList(await api.commander.massLandDenial(), input),
 			inputSchema: z.object(projectionInput),
 			name: 'list_commander_mass_land_denial',
@@ -141,42 +151,25 @@ class LookupPublicTools {
 			annotations: { readOnlyHint: true },
 			description:
 				'Preview a deck hosted on a supported external site (for example Archidekt) without creating it.',
-			handler: async (input: { pricingProvider?: string | undefined; remoteUrl: string }) =>
-				Projections.projectRemotePreview(
-					await api.decks.remotePreview(input.remoteUrl, {
-						pricingProvider: input.pricingProvider,
-					})
-				),
-			inputSchema: z.object({
-				pricingProvider: z.string().optional().describe('Affiliate pricing provider.'),
-				remoteUrl: z.string().trim().min(1).describe('URL of the external deck to preview.'),
-			}),
+			handler: async (input: DeckRemotePreviewOptions & { remoteUrl: string }) => {
+				const { remoteUrl, ...options } = input;
+
+				return Projections.projectRemotePreview(await api.decks.remotePreview(remoteUrl, options));
+			},
+			inputSchema: previewRemoteDeckSchema,
 			name: 'preview_remote_deck',
 		});
 
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description: 'Read the EDHREC card recommendations for a public Commander deck.',
-			handler: async (input: {
-				detail?: 'full' | 'summary' | undefined;
-				excludeLands?: boolean | undefined;
-				fields?: string[] | undefined;
-				forUser?: boolean | undefined;
-				pricingProvider?: string | undefined;
-				publicDeckId: string;
-			}) => {
+			handler: async (input: DeckEdhrecOptions & ProjectionInput & { publicDeckId: string }) => {
 				const { detail, fields, publicDeckId, ...options } = input;
 				const result = await api.decks.edhrec(publicDeckId, options);
 
 				return Projections.projectEdhrec(result, { detail, fields });
 			},
-			inputSchema: z.object({
-				...projectionInput,
-				excludeLands: z.boolean().optional().describe('Leave land recommendations out.'),
-				forUser: z.boolean().optional().describe('Ask for the viewer own recommendations.'),
-				pricingProvider: z.string().optional().describe('Affiliate pricing provider.'),
-				publicDeckId: z.string().trim().min(1).describe('Public id of a Commander deck.'),
-			}),
+			inputSchema: deckEdhrecSchema,
 			name: 'get_deck_edhrec',
 		});
 	}

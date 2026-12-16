@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { VisibilitySchema } from '../../output';
+import VisibilitySchema from '../../output/visibility/visibility.schema';
 import { bracket, nonEmptyString } from '../internal';
 
 const DeckUpdateOptionsSchema = z.strictObject({

@@ -1,8 +1,6 @@
 export * from './card-tags';
 export * from './cards';
 export * from './comments';
-export type { InputContractKey } from './contracts';
-export { default as InputContracts } from './contracts';
 export * from './deck-list';
 export * from './deck-reference';
 export * from './deck-search';

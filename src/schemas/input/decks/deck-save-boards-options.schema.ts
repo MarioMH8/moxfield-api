@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { BoardTypeSchema } from '../../output';
+import BoardTypeSchema from '../../output/board-type/board-type.schema';
 
 const DeckSaveBoardsOptionsSchema = z.strictObject({
 	allowMultiplePrintings: z.boolean().optional().describe('Allow resolving a card to more than one printing.'),

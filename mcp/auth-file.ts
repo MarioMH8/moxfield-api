@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
-import type { MoxfieldAuthOptions } from '../src';
+import type { MoxfieldAuthOptions } from '@lib/moxfield-api';
 
 type AuthEnvironment = Record<string, string | undefined>;
 

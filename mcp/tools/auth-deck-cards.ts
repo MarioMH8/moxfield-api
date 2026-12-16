@@ -1,6 +1,3 @@
-import type { McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod';
-
 import type {
 	BoardCardType,
 	CardType,
@@ -8,7 +5,16 @@ import type {
 	DeckCardMutationType,
 	default as MoxfieldApi,
 	PrintCardType,
-} from '../../src';
+} from '@lib/moxfield-api';
+import DeckCardAddOptionsSchema from '@lib/schemas/input/decks/deck-card-add-options.schema';
+import DeckCardEditionOptionsSchema from '@lib/schemas/input/decks/deck-card-edition-options.schema';
+import DeckCardUpdateOptionsSchema from '@lib/schemas/input/decks/deck-card-update-options.schema';
+import DeckCheapestOptionsSchema from '@lib/schemas/input/decks/deck-cheapest-options.schema';
+import DeckCommandersOptionsSchema from '@lib/schemas/input/decks/deck-commanders-options.schema';
+import { quantity as QuantitySchema } from '@lib/schemas/input/internal';
+import type { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
@@ -16,32 +22,44 @@ import { boardTypeSchema, colorIdentitySchema, deckReferenceSchema, finishSchema
 
 const cardIdField = z.string().trim().min(1).describe('Printing id of the board card.');
 const uniqueCardIdField = z.string().trim().min(1).describe('Unique card id (uniqueCardId).');
-const quantitySchema = z.number().int().min(1).max(99).describe('Number of copies, 1-99.');
-const pricingProviderField = z.string().optional().describe('Affiliate pricing provider.');
-
-const printingDataSchema = z.object({
-	finish: finishSchema.describe('Finish of this printing.'),
-	id: z.string().trim().min(1).describe('Printing id.'),
-	isAlter: z.boolean().describe('Whether the printing is an alter.'),
-	isProxy: z.boolean().describe('Whether the printing is a proxy.'),
-	lang: z.string().min(1).describe('Language code.'),
-	quantity: z.number().int().min(1).max(99).describe('Copies of this printing, 1-99.'),
-});
 
 const movePrintingDataSchema = z
 	.array(z.record(z.string(), z.unknown()))
 	.optional()
 	.describe('PrintCardType entries from the board card response.');
 
-const updateCardSchema = z.object({
+const cardAddSchema = DeckCardAddOptionsSchema.extend({
+	board: boardTypeSchema.describe('Target board.'),
+	deck: deckReferenceSchema,
+});
+
+const updateCardSchema = DeckCardUpdateOptionsSchema.extend({
 	board: boardTypeSchema.describe('Board that holds the card.'),
 	cardId: cardIdField,
 	deck: deckReferenceSchema,
-	finish: finishSchema.optional().describe('New finish; omitted keeps the current one.'),
-	printingData: z.array(printingDataSchema).optional().describe('Per-printing breakdown when supported.'),
-	quantity: quantitySchema,
 });
 type UpdateCardInput = z.infer<typeof updateCardSchema>;
+
+const moveCardSchema = z.object({
+	cardId: cardIdField,
+	deck: deckReferenceSchema,
+	quantity: QuantitySchema.describe('Copies to move; the rest stay on the source board.'),
+	source: boardTypeSchema.describe('Source board.'),
+	sourcePrintingData: movePrintingDataSchema,
+	target: boardTypeSchema.describe('Target board.'),
+	targetPrintingData: movePrintingDataSchema,
+});
+
+const commandersOptionsSchema = DeckCommandersOptionsSchema.extend({ deck: deckReferenceSchema });
+const editionOptionsSchema = DeckCardEditionOptionsSchema.extend({
+	cardId: cardIdField,
+	deck: deckReferenceSchema,
+});
+const useCheapestSchema = DeckCheapestOptionsSchema.extend({ deck: deckReferenceSchema });
+const useCheapestCardSchema = DeckCheapestOptionsSchema.extend({
+	cardId: cardIdField,
+	deck: deckReferenceSchema,
+});
 
 class AuthDeckCardTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
@@ -65,17 +83,7 @@ class AuthDeckCardTools {
 
 				return this.projectCardMutation(result);
 			},
-			inputSchema: z.object({
-				board: boardTypeSchema.describe('Target board.'),
-				cardId: cardIdField,
-				deck: deckReferenceSchema,
-				finish: finishSchema.optional().describe('Finish of the copies.'),
-				quantity: quantitySchema,
-				usePrefPrinting: z
-					.boolean()
-					.optional()
-					.describe('Resolve the viewer preferred printing (default true).'),
-			}),
+			inputSchema: cardAddSchema,
 			name: 'add_card',
 		});
 
@@ -138,15 +146,7 @@ class AuthDeckCardTools {
 
 				return this.projectMoveResult(result);
 			},
-			inputSchema: z.object({
-				cardId: cardIdField,
-				deck: deckReferenceSchema,
-				quantity: quantitySchema,
-				source: boardTypeSchema.describe('Source board.'),
-				sourcePrintingData: movePrintingDataSchema,
-				target: boardTypeSchema.describe('Target board.'),
-				targetPrintingData: movePrintingDataSchema,
-			}),
+			inputSchema: moveCardSchema,
 			name: 'move_card',
 		});
 
@@ -169,13 +169,7 @@ class AuthDeckCardTools {
 
 				return { deck: Projections.projectDeck(result.deck) };
 			},
-			inputSchema: z.object({
-				commanderCardId: z.string().optional().describe('Commander printing id.'),
-				commanderSignatureSpellCardId: z.string().optional().describe('Commander signature spell printing id.'),
-				deck: deckReferenceSchema,
-				partnerCardId: z.string().optional().describe('Partner printing id.'),
-				partnerSignatureSpellCardId: z.string().optional().describe('Partner signature spell printing id.'),
-			}),
+			inputSchema: commandersOptionsSchema,
 			name: 'set_commanders',
 		});
 
@@ -240,13 +234,7 @@ class AuthDeckCardTools {
 
 				return this.projectCardEditionResult(result);
 			},
-			inputSchema: z.object({
-				cardId: cardIdField,
-				deck: deckReferenceSchema,
-				finish: finishSchema.optional().describe('Finish of the copies.'),
-				isAlter: z.boolean().optional().describe('Keep the alter flag.'),
-				newEditionCardId: z.string().trim().min(1).describe('Printing id of the new edition.'),
-			}),
+			inputSchema: editionOptionsSchema,
 			name: 'set_edition',
 		});
 
@@ -261,7 +249,7 @@ class AuthDeckCardTools {
 
 				return { success: true };
 			},
-			inputSchema: z.object({ deck: deckReferenceSchema, pricingProvider: pricingProviderField }),
+			inputSchema: useCheapestSchema,
 			name: 'use_cheapest',
 		});
 
@@ -279,11 +267,7 @@ class AuthDeckCardTools {
 
 				return Projections.projectCard(card);
 			},
-			inputSchema: z.object({
-				cardId: cardIdField,
-				deck: deckReferenceSchema,
-				pricingProvider: pricingProviderField,
-			}),
+			inputSchema: useCheapestCardSchema,
 			name: 'use_cheapest_card',
 		});
 
@@ -375,7 +359,7 @@ class AuthDeckCardTools {
 			description: 'Set the color identity override of one card.',
 			handler: async (input: {
 				cardId: string;
-				colors: ('B' | 'G' | 'R' | 'U' | 'W')[];
+				colors: z.infer<typeof colorIdentitySchema>[];
 				deck: z.infer<typeof deckReferenceSchema>;
 			}) => {
 				AuthGuard.require(hasAuth, 'set_color_identity_override');

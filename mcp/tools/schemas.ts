@@ -1,27 +1,17 @@
+import DeckReferenceSchema from '@lib/schemas/input/deck-reference/deck-reference.schema';
+import PaginationOptionsSchema from '@lib/schemas/input/pagination/pagination-options.schema';
+import BoardTypeSchema from '@lib/schemas/output/board-type/board-type.schema';
+import ColorIdentitySchema from '@lib/schemas/output/color-identity/color-identity.schema';
+import FinishSchema from '@lib/schemas/output/finish/finish.schema';
+import VisibilitySchema from '@lib/schemas/output/visibility/visibility.schema';
 import { z } from 'zod';
 
-import type { BoardTypeType } from '../../src';
-
-const boardTypes = [
-	'attractions',
-	'commanders',
-	'companions',
-	'contraptions',
-	'mainboard',
-	'maybeboard',
-	'partners',
-	'planes',
-	'schemes',
-	'sideboard',
-	'signatureSpells',
-	'stickers',
-	'tokens',
-] as const satisfies readonly BoardTypeType[];
-
-const paginationFields = {
-	pageNumber: z.number().int().positive().optional().describe('1-based page number.'),
-	pageSize: z.number().int().min(1).max(100).optional().describe('Page size, between 1 and 100.'),
-};
+const boardTypeSchema = BoardTypeSchema;
+const colorIdentitySchema = ColorIdentitySchema;
+const deckReferenceSchema = DeckReferenceSchema;
+const finishSchema = FinishSchema;
+const paginationFields = PaginationOptionsSchema.shape;
+const visibilitySchema = VisibilitySchema;
 
 const projectionFields = {
 	detail: z
@@ -34,18 +24,7 @@ const projectionFields = {
 		.describe('Top-level fields to keep from the raw payload, overriding the default summary.'),
 };
 
-const boardTypeSchema = z.enum(boardTypes);
-const visibilitySchema = z.enum(['unlisted', 'private', 'public', 'deleted']);
-const finishSchema = z.enum(['nonFoil', 'foil', 'etched', 'glossy']);
-const colorIdentitySchema = z.enum(['W', 'U', 'B', 'R', 'G']);
-const deckReferenceSchema = z.object({
-	id: z.string().trim().min(1).describe('Internal deck id.'),
-	publicId: z.string().trim().min(1).describe('Public deck id sent in X-Public-Deck-ID.'),
-	version: z.number().int().nonnegative().describe('Deck version sent in X-Deck-Version.'),
-});
-
 export {
-	boardTypes,
 	boardTypeSchema,
 	colorIdentitySchema,
 	deckReferenceSchema,

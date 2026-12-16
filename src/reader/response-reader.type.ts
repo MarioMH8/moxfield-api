@@ -1,4 +1,5 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
+import type { InputContractKey } from '../schemas/input/contract-names';
 
 /**
  * Turns an endpoint request into its parsed (and, in the strict entrypoint,
@@ -33,5 +34,5 @@ export interface ResponseReader {
 	 * entrypoint accepts them as written; `moxfield-api/strict` parses them with
 	 * the Zod contract of the method.
 	 */
-	validateInput(contract: string, value: unknown): void;
+	validateInput(contract: InputContractKey, value: unknown): void;
 }

@@ -17,7 +17,7 @@ import type {
 	UserProfileType,
 	UserSummaryType,
 	UserTopType,
-} from '../../src';
+} from '@lib/moxfield-api';
 
 interface ProjectionOptions {
 	detail?: 'full' | 'summary' | undefined;
