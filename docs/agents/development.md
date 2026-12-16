@@ -57,6 +57,19 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Deck settings and tag coverage
+
+The primer, bracket and card-tag surface (`decks.setPrimer()`,
+`decks.setBracket()`, `decks.setCardTags()` and the `tags` class: `list()`,
+`update()`, `delete()`, `rename()`, `deleteAll()`, `deleteGlobal()`,
+`deleteDeck()`, `recentCardTags()` and `recentDeckTags()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.tags.test.ts` and
+`card-tags.api.test.ts`, not by `test:integration`: the mutations need a
+signed-in account. The bracket answer and the card-tag pages are **derived** from
+the deck editor's response handling and the reverse-engineered API surface; `PUT
+/v1/decks/{id}/primer`, the tag updates, the rename and the delete calls answer
+without a body and use the empty contract.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.

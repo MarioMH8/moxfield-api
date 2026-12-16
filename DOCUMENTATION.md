@@ -31,7 +31,7 @@
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
     - [`setPrimer(deck: DeckReference, content: string): Promise<void>`](#setprimerdeck-deckreference-content-string-promisevoid)
     - [`setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`](#setbracketdeck-deckreference-options-deckbracketoptions-promisedeckbrackettype)
-    - [`setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType>`](#setcardtagsdeck-deckreference-cardid-string-tags-string-promisedeckbrackettype)
+    - [`setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType>`](#setcardtagsdeck-deckreference-cardid-string-tags-string-promisecardtagnamestype)
 - [Card Tags](#card-tags)
     - [`list(options?: CardTagsOptions): Promise<CardTagPageType>`](#listoptions-cardtagsoptions-promisecardtagpagetype)
     - [`update(id: string, options: CardTagUpdateOptions): Promise<void>`](#updateid-string-options-cardtagupdateoptions-promisevoid)
