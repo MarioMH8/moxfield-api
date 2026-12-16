@@ -1,6 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import type MoxfieldApi from '../../src';
+import DeckSearchTools from './deck-search';
+import DeckPublicTools from './decks-public';
+import HubTools from './hubs';
 
 interface ToolRegistrar {
 	register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void;
@@ -10,7 +13,7 @@ interface ToolRegistrar {
  * Registers every MCP tool domain on the server.
  */
 class McpTools {
-	private static readonly registrars: ToolRegistrar[] = [];
+	private static readonly registrars: ToolRegistrar[] = [DeckPublicTools, DeckSearchTools, HubTools];
 
 	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {
 		for (const registrar of this.registrars) {

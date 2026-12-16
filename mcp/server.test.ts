@@ -34,14 +34,14 @@ async function connectedClient(): Promise<{ client: Client; server: ReturnType<t
 }
 
 describe('MCP server', () => {
-	it('initializes with the package identity and lists no tools yet', async () => {
+	it('initializes with the package identity and lists the registered tools', async () => {
 		const { client } = await connectedClient();
 
 		expect(client.getServerVersion()).toEqual({ name: McpVersion.NAME, version: McpVersion.VERSION });
 		expect(client.getServerCapabilities()?.tools).toBeDefined();
 
 		const { tools } = await client.listTools();
-		expect(tools).toEqual([]);
+		expect(tools.length).toBeGreaterThan(0);
 	});
 
 	it('reports the package version from package.json', () => {
