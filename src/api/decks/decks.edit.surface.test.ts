@@ -76,27 +76,20 @@ describe('deck edit surface on the strict entrypoint', () => {
 		expect(updated.id).toBe('GoaeQ');
 		expect(visibility.publicId).toBe('oEWXWHM5eEGMmopExLWRCA');
 		expect(saved.isSuccessful).toBe(true);
-		expect(
-			calls.map(call => `${call.method} ${call.path}`).toSorted((left, right) => left.localeCompare(right))
-		).toEqual(
-			ANSWERS.map(answer => `${answer.method} ${answer.path}`).toSorted((left, right) =>
-				left.localeCompare(right)
-			)
-		);
+		const called = calls.map(call => `${call.method} ${call.path}`);
+		called.sort((left, right) => left.localeCompare(right));
+		const expected = ANSWERS.map(answer => `${answer.method} ${answer.path}`);
+		expected.sort((left, right) => left.localeCompare(right));
+		expect(called).toEqual(expected);
 	});
 
 	it('parses both edit fixtures and rejects them when a required field is gone', () => {
 		expect(DeckListSchema.safeParse(deckList).success).toBe(true);
 		expect(DeckBulkEditResultSchema.safeParse(deckBulkEditResult).success).toBe(true);
 
-		expect(
-			DeckListSchema.safeParse(Object.fromEntries(Object.entries(deckList).filter(([key]) => key !== 'id')))
-				.success
-		).toBe(false);
-		expect(
-			DeckBulkEditResultSchema.safeParse(
-				Object.fromEntries(Object.entries(deckBulkEditResult).filter(([key]) => key !== 'isSuccessful'))
-			).success
-		).toBe(false);
+		const deck = Object.fromEntries(Object.entries(deckList).filter(([key]) => key !== 'id'));
+		expect(DeckListSchema.safeParse(deck).success).toBe(false);
+		const result = Object.fromEntries(Object.entries(deckBulkEditResult).filter(([key]) => key !== 'isSuccessful'));
+		expect(DeckBulkEditResultSchema.safeParse(result).success).toBe(false);
 	});
 });
