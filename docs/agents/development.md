@@ -90,10 +90,10 @@ account. Both calls answer without a body and reject blank ids before sending.
 
 ## Deck organization coverage
 
-The folder, pin and bookmark mutations (`deckFolders.create()`, `update()`,
-`delete()`, `addDeck()`, `removeDeck()` and `decks.pin()`, `unpin()`,
+The folder, pin and bookmark mutations (`decks.createFolder()`, `decks.updateFolder()`,
+`decks.deleteFolder()`, `decks.addDeckToFolder()`, `decks.removeDeckFromFolder()` and `decks.pin()`, `unpin()`,
 `reorderPins()`, `bookmark()`, `unbookmark()`) run on `moxfield-api/strict`
-against their fixtures in `deck-folders.api.test.ts`, `decks.organize.test.ts`
+against their fixtures in `decks.folders.test.ts`, `decks.organize.test.ts`
 and `decks.organize.surface.test.ts`, not by `test:integration`: they write to
 the signed-in account. Folder create and update answer with a folder; the other
 calls answer without a body.

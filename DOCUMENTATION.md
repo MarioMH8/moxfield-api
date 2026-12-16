@@ -18,6 +18,11 @@
     - [`create(options: DeckCreateOptions): Promise<DeckCreateType>`](#createoptions-deckcreateoptions-promisedeckcreatetype)
     - [`clone(publicId: string, options: DeckCloneOptions): Promise<DeckListType>`](#clonepublicid-string-options-deckcloneoptions-promisedecklisttype)
     - [`folders(options?: DeckFoldersOptions): Promise<DeckFolderListType>`](#foldersoptions-deckfoldersoptions-promisedeckfolderlisttype)
+    - [`createFolder(name: string): Promise<DeckFolderType>`](#createfoldername-string-promisedeckfoldertype)
+    - [`updateFolder(folderId: string, name: string): Promise<DeckFolderType>`](#updatefolderid-string-name-string-promisedeckfoldertype)
+    - [`deleteFolder(folderId: string): Promise<void>`](#deletefolderid-string-promisevoid)
+    - [`addDeckToFolder(folderId: string, deckId: string): Promise<void>`](#adddecktofolderfolderid-string-deckid-string-promisevoid)
+    - [`removeDeckFromFolder(folderId: string, deckId: string): Promise<void>`](#removedeckfromfolderfolderid-string-deckid-string-promisevoid)
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
@@ -70,12 +75,6 @@
     - [`resetViewSettings(deck: DeckReference): Promise<void>`](#resetviewsettingsdeck-deckreference-promisevoid)
     - [`setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setmyviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
     - [`resetMyViewSettings(deck: DeckReference): Promise<void>`](#resetmyviewsettingsdeck-deckreference-promisevoid)
-- [Deck Folders](#deck-folders)
-    - [`create(name: string): Promise<DeckFolderType>`](#createname-string-promisedeckfoldertype)
-    - [`update(folderId: string, name: string): Promise<DeckFolderType>`](#updatefolderid-string-name-string-promisedeckfoldertype)
-    - [`delete(folderId: string): Promise<void>`](#deletefolderid-string-promisevoid)
-    - [`addDeck(folderId: string, deckId: string): Promise<void>`](#adddeckfolderid-string-deckid-string-promisevoid)
-    - [`removeDeck(folderId: string, deckId: string): Promise<void>`](#removedeckfolderid-string-deckid-string-promisevoid)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -558,6 +557,33 @@ const precons = folders.data.find(folder => folder.name === 'Commander/Precons')
 | `filter` | `string` | Case-insensitive substring match on the folder name (`Comm` finds `Commander` and `Commander/Precons`); a blank filter lists every folder |
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Folders per page, 1–100 |
+
+### `createFolder(name: string): Promise<DeckFolderType>`
+
+Creates a folder (`POST /v1/deck-folders`). `name` is the full path (`Commander/Precons` for a nested folder), trimmed and required; Moxfield returns the created folder.
+
+### `updateFolder(folderId: string, name: string): Promise<DeckFolderType>`
+
+Renames a folder (`PUT /v1/deck-folders/{folderId}`) and returns the updated folder.
+
+### `deleteFolder(folderId: string): Promise<void>`
+
+Deletes a folder (`DELETE /v1/deck-folders/{folderId}`). Moxfield answers without a body.
+
+### `addDeckToFolder(folderId: string, deckId: string): Promise<void>`
+
+Adds a deck to a folder (`POST /v1/deck-folders/{folderId}/decks/{deckId}`). `folderId` is a folder `id` from `decks.folders()` and `deckId` the internal deck id from `decks.list()`.
+
+### `removeDeckFromFolder(folderId: string, deckId: string): Promise<void>`
+
+Removes a deck from a folder (`DELETE /v1/deck-folders/{folderId}/decks/{deckId}`), with `folderId` and `deckId` from `decks.folders()` and `decks.list()` respectively.
+
+```typescript
+const folder = await moxfield.decks.createFolder('Commander/Precons');
+await moxfield.decks.addDeckToFolder(folder.id, deck.id);
+await moxfield.decks.removeDeckFromFolder(folder.id, deck.id);
+await moxfield.decks.deleteFolder(folder.id);
+```
 
 ### `importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`
 
@@ -1453,46 +1479,6 @@ page at a time. `internalId` is the internal `decks[].id` from `decks.list()`.
 ```typescript
 const suggestions = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
 console.log(suggestions.data);
-```
-
-## Deck Folders
-
-Methods on `moxfield.deckFolders` that change the folders of the signed-in
-account's deck library. Read the folders with `decks.folders()`; these methods
-create, rename, delete them and move decks in and out. Every method needs `auth`
-and throws `UnauthenticatedMoxfieldError` before sending the request without a
-session.
-
-### `create(name: string): Promise<DeckFolderType>`
-
-Creates a folder (`POST /v1/deck-folders`). `name` is the full path
-(`Commander/Precons` for a nested folder), trimmed and required; Moxfield
-returns the created folder.
-
-### `update(folderId: string, name: string): Promise<DeckFolderType>`
-
-Renames a folder (`PUT /v1/deck-folders/{id}`) and returns the updated folder.
-
-### `delete(folderId: string): Promise<void>`
-
-Deletes a folder (`DELETE /v1/deck-folders/{id}`). Moxfield answers without a
-body.
-
-### `addDeck(folderId: string, deckId: string): Promise<void>`
-
-Adds a deck to a folder (`POST /v1/deck-folders/{folderId}/decks/{deckId}`).
-`folderId` is a folder `id` from `decks.folders()` and `deckId` the internal
-deck id from `decks.list()`.
-
-### `removeDeck(folderId: string, deckId: string): Promise<void>`
-
-Removes a deck from a folder (`DELETE /v1/deck-folders/{folderId}/decks/{deckId}`).
-
-```typescript
-const folder = await moxfield.deckFolders.create('Commander/Precons');
-await moxfield.deckFolders.addDeck(folder.id, deck.id);
-await moxfield.deckFolders.removeDeck(folder.id, deck.id);
-await moxfield.deckFolders.delete(folder.id);
 ```
 
 ## My Account

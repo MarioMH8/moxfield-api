@@ -55,11 +55,6 @@ interface ContractMap {
 	commentsLike: LikeCountType;
 	commentsReply: DeckCommentType;
 	commentsUnlike: LikeCountType;
-	deckFoldersAddDeck: undefined;
-	deckFoldersCreate: DeckFolderType;
-	deckFoldersDelete: undefined;
-	deckFoldersRemoveDeck: undefined;
-	deckFoldersUpdate: DeckFolderType;
 	deckListComments: DeckCommentsType;
 	deckListFilter: DeckCardFilterType;
 	deckListFindById: DeckListType;
@@ -71,6 +66,7 @@ interface ContractMap {
 	decksAcceptAuthorRequest: undefined;
 	decksAddCard: DeckCardMutationType;
 	decksAddComment: DeckCommentType;
+	decksAddDeckToFolder: undefined;
 	decksAllowEditing: undefined;
 	decksAuthorRequests: DeckAuthorRequestsType;
 	decksBookmark: undefined;
@@ -78,7 +74,9 @@ interface ContractMap {
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
+	decksCreateFolder: DeckFolderType;
 	decksDelete: undefined;
+	decksDeleteFolder: undefined;
 	decksEdhrec: DeckEdhrecType;
 	decksExcludeColor: undefined;
 	decksFolders: DeckFolderListType;
@@ -93,6 +91,7 @@ interface ContractMap {
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveAuthor: undefined;
 	decksRemoveCard: DeckCardRemovalType;
+	decksRemoveDeckFromFolder: undefined;
 	decksReorderPins: undefined;
 	decksRequestAuthor: AuthorType;
 	decksResetMyViewSettings: undefined;
@@ -127,6 +126,7 @@ interface ContractMap {
 	decksUnsetPrimaryTypeOverride: undefined;
 	decksUpdate: DeckListType;
 	decksUpdateCard: DeckCardMutationType;
+	decksUpdateFolder: DeckFolderType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;
 	decksUsePreferred: undefined;

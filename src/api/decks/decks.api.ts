@@ -21,6 +21,7 @@ import type {
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
+	DeckFolderType,
 	DeckImportType,
 	DeckListType,
 	DeckOverviewType,
@@ -479,6 +480,26 @@ class DecksApi {
 	}
 
 	/**
+	 * Adds a deck to one folder
+	 * (`POST /v1/deck-folders/{folderId}/decks/{deckId}`). `folderId` is the
+	 * folder `id` from `decks.folders()` and `deckId` the internal deck id from
+	 * `decks.list()`. Moxfield answers without a body, so read the library
+	 * again to see the deck in its folder.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async addDeckToFolder(folderId: string, deckId: string): Promise<void> {
+		this.requireSession('addDeckToFolder');
+
+		await this.reader.empty(
+			'decksAddDeckToFolder',
+			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`,
+			{ method: 'POST' }
+		);
+	}
+
+	/**
 	 * Lets the other authors edit the deck
 	 * (`POST /v2/decks/{id}/authors-editing-opt-in`). The request sends the
 	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers
@@ -613,6 +634,22 @@ class DecksApi {
 	}
 
 	/**
+	 * Creates a deck folder (`POST /v1/deck-folders`). `name` is the full path
+	 * (`Commander/Precons` for a nested folder); Moxfield returns the folder it
+	 * created. Needs `auth`; without a session it throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async createFolder(name: string): Promise<DeckFolderType> {
+		this.requireSession('createFolder');
+
+		return this.reader.json('decksCreateFolder', `${API_BASE_URL}/v1/deck-folders`, {
+			body: JSON.stringify({ name: Input.required(name, 'name') }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Deletes one deck of the signed-in account (`DELETE /v1/decks/{id}`).
 	 * `internalId` is the internal `decks[].id` from `decks.list()`, and a
 	 * blank id is rejected before sending. Moxfield answers without a body, so
@@ -627,6 +664,24 @@ class DecksApi {
 		await this.reader.empty('decksDelete', `${API_BASE_URL}/v1/decks/${Input.path(internalId, 'internalId')}`, {
 			method: 'DELETE',
 		});
+	}
+
+	/**
+	 * Deletes a deck folder (`DELETE /v1/deck-folders/{id}`). A blank id is
+	 * rejected before sending; Moxfield answers without a body, so read the
+	 * library again to see the remaining folders.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async deleteFolder(folderId: string): Promise<void> {
+		this.requireSession('deleteFolder');
+
+		await this.reader.empty(
+			'decksDeleteFolder',
+			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}`,
+			{ method: 'DELETE' }
+		);
 	}
 
 	/**
@@ -928,6 +983,25 @@ class DecksApi {
 			'decksRemoveCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Removes a deck from one folder
+	 * (`DELETE /v1/deck-folders/{folderId}/decks/{deckId}`). `folderId` is the
+	 * folder `id` and `deckId` the internal deck id. Moxfield answers without a
+	 * body, so read the library again to see the change.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async removeDeckFromFolder(folderId: string, deckId: string): Promise<void> {
+		this.requireSession('removeDeckFromFolder');
+
+		await this.reader.empty(
+			'decksRemoveDeckFromFolder',
+			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}/decks/${Input.path(deckId, 'deckId')}`,
+			{ method: 'DELETE' }
 		);
 	}
 
@@ -1590,6 +1664,26 @@ class DecksApi {
 			'decksUpdateCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'PUT', DecksApi.updatePayload(options))
+		);
+	}
+
+	/**
+	 * Renames one deck folder (`PUT /v1/deck-folders/{id}`). `name` is the full
+	 * path, trimmed and required; Moxfield returns the updated folder. Needs
+	 * `auth`; without a session it throws `UnauthenticatedMoxfieldError` before
+	 * sending the request.
+	 */
+	async updateFolder(folderId: string, name: string): Promise<DeckFolderType> {
+		this.requireSession('updateFolder');
+
+		return this.reader.json(
+			'decksUpdateFolder',
+			`${API_BASE_URL}/v1/deck-folders/${Input.path(folderId, 'folderId')}`,
+			{
+				body: JSON.stringify({ name: Input.required(name, 'name') }),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'PUT',
+			}
 		);
 	}
 

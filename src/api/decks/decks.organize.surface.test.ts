@@ -14,12 +14,12 @@ describe('deck organization surface on the strict entrypoint', () => {
 	it('drives folders, pins and bookmarks through the strict entrypoint', async () => {
 		const api = new StrictMoxfieldApi({ auth: AUTH });
 
-		const folder = await api.deckFolders.create('Commander');
+		const folder = await api.decks.createFolder('Commander');
 		expect(folder.id).toBe('folder-01');
-		await api.deckFolders.update('folder-01', 'Commander/Precons');
-		await api.deckFolders.addDeck('folder-01', 'GoaeQ');
-		await api.deckFolders.removeDeck('folder-01', 'GoaeQ');
-		await api.deckFolders.delete('folder-01');
+		await api.decks.updateFolder('folder-01', 'Commander/Precons');
+		await api.decks.addDeckToFolder('folder-01', 'GoaeQ');
+		await api.decks.removeDeckFromFolder('folder-01', 'GoaeQ');
+		await api.decks.deleteFolder('folder-01');
 		await api.decks.pin('GoaeQ');
 		await api.decks.reorderPins(['GoaeQ', 'deck-02']);
 		await api.decks.unpin('GoaeQ');

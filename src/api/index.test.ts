@@ -50,7 +50,6 @@ describe('MoxfieldApi transport injection', () => {
 		expect(api.decks).toBeDefined();
 		expect(api.comments).toBeDefined();
 		expect(api.tags).toBeDefined();
-		expect(api.deckFolders).toBeDefined();
 	});
 });
 
