@@ -2,6 +2,7 @@ import type { ContractKey, ContractResponse } from '../api/contracts';
 import type { RequestAuthenticator } from '../auth/auth.type';
 import type { EmptyFetcherType, FetcherType, TextFetcherType } from '../fetcher';
 import { MoxfieldFetcher } from '../fetcher';
+import INPUT_CONTRACTS from '../schemas/input/contracts';
 import CONTRACT_SCHEMAS from './contract-schemas';
 import type { ResponseReader } from './response-reader.type';
 
@@ -49,5 +50,15 @@ export default class StrictReader implements ResponseReader {
 
 	async text(url: string, init?: RequestInit): Promise<string> {
 		return this.textFetcher(url, init);
+	}
+
+	validateInput(contract: string, value: unknown): void {
+		const schemas: Record<string, undefined | { parse: (input: unknown) => unknown }> = INPUT_CONTRACTS;
+		const schema = schemas[contract];
+		if (schema === undefined) {
+			throw new Error(`Unknown input contract: ${contract}`);
+		}
+
+		schema.parse(value);
 	}
 }

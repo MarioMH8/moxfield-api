@@ -56,7 +56,10 @@ class DeckSearchApi {
 			...(sort !== undefined && SORT_MAP[sort]),
 		};
 
-		return this.reader.json('deckSearchSearch', DeckSearchApi.buildSearchUrl(resolved, sfw), { method: 'GET' });
+		const url = DeckSearchApi.buildSearchUrl(resolved, sfw);
+		this.reader.validateInput('deckSearchSearch', { options });
+
+		return this.reader.json('deckSearchSearch', url, { method: 'GET' });
 	}
 
 	/**
@@ -68,8 +71,8 @@ class DeckSearchApi {
 	 */
 	async searchTop(options: DeckSearchTopOptions): Promise<DeckSearchType> {
 		const { limit, pageSize, sfw, ...rest } = options;
-
-		const perPage = pageSize ?? Math.min(limit, 100);
+		const perPage = pageSize === undefined ? Math.min(limit, 100) : Pagination.pageSize(pageSize);
+		this.reader.validateInput('deckSearchSearchTop', { options });
 		const firstResponse = await this.search({ ...rest, pageNumber: 1, pageSize: perPage, sfw });
 
 		const allData: DeckSearchType['data'] = [...firstResponse.data];

@@ -86,11 +86,13 @@ class DeckListApi {
 			parameters.set('sortDirection', DeckListApi.sortDirection(sortDirection));
 		}
 
-		return this.reader.json(
-			'deckListComments',
-			Query.withParameters(`${API_BASE_URL}/v1/decks/all/${encodeURIComponent(publicId)}/comments`, parameters),
-			{ method: 'GET' }
+		const url = Query.withParameters(
+			`${API_BASE_URL}/v1/decks/all/${encodeURIComponent(publicId)}/comments`,
+			parameters
 		);
+		this.reader.validateInput('deckListComments', { idOrUrl, options });
+
+		return this.reader.json('deckListComments', url, { method: 'GET' });
 	}
 
 	/**
@@ -108,6 +110,7 @@ class DeckListApi {
 	async export(idOrUrl: string, format: DeckExportFormat): Promise<string> {
 		const publicId = DeckListApi.deckId(idOrUrl);
 		const parsedFormat = DeckListApi.exportFormat(format);
+		this.reader.validateInput('deckListExport', { format, idOrUrl });
 		const deck = await this.findById(publicId);
 		const parameters = new URLSearchParams({ exportId: deck.exportId, format: parsedFormat });
 
@@ -135,16 +138,15 @@ class DeckListApi {
 		const publicId = DeckListApi.deckId(idOrUrl);
 		const parsedQuery = Input.required(query, 'query');
 		const parameters = new URLSearchParams({ q: parsedQuery });
+		const url = `${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/filter?${parameters.toString()}`;
+		this.reader.validateInput('deckListFilter', { idOrUrl, query });
 
-		return this.reader.json(
-			'deckListFilter',
-			`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/filter?${parameters.toString()}`,
-			{ method: 'GET' }
-		);
+		return this.reader.json('deckListFilter', url, { method: 'GET' });
 	}
 
 	async findById(id: string): Promise<DeckListType> {
 		const parsed = DeckListApi.deckId(id);
+		this.reader.validateInput('deckListFindById', { id });
 
 		return this.reader.json('deckListFindById', `${API_BASE_URL}/v3/decks/all/${parsed}`, {
 			method: 'GET',
@@ -171,11 +173,13 @@ class DeckListApi {
 			parameters.set('boardFilter', boardFilter);
 		}
 
-		return this.reader.json(
-			'deckListHistory',
-			Query.withParameters(`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/history`, parameters),
-			{ method: 'GET' }
+		const url = Query.withParameters(
+			`${API_BASE_URL}/v2/decks/all/${encodeURIComponent(publicId)}/history`,
+			parameters
 		);
+		this.reader.validateInput('deckListHistory', { idOrUrl, options });
+
+		return this.reader.json('deckListHistory', url, { method: 'GET' });
 	}
 
 	/**
@@ -190,6 +194,7 @@ class DeckListApi {
 	 */
 	async primer(idOrUrl: string): Promise<DeckPrimerType> {
 		const publicId = DeckListApi.deckId(idOrUrl);
+		this.reader.validateInput('deckListPrimer', { idOrUrl });
 		const deck = await this.findById(publicId);
 
 		return this.reader.json('deckListPrimer', `${API_BASE_URL}/v1/decks/${encodeURIComponent(deck.id)}/primer`, {
@@ -210,15 +215,13 @@ class DeckListApi {
 
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
-
-		return this.reader.json(
-			'deckListReplies',
-			Query.withParameters(
-				`${API_BASE_URL}/v1/comments/${encodeURIComponent(parsedCommentId)}/replies`,
-				parameters
-			),
-			{ method: 'GET' }
+		const url = Query.withParameters(
+			`${API_BASE_URL}/v1/comments/${encodeURIComponent(parsedCommentId)}/replies`,
+			parameters
 		);
+		this.reader.validateInput('deckListReplies', { commentId, options });
+
+		return this.reader.json('deckListReplies', url, { method: 'GET' });
 	}
 }
 

@@ -87,7 +87,10 @@ with the body is the only difference between the entrypoints:
   `src/reader/strict.reader.ts`, which parses the body against the zod schema
   the contract maps to in `src/reader/contract-schemas.ts`. That registry is
   typed with `ContractSchemas`, so a missing endpoint or a schema whose output
-  does not match the contract is a compile error.
+  does not match the contract is a compile error. The same reader validates
+  method inputs before sending a request through `validateInput()`, which maps
+  method contracts to the Zod schemas in `src/schemas/input/contracts.ts`. The
+  default `JsonReader` implements `validateInput()` as a no-op.
 
 `src/fetcher/` holds the shared pipeline: `createMoxfieldFetcher` adds the
 browser User-Agent, attaches the session headers, renews once on `401`, parses
@@ -99,12 +102,22 @@ performs the refresh.
 
 ## Validation policy
 
-- `moxfield-api` validates nothing: it parses JSON and casts to the contract
-  type, so a payload that stops matching its type reaches the caller.
-- `moxfield-api/strict` validates with the schemas as written: objects are
-  `z.strictObject` (unknown fields fail) and every enum is the union of its known
-  values. There is no `NODE_ENV`-dependent mode, so a consumer gets the same
-  behaviour in tests and in production.
+- `moxfield-api` validates nothing beyond the defensive `Input`, `Pagination`
+  and `Query` checks in the API classes: it parses JSON and casts to the contract
+  type, so a payload that stops matching its type reaches the caller. Unknown
+  option fields and unchecked enum/range values pass through as before.
+- `moxfield-api/strict` validates inputs and responses with the schemas as
+  written: objects are `z.strictObject` (unknown fields fail), optional fields
+  accept explicit `undefined` but reject `null` unless the schema is nullable,
+  and every enum is the union of its known values. There is no `NODE_ENV`-
+  dependent mode, so a consumer gets the same behaviour in tests and in
+  production.
+- Input validation runs in `/strict` after the existing defensive checks, so
+  the existing `TypeError`/`RangeError` messages stay intact. Invalid input that
+  only the input schema catches (unknown fields, enums not checked by the API
+  classes, bad option types) throws the schema's `ZodError` before any request
+  is sent. `decks.importFile()` accepts a `Blob`/`File`; `DeckCardMoveOptions`
+  validates its printing arrays with the output `PrintCardType` schema.
 - The drift alarm therefore lives in the test suite, which is what runs `/strict`
   against recorded fixtures and against the live API (`bun run test:e2e`).
 

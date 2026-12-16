@@ -28,4 +28,10 @@ export interface ResponseReader {
 	 */
 	parse<Contract extends ContractKey>(contract: Contract, value: unknown): ContractResponse<Contract>;
 	text(url: string, init?: RequestInit): Promise<string>;
+	/**
+	 * Validates the inputs of a call before its request is sent. The default
+	 * entrypoint accepts them as written; `moxfield-api/strict` parses them with
+	 * the Zod contract of the method.
+	 */
+	validateInput(contract: string, value: unknown): void;
 }

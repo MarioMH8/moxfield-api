@@ -81,4 +81,8 @@ export default class JsonReader implements ResponseReader {
 	async text(url: string, init?: RequestInit): Promise<string> {
 		return this.textFetcher(url, init);
 	}
+
+	validateInput(_contract: string, _value: unknown): void {
+		// The default entrypoint validates nothing beyond the API defensive checks.
+	}
 }

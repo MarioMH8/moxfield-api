@@ -25,6 +25,7 @@ class HubsApi {
 		Pagination.append(parameters, options);
 
 		const url = Query.withParameters(`${API_BASE_URL}/v1/hubs`, parameters);
+		this.reader.validateInput('hubsList', { options });
 
 		return this.reader.json('hubsList', url, { method: 'GET' });
 	}

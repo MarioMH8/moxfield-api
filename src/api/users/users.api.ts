@@ -16,6 +16,7 @@ class UsersApi {
 	 */
 	async findById(username: string): Promise<UserProfileType> {
 		const parsed = Input.required(username, 'username');
+		this.reader.validateInput('usersFindById', { username });
 
 		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
@@ -40,6 +41,7 @@ class UsersApi {
 
 		const parameters = new URLSearchParams({ filter: parsedFilter });
 		Pagination.append(parameters, options);
+		this.reader.validateInput('usersSearch', { filter, options });
 
 		return this.reader.json('usersSearch', `${API_BASE_URL}/v2/users/search-sfw?${parameters.toString()}`, {
 			method: 'GET',
