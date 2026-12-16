@@ -2104,6 +2104,25 @@ Authenticated deck lifecycle and configuration tools:
 | `set_my_deck_view_settings` | `decks.setMyViewSettings` |
 | `reset_my_deck_view_settings` | `decks.resetMyViewSettings` |
 
+Authenticated deck card and override tools:
+
+| Tool | Library method |
+|---|---|
+| `add_card` | `decks.addCard` |
+| `update_card` | `decks.updateCard` |
+| `remove_card` | `decks.removeCard` |
+| `move_card` | `decks.moveCard` |
+| `set_commanders` | `decks.setCommanders` |
+| `set_companion` / `unset_companion` | `decks.setCompanion` / `decks.unsetCompanion` |
+| `set_finish` | `decks.setFinish` |
+| `set_edition` | `decks.setEdition` |
+| `use_cheapest` / `use_cheapest_card` / `use_preferred` | `decks.useCheapest` / `decks.useCheapestCard` / `decks.usePreferred` |
+| `set_cmc_override` / `unset_cmc_override` | `decks.setCmcOverride` / `decks.unsetCmcOverride` |
+| `set_mana_cost_override` / `unset_mana_cost_override` | `decks.setManaCostOverride` / `decks.unsetManaCostOverride` |
+| `set_primary_type_override` / `unset_primary_type_override` | `decks.setPrimaryTypeOverride` / `decks.unsetPrimaryTypeOverride` |
+| `set_color_identity_override` / `unset_color_identity_override` | `decks.setColorIdentityOverride` / `decks.unsetColorIdentityOverride` |
+| `include_color` / `exclude_color` | `decks.includeColor` / `decks.excludeColor` |
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
