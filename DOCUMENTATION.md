@@ -91,7 +91,6 @@
     - [`byId(id: string): Promise<CardType>`](#byidid-string-promisecardtype)
     - [`bySet(set: string, collectorNumber: string | number): Promise<CardType>`](#bysetset-string-collectornumber-string--number-promisecardtype)
     - [`cheapestPrintings(uniqueCardIds: string[]): Promise<CheapestPrintingsType>`](#cheapestprintingsuniquecardids-string-promisecheapestprintingstype)
-    - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
     - [`details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`](#detailsid-string-promise-card-cardtype-editions-cardeditiontype)
     - [`editions(uniqueCardId: string): Promise<CardEditionType[]>`](#editionsuniquecardid-string-promisecardeditiontype)
     - [`lookup(options: CardLookupOptions): Promise<CardType>`](#lookupoptions-cardlookupoptions-promisecardtype)
@@ -99,6 +98,7 @@
     - [`prices(id: string): Promise<CardPricePointType[]>`](#pricesid-string-promisecardpricepointtype)
     - [`rulings(uniqueCardId: string): Promise<CardRulingType[]>`](#rulingsuniquecardid-string-promisecardrulingtype)
     - [`scan(name: string, options?: CardScanOptions): Promise<CardScanType>`](#scanname-string-options-cardscanoptions-promisescantype)
+    - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1616,6 +1616,126 @@ const tcgplayer = cheapest.EZyKV?.tcgplayer;
 console.log(tcgplayer?.cardId, tcgplayer?.price);
 ```
 
+### `details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`
+
+Reads the card page payload: the card plus every printing Moxfield knows for its
+`uniqueCardId`. `card` is the printing Moxfield treats as the default, so
+`editions` is what tells the printings apart. A blank id is rejected with a
+`TypeError` before any request; an unknown id throws a `MoxfieldError` with
+status `404`.
+
+- **Endpoint**: `GET /v2/cards/details/{id}`
+
+```typescript
+const { card, editions } = await moxfield.cards.details('6gveR');
+```
+
+An edition carries `cardId`, `uniqueCardId`, `name`, `abbreviation`, `cn`,
+`rarity`, `releasedAt`, the finish flags (`hasFoil`, `hasNonFoil`, `hasEtched`,
+`hasGlossy`), `frame`, `border_color`, `promo_types`, `imageCardId` and `prices`.
+Its `name` is the name of the **set** and its `abbreviation` is the set code, so
+read `card.name` and `card.set` for the card itself.
+
+### `editions(uniqueCardId: string): Promise<CardEditionType[]>`
+
+Lists every printing of one card, identified by its `uniqueCardId`. It is the
+printing list on its own; `details()` returns the same list next to the card, so
+prefer that one when the card is needed as well. A blank id is rejected with a
+`TypeError`.
+
+- **Endpoint**: `GET /v3/cards/editions/{uniqueCardId}`
+
+```typescript
+const editions = await moxfield.cards.editions('EZyKV');
+```
+
+### `lookup(options: CardLookupOptions): Promise<CardType>`
+
+Resolves one printing by name and, optionally, by set and collector number, and
+answers the card itself rather than a page. `uniqueCardId` is the oracle identity
+every printing shares; `id` is the printing.
+
+Without `set` Moxfield answers the printing it treats as the default, which is
+not necessarily the original one, so pass `set` and `collectorNumber` when the
+printing matters. A blank name is rejected with a `TypeError` before any request;
+an unknown name and set pair throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v2/cards/lookup`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const card = await moxfield.cards.lookup({ collectorNumber: 57, name: 'Sol Ring', set: 'ecc' });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Card name; trimmed and required |
+| `set` | `string` | Set code that narrows the answer, for example `ecc` |
+| `collectorNumber` | `string \| number` | Collector number inside the set; sent as `cn` |
+
+### `named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`
+
+Resolves a card from a partial name, the way the deck editor's card box does, and
+answers the best match. It is the fuzzy endpoint: `cards.search()` runs a whole
+Scryfall query, `lookup()` is the exact one and `cardsNamed.findByName()` is the
+plural search over `GET /v3/cards/named`. A blank name is rejected with a
+`TypeError`; nothing matching throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v2/cards/named`
+
+```typescript
+const card = await moxfield.cards.named('sol rin');
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `set` | `string` | Set code to restrict the answer to one set |
+
+### `prices(id: string): Promise<CardPricePointType[]>`
+
+Reads the price history of one printing, one point per day. Each point carries
+`date` and whatever providers Moxfield had a price for that day, so a missing
+provider is an absent value, not a zero. The id is the printing id (`id`), not
+the `uniqueCardId`; a blank id is rejected with a `TypeError`.
+
+- **Endpoint**: `GET /v2/cards/{id}/prices`
+
+```typescript
+const history = await moxfield.cards.prices('LK7Nd');
+
+const last = history.at(-1);
+console.log(last?.date, last?.usd, last?.ck);
+```
+
+| Field | Provider |
+|---|---|
+| `usd`, `eur`, `tix` | Scryfall-style market prices |
+| `ck`, `ck_buy` | Card Kingdom |
+| `csi` | Cool Stuff Inc |
+| `ct` | CardTrader |
+| `mp` | Manapool |
+| `scg`, `scg_buy` | StarCityGames |
+
+### `rulings(uniqueCardId: string): Promise<CardRulingType[]>`
+
+Lists the official rulings of one card, identified by its `uniqueCardId`. Each
+ruling carries its `source` (`wotc` today), the date it was `publishedAt` and the
+`comment` text. A card without rulings answers an empty list, so an empty array
+is not an error; a blank id is rejected with a `TypeError`.
+
+- **Endpoint**: `GET /v3/cards/rulings/{uniqueCardId}`
+
+```typescript
+const rulings = await moxfield.cards.rulings('kpxN0');
+
+for (const ruling of rulings) {
+  console.log(ruling.publishedAt, ruling.comment);
+}
+```
+
 ### `scan(name: string, options?: CardScanOptions): Promise<CardScanType>`
 
 Resolves a card from the name a card scanner read, the way the scan feature of
@@ -1688,126 +1808,6 @@ The page carries `data` (the cards), `hasMore` (whether another page exists) and
 of the library returns: `id` (the printing id), `uniqueCardId`, `name`, `set`,
 `set_name`, `cn`, `rarity`, `mana_cost`, `type_line`, `oracle_text`, `legalities`,
 `prices`, `card_faces` and the rest of `CardType`.
-
-### `lookup(options: CardLookupOptions): Promise<CardType>`
-
-Resolves one printing by name and, optionally, by set and collector number, and
-answers the card itself rather than a page. `uniqueCardId` is the oracle identity
-every printing shares; `id` is the printing.
-
-Without `set` Moxfield answers the printing it treats as the default, which is
-not necessarily the original one, so pass `set` and `collectorNumber` when the
-printing matters. A blank name is rejected with a `TypeError` before any request;
-an unknown name and set pair throws a `MoxfieldError` with status `404`.
-
-- **Endpoint**: `GET /v2/cards/lookup`
-
-```typescript
-import MoxfieldApi from 'moxfield-api';
-
-const moxfield = new MoxfieldApi();
-
-const card = await moxfield.cards.lookup({ collectorNumber: 57, name: 'Sol Ring', set: 'ecc' });
-```
-
-| Option | Type | Description |
-|---|---|---|
-| `name` | `string` | Card name; trimmed and required |
-| `set` | `string` | Set code that narrows the answer, for example `ecc` |
-| `collectorNumber` | `string \| number` | Collector number inside the set; sent as `cn` |
-
-### `named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`
-
-Resolves a card from a partial name, the way the deck editor's card box does, and
-answers the best match. It is the fuzzy endpoint: `cards.search()` runs a whole
-Scryfall query, `lookup()` is the exact one and `cardsNamed.findByName()` is the
-plural search over `GET /v3/cards/named`. A blank name is rejected with a
-`TypeError`; nothing matching throws a `MoxfieldError` with status `404`.
-
-- **Endpoint**: `GET /v2/cards/named`
-
-```typescript
-const card = await moxfield.cards.named('sol rin');
-```
-
-| Option | Type | Description |
-|---|---|---|
-| `set` | `string` | Set code to restrict the answer to one set |
-
-### `details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }>`
-
-Reads the card page payload: the card plus every printing Moxfield knows for its
-`uniqueCardId`. `card` is the printing Moxfield treats as the default, so
-`editions` is what tells the printings apart. A blank id is rejected with a
-`TypeError` before any request; an unknown id throws a `MoxfieldError` with
-status `404`.
-
-- **Endpoint**: `GET /v2/cards/details/{id}`
-
-```typescript
-const { card, editions } = await moxfield.cards.details('6gveR');
-```
-
-An edition carries `cardId`, `uniqueCardId`, `name`, `abbreviation`, `cn`,
-`rarity`, `releasedAt`, the finish flags (`hasFoil`, `hasNonFoil`, `hasEtched`,
-`hasGlossy`), `frame`, `border_color`, `promo_types`, `imageCardId` and `prices`.
-Its `name` is the name of the **set** and its `abbreviation` is the set code, so
-read `card.name` and `card.set` for the card itself.
-
-### `prices(id: string): Promise<CardPricePointType[]>`
-
-Reads the price history of one printing, one point per day. Each point carries
-`date` and whatever providers Moxfield had a price for that day, so a missing
-provider is an absent value, not a zero. The id is the printing id (`id`), not
-the `uniqueCardId`; a blank id is rejected with a `TypeError`.
-
-- **Endpoint**: `GET /v2/cards/{id}/prices`
-
-```typescript
-const history = await moxfield.cards.prices('LK7Nd');
-
-const last = history.at(-1);
-console.log(last?.date, last?.usd, last?.ck);
-```
-
-| Field | Provider |
-|---|---|
-| `usd`, `eur`, `tix` | Scryfall-style market prices |
-| `ck`, `ck_buy` | Card Kingdom |
-| `csi` | Cool Stuff Inc |
-| `ct` | CardTrader |
-| `mp` | Manapool |
-| `scg`, `scg_buy` | StarCityGames |
-
-### `editions(uniqueCardId: string): Promise<CardEditionType[]>`
-
-Lists every printing of one card, identified by its `uniqueCardId`. It is the
-printing list on its own; `details()` returns the same list next to the card, so
-prefer that one when the card is needed as well. A blank id is rejected with a
-`TypeError`.
-
-- **Endpoint**: `GET /v3/cards/editions/{uniqueCardId}`
-
-```typescript
-const editions = await moxfield.cards.editions('EZyKV');
-```
-
-### `rulings(uniqueCardId: string): Promise<CardRulingType[]>`
-
-Lists the official rulings of one card, identified by its `uniqueCardId`. Each
-ruling carries its `source` (`wotc` today), the date it was `publishedAt` and the
-`comment` text. A card without rulings answers an empty list, so an empty array
-is not an error; a blank id is rejected with a `TypeError`.
-
-- **Endpoint**: `GET /v3/cards/rulings/{uniqueCardId}`
-
-```typescript
-const rulings = await moxfield.cards.rulings('kpxN0');
-
-for (const ruling of rulings) {
-  console.log(ruling.publishedAt, ruling.comment);
-}
-```
 
 ## Cards Named
 
