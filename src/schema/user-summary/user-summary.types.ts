@@ -2,7 +2,7 @@
 
 export type UserSummaryType = {
 	badges: string[];
-	displayName: string;
+	displayName?: string | undefined;
 	profileImageUrl?: string | null | undefined;
 	userName: string;
 };

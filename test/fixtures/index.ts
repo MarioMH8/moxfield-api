@@ -5,6 +5,7 @@ import accountContext from './account-context.json';
 import bookmarks from './bookmarks.json';
 import cardPrices from './card-prices.json';
 import cardTagNames from './card-tag-names.json';
+import cardTagRenameResult from './card-tag-rename-result.json';
 import cardTags from './card-tags.json';
 import cardTagsDeleted from './card-tags-deleted.json';
 import commentReplies from './comment-replies.json';
@@ -178,7 +179,7 @@ const defaultHandlers = [
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
 	serve(`${BASE_URL}/card-tags`, cardTags),
-	serveEmptyPut(`${BASE_URL}/card-tags/rename`),
+	servePut(`${BASE_URL}/card-tags/rename`, cardTagRenameResult),
 	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),
 	serveDelete(`${BASE_URL}/card-tags/:tagId`, cardTagsDeleted),
 	serveEmptyDelete(`${BASE_URL}/card-tags/all`),
@@ -283,6 +284,7 @@ export {
 	bookmarks,
 	cardPrices,
 	cardTagNames,
+	cardTagRenameResult,
 	cardTags,
 	cardTagsDeleted,
 	commentReplies,

@@ -23,6 +23,7 @@ export * from './card-tag';
 export * from './card-tag-deck';
 export * from './card-tag-names';
 export * from './card-tag-page';
+export * from './card-tag-rename-result';
 export * from './cards-to-tokens';
 export * from './cheapest-printings';
 export * from './color-identity';

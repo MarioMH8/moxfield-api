@@ -23,6 +23,7 @@ export type * from './card-face/card-face.types';
 export type * from './card-tag-deck/card-tag-deck.types';
 export type * from './card-tag-names/card-tag-names.types';
 export type * from './card-tag-page/card-tag-page.types';
+export type * from './card-tag-rename-result/card-tag-rename-result.types';
 export type * from './card-tag/card-tag.types';
 export type * from './card/card.types';
 export type * from './cards-to-tokens/cards-to-tokens.types';

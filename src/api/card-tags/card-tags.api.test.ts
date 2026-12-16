@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { cardTags, cardTagsDeleted, recentTagsCards, recentTagsDeck, requests } from '../../../test/fixtures';
+import {
+	cardTagRenameResult,
+	cardTags,
+	cardTagsDeleted,
+	recentTagsCards,
+	recentTagsDeck,
+	requests,
+} from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
-import { CardTagPageSchema, CardTagSchema, RecentTagsSchema } from '../../schema';
+import { CardTagPageSchema, CardTagRenameResultSchema, CardTagSchema, RecentTagsSchema } from '../../schema';
 import CardTagsApi from './card-tags.api';
 
 const BASE = 'https://api2.moxfield.com';
@@ -190,7 +197,7 @@ describe('CardTagsApi.rename', () => {
 	const authenticated = new CardTagsApi(new JsonReader(fetch, authenticator), authenticator);
 
 	it('renames every tag with the old name', async () => {
-		await authenticated.rename('  ramp  ', '  mana ramp  ');
+		const result = await authenticated.rename('  ramp  ', '  mana ramp  ');
 
 		expect(requests).toHaveLength(1);
 		const request = requests.at(0);
@@ -198,6 +205,7 @@ describe('CardTagsApi.rename', () => {
 		expect(requestedUrl(0).href).toBe(`${LIST_URL}/rename`);
 		expect(request?.headers.get('content-type')).toBe('application/json');
 		expect(await request?.json()).toEqual({ newName: 'mana ramp', oldName: 'ramp' });
+		expect(result).toEqual(cardTagRenameResult);
 	});
 
 	it('rejects blank names before sending the request', async () => {
@@ -211,10 +219,13 @@ describe('CardTagsApi.rename', () => {
 		expect(requests).toHaveLength(0);
 	});
 
-	it('accepts the empty answer on the strict entrypoint', async () => {
+	it('validates the rename answer on the strict entrypoint', async () => {
 		const strict = new CardTagsApi(new StrictReader(fetch, authenticator), authenticator);
 
-		expect(await strict.rename('ramp', 'mana ramp')).toBeUndefined();
+		const result = await strict.rename('ramp', 'mana ramp');
+
+		expect(result.renamedDeckTagCount).toBe(1);
+		expect(CardTagRenameResultSchema.safeParse(cardTagRenameResult).success).toBe(true);
 	});
 });
 

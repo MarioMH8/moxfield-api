@@ -7,7 +7,10 @@ import { z } from 'zod';
  */
 const UserSummarySchema = z.strictObject({
 	badges: z.array(z.string()),
-	displayName: z.string(),
+	/**
+	 * Omitted by some lists and by comments authored through the API.
+	 */
+	displayName: z.string().optional(),
 	/**
 	 * Omitted by some lists, for example `topNewestUsers` and user search.
 	 */

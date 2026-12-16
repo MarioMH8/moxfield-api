@@ -1,7 +1,7 @@
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardTagPageType, RecentTagsType } from '../../schema/types';
+import type { CardTagPageType, CardTagRenameResultType, RecentTagsType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
@@ -145,12 +145,13 @@ class CardTagsApi {
 	/**
 	 * Renames every tag called `oldName` into `newName` (`PUT /card-tags/rename`),
 	 * across the global and deck tags of the account. Both names are trimmed
-	 * and required. Moxfield answers without a body.
+	 * and required. The answer counts how many global and deck tags were renamed
+	 * or removed while collapsing the old name into the new one.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async rename(oldName: string, newName: string): Promise<void> {
+	async rename(oldName: string, newName: string): Promise<CardTagRenameResultType> {
 		this.requireSession('rename');
 
 		const payload = {
@@ -158,7 +159,7 @@ class CardTagsApi {
 			oldName: Input.required(oldName, 'oldName'),
 		};
 
-		await this.reader.empty('tagsRename', `${API_BASE_URL}/card-tags/rename`, {
+		return this.reader.json('tagsRename', `${API_BASE_URL}/card-tags/rename`, {
 			body: JSON.stringify(payload),
 			headers: { 'Content-Type': 'application/json' },
 			method: 'PUT',

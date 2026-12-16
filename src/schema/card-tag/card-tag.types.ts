@@ -6,6 +6,7 @@ import type { CardType } from '../card/card.types';
 export type CardTagType = {
 	card: CardType;
 	deck?: CardTagDeckType | null | undefined;
+	deckId?: string | undefined;
 	id: string;
 	name: string;
 };

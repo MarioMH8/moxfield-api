@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import {
 	cardTagNames,
+	cardTagRenameResult,
 	cardTags,
 	cardTagsDeleted,
 	deckBracket,
@@ -12,6 +13,7 @@ import StrictMoxfieldApi from '../../moxfield-api.strict';
 import {
 	CardTagNamesSchema,
 	CardTagPageSchema,
+	CardTagRenameResultSchema,
 	CardTagSchema,
 	DeckBracketSchema,
 	RecentTagsSchema,
@@ -34,7 +36,7 @@ const SURFACE_ANSWERS: readonly Answer[] = [
 	{ body: cardTags, method: 'GET', path: '/card-tags' },
 	{ body: undefined, method: 'PUT', path: '/card-tags/tag-01' },
 	{ body: cardTagsDeleted, method: 'DELETE', path: '/card-tags/tag-01' },
-	{ body: undefined, method: 'PUT', path: '/card-tags/rename' },
+	{ body: cardTagRenameResult, method: 'PUT', path: '/card-tags/rename' },
 	{ body: undefined, method: 'DELETE', path: '/card-tags/all' },
 	{ body: undefined, method: 'DELETE', path: '/card-tags' },
 	{ body: undefined, method: 'DELETE', path: '/decks/GoaeQ/card-tags' },
@@ -106,6 +108,7 @@ describe('deck tags surface on the strict entrypoint', () => {
 		expect(CardTagNamesSchema.safeParse(cardTagNames).success).toBe(true);
 		expect(CardTagPageSchema.safeParse(cardTags).success).toBe(true);
 		expect(CardTagPageSchema.safeParse(cardTagsDeleted).success).toBe(true);
+		expect(CardTagRenameResultSchema.safeParse(cardTagRenameResult).success).toBe(true);
 		expect(RecentTagsSchema.safeParse(recentTagsCards).success).toBe(true);
 		expect(RecentTagsSchema.safeParse(recentTagsDeck).success).toBe(true);
 

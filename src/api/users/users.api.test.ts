@@ -139,7 +139,7 @@ describe('users schemas', () => {
 	});
 
 	it('rejects a user summary missing a required field', () => {
-		expect(UserSummarySchema.safeParse(without(userSearch.data[0], 'displayName')).success).toBe(false);
+		expect(UserSummarySchema.safeParse(without(userSearch.data[0], 'userName')).success).toBe(false);
 	});
 
 	it('rejects a search page missing a required field', () => {

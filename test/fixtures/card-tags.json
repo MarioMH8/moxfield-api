@@ -146,10 +146,32 @@
 			"deck": {
 				"id": "GoaeQ",
 				"name": "Migrated Fixture Deck",
-				"publicId": "oEWXWHM5eEGMmopExLWRCA"
+				"publicId": "oEWXWHM5eEGMmopExLWRCA",
+				"colorIdentity": [],
+				"colorIdentityPercentages": {
+					"black": 0,
+					"blue": 0,
+					"green": 0,
+					"red": 0,
+					"white": 0
+				},
+				"colorPercentages": {
+					"black": 0,
+					"blue": 0,
+					"green": 0,
+					"red": 0,
+					"white": 0
+				},
+				"colors": [],
+				"format": "commander",
+				"isShared": false,
+				"mainCardId": null,
+				"mainCardIdIsBackFace": false,
+				"mainCardIdIsCardFace": false
 			},
 			"id": "tag-01",
-			"name": "ramp"
+			"name": "ramp",
+			"deckId": "GoaeQ"
 		},
 		{
 			"card": {

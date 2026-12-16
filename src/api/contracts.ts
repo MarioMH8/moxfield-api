@@ -5,6 +5,7 @@ import type {
 	BookmarksType,
 	CardTagNamesType,
 	CardTagPageType,
+	CardTagRenameResultType,
 	CardType,
 	CommanderCardsType,
 	DeckAuthorRequestsType,
@@ -143,7 +144,7 @@ interface ContractMap {
 	tagsList: CardTagPageType;
 	tagsRecentCards: RecentTagsType;
 	tagsRecentDeck: RecentTagsType;
-	tagsRename: undefined;
+	tagsRename: CardTagRenameResultType;
 	tagsUpdate: undefined;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;

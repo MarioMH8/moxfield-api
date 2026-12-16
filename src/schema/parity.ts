@@ -24,6 +24,7 @@ import CardsToTokensSchemaTypeSchema from './cards-to-tokens/cards-to-tokens.sch
 import CardTagDeckTypeSchema from './card-tag-deck/card-tag-deck.schema';
 import CardTagNamesTypeSchema from './card-tag-names/card-tag-names.schema';
 import CardTagPageTypeSchema from './card-tag-page/card-tag-page.schema';
+import CardTagRenameResultTypeSchema from './card-tag-rename-result/card-tag-rename-result.schema';
 import CardTagTypeSchema from './card-tag/card-tag.schema';
 import CardTypeSchema from './card/card.schema';
 import CheapestPrintingsTypeSchema from './cheapest-printings/cheapest-printings.schema';
@@ -114,6 +115,7 @@ import type { CardsToTokensSchemaType } from './cards-to-tokens/cards-to-tokens.
 import type { CardTagDeckType } from './card-tag-deck/card-tag-deck.types';
 import type { CardTagNamesType } from './card-tag-names/card-tag-names.types';
 import type { CardTagPageType } from './card-tag-page/card-tag-page.types';
+import type { CardTagRenameResultType } from './card-tag-rename-result/card-tag-rename-result.types';
 import type { CardTagType } from './card-tag/card-tag.types';
 import type { CardType } from './card/card.types';
 import type { CheapestPrintingsType } from './cheapest-printings/cheapest-printings.types';
@@ -207,6 +209,7 @@ export type CardsToTokensSchemaTypeParity = Assert<Equal<ReturnType<typeof Cards
 export type CardTagDeckTypeParity = Assert<Equal<ReturnType<typeof CardTagDeckTypeSchema.parse>, CardTagDeckType>>;
 export type CardTagNamesTypeParity = Assert<Equal<ReturnType<typeof CardTagNamesTypeSchema.parse>, CardTagNamesType>>;
 export type CardTagPageTypeParity = Assert<Equal<ReturnType<typeof CardTagPageTypeSchema.parse>, CardTagPageType>>;
+export type CardTagRenameResultTypeParity = Assert<Equal<ReturnType<typeof CardTagRenameResultTypeSchema.parse>, CardTagRenameResultType>>;
 export type CardTagTypeParity = Assert<Equal<ReturnType<typeof CardTagTypeSchema.parse>, CardTagType>>;
 export type CardTypeParity = Assert<Equal<ReturnType<typeof CardTypeSchema.parse>, CardType>>;
 export type CheapestPrintingsTypeParity = Assert<Equal<ReturnType<typeof CheapestPrintingsTypeSchema.parse>, CheapestPrintingsType>>;

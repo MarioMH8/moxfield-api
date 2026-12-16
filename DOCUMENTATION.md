@@ -80,7 +80,7 @@
     - [`list(options?: CardTagsOptions): Promise<CardTagPageType>`](#listoptions-cardtagsoptions-promisecardtagpagetype)
     - [`update(id: string, options: CardTagUpdateOptions): Promise<void>`](#updateid-string-options-cardtagupdateoptions-promisevoid)
     - [`delete(id: string, options?: CardTagDeleteOptions): Promise<CardTagPageType>`](#deleteid-string-options-cardtagdeleteoptions-promisecardtagpagetype)
-    - [`rename(oldName: string, newName: string): Promise<void>`](#renameoldname-string-newname-string-promisevoid)
+    - [`rename(oldName: string, newName: string): Promise<CardTagRenameResultType>`](#renameoldname-string-newname-string-promisedeckcardtagnameresulttype)
     - [`deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`](#deleteall--deleteglobal--deletedeckinternalid)
     - [`recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`](#recentcardtagsoptions-paginationoptions-promiserecenttagstype)
     - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
@@ -1471,11 +1471,12 @@ the list the caller was looking at (`deckId`, `filterDeckId`, `filter`,
 `pricingProvider`, `pageNumber`, `pageSize`) and the answer is the page that
 replaces it.
 
-### `rename(oldName: string, newName: string): Promise<void>`
+### `rename(oldName: string, newName: string): Promise<CardTagRenameResultType>`
 
 Renames every tag called `oldName` into `newName` (`PUT /card-tags/rename`),
-across the global and deck tags. Both names are trimmed and required. Moxfield
-answers without a body.
+across the global and deck tags. Both names are trimmed and required. The
+answer carries the `renamedGlobalTagCount`, `removedGlobalTagCount`,
+`renamedDeckTagCount` and `removedDeckTagCount`.
 
 ### `deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`
 

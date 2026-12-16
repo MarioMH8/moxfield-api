@@ -11,6 +11,10 @@ import { CardTagDeckSchema } from '../card-tag-deck';
 const CardTagSchema = z.strictObject({
 	card: CardSchema,
 	deck: CardTagDeckSchema.nullish(),
+	/**
+	 * Internal deck id of a deck tag; omitted for a global tag.
+	 */
+	deckId: z.string().optional(),
 	id: z.string(),
 	name: z.string(),
 });
