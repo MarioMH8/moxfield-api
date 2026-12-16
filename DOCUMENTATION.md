@@ -125,6 +125,8 @@ const api = new MoxfieldApi();
 
 Timestamps such as `createdAtUtc` or `released_at` are `Date` objects in both entries: the default entry rebuilds them while parsing JSON, the strict one does it through `z.coerce.date()`.
 
+Both entrypoints also export every API option type (`MoxfieldApiOptions`, `PaginationOptions`, `DeckReference`, the `Deck*Options` types and the options of the other modules) alongside the response types, so callers can type their own wrappers without reaching into internal modules.
+
 ## Authenticated sessions
 
 The endpoints that need an account (the deck library via `decks.list()`, private
