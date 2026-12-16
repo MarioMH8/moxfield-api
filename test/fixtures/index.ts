@@ -166,6 +166,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
 	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
+	serveEmptyDelete(`${BASE_URL}/v1/decks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/decks/deleted/:deckId`),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),

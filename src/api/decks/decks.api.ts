@@ -357,6 +357,23 @@ class DecksApi {
 	}
 
 	/**
+	 * Deletes one deck of the signed-in account (`DELETE /v1/decks/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`, and a
+	 * blank id is rejected before sending. Moxfield answers without a body, so
+	 * list the library again to see the deletion.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async delete(internalId: string): Promise<void> {
+		this.requireSession('delete');
+
+		await this.reader.empty('decksDelete', `${API_BASE_URL}/v1/decks/${Input.path(internalId, 'internalId')}`, {
+			method: 'DELETE',
+		});
+	}
+
+	/**
 	 * Reads the EDHREC recommendations for a Commander deck
 	 * (`POST /v2/decks/{publicId}/edhrec`, or `/edhrec/for-user` when
 	 * `options.forUser` is set). `publicDeckId` is the id in the deck URL and
@@ -584,6 +601,25 @@ class DecksApi {
 			'decksRemoveCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Restores one deleted deck (`DELETE /decks/deleted/{id}`). `internalId` is
+	 * the internal id of the deleted deck, and a blank id is rejected before
+	 * sending. Moxfield answers without a body, so list the library again to
+	 * see the restored deck.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async restore(internalId: string): Promise<void> {
+		this.requireSession('restore');
+
+		await this.reader.empty(
+			'decksRestore',
+			`${API_BASE_URL}/decks/deleted/${Input.path(internalId, 'internalId')}`,
+			{ method: 'DELETE' }
 		);
 	}
 
