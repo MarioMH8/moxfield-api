@@ -19,7 +19,6 @@ Use the smallest command that validates the changed behavior.
 | Regenerate schema types    | `bun run types:generate`                           |
 | Check generated types      | `bun run types:check`                              |
 | Build                      | `bun run build`                                    |
-| Run the login helper       | `bun run login`                                    |
 
 ## Generated types
 
@@ -33,7 +32,8 @@ CI runs `types:check`, which regenerates in place and fails on any difference.
 - **Unit and contract tests** live next to the source in `src/` (`*.test.ts`) and run in CI with
   `bun run test`. They exercise the public entrypoints (`MoxfieldApi` and
   `StrictMoxfieldApi`), except the focused unit tests for internals such as
-  `MoxfieldSession`, `MoxfieldFetcher`, `RetryFetcher`, the readers and the login CLI.
+  `MoxfieldSession`, `MoxfieldFetcher`, `RetryFetcher`, the readers and the MCP
+  server/auth/transport helpers.
 - **`test/` holds only test utilities**: recorded payloads (`test/fixtures/*.json` and its data
   barrel `test/fixtures/index.ts`), the single MSW endpoint registry (`test/handlers.ts`),
   the preload (`test/setup.ts`) and shared test helpers/API factories (`test/support.ts`).
@@ -48,8 +48,8 @@ CI runs `types:check`, which regenerates in place and fails on any difference.
   API. They are opt-in because the API can be blocked by Cloudflare from CI runners. The
   `test:e2e*` scripts set `MOXFIELD_E2E=1` so the preload skips MSW. `e2e/public.e2e.ts`
   covers the anonymous endpoints and strict validation; `e2e/authenticated.e2e.ts` needs
-  `MOXFIELD_AUTH_FILE` (the JSON written by `moxfield-api login`) and runs the authenticated
-  library and Phase 1 lifecycle cases. The test creates and cleans up a private deck, a
+  `MOXFIELD_AUTH_FILE` (the JSON session captured manually from browser DevTools; see
+  `DOCUMENTATION.md`) and runs the authenticated library and Phase 1 lifecycle cases. The test creates and cleans up a private deck, a
   folder and its own tags, and writes the rotated refresh token back, so point it at a copy
   if you do not want the original rotated. The suite keeps the conditional schema strictness
   on purpose: a failure there means Moxfield added or removed a field and the schema needs

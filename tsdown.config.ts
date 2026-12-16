@@ -22,13 +22,6 @@ export default defineConfig([
 	},
 	{
 		dts: false,
-		entry: ['./src/login/cli.ts'],
-		format: ['esm'],
-		minify: false,
-		sourcemap: false,
-	},
-	{
-		dts: false,
 		entry: { mcp: './mcp/cli.ts' },
 		format: ['esm'],
 		minify: false,

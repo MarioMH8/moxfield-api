@@ -185,21 +185,33 @@ browser, so the session is captured once, from the browser, and reused:
   value and reports it through `onRefresh`, so persist it; if you do not, the
   next process starts with a token that is about to die.
 
-Signing in is a human step. Capture it once with the helper: it opens the
-browser already installed on your machine (Playwright's bundled Chromium is
-rejected by Turnstile), waits for you to sign in and solve the challenge, and
-writes the session to `$XDG_CONFIG_HOME/moxfield-api/auth.json` with mode `600`:
+Signing in is a human step: Moxfield protects `POST /v2/account/token` with a
+single-use Cloudflare Turnstile challenge. The package does not ship a login
+CLI; capture the session once from your browser's DevTools:
 
-```bash
-npm install --save-dev playwright-core
-npx moxfield-api login
+1. Sign in to `https://moxfield.com` in your browser and open the DevTools.
+2. In **Application → Cookies → `https://moxfield.com`** (or in the `set-cookie`
+   header of the `POST /v2/account/token` response in the Network panel), find
+   the `refresh_token_<userId>` cookie. Its value is `refreshToken` and the
+   suffix `<userId>` is `userId`.
+3. Optionally copy `access_token` and `user_id` from the sign-in response
+   (`access_token` is the short-lived bearer token, `user_id` is the same id).
+4. Write the JSON below to `$XDG_CONFIG_HOME/moxfield-api/auth.json`
+   (`~/.config/moxfield-api/auth.json` by default; on Windows
+   `%APPDATA%\moxfield-api\auth.json`) with mode `600`:
+
+```json
+{
+  "refreshToken": "b42ef10a-…",
+  "userId": "APbWA",
+  "accessToken": "eyJ…"
+}
 ```
 
-The file holds `userId`, `refreshToken` and the optional `accessToken`, plus
-`username` and `capturedAt`; `MoxfieldAuthOptions` ignores the extras. Running
-the helper again reuses the browser profile and skips the login form while the
-stored session still works; `--fresh` ignores it. The stored `accessToken` may
-already be expired: the client renews it on the next `401`.
+`userId` and `refreshToken` are required; `accessToken` is optional and the
+`capturedAt`/`username` extras are ignored by `MoxfieldAuthOptions`. The stored
+`accessToken` may already be expired: the client renews it on the next `401`.
+Do not paste these values into issues, logs or fixtures.
 
 ### Using the file
 
@@ -233,9 +245,13 @@ Outside a browser, pass a Cloudflare-capable `fetcher` as well: the global
 closed while the script runs, or copy the values again: the app and the library
 share one rotating token and invalidate each other.
 
-The browser profile keeps its own copy of the refresh cookie under
-`$XDG_CACHE_HOME/moxfield-api/profile`; delete that folder and the file to remove
-every trace. No password is stored and none is handed to this package.
+The `moxfield-api-mcp` binary reads the same file automatically (override it
+with `MOXFIELD_AUTH_FILE` or `--auth-file <path>`), keeps the session in memory
+for the lifetime of the server and writes the rotated refresh token back with
+`onRefresh` atomically and with mode `0600`. Without a file it starts in public
+mode; tools that need a session return an actionable authentication error.
+Delete the file to remove every trace; no password is stored and none is handed
+to this package.
 
 ## Decklist
 
