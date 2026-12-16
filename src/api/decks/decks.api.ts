@@ -605,8 +605,9 @@ class DecksApi {
 	 * Reads the bulk edit view of one deck (`GET /v2/decks/{publicId}/bulk-edit`).
 	 * `boards` maps each board type to its decklist text, exactly what the bulk
 	 * edit textarea shows, and the flags choose how the editor resolves
-	 * printings. `publicId` is `decks[].publicId` from `decks.list()`, not the
-	 * internal `id`.
+	 * printings. Moxfield omits the commander and partner boards from `boards`
+	 * even when deck counts include them. `publicId` is `decks[].publicId` from
+	 * `decks.list()`, not the internal `id`.
 	 *
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.

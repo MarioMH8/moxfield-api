@@ -1,4 +1,4 @@
-import { accountContext, bookmarks } from '@test/fixtures';
+import { accountContext, bookmarks, deckCardAdd, deckList } from '@test/fixtures';
 import { callToolJson, callToolText, withMcpClient } from '@test/mcp';
 import network from '@test/setup';
 import { BASE, createApi, DECK_REF, PUBLIC_ID, TEST_AUTH, USER_ID } from '@test/support';
@@ -85,6 +85,8 @@ describe('MCP authenticated read tools', () => {
 					unknown
 				>;
 				expect((bulk['boards'] as Record<string, string>)['mainboard']).toContain('Island');
+				expect(bulk['commanders']).toEqual([]);
+				expect(bulk['partners']).toEqual([]);
 
 				const folders = (await callToolJson(client, 'list_folders', { filter: 'Comm' })) as {
 					data: Record<string, unknown>[];
@@ -118,6 +120,44 @@ describe('MCP authenticated read tools', () => {
 				};
 				expect(Array.isArray(followed.data)).toBe(true);
 				expect(Array.isArray(bookmarkedSearch.data)).toBe(true);
+			},
+			createApi({ auth: TEST_AUTH }),
+			true
+		);
+	});
+
+	it('adds commander and partner lines to the bulk edit view without changing boards', async () => {
+		const commander = {
+			...deckCardAdd.card,
+			boardType: 'commanders',
+			card: { ...deckCardAdd.card.card, name: 'Thrasios, Triton Hero' },
+		};
+		const partner = {
+			...deckCardAdd.card,
+			boardType: 'partners',
+			card: { ...deckCardAdd.card.card, id: 'partner-card', name: 'Rograkh, Son of Rohgahh' },
+		};
+		network.use(
+			http.get(`${BASE}/v3/decks/all/${PUBLIC_ID}`, () =>
+				HttpResponse.json({
+					...deckList,
+					boards: {
+						commanders: { cards: { commander }, count: 1 },
+						partners: { cards: { partner }, count: 1 },
+					},
+				})
+			)
+		);
+		await withMcpClient(
+			async client => {
+				const bulk = (await callToolJson(client, 'get_deck_bulk_edit', { publicId: PUBLIC_ID })) as Record<
+					string,
+					unknown
+				>;
+				expect(bulk['commanders']).toEqual(['1 Thrasios, Triton Hero']);
+				expect(bulk['partners']).toEqual(['1 Rograkh, Son of Rohgahh']);
+				expect(Object.keys(bulk['boards'] as Record<string, string>)).not.toContain('commanders');
+				expect(Object.keys(bulk['boards'] as Record<string, string>)).not.toContain('partners');
 			},
 			createApi({ auth: TEST_AUTH }),
 			true

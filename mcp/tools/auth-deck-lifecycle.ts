@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 
-import type { DeckListType, default as MoxfieldApi } from '@lib/moxfield-api';
+import type { DeckListType, DeckSummaryType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckBracketOptionsSchema from '@lib/schemas/input/decks/deck-bracket-options.schema';
 import DeckCloneOptionsSchema from '@lib/schemas/input/decks/deck-clone-options.schema';
 import DeckCreateOptionsSchema from '@lib/schemas/input/decks/deck-create-options.schema';
@@ -14,7 +14,7 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { deckReferenceSchema, visibilitySchema } from './schemas';
+import { deckReferenceSchema, internalIdField, publicIdField, visibilitySchema } from './schemas';
 
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
@@ -34,18 +34,18 @@ const saveBoardsSchema = DeckSaveBoardsOptionsSchema;
 type SaveBoardsInput = z.infer<typeof saveBoardsSchema>;
 
 const cloneDeckSchema = DeckCloneOptionsSchema.extend({
-	publicId: z.string().trim().min(1).describe('Public id of the source deck.'),
+	publicId: publicIdField.describe('Public id of the source deck, never its internal id.'),
 });
 
 const importTextSchema = DeckImportOptionsSchema.extend({
 	importText: z.string().min(1).describe('Decklist text, one card per line.'),
-	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+	internalId: internalIdField,
 });
 
 const importFileSchema = DeckImportOptionsSchema.extend({
 	contentBase64: z.string().min(1).describe('Base64 content of the decklist file.'),
 	filename: z.string().trim().min(1).describe('Filename for the uploaded file.'),
-	internalId: z.string().trim().min(1).describe('Internal deck id.'),
+	internalId: internalIdField,
 });
 
 const bracketOptionsSchema = DeckBracketOptionsSchema.extend({ deck: deckReferenceSchema });
@@ -126,7 +126,8 @@ class AuthDeckLifecycleTools {
 		});
 
 		ToolRegistrar.register(server, {
-			description: 'Write the primer markdown of a deck; an empty string clears it.',
+			description:
+				'Write the primer markdown of a deck using its handle (id, publicId and version); no separate enable flag is needed, and an empty string clears it. Read the deck or get_deck_primer again to verify hasPrimer and the new timestamp.',
 			handler: async (input: { content: string; deck: z.infer<typeof deckReferenceSchema> }) => {
 				AuthGuard.require(hasAuth, 'set_deck_primer');
 				await api.decks.setPrimer(input.deck, input.content);
@@ -176,15 +177,23 @@ class AuthDeckLifecycleTools {
 		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
-				'Delete one deck from the signed-in account by internal id. This cannot be undone through the API.',
-			handler: async (input: { internalId: string }) => {
+				'Delete one deck from the signed-in account by internal id (the `id` field from list_my_decks, never `publicId` or the public URL). Resolves the deck first and rejects ids outside the library. This cannot be undone through the API; pass dryRun=true to preview the target.',
+			handler: async (input: { dryRun?: boolean | undefined; internalId: string }) => {
 				AuthGuard.require(hasAuth, 'delete_deck');
-				await api.decks.delete(input.internalId);
+				const deck = await this.findDeckForDelete(api, input.internalId);
+				if (input.dryRun === true) {
+					return { deck: Projections.projectDeckSummary(deck), dryRun: true, success: true };
+				}
+				await api.decks.delete(deck.id);
 
-				return { deleted: input.internalId, success: true };
+				return { deleted: deck.id, name: deck.name, success: true };
 			},
 			inputSchema: z.object({
-				internalId: z.string().trim().min(1).describe('Internal deck id.'),
+				dryRun: z
+					.boolean()
+					.optional()
+					.describe('Resolve and return the deck that would be deleted without deleting it.'),
+				internalId: internalIdField,
 			}),
 			name: 'delete_deck',
 		});
@@ -220,7 +229,8 @@ class AuthDeckLifecycleTools {
 		});
 
 		ToolRegistrar.register(server, {
-			description: 'Replace every board with decklist text using the bulk edit endpoint.',
+			description:
+				'Replace every board with decklist text using the bulk edit endpoint. Pass the exact board keys and text shape returned by get_deck_bulk_edit; an empty string clears a board.',
 			handler: async (input: SaveBoardsInput & { deck: z.infer<typeof deckReferenceSchema> }) => {
 				AuthGuard.require(hasAuth, 'save_deck_boards');
 				const { boards, deck, ...rest } = input;
@@ -299,6 +309,27 @@ class AuthDeckLifecycleTools {
 		const bytes = Buffer.from(normalized, 'base64');
 
 		return new File([bytes], filename, { type: 'text/plain' });
+	}
+
+	private static async findDeckForDelete(api: MoxfieldApi, internalId: string): Promise<DeckSummaryType> {
+		const overview = await api.decks.list();
+		const target = overview.decks.find(deck => deck.id === internalId);
+		if (target !== undefined) {
+			return target;
+		}
+		const publicMatch = overview.decks.find(
+			deck =>
+				deck.publicId === internalId ||
+				deck.publicUrl === internalId ||
+				internalId.includes(`/decks/${deck.publicId}`)
+		);
+		if (publicMatch !== undefined) {
+			throw new TypeError(
+				`delete_deck expects the internal deck id (${publicMatch.id}) from list_my_decks, not the publicId (${publicMatch.publicId}) or its public URL.`
+			);
+		}
+
+		throw new TypeError(`Deck ${internalId} was not found in the signed-in library.`);
 	}
 }
 

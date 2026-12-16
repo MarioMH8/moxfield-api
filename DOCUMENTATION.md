@@ -824,7 +824,7 @@ const alreadySaved = viewer.isBookmarked;
 
 ### `bulkEdit(publicId: string): Promise<DeckBulkEditType>`
 
-Reads the bulk edit view of one deck. `boards` maps each board type to its decklist text — exactly what the bulk edit textarea shows — and the flags (`pricingProvider`, `allowMultiplePrintings`, `usePrefPrintings`, `ignoreFlavorNames`) choose how the editor resolves printings. `publicId` is the `decks[].publicId` from `decks.list()`.
+Reads the bulk edit view of one deck. `boards` maps each board type to its decklist text — exactly what the bulk edit textarea shows — and the flags (`pricingProvider`, `allowMultiplePrintings`, `usePrefPrintings`, `ignoreFlavorNames`) choose how the editor resolves printings. Moxfield omits the commander and partner boards from `boards`, even when deck counters include them; read the full deck for those cards. `publicId` is the `decks[].publicId` from `decks.list()`.
 
 - **Endpoint**: `GET /v2/decks/{publicId}/bulk-edit`
 
@@ -1075,7 +1075,7 @@ Clears the signed-in viewer's own view settings for one deck
 (`DELETE /v2/decks/{id}/view-settings`).
 ### `setPrimer(deck: DeckReference, content: string): Promise<void>`
 
-Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id` and the request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+Writes the long-form markdown primer of a deck. No separate enable flag is needed: `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id` and the request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Moxfield answers without a body, so read `deckList.primer()` again (or the deck summary's `hasPrimer` flag) to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v1/decks/{id}/primer`
 
@@ -2096,7 +2096,8 @@ into raw payloads):
 | `search_cards` | `cards.search` |
 
 Authenticated account and library read tools (require a session; account
-context responses never include access/refresh tokens):
+context responses never include access/refresh tokens; `get_deck_bulk_edit`
+also returns `commanders` and `partners` decklist lines from the full deck):
 
 | Tool | Library method |
 |---|---|

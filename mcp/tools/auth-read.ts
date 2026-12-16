@@ -1,4 +1,4 @@
-import type MoxfieldApi from '@lib/moxfield-api';
+import type { BoardCardType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
 import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -7,7 +7,7 @@ import { z } from 'zod';
 import AuthGuard from './auth-guard';
 import Projections from './projections';
 import ToolRegistrar from './register';
-import { projectionFields } from './schemas';
+import { internalIdField, projectionFields, publicIdField } from './schemas';
 
 const librarySearchSchema = LibrarySearchOptionsSchema.extend(projectionFields);
 const foldersSchema = DeckFoldersOptionsSchema.extend(projectionFields);
@@ -71,7 +71,7 @@ class AuthReadTools {
 			},
 			inputSchema: z.object({
 				...projectionFields,
-				internalId: z.string().trim().min(1).describe('Internal deck id from list_my_decks.'),
+				internalId: internalIdField,
 			}),
 			name: 'get_deck_bookmarks',
 		});
@@ -85,21 +85,30 @@ class AuthReadTools {
 				return await api.decks.viewer(input.publicId);
 			},
 			inputSchema: z.object({
-				publicId: z.string().trim().min(1).describe('Public deck id.'),
+				publicId: publicIdField,
 			}),
 			name: 'get_deck_viewer',
 		});
 
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
-			description: 'Read the bulk edit view of a deck: decklist text per board and editor flags.',
+			description:
+				'Read the bulk edit view of a deck: decklist text per board and editor flags. Moxfield bulk-edit text omits commanders and partners even when mainboard counts include them, so this tool also returns `commanders` and `partners` decklist lines; those keys are not part of `boards` and cannot be passed to save_deck_boards.',
 			handler: async (input: { publicId: string }) => {
 				AuthGuard.require(hasAuth, 'get_deck_bulk_edit');
+				const [bulk, deck] = await Promise.all([
+					api.decks.bulkEdit(input.publicId),
+					api.deckList.findById(input.publicId),
+				]);
 
-				return await api.decks.bulkEdit(input.publicId);
+				return {
+					...bulk,
+					commanders: this.boardLines(deck.boards.commanders?.cards),
+					partners: this.boardLines(deck.boards.partners?.cards),
+				};
 			},
 			inputSchema: z.object({
-				publicId: z.string().trim().min(1).describe('Public deck id.'),
+				publicId: publicIdField,
 			}),
 			name: 'get_deck_bulk_edit',
 		});
@@ -212,7 +221,7 @@ class AuthReadTools {
 		ToolRegistrar.register(server, {
 			annotations: { readOnlyHint: true },
 			description:
-				'List every deck in the signed-in account including private and unlisted decks, with folders and pinned ids.',
+				'List every deck in the signed-in account including private and unlisted decks, with folders and pinned ids. Each deck has an internal `id` (used by authenticated mutation tools) and a `publicId`/`publicUrl` (used by public deck tools); `pinnedDeckIds` matches `decks[].id`.',
 			handler: async (input: { detail?: 'full' | 'summary' | undefined; fields?: string[] | undefined }) => {
 				AuthGuard.require(hasAuth, 'list_my_decks');
 
@@ -221,6 +230,10 @@ class AuthReadTools {
 			inputSchema: z.object(projectionFields),
 			name: 'list_my_decks',
 		});
+	}
+
+	private static boardLines(cards: Record<string, BoardCardType> | undefined): string[] {
+		return Object.values(cards ?? {}).map(entry => `${String(entry.quantity)} ${entry.card.name}`);
 	}
 }
 

@@ -10,7 +10,19 @@ const boardTypeSchema = BoardTypeSchema;
 const colorIdentitySchema = ColorIdentitySchema;
 const deckReferenceSchema = DeckReferenceSchema;
 const finishSchema = FinishSchema;
+const internalIdField = z
+	.string()
+	.trim()
+	.min(1)
+	.describe('Internal deck id: the `id` field from list_my_decks, never their `publicId` or public URL slug.');
 const paginationFields = PaginationOptionsSchema.shape;
+const publicIdField = z
+	.string()
+	.trim()
+	.min(1)
+	.describe(
+		'Public deck id: the `publicId` field from list_my_decks or the slug in its public URL, never its internal `id`.'
+	);
 const visibilitySchema = VisibilitySchema;
 
 const projectionFields = {
@@ -29,7 +41,9 @@ export {
 	colorIdentitySchema,
 	deckReferenceSchema,
 	finishSchema,
+	internalIdField,
 	paginationFields,
 	projectionFields,
+	publicIdField,
 	visibilitySchema,
 };

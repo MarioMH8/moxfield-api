@@ -54,7 +54,14 @@ describe('MCP shared schemas', () => {
 			expect(properties('lookup_card')['name']?.description).toBe('Exact card name.');
 			expect(properties('lookup_card')['collectorNumber']?.description).toBe('Collector number inside the set.');
 			expect(properties('add_card')['quantity']?.description).toBe('Copies to add, 1-99.');
-			expect(properties('add_card')['deck']?.properties?.['id']?.description).toBe('Internal deck id.');
+			expect(properties('add_card')['deck']?.properties?.['id']?.description).toContain('Internal deck id');
+			expect(properties('add_card')['deck']?.properties?.['id']?.description).toContain('never the publicId');
+			expect(properties('add_card')['deck']?.properties?.['publicId']?.description).toContain(
+				'never the internal id'
+			);
+			expect(properties('delete_deck')['internalId']?.description).toContain('never their `publicId`');
+			expect(properties('get_deck_viewer')['publicId']?.description).toContain('never its internal `id`');
+			expect(properties('get_deck')['idOrUrl']?.description).toContain('never the internal `id`');
 			expect(properties('save_deck_boards')['boards']?.description).toContain('Decklist text keyed by board');
 			expect(properties('search_decks_top')['limit']?.description).toContain('Total number of results');
 		});
