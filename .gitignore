@@ -123,6 +123,11 @@ dist
 !.yarn/sdks
 !.yarn/versions
 
+# Card scanner POC generated files
+poc/card-scanner/data/images/
+poc/card-scanner/data/evaluation.json
+poc/card-scanner/eng.traineddata
+
 # HAR files (may contain sensitive network data)
 *.har
 

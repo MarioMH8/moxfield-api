@@ -1,0 +1,23 @@
+{
+	"name": "moxfield-card-scanner-poc",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite --host 127.0.0.1",
+		"build": "vite build",
+		"preview": "vite preview --host 127.0.0.1",
+		"setup": "bun scripts/download-cards.mjs && bun scripts/build-index.mjs",
+		"evaluate": "bun scripts/evaluate.mjs",
+		"smoke": "bun scripts/smoke-browser.mjs"
+	},
+	"dependencies": {
+		"@tensorflow-models/mobilenet": "^2.1.1",
+		"@tensorflow/tfjs": "^4.22.0",
+		"sharp": "^0.35.6",
+		"tesseract.js": "^7.0.0"
+	},
+	"devDependencies": {
+		"playwright-core": "^1.66.0",
+		"vite": "^8.4.4"
+	}
+}

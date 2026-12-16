@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Card Scanner POC · hash + OCR + MobileNet</title>
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="/src/styles.css" />
+	</head>
+	<body>
+		<header class="topbar">
+			<div>
+				<p class="eyebrow">POC · reconocimiento local en navegador</p>
+				<h1>Card Scanner <span>hash + OCR + MobileNet</span></h1>
+			</div>
+			<div class="catalog-chip" id="catalog-chip">—</div>
+		</header>
+
+		<main class="layout">
+			<section class="scanner-panel">
+				<div class="stage" id="stage">
+					<video id="video" playsinline muted></video>
+					<img id="upload-preview" alt="Imagen cargada para probar" hidden />
+					<div class="placeholder" id="placeholder">
+						<strong>La cámara está apagada</strong>
+						<span>Activa la cámara o carga una imagen de carta para probar el pipeline.</span>
+					</div>
+					<div class="guide" id="guide">
+						<span>Alinea la carta</span>
+					</div>
+				</div>
+
+				<div class="controls">
+					<button class="primary" id="start-camera" type="button">Activar cámara</button>
+					<button id="stop-camera" type="button" disabled>Detener</button>
+					<label class="select-label">
+						Modo
+						<select id="mode">
+							<option value="hybrid">Híbrido (hash → OCR → MobileNet)</option>
+							<option value="hash">Hash DCT</option>
+							<option value="ocr">OCR (tesseract.js)</option>
+							<option value="mobilenet">MobileNetV2</option>
+						</select>
+					</label>
+					<label class="file-button">
+						Probar con imagen
+						<input id="file-input" type="file" accept="image/*" />
+					</label>
+				</div>
+
+				<p class="status" id="status" role="status">Listo.</p>
+
+				<details class="engine-info">
+					<summary>Qué hace cada motor</summary>
+					<ul>
+						<li><strong>Hash DCT:</strong> huella perceptual de 256 bits; ~0,3 ms por frame.</li>
+						<li><strong>OCR:</strong> lee la franja del título con Tesseract.js y la compara con el catálogo.</li>
+						<li><strong>MobileNetV2:</strong> embedding del recorte de arte + similitud coseno.</li>
+						<li><strong>Híbrido:</strong> usa hash si supera confianza, si no OCR, y si no MobileNet.</li>
+					</ul>
+				</details>
+			</section>
+
+			<aside class="result-panel">
+				<h2>Resultado</h2>
+				<div class="result-empty" id="result-empty">Aún no hay lecturas.</div>
+				<div class="result" id="result" hidden>
+					<img id="result-image" alt="" />
+					<div class="result-copy">
+						<span class="engine-badge" id="result-engine">—</span>
+						<h3 id="result-name">—</h3>
+						<p id="result-print">—</p>
+						<p class="confidence" id="result-confidence">—</p>
+						<p class="timing" id="result-time">—</p>
+					</div>
+				</div>
+
+				<h2>Traza del pipeline</h2>
+				<ol class="trace" id="trace"></ol>
+
+				<p class="fineprint">
+					El catálogo de la POC son 40 cartas de Scryfall. El índice hash pesa ~1 KB y el de
+					embeddings ~338 KB; MobileNet se descarga aparte al usarse por primera vez.
+				</p>
+			</aside>
+		</main>
+
+		<script type="module" src="/src/main.js"></script>
+	</body>
+</html>
