@@ -32,6 +32,10 @@ pruebas de subida y evaluación offline.
   sin cámara. Al cambiar de modo se vuelve a analizar la imagen cargada.
 - El panel derecho muestra la carta, el motor que respondió, la confianza, el
   tiempo y la traza de cada etapa.
+- Debajo hay **métricas de sesión** (escaneos, decisiones por motor, llamadas y
+  tiempos medios/máximos por etapa) y un **log de eventos** con las últimas
+  lecturas. Cada evento también se emite por consola con el prefijo `[scanner]`
+  y se puede descargar como JSON con “Descargar logs JSON”.
 
 Requiere un navegador con `getUserMedia` y un contexto seguro (`localhost` vale).
 La primera vez que se usa OCR o MobileNet el navegador descarga sus recursos

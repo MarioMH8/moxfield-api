@@ -393,6 +393,66 @@ button.primary {
 	line-height: 1.45;
 }
 
+.engine-info code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--accent);
+}
+
+.metrics-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.45rem;
+	margin: 0;
+}
+
+.metrics-grid div {
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+	padding: 0.5rem 0.6rem;
+	background: rgb(255 255 255 / 2%);
+}
+
+.metrics-grid dt {
+	color: var(--muted);
+	font-size: 0.68rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.metrics-grid dd {
+	margin: 0.18rem 0 0;
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.log-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.65rem 0 0.5rem;
+}
+
+.log-toolbar button {
+	font-size: 0.76rem;
+	padding: 0.42rem 0.65rem;
+}
+
+.scan-log {
+	margin: 0;
+	max-height: 19rem;
+	overflow: auto;
+	padding: 0.65rem;
+	border: 1px solid var(--line);
+	border-radius: 0.55rem;
+	background: #080b10;
+	color: #b9c8dc;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.7rem;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
 @media (max-width: 800px) {
 	.layout {
 		grid-template-columns: 1fr;

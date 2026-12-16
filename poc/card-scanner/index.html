@@ -79,9 +79,17 @@
 				<ol class="trace" id="trace"></ol>
 
 				<p class="fineprint">
-					El catálogo de la POC son 40 cartas de Scryfall. El índice hash pesa ~1 KB y el de
-					embeddings ~338 KB; MobileNet se descarga aparte al usarse por primera vez.
+					El catálogo por defecto son 40 cartas de Scryfall. El índice hash pesa ~1 KB y el
+					de embeddings ~338 KB; MobileNet se descarga aparte al usarse por primera vez.
 				</p>
+
+				<h2>Métricas de sesión</h2>
+				<dl class="metrics-grid" id="metrics-summary"></dl>
+				<div class="log-toolbar">
+					<button id="export-logs" type="button">Descargar logs JSON</button>
+					<button id="clear-logs" type="button">Reiniciar</button>
+				</div>
+				<pre class="scan-log" id="scan-log">Sin eventos todavía.</pre>
 			</aside>
 		</main>
 

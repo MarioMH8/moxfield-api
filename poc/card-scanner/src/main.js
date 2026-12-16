@@ -21,6 +21,10 @@ const resultPrint = document.querySelector('#result-print');
 const resultConfidence = document.querySelector('#result-confidence');
 const resultTime = document.querySelector('#result-time');
 const traceElement = document.querySelector('#trace');
+const metricsSummary = document.querySelector('#metrics-summary');
+const scanLogElement = document.querySelector('#scan-log');
+const exportLogsButton = document.querySelector('#export-logs');
+const clearLogsButton = document.querySelector('#clear-logs');
 
 const cropCanvas = document.createElement('canvas');
 cropCanvas.width = CARD_WIDTH;
@@ -29,26 +33,247 @@ const cropContext = cropCanvas.getContext('2d', { willReadFrequently: true });
 cropContext.imageSmoothingEnabled = true;
 cropContext.imageSmoothingQuality = 'high';
 
-const ENGINE_LABELS = { hash: 'Hash DCT', ocr: 'OCR', mobilenet: 'MobileNetV2' };
+const ENGINE_LABELS = { hash: 'Hash DCT', mobilenet: 'MobileNetV2', ocr: 'OCR' };
+const ENGINE_NAMES = ['hash', 'ocr', 'mobilenet'];
 const cardAspect = CARD_WIDTH / CARD_HEIGHT;
+const MAX_LOGS = 1000;
+
+const sessionStartedAt = new Date().toISOString();
+const logs = [];
+const metrics = {
+	byDecision: { hash: 0, mobilenet: 0, none: 0, ocr: 0 },
+	byMode: {},
+	bySource: {},
+	engines: {
+		hash: newEngineMetrics(),
+		mobilenet: newEngineMetrics(),
+		ocr: newEngineMetrics(),
+	},
+	scans: 0,
+	totalTimeMs: 0,
+};
 
 let stream;
-let cameraActive = false;
-let scanning = false;
+let isCameraActive = false;
+let isScanning = false;
 let scanTimer;
-let guideRect = { x: 0, y: 0, width: 1, height: 1 };
+let guideRect = { height: 1, width: 1, x: 0, y: 0 };
 let uploadedImage;
 let uploadedUrl;
 
-catalogChip.textContent = `${catalog.length} cartas · ${index.hash.entries.length} hashes · ${index.mobilenet.dimension}d`;
+function newEngineMetrics() {
+	return { accepted: 0, calls: 0, fallback: 0, maxMs: 0, minMs: null, rejected: 0, totalMs: 0 };
+}
+
+function round(value, digits = 2) {
+	const factor = 10 ** digits;
+
+	return Math.round(value * factor) / factor;
+}
 
 function setStatus(message, kind = '') {
 	statusElement.textContent = message;
 	statusElement.dataset['kind'] = kind;
 }
 
+function snapshotMetrics() {
+	return {
+		byDecision: { ...metrics.byDecision },
+		byMode: { ...metrics.byMode },
+		bySource: { ...metrics.bySource },
+		engines: Object.fromEntries(
+			Object.entries(metrics.engines).map(([engine, value]) => [
+				engine,
+				{
+					...value,
+					averageMs: value.calls === 0 ? null : round(value.totalMs / value.calls),
+				},
+			])
+		),
+		scans: metrics.scans,
+		sessionStartedAt,
+		totalTimeMs: round(metrics.totalTimeMs),
+	};
+}
+
+function renderMetrics() {
+	const rows = [
+		['Escaneos', String(metrics.scans)],
+		[
+			'Decisiones',
+			`hash ${metrics.byDecision['hash']} · ocr ${metrics.byDecision['ocr']} · mobilenet ${metrics.byDecision['mobilenet']} · vacío ${metrics.byDecision['none']}`,
+		],
+		['Tiempo medio', metrics.scans === 0 ? '—' : `${(metrics.totalTimeMs / metrics.scans).toFixed(1)} ms`],
+		['Catálogo activo', `${catalog.length} cartas`],
+		...ENGINE_NAMES.map(engine => {
+			const value = metrics.engines[engine];
+			const label = ENGINE_LABELS[engine];
+			if (value.calls === 0) {
+				return [label, 'sin llamadas'];
+			}
+			const average = value.totalMs / value.calls;
+
+			return [
+				label,
+				`${value.calls} llam. · media ${average.toFixed(1)} ms · máx ${value.maxMs.toFixed(1)} ms · ok ${value.accepted} · fallback ${value.fallback} · rej. ${value.rejected}`,
+			];
+		}),
+	];
+
+	metricsSummary.replaceChildren();
+	for (const [label, value] of rows) {
+		const wrapper = document.createElement('div');
+		const term = document.createElement('dt');
+		const description = document.createElement('dd');
+		term.textContent = label;
+		description.textContent = value;
+		wrapper.append(term, description);
+		metricsSummary.append(wrapper);
+	}
+}
+
+function renderLogs() {
+	if (logs.length === 0) {
+		scanLogElement.textContent = 'Sin eventos todavía.';
+
+		return;
+	}
+	const lines = logs
+		.slice(-80)
+		.toReversed()
+		.map(event => {
+			const time = event.timestamp.slice(11, 23);
+			if (event.type === 'scan') {
+				const cardLabel =
+					event.card === null
+						? 'sin carta'
+						: `${event.card.name} [${event.card.set.toUpperCase()} #${event.card.collectorNumber}]`;
+				const traceLabel = event.trace
+					.map(step => `${step.engine}:${step.status} ${step.timeMs}ms`)
+					.join(' | ');
+
+				return `${time} [${event.source}/${event.mode}] ${cardLabel} ← ${event.engineUsed ?? 'none'} · ${event.totalMs} ms · ${event.confidence} · ${traceLabel}`;
+			}
+
+			return `${time} [${event.type}] ${event.message ?? ''}${event.detail === undefined ? '' : ` · ${event.detail}`}`;
+		})
+		.join('\n');
+	scanLogElement.textContent = lines;
+}
+
+function appendLog(event) {
+	logs.push(event);
+	if (logs.length > MAX_LOGS) {
+		logs.shift();
+	}
+	renderLogs();
+}
+
+function logEvent(type, message, detail) {
+	const event = {
+		detail,
+		message,
+		timestamp: new Date().toISOString(),
+		type,
+	};
+	appendLog(event);
+	if (type === 'scan-error') {
+		console.error(`[scanner] ${message}`, event);
+	} else {
+		console.info(`[scanner] ${message}`, event);
+	}
+}
+
+function recordScan(source, mode, result) {
+	const event = {
+		card:
+			result.card === undefined
+				? null
+				: {
+						collectorNumber: result.card.collectorNumber,
+						id: result.card.id,
+						name: result.card.name,
+						set: result.card.set,
+					},
+		confidence: result.confidence,
+		engineUsed: result.card === undefined ? null : result.engineUsed,
+		mode,
+		source,
+		timestamp: new Date().toISOString(),
+		totalMs: round(result.timeMs),
+		trace: result.trace.map(step => ({
+			card: step.card === undefined ? null : step.card.name,
+			detail: step.detail,
+			engine: step.engine,
+			status: step.status,
+			timeMs: round(step.timeMs),
+		})),
+		type: 'scan',
+	};
+
+	metrics.scans++;
+	metrics.byMode[mode] = (metrics.byMode[mode] ?? 0) + 1;
+	metrics.bySource[source] = (metrics.bySource[source] ?? 0) + 1;
+	metrics.totalTimeMs += result.timeMs;
+	const decision = event.engineUsed ?? 'none';
+	metrics.byDecision[decision] = (metrics.byDecision[decision] ?? 0) + 1;
+	for (const step of result.trace) {
+		const engineMetrics = metrics.engines[step.engine];
+		if (engineMetrics === undefined) {
+			continue;
+		}
+		engineMetrics.calls++;
+		engineMetrics.totalMs += step.timeMs;
+		engineMetrics.minMs =
+			engineMetrics.minMs === null ? step.timeMs : Math.min(engineMetrics.minMs, step.timeMs);
+		engineMetrics.maxMs = Math.max(engineMetrics.maxMs, step.timeMs);
+		if (step.status in engineMetrics) {
+			engineMetrics[step.status]++;
+		}
+	}
+
+	appendLog(event);
+	console.info(
+		`[scanner] ${source}/${mode} → ${event.card === null ? 'sin carta' : `${event.card.name} [${event.card.set} #${event.card.collectorNumber}]`} · ${event.engineUsed ?? 'none'} · ${event.totalMs} ms · ${event.confidence}`,
+		event
+	);
+	renderMetrics();
+}
+
+function resetMetrics() {
+	metrics.scans = 0;
+	metrics.totalTimeMs = 0;
+	metrics.byMode = {};
+	metrics.bySource = {};
+	metrics.byDecision = { hash: 0, mobilenet: 0, none: 0, ocr: 0 };
+	for (const engine of ENGINE_NAMES) {
+		metrics.engines[engine] = newEngineMetrics();
+	}
+	logs.length = 0;
+	renderMetrics();
+	renderLogs();
+	console.info('[scanner] session metrics and logs reset');
+}
+
+function exportLogs() {
+	const payload = {
+		catalog: { count: catalog.length, names: catalog.map(card => card.name) },
+		exportedAt: new Date().toISOString(),
+		logs,
+		metrics: snapshotMetrics(),
+	};
+	const blob = new Blob([JSON.stringify(payload, undefined, 2)], { type: 'application/json' });
+	const url = URL.createObjectURL(blob);
+	const anchor = document.createElement('a');
+	anchor.href = url;
+	anchor.download = `scanner-logs-${new Date().toISOString().replaceAll(':', '-')}.json`;
+	anchor.click();
+	URL.revokeObjectURL(url);
+	console.info('[scanner] logs exported', { events: logs.length });
+}
+
 function layoutGuide() {
-	if (!cameraActive) {
+	if (!isCameraActive) {
 		return;
 	}
 	const aspect = video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 16 / 9;
@@ -59,10 +284,10 @@ function layoutGuide() {
 		heightFraction = (widthFraction * aspect) / cardAspect;
 	}
 	guideRect = {
+		height: heightFraction,
+		width: widthFraction,
 		x: (1 - widthFraction) / 2,
 		y: (1 - heightFraction) / 2,
-		width: widthFraction,
-		height: heightFraction,
 	};
 	guide.style.left = `${guideRect.x * 100}%`;
 	guide.style.top = `${guideRect.y * 100}%`;
@@ -128,6 +353,7 @@ function renderResult(result) {
 		resultPanel.hidden = true;
 		resultEmpty.hidden = false;
 		resultEmpty.textContent = 'Sin lectura fiable.';
+		setStatus('Sin lectura fiable.');
 
 		return;
 	}
@@ -144,34 +370,37 @@ function renderResult(result) {
 	setStatus(`Leído: ${result.card.name} (${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed})`, 'ok');
 }
 
-async function scanCurrentCanvas() {
-	if (scanning) {
+async function scanCurrentCanvas(source) {
+	if (isScanning) {
 		return;
 	}
-	scanning = true;
+	isScanning = true;
 	try {
-		const result = await scanCanvas(cropCanvas, modeSelect.value, message => setStatus(message));
+		const mode = modeSelect.value;
+		const result = await scanCanvas(cropCanvas, mode, message => setStatus(message));
 		renderResult(result);
+		recordScan(source, mode, result);
 	} catch (error) {
 		console.error(error);
 		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
+		logEvent('scan-error', 'Error durante el escaneo', error instanceof Error ? error.message : String(error));
 	} finally {
-		scanning = false;
+		isScanning = false;
 	}
 }
 
 function scheduleCameraLoop() {
-	if (!cameraActive) {
+	if (!isCameraActive) {
 		return;
 	}
 	clearTimeout(scanTimer);
 	scanTimer = setTimeout(async () => {
-		if (!cameraActive) {
+		if (!isCameraActive) {
 			return;
 		}
-		if (!scanning) {
+		if (!isScanning) {
 			drawVideoCrop();
-			await scanCurrentCanvas();
+			await scanCurrentCanvas('camera');
 		}
 		scheduleCameraLoop();
 	}, 180);
@@ -196,13 +425,13 @@ async function startCamera() {
 			audio: false,
 			video: {
 				facingMode: { ideal: 'environment' },
-				width: { ideal: 1280 },
 				height: { ideal: 720 },
+				width: { ideal: 1280 },
 			},
 		});
 		video.srcObject = stream;
 		await video.play();
-		cameraActive = true;
+		isCameraActive = true;
 		video.style.display = 'block';
 		guide.hidden = false;
 		placeholder.hidden = true;
@@ -213,9 +442,10 @@ async function startCamera() {
 		startButton.disabled = true;
 		stopButton.disabled = false;
 		setStatus('Cámara activa. Alinea la carta dentro de la guía.');
+		logEvent('camera', 'Cámara activa');
 		scheduleCameraLoop();
 	} catch (error) {
-		cameraActive = false;
+		isCameraActive = false;
 		stopButton.disabled = true;
 		startButton.disabled = false;
 		video.style.display = 'none';
@@ -226,11 +456,12 @@ async function startCamera() {
 				? 'Permiso denegado. Puedes usar “Probar con imagen”.'
 				: 'Puedes usar “Probar con imagen” como alternativa.';
 		setStatus('No se pudo abrir la cámara.', 'error');
+		logEvent('camera-error', 'No se pudo abrir la cámara', error instanceof Error ? error.message : String(error));
 	}
 }
 
 function stopCamera() {
-	cameraActive = false;
+	isCameraActive = false;
 	clearTimeout(scanTimer);
 	if (stream !== undefined) {
 		for (const track of stream.getTracks()) {
@@ -238,7 +469,7 @@ function stopCamera() {
 		}
 		stream = undefined;
 	}
-	video.srcObject = null;
+	video.srcObject = undefined;
 	video.style.display = 'none';
 	guide.hidden = true;
 	startButton.disabled = false;
@@ -246,7 +477,8 @@ function stopCamera() {
 	if (uploadPreview.hidden) {
 		placeholder.hidden = false;
 		placeholder.querySelector('strong').textContent = 'La cámara está apagada';
-		placeholder.querySelector('span').textContent = 'Activa la cámara o carga una imagen de carta para probar el pipeline.';
+		placeholder.querySelector('span').textContent =
+			'Activa la cámara o carga una imagen de carta para probar el pipeline.';
 	}
 	setStatus('Cámara detenida.');
 }
@@ -273,6 +505,7 @@ fileInput.addEventListener('change', async event => {
 		await image.decode();
 	} catch {
 		setStatus('No se pudo leer la imagen.', 'error');
+		logEvent('upload-error', 'No se pudo leer la imagen', file.name);
 
 		return;
 	}
@@ -283,14 +516,22 @@ fileInput.addEventListener('change', async event => {
 	uploadPreview.hidden = false;
 	uploadPreview.src = uploadedUrl;
 	drawUploadedImage(image);
-	await scanCurrentCanvas();
+	logEvent('upload', `Imagen cargada: ${file.name}`, `${file.size} bytes`);
+	await scanCurrentCanvas('upload');
 });
 
 modeSelect.addEventListener('change', async () => {
 	if (uploadedImage !== undefined && !uploadPreview.hidden) {
 		drawUploadedImage(uploadedImage);
-		await scanCurrentCanvas();
+		await scanCurrentCanvas('upload');
 	}
 });
 
-window.scannerPoc = { catalog, index, scanCanvas };
+exportLogsButton.addEventListener('click', exportLogs);
+clearLogsButton.addEventListener('click', resetMetrics);
+
+catalogChip.textContent = `${catalog.length} cartas · ${index.hash.entries.length} hashes · ${index.mobilenet.dimension}d`;
+renderMetrics();
+renderLogs();
+
+window.scannerPoc = { catalog, index, logs, metrics, scanCanvas };
