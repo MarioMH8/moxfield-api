@@ -17,5 +17,6 @@ export type {
 	DeckRemotePreviewOptions,
 	DeckSaveBoardsOptions,
 	DeckUpdateOptions,
+	DeckViewSettingsOptions,
 	LibrarySearchOptions,
 } from './decks.options';

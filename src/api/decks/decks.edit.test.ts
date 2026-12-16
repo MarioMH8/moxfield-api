@@ -43,6 +43,101 @@ async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 	throw new Error('expected the call to throw');
 }
 
+const VIEW_SETTINGS = {
+	collectionStyle: 'paper',
+	foilMode: 'show',
+	groupBy: 'cardType',
+	ignoreAuthorOverrides: false,
+	sortBy: 'alphabetical',
+	useMana: true,
+	usePrice: true,
+	useSet: false,
+	viewMode: 'table',
+};
+
+describe('DecksApi view settings', () => {
+	it('saves the deck view settings with the deck headers', async () => {
+		await authenticated.setViewSettings(DECK, VIEW_SETTINGS);
+
+		expect(requests).toHaveLength(1);
+		const request = requests.at(0);
+		expect(request?.method).toBe('PUT');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/all/deck-06/view-settings`);
+		expect(request?.headers.get('content-type')).toBe('application/json');
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-06-public');
+		expect(request?.headers.get('x-deck-version')).toBe('1');
+		expect(await request?.json()).toEqual(VIEW_SETTINGS);
+	});
+
+	it('resets the deck view settings', async () => {
+		await authenticated.resetViewSettings(DECK);
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('DELETE');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/all/deck-06/view-settings`);
+		expect(requests.at(0)?.headers.get('x-public-deck-id')).toBe('deck-06-public');
+		expect(requests.at(0)?.headers.get('x-deck-version')).toBe('1');
+	});
+
+	it('saves and resets the viewer view settings', async () => {
+		await authenticated.setMyViewSettings(DECK, VIEW_SETTINGS);
+		await authenticated.resetMyViewSettings(DECK);
+
+		expect(requests).toHaveLength(2);
+		expect(requests.at(0)?.method).toBe('PUT');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/deck-06/view-settings`);
+		expect(await requests.at(0)?.json()).toEqual(VIEW_SETTINGS);
+		expect(requests.at(1)?.method).toBe('DELETE');
+		expect(requestedUrl(1).href).toBe(`${BASE}/v2/decks/deck-06/view-settings`);
+	});
+
+	it('rejects missing or mistyped settings before sending the request', async () => {
+		const missing = await captureError(() =>
+			authenticated.setViewSettings(DECK, { ...VIEW_SETTINGS, viewMode: undefined as unknown as string })
+		);
+		expect(missing).toBeInstanceOf(TypeError);
+		expect((missing as TypeError).message).toBe('viewSettings.viewMode must be a string');
+
+		const boolean = await captureError(() =>
+			authenticated.setMyViewSettings(DECK, { ...VIEW_SETTINGS, useMana: 'yes' as unknown as boolean })
+		);
+		expect(boolean).toBeInstanceOf(TypeError);
+		expect((boolean as TypeError).message).toBe('viewSettings.useMana must be a boolean');
+
+		const undefinedOptions = await captureError(() =>
+			authenticated.setViewSettings(DECK, undefined as unknown as Parameters<DecksApi['setViewSettings']>[1])
+		);
+		expect(undefinedOptions).toBeInstanceOf(TypeError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError for every call without a session', async () => {
+		const calls = [
+			captureError(() => api.setViewSettings(DECK, VIEW_SETTINGS)),
+			captureError(() => api.resetViewSettings(DECK)),
+			captureError(() => api.setMyViewSettings(DECK, VIEW_SETTINGS)),
+			captureError(() => api.resetMyViewSettings(DECK)),
+		];
+
+		const errors = await Promise.all(calls);
+		for (const error of errors) {
+			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		}
+		expect(requests).toHaveLength(0);
+	});
+
+	it('accepts the empty answers on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		await strict.setViewSettings(DECK, VIEW_SETTINGS);
+		await strict.resetViewSettings(DECK);
+		await strict.setMyViewSettings(DECK, VIEW_SETTINGS);
+		await strict.resetMyViewSettings(DECK);
+
+		expect(requests).toHaveLength(4);
+	});
+});
+
 describe('DecksApi.update', () => {
 	it('sends the deck settings with the deck headers and parses the answer', async () => {
 		const deck = await authenticated.update(DECK, {

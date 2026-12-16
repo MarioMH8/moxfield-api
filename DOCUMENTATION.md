@@ -43,6 +43,10 @@
     - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
     - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedecklisttype)
     - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisedecklisttype)
+    - [`setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
+    - [`resetViewSettings(deck: DeckReference): Promise<void>`](#resetviewsettingsdeck-deckreference-promisevoid)
+    - [`setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setmyviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
+    - [`resetMyViewSettings(deck: DeckReference): Promise<void>`](#resetmyviewsettingsdeck-deckreference-promisevoid)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -843,6 +847,45 @@ the deck with its new visibility. Needs `auth`; without a session it throws
 ```typescript
 const updated = await moxfield.decks.setVisibility(handle, 'public');
 ```
+
+### `setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`
+
+Saves the deck's default view settings (`PUT /v2/decks/all/{id}/view-settings`).
+The request sends the deck handle's `X-Public-Deck-ID` and `X-Deck-Version`;
+Moxfield answers without a body. All nine keys of `DeckViewSettingsOptions`
+(`collectionStyle`, `foilMode`, `groupBy`, `ignoreAuthorOverrides`, `sortBy`,
+`useMana`, `usePrice`, `useSet`, `viewMode`) are required. Needs `auth`; without
+a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+```typescript
+await moxfield.decks.setViewSettings(handle, {
+  collectionStyle: 'paper',
+  foilMode: 'show',
+  groupBy: 'cardType',
+  ignoreAuthorOverrides: false,
+  sortBy: 'alphabetical',
+  useMana: true,
+  usePrice: true,
+  useSet: false,
+  viewMode: 'table',
+});
+```
+
+### `resetViewSettings(deck: DeckReference): Promise<void>`
+
+Clears the deck's saved view settings
+(`DELETE /v2/decks/all/{id}/view-settings`). Moxfield answers without a body.
+
+### `setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`
+
+Saves the signed-in viewer's own view settings for one deck
+(`PUT /v2/decks/{id}/view-settings`), with the same nine keys as
+`setViewSettings()`.
+
+### `resetMyViewSettings(deck: DeckReference): Promise<void>`
+
+Clears the signed-in viewer's own view settings for one deck
+(`DELETE /v2/decks/{id}/view-settings`).
 ### `setPrimer(deck: DeckReference, content: string): Promise<void>`
 
 Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id`. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
