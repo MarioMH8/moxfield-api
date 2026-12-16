@@ -60,6 +60,7 @@ interface ContractMap {
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
 	decksAddCard: DeckCardMutationType;
+	decksBookmark: undefined;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
@@ -73,8 +74,10 @@ interface ContractMap {
 	decksIncludeColor: undefined;
 	decksList: DeckOverviewType;
 	decksMoveCard: DeckCardMoveType;
+	decksPin: undefined;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveCard: DeckCardRemovalType;
+	decksReorderPins: undefined;
 	decksResetMyViewSettings: undefined;
 	decksResetViewSettings: undefined;
 	decksRestore: undefined;
@@ -97,6 +100,8 @@ interface ContractMap {
 	decksSetPrimer: undefined;
 	decksSetViewSettings: undefined;
 	decksSetVisibility: DeckListType;
+	decksUnbookmark: undefined;
+	decksUnpin: undefined;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
