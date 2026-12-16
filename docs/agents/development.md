@@ -57,6 +57,17 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Deck editing coverage
+
+The deck editing surface (`decks.update()`, `decks.setVisibility()`,
+`decks.saveBoards()`, `decks.setViewSettings()`, `decks.resetViewSettings()`,
+`decks.setMyViewSettings()` and `decks.resetMyViewSettings()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.edit.test.ts` and
+`decks.edit.surface.test.ts`, not by `test:integration`: the mutations need a
+signed-in account. The view-settings calls answer without a body; the update and
+visibility answers reuse the full deck fixture, and the bulk-edit result is a
+derived `{ isSuccessful }` answer.
+
 ## Deck settings and tag coverage
 
 The primer, bracket and card-tag surface (`decks.setPrimer()`,
