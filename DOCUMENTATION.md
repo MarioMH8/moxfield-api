@@ -123,6 +123,7 @@
 | --- | --- | --- |
 | `moxfield-api` | none | Parses JSON and casts it to the published types; a field Moxfield changes or renames reaches you with a type that no longer matches the payload. |
 | `moxfield-api/strict` | optional peer `zod` | Parses every response against the schema for its endpoint and throws a `ZodError` when the payload does not match. |
+| `moxfield-api/schemas` | optional peer `zod` | Exports the input and output Zod schemas and their generated types; it does not create an API client. |
 
 ```typescript
 import MoxfieldApi from 'moxfield-api';
@@ -136,9 +137,18 @@ import MoxfieldApi from 'moxfield-api/strict';
 const api = new MoxfieldApi();
 ```
 
+```typescript
+import { DeckCreateOptionsSchema, DeckListSchema } from 'moxfield-api/schemas';
+
+const creation = DeckCreateOptionsSchema.safeParse({ format: 'commander', name: 'Deck', visibility: 'public' });
+const response = DeckListSchema.safeParse({});
+```
+
 Timestamps such as `createdAtUtc` or `released_at` are `Date` objects in both entries: the default entry rebuilds them while parsing JSON, the strict one does it through `z.coerce.date()`.
 
-Both entrypoints also export every API option type (`MoxfieldApiOptions`, `PaginationOptions`, `DeckReference`, the `Deck*Options` types and the options of the other modules) alongside the response types, so callers can type their own wrappers without reaching into internal modules.
+`moxfield-api/schemas` is built as an independent entry so its Zod values and declarations never leak into the default or strict entrypoints. It requires the optional `zod` peer dependency, the same one `moxfield-api/strict` uses; the default `moxfield-api` entrypoint stays dependency-free. The input schemas are pure validators (`src/schemas/input/`) and the response schemas live in `src/schemas/output/`; both sides are also available as generated types.
+
+All entrypoints also export every API option type (`MoxfieldApiOptions`, `PaginationOptions`, `DeckReference`, the `Deck*Options` types and the options of the other modules) alongside the response types, so callers can type their own wrappers without reaching into internal modules.
 
 ## Authenticated sessions
 

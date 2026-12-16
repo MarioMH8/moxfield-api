@@ -34,6 +34,10 @@
 		"./strict": {
 			"types": "./dist/moxfield-api.strict.d.mts",
 			"import": "./dist/moxfield-api.strict.mjs"
+		},
+		"./schemas": {
+			"types": "./dist/schemas.d.mts",
+			"import": "./dist/schemas.mjs"
 		}
 	},
 	"scripts": {

@@ -49,7 +49,17 @@ import MoxfieldApi from 'moxfield-api/strict';
 const api = new MoxfieldApi();
 ```
 
-Both entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#entrypoints).
+The same optional `zod` peer also backs `moxfield-api/schemas`, which exports
+the input and output Zod schemas and their generated types:
+
+```typescript
+import { DeckCreateOptionsSchema, DeckListSchema } from 'moxfield-api/schemas';
+
+const creation = DeckCreateOptionsSchema.safeParse({ format: 'commander', name: 'Deck', visibility: 'public' });
+const response = DeckListSchema.safeParse({});
+```
+
+Both API entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#entrypoints).
 
 ## MCP server
 
