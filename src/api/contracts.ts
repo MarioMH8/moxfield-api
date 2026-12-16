@@ -3,9 +3,13 @@ import type {
 	AuthorType,
 	BoardCardType,
 	BookmarksType,
+	CardTagNamesType,
+	CardTagPageType,
 	CardType,
 	CommanderCardsType,
 	DeckAuthorRequestsType,
+	DeckBracketType,
+	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCardMoveType,
@@ -16,6 +20,7 @@ import type {
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
+	DeckFolderType,
 	DeckHistoryType,
 	DeckImportType,
 	DeckListType,
@@ -26,6 +31,7 @@ import type {
 	DeckViewerType,
 	HubSearchType,
 	PersonalDeckSearchType,
+	RecentTagsType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -42,6 +48,11 @@ interface ContractMap {
 	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
 	commanderCards: CommanderCardsType;
+	deckFoldersAddDeck: undefined;
+	deckFoldersCreate: DeckFolderType;
+	deckFoldersDelete: undefined;
+	deckFoldersRemoveDeck: undefined;
+	deckFoldersUpdate: DeckFolderType;
 	deckListComments: DeckCommentsType;
 	deckListFilter: DeckCardFilterType;
 	deckListFindById: DeckListType;
@@ -54,10 +65,12 @@ interface ContractMap {
 	decksAddCard: DeckCardMutationType;
 	decksAllowEditing: undefined;
 	decksAuthorRequests: DeckAuthorRequestsType;
+	decksBookmark: undefined;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
+	decksDelete: undefined;
 	decksEdhrec: DeckEdhrecType;
 	decksExcludeColor: undefined;
 	decksFolders: DeckFolderListType;
@@ -66,15 +79,23 @@ interface ContractMap {
 	decksIncludeColor: undefined;
 	decksList: DeckOverviewType;
 	decksMoveCard: DeckCardMoveType;
+	decksPin: undefined;
 	decksRejectAuthorRequest: undefined;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveAuthor: undefined;
 	decksRemoveCard: DeckCardRemovalType;
+	decksReorderPins: undefined;
 	decksRequestAuthor: AuthorType;
+	decksResetMyViewSettings: undefined;
+	decksResetViewSettings: undefined;
+	decksRestore: undefined;
+	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetBracket: DeckBracketType;
+	decksSetCardTags: CardTagNamesType;
 	decksSetCmcOverride: undefined;
 	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
@@ -82,18 +103,34 @@ interface ContractMap {
 	decksSetEdition: BoardCardType;
 	decksSetFinish: BoardCardType;
 	decksSetManaCostOverride: undefined;
+	decksSetMyViewSettings: undefined;
 	decksSetPrimaryTypeOverride: undefined;
+	decksSetPrimer: undefined;
+	decksSetViewSettings: undefined;
+	decksSetVisibility: DeckListType;
+	decksUnbookmark: undefined;
+	decksUnpin: undefined;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
 	decksUnsetManaCostOverride: undefined;
 	decksUnsetPrimaryTypeOverride: undefined;
+	decksUpdate: DeckListType;
 	decksUpdateCard: DeckCardMutationType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	tagsDelete: CardTagPageType;
+	tagsDeleteAll: undefined;
+	tagsDeleteDeck: undefined;
+	tagsDeleteGlobal: undefined;
+	tagsList: CardTagPageType;
+	tagsRecentCards: RecentTagsType;
+	tagsRecentDeck: RecentTagsType;
+	tagsRename: undefined;
+	tagsUpdate: undefined;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
