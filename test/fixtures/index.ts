@@ -4,11 +4,17 @@ import API_BASE_URL from '../../src/api/base-url';
 import accountContext from './account-context.json';
 import bookmarks from './bookmarks.json';
 import cardPrices from './card-prices.json';
+import cardTagNames from './card-tag-names.json';
+import cardTags from './card-tags.json';
+import cardTagsDeleted from './card-tags-deleted.json';
 import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
+import author from './author.json';
+import deckBracket from './deck-bracket.json';
 import deckBulkEdit from './deck-bulk-edit.json';
+import deckBulkEditResult from './deck-bulk-edit-result.json';
 import deckCardAdd from './deck-card-add.json';
 import deckCardCheapest from './deck-card-cheapest.json';
 import deckCardEdition from './deck-card-edition.json';
@@ -23,6 +29,7 @@ import deckComments from './deck-comments.json';
 import deckCreated from './deck-created.json';
 import deckFilter from './deck-filter.json';
 import deckEdhrec from './deck-edhrec.json';
+import deckFolder from './deck-folder.json';
 import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckImported from './deck-imported.json';
@@ -41,9 +48,14 @@ import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
 import personalSearch from './personal-search.json';
+import recentTagsCards from './recent-tags-cards.json';
+import recentTagsDeck from './recent-tags-deck.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
+
+/** One pending co-author request, built on the recorded deck and author. */
+const deckAuthorRequests = [{ deck: deckList, user: author }];
 
 /*
  * Every recorded Moxfield payload, plus the default MSW handlers built from
@@ -162,12 +174,36 @@ const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
+	serve(`${BASE_URL}/card-tags`, cardTags),
+	serveEmptyPut(`${BASE_URL}/card-tags/rename`),
+	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),
+	serveDelete(`${BASE_URL}/card-tags/:tagId`, cardTagsDeleted),
+	serveEmptyDelete(`${BASE_URL}/card-tags/all`),
+	serveEmptyDelete(`${BASE_URL}/card-tags`),
+	serveEmptyDelete(`${BASE_URL}/decks/:deckId/card-tags`),
+	serve(`${BASE_URL}/v1/cards/tags`, recentTagsCards),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
 	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
+	serveEmpty(`${BASE_URL}/decks/pins/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/decks/pins/:deckId`),
+	serveEmptyPut(`${BASE_URL}/decks/pins/order`),
+	serveEmpty(`${BASE_URL}/v1/deck-bookmarks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-bookmarks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/v1/decks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/decks/deleted/:deckId`),
+	servePost(`${BASE_URL}/v1/deck-folders`, deckFolder),
+	servePut(`${BASE_URL}/v1/deck-folders/:folderId`, deckFolder),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId`),
+	serveEmpty(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
+	serveEmptyDelete(`${BASE_URL}/v1/deck-folders/:folderId/decks/:deckId`),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
+	serveEmptyPut(`${BASE_URL}/v1/decks/:deckId/primer`),
+	servePut(`${BASE_URL}/v1/decks/:deckId/bracket`, deckBracket),
+	serve(`${BASE_URL}/v1/decks/:deckId/tags`, recentTagsDeck),
+	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/tags`, cardTagNames),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	servePost(`${BASE_URL}/v1/decks/all/:publicId/like`, likeCount),
 	servePost(`${BASE_URL}/v1/decks/all/:publicId/unlike`, likeCount),
@@ -176,6 +212,18 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/users/:userName`, userProfile),
 	servePost(`${BASE_URL}/v2/decks/:publicId/clone`, deckCloned),
 	servePost(`${BASE_URL}/v2/decks/remote-preview`, deckRemotePreview),
+	serve(`${BASE_URL}/v2/decks/author-requests`, deckAuthorRequests),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors/requests/accept`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors/requests/reject`),
+	servePost(`${BASE_URL}/v2/decks/:deckId/authors/:userName/request`, author),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/authors/:userName`),
+	serveEmpty(`${BASE_URL}/v2/decks/:deckId/authors-editing-opt-in`),
+	serveEmptyPut(`${BASE_URL}/v2/decks/all/:deckId/view-settings`),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/all/:deckId/view-settings`),
+	serveEmptyPut(`${BASE_URL}/v2/decks/:deckId/view-settings`),
+	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/view-settings`),
+	servePut(`${BASE_URL}/v2/decks/:deckId/visibility`, deckList),
+	servePut(`${BASE_URL}/v2/decks/:deckId`, deckList),
 	servePut(`${BASE_URL}/v4/decks/:deckId/commanders`, deckCommanders),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/companions`, deckCompanion),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/companions`),
@@ -201,6 +249,7 @@ const defaultHandlers = [
 	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
 	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
+	servePut(`${BASE_URL}/v3/decks/:publicId/bulk-edit`, deckBulkEditResult),
 	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),
@@ -221,14 +270,21 @@ const defaultHandlers = [
 
 export {
 	accountContext,
+	author,
 	bookmarks,
 	cardPrices,
+	cardTagNames,
+	cardTags,
+	cardTagsDeleted,
 	commentReplies,
 	commanderExtraTurns,
 	commanderGameChangers,
 	commanderMassLandDenial,
 	defaultHandlers,
+	deckBracket,
 	deckBulkEdit,
+	deckAuthorRequests,
+	deckBulkEditResult,
 	deckCardAdd,
 	deckCardCheapest,
 	deckCardEdition,
@@ -244,6 +300,7 @@ export {
 	deckEdhrec,
 	deckExportText,
 	deckFilter,
+	deckFolder,
 	deckFolders,
 	deckHistory,
 	deckImported,
@@ -263,6 +320,8 @@ export {
 	librarySearch,
 	likeCount,
 	personalSearch,
+	recentTagsCards,
+	recentTagsDeck,
 	requests,
 	resetRequests,
 	userProfile,
