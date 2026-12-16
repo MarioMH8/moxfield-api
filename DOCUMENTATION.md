@@ -1006,7 +1006,7 @@ Clears the signed-in viewer's own view settings for one deck
 (`DELETE /v2/decks/{id}/view-settings`).
 ### `setPrimer(deck: DeckReference, content: string): Promise<void>`
 
-Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id`. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id` and the request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v1/decks/{id}/primer`
 

@@ -1342,8 +1342,10 @@ class DecksApi {
 	/**
 	 * Writes the primer of a deck (`PUT /v1/decks/{id}/primer`), the long-form
 	 * markdown the deck page shows. `content` travels verbatim, including an
-	 * empty string, which is how a primer is cleared. Moxfield answers without
-	 * a body, so read the primer again to see its updated timestamp.
+	 * empty string, which is how a primer is cleared. The request sends the
+	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`, and Moxfield
+	 * answers without a body, so read the primer again to see its updated
+	 * timestamp.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
@@ -1354,11 +1356,11 @@ class DecksApi {
 			throw new TypeError('content must be a string');
 		}
 
-		await this.reader.empty('decksSetPrimer', `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`, {
-			body: JSON.stringify({ content }),
-			headers: { 'Content-Type': 'application/json' },
-			method: 'PUT',
-		});
+		await this.reader.empty(
+			'decksSetPrimer',
+			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`,
+			DecksApi.mutationInit(deck, 'PUT', { content })
+		);
 	}
 
 	/**

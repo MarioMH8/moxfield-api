@@ -74,7 +74,8 @@ describe('DecksApi.setPrimer', () => {
 		expect(requestedUrl(0).href).toBe(PRIMER_URL);
 		expect(request?.headers.get('content-type')).toBe('application/json');
 		expect(request?.headers.get('authorization')).toBe('Bearer token');
-		expect(request?.headers.has('x-public-deck-id')).toBe(false);
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
+		expect(request?.headers.get('x-deck-version')).toBe('7');
 		expect(await request?.json()).toEqual({ content: '## Introduction\n\nPlay the commander.' });
 	});
 
