@@ -762,7 +762,7 @@ class DecksApi {
 		this.requireSession('importFile');
 
 		const form = new FormData();
-		form.append('file', file);
+		form.append('file', file, file instanceof File && file.name !== '' ? file.name : 'deck.txt');
 
 		const url = Query.withParameters(
 			`${API_BASE_URL}/v3/decks/${Input.path(internalId, 'internalId')}/import-file`,

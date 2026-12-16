@@ -471,8 +471,16 @@ describe('DecksApi.importFile', () => {
 		const body = await requests.at(0)?.formData();
 		const uploaded = body?.get('file');
 		expect(uploaded).toBeInstanceOf(Blob);
+		expect((uploaded as File).name).toBe('deck.txt');
 		expect(await (uploaded as Blob).text()).toBe('1 Sol Ring\n');
 		expect(imported.isSuccessful).toBe(true);
+	});
+
+	it('keeps the filename of an uploaded file', async () => {
+		await authenticated.importFile('deck-01', new File(['1 Sol Ring\n'], 'my deck.txt', { type: 'text/plain' }));
+
+		const body = await requests.at(0)?.formData();
+		expect((body?.get('file') as File).name).toBe('my deck.txt');
 	});
 
 	it('sends the import options as query parameters', async () => {

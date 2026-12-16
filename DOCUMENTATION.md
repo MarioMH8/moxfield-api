@@ -622,7 +622,7 @@ const cards = Object.keys(deck.boards.mainboard?.cards ?? {}).length;
 
 ### `importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`
 
-Imports a decklist file (`.txt`, `.dek`, …) into an existing deck. The body is `multipart/form-data` with the file under the `file` field and the options travel as query parameters; the library does not set the `Content-Type` header, so `fetch` can write the multipart boundary itself. `internalId` is the internal `decks[].id` from `decks.list()`.
+Imports a decklist file (`.txt`, `.dek`, …) into an existing deck. The body is `multipart/form-data` with the file under the `file` field and the options travel as query parameters; the library sends the file with its `File.name` when it has one and falls back to `deck.txt` for a bare `Blob`, and does not set the `Content-Type` header so `fetch` can write the multipart boundary itself. `internalId` is the internal `decks[].id` from `decks.list()`.
 
 - **Endpoint**: `POST /v3/decks/{internalId}/import-file`
 
