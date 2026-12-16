@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardSearchType, CardType } from '../../schema/types';
+import type { CardEditionType, CardPricePointType, CardSearchType, CardType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
@@ -8,6 +8,21 @@ import type { CardLookupOptions, CardNamedOptions, CardSearchOptions } from './c
 
 class CardsApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Reads the card page payload: the card itself plus every printing Moxfield
+	 * knows for its `uniqueCardId`. The card is the printing Moxfield picks as
+	 * the default, so `editions` is what tells them apart.
+	 *
+	 * @param id Printing id (`id`) or the oracle identity (`uniqueCardId`).
+	 * @throws {TypeError} When the id is blank.
+	 * @throws {MoxfieldError} `404` for an unknown id.
+	 */
+	async details(id: string): Promise<{ card: CardType; editions: CardEditionType[] }> {
+		const path = Input.path(id, 'id');
+
+		return this.reader.json('cardsDetails', `${API_BASE_URL}/v2/cards/details/${path}`, { method: 'GET' });
+	}
 
 	/**
 	 * Resolves one printing by name and, optionally, by set and collector
@@ -51,6 +66,20 @@ class CardsApi {
 		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/named`, parameters);
 
 		return this.reader.json('cardsNamedFuzzy', url, { method: 'GET' });
+	}
+
+	/**
+	 * Reads the price history of one printing, one point per day, oldest first.
+	 * Each point carries whatever providers Moxfield had a price for that day, so
+	 * a missing provider is an absent value, not a zero.
+	 *
+	 * @param id Printing id (`id`), not the `uniqueCardId`.
+	 * @throws {TypeError} When the id is blank.
+	 */
+	async prices(id: string): Promise<CardPricePointType[]> {
+		const path = Input.path(id, 'id');
+
+		return this.reader.json('cardsPrices', `${API_BASE_URL}/v2/cards/${path}/prices`, { method: 'GET' });
 	}
 
 	/**

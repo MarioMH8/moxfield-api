@@ -1,8 +1,10 @@
 import accountContext from './account-context.json';
 import author from './author.json';
 import bookmarks from './bookmarks.json';
+import cardDetails from './card-details.json';
 import cardLookup from './card-lookup.json';
 import cardNamedFuzzy from './card-named-fuzzy.json';
+import cardPriceHistory from './card-price-history.json';
 import cardPrices from './card-prices.json';
 import cardSearch from './card-search.json';
 import cardTagNames from './card-tag-names.json';
@@ -68,8 +70,10 @@ export {
 	accountContext,
 	author,
 	bookmarks,
+	cardDetails,
 	cardLookup,
 	cardNamedFuzzy,
+	cardPriceHistory,
 	cardPrices,
 	cardSearch,
 	cardTagNames,
