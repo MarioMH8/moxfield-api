@@ -10,7 +10,7 @@ import { HASH_EXTENDED_MAX_DISTANCE, isHashMatchAccepted } from '../shared/thres
 
 const MOXFIELD_MANIFEST_URL = '/moxfield-scanner/v3/manifest.json';
 const MOXFIELD_INDEX_FILE = /^scanner-index\.[0-9a-f]{16}\.bin$/;
-const OCR_ACCEPT_MIN = 0.8;
+const OCR_ACCEPT_MIN = 0.72;
 const MOBILENET_MIN_SCORE = 0.6;
 const MOBILENET_MIN_MARGIN = 0.01;
 const TITLE_REGION_TIGHT = { height: 0.09, width: 0.7, x: 0.04, y: 0.035 };
@@ -19,6 +19,8 @@ const HASH_REGIONS = [
 	{ height: 0.93, width: 0.93, x: 0.035, y: 0.035 },
 	{ height: 0.86, width: 0.86, x: 0.07, y: 0.07 },
 	{ height: 0.79, width: 0.79, x: 0.105, y: 0.105 },
+	{ height: 0.72, width: 0.72, x: 0.14, y: 0.14 },
+	{ height: 0.65, width: 0.65, x: 0.175, y: 0.175 },
 ];
 
 const cardIndexById = new Map(catalog.map((card, position) => [card.id, position]));
@@ -30,6 +32,7 @@ let ocrWorkerPromise;
 let mobilenetModelPromise;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
 
 function resultCard(catalogIndex) {
 	return catalogIndex >= 0 ? catalog[catalogIndex] : undefined;
@@ -285,27 +288,43 @@ function createCanvas(width, height, willReadFrequently = false) {
 	return { canvas, context };
 }
 
-function createTitleCanvas(canvas, region = TITLE_REGION) {
+function createTitleCanvas(canvas, region = TITLE_REGION, variant = 'normalize') {
 	const left = Math.round(canvas.width * region.x);
 	const top = Math.round(canvas.height * region.y);
 	const cropWidth = Math.round(canvas.width * region.width);
 	const cropHeight = Math.round(canvas.height * region.height);
 	const { canvas: output, context } = createCanvas(cropWidth * 5, cropHeight * 5, true);
+	if (variant === 'nearest' || variant === 'nearest-contrast') {
+		context.imageSmoothingEnabled = false;
+	}
 	context.drawImage(canvas, left, top, cropWidth, cropHeight, 0, 0, output.width, output.height);
 	const pixels = context.getImageData(0, 0, output.width, output.height);
-	const luma = new Float32Array(pixels.data.length / 4);
+	const width = output.width;
+	const height = output.height;
+	const normalized = new Float32Array(width * height);
 	let minimum = 255;
 	let maximum = 0;
 	for (let position = 0, pixel = 0; position < pixels.data.length; position += 4, pixel++) {
 		const value =
 			0.299 * pixels.data[position] + 0.587 * pixels.data[position + 1] + 0.114 * pixels.data[position + 2];
-		luma[pixel] = value;
+		normalized[pixel] = value;
 		minimum = Math.min(minimum, value);
 		maximum = Math.max(maximum, value);
 	}
 	const span = Math.max(1, maximum - minimum);
+	for (let pixel = 0; pixel < normalized.length; pixel++) {
+		normalized[pixel] = ((normalized[pixel] - minimum) / span) * 255;
+	}
+	const values = new Float32Array(normalized.length);
+	if (variant === 'contrast' || variant === 'nearest-contrast') {
+		for (let index = 0; index < normalized.length; index++) {
+			values[index] = normalized[index] * 1.8 - 100;
+		}
+	} else {
+		values.set(normalized);
+	}
 	for (let position = 0, pixel = 0; position < pixels.data.length; position += 4, pixel++) {
-		const value = Math.round(((luma[pixel] - minimum) / span) * 255);
+		const value = Math.round(clamp(values[pixel], 0, 255));
 		pixels.data[position] = value;
 		pixels.data[position + 1] = value;
 		pixels.data[position + 2] = value;
@@ -330,8 +349,8 @@ async function getOcrWorker() {
 	return ocrWorkerPromise;
 }
 
-async function recognizeTitle(worker, canvas, region) {
-	const titleCanvas = createTitleCanvas(canvas, region);
+async function recognizeTitle(worker, canvas, region, variant) {
+	const titleCanvas = createTitleCanvas(canvas, region, variant);
 	const titleBlob = await new Promise(resolve => {
 		titleCanvas.toBlob(resolve, 'image/png');
 	});
@@ -340,34 +359,54 @@ async function recognizeTitle(worker, canvas, region) {
 	return recognition.data.text;
 }
 
-async function scanOcr(canvas) {
+function isAcceptedOcr(match) {
+	if (match.score >= 0.999) {
+		return true;
+	}
+	if (match.textLength >= 8) {
+		return match.score >= OCR_ACCEPT_MIN;
+	}
+
+	return match.score >= 0.8;
+}
+
+async function scanOcr(sourceCanvas, fallbackCanvas = sourceCanvas) {
 	const started = performance.now();
 	const moxfield = await getMoxfieldIndex();
 	const worker = await getOcrWorker();
-	let text = await recognizeTitle(worker, canvas, TITLE_REGION);
-	let match = moxfield.matchName(text);
-	if (match.score < 0.8) {
-		const tightText = await recognizeTitle(worker, canvas, TITLE_REGION_TIGHT);
-		const tightMatch = moxfield.matchName(tightText);
-		if (tightMatch.score > match.score) {
-			text = tightText;
-			match = tightMatch;
+	const attempts = [
+		{ canvas: sourceCanvas, region: TITLE_REGION, variant: 'normalize' },
+		{ canvas: sourceCanvas, region: TITLE_REGION_TIGHT, variant: 'normalize' },
+		{ canvas: sourceCanvas, region: TITLE_REGION, variant: 'contrast' },
+		{ canvas: sourceCanvas, region: TITLE_REGION_TIGHT, variant: 'contrast' },
+		{ canvas: fallbackCanvas, region: TITLE_REGION, variant: 'normalize' },
+		{ canvas: fallbackCanvas, region: TITLE_REGION, variant: 'contrast' },
+	];
+	let bestText = '';
+	let bestMatch = { index: -1, score: 0, textLength: 0 };
+	for (const attempt of attempts) {
+		// eslint-disable-next-line no-await-in-loop -- se prueban variantes hasta obtener una lectura fiable
+		const text = await recognizeTitle(worker, attempt.canvas, attempt.region, attempt.variant);
+		const match = moxfield.matchName(text);
+		if (match.score > bestMatch.score) {
+			bestText = text;
+			bestMatch = match;
+		}
+		if (isAcceptedOcr(match)) {
+			break;
 		}
 	}
-	const name = match.index >= 0 ? moxfield.names[match.index] : undefined;
-	const accepted =
-		name !== undefined &&
-		match.score >= OCR_ACCEPT_MIN &&
-		(match.textLength >= 4 || match.score >= 0.999);
+	const name = bestMatch.index >= 0 ? moxfield.names[bestMatch.index] : undefined;
+	const accepted = name !== undefined && isAcceptedOcr(bestMatch);
 
 	return {
 		accepted,
 		card: name === undefined ? undefined : stubCard(name, undefined),
-		catalogIndex: match.index,
-		confidence: `${(match.score * 100).toFixed(1)}% texto`,
+		catalogIndex: bestMatch.index,
+		confidence: `${(bestMatch.score * 100).toFixed(1)}% texto`,
 		engine: 'ocr',
-		score: match.score,
-		text: text.trim(),
+		score: bestMatch.score,
+		text: bestText.trim(),
 		timeMs: performance.now() - started,
 	};
 }
@@ -438,7 +477,7 @@ function traceRow(result, status, detail) {
 	};
 }
 
-async function scanCanvas(canvas, mode, onStatus = () => {}) {
+async function scanCanvas(canvas, mode, onStatus = () => {}, ocrSource = canvas) {
 	const started = performance.now();
 	if (mode === 'hash') {
 		const result = await scanHash(canvas, onStatus);
@@ -453,7 +492,7 @@ async function scanCanvas(canvas, mode, onStatus = () => {}) {
 	}
 	if (mode === 'ocr') {
 		onStatus('Cargando índice de Moxfield y ejecutando OCR…');
-		const result = await scanOcr(canvas);
+		const result = await scanOcr(ocrSource, canvas);
 
 		return {
 			card: result.card,
@@ -492,7 +531,7 @@ async function scanCanvas(canvas, mode, onStatus = () => {}) {
 	trace.push(traceRow(hashResult, 'rejected', `${hashResult.confidence} · no supera el umbral`));
 
 	onStatus('Hash sin confianza; ejecutando OCR…');
-	const ocrResult = await scanOcr(canvas);
+	const ocrResult = await scanOcr(ocrSource, canvas);
 	if (ocrResult.accepted && ocrResult.card !== undefined) {
 		trace.push(traceRow(ocrResult, 'accepted', `${ocrResult.confidence} · texto: “${ocrResult.text || '—'}”`));
 

@@ -113,8 +113,9 @@ button.primary.big {
 	position: absolute;
 	border: 2px dashed var(--accent);
 	border-radius: 0.35rem;
-	background: rgb(125 211 252 / 10%);
-	box-shadow: 0 0 0 9999px rgb(0 0 0 / 28%);
+	background: rgb(125 211 252 / 8%);
+	opacity: 1;
+	transition: opacity 320ms ease;
 	pointer-events: none;
 	z-index: 4;
 }
@@ -122,12 +123,11 @@ button.primary.big {
 .selection[data-state='accepted'] {
 	border-style: solid;
 	border-color: var(--accent-2);
-	background: rgb(167 243 208 / 10%);
+	background: rgb(167 243 208 / 9%);
 }
 
-.selection[data-state='rejected'] {
-	border-color: var(--bad);
-	background: rgb(251 113 133 / 10%);
+.selection.fading {
+	opacity: 0;
 }
 
 .selection-label {
@@ -149,10 +149,6 @@ button.primary.big {
 
 .selection[data-state='accepted'] .selection-label {
 	color: var(--accent-2);
-}
-
-.selection[data-state='rejected'] .selection-label {
-	color: var(--bad);
 }
 
 .empty-state {

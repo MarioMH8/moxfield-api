@@ -62,6 +62,10 @@ cropCanvas.height = CARD_HEIGHT;
 const cropContext = cropCanvas.getContext('2d', { willReadFrequently: true });
 cropContext.imageSmoothingEnabled = true;
 cropContext.imageSmoothingQuality = 'high';
+const ocrCanvas = document.createElement('canvas');
+const ocrContext = ocrCanvas.getContext('2d');
+ocrContext.imageSmoothingEnabled = true;
+ocrContext.imageSmoothingQuality = 'high';
 
 const ENGINE_LABELS = { hash: 'Hash DCT', mobilenet: 'MobileNetV2', ocr: 'OCR' };
 const ENGINE_NAMES = ['hash', 'ocr', 'mobilenet'];
@@ -519,6 +523,14 @@ function viewPointFromSource(point) {
 	};
 }
 
+let selectionFadeTimer;
+let selectionHideTimer;
+
+function clearSelectionTimers() {
+	clearTimeout(selectionFadeTimer);
+	clearTimeout(selectionHideTimer);
+}
+
 function redrawSelection() {
 	if (selectionSourceRect === undefined || viewCanvas.width === 0 || viewCanvas.height === 0) {
 		selectionElement.hidden = true;
@@ -548,11 +560,25 @@ function showSelectionSource(rect, state = 'selecting', label = '') {
 	selectionSourceRect = rect;
 	selectionState = state;
 	selectionText = label;
+	selectionElement.classList.remove('fading');
 	redrawSelection();
 }
 
+function flashAcceptedSelection(rect, label) {
+	clearSelectionTimers();
+	showSelectionSource(rect, 'accepted', label);
+	selectionFadeTimer = setTimeout(() => {
+		selectionElement.classList.add('fading');
+		selectionHideTimer = setTimeout(() => {
+			hideSelection();
+		}, 320);
+	}, 380);
+}
+
 function hideSelection() {
+	clearSelectionTimers();
 	selectionSourceRect = undefined;
+	selectionElement.classList.remove('fading');
 	selectionElement.hidden = true;
 }
 
@@ -760,13 +786,26 @@ function drawSourceRectToCrop(rect) {
 		CARD_WIDTH,
 		CARD_HEIGHT
 	);
+	const scale = Math.min(1, 720 / clamped.height);
+	ocrCanvas.width = Math.max(1, Math.round(clamped.width * scale));
+	ocrCanvas.height = Math.max(1, Math.round(clamped.height * scale));
+	ocrContext.drawImage(
+		previewCanvas,
+		clamped.left,
+		clamped.top,
+		clamped.width,
+		clamped.height,
+		0,
+		0,
+		ocrCanvas.width,
+		ocrCanvas.height
+	);
 }
 
 function handleScanResult(result, source) {
 	const accepted = result.card !== undefined && result.trace.some(step => step.status === 'accepted');
 	if (!accepted) {
 		renderTrace(result.trace);
-		setStatus('Sin lectura fiable en esa zona. Prueba a arrastrar un recuadro más ajustado.', 'error');
 
 		return;
 	}
@@ -776,40 +815,53 @@ function handleScanResult(result, source) {
 	setStatus(`Detectada: ${result.card.name} (${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed})`, 'ok');
 }
 
+function fitRectToCardAspect(rect) {
+	const aspect = rect.width / rect.height;
+	if (aspect > cardAspect) {
+		const width = rect.height * cardAspect;
+
+		return {
+			height: rect.height,
+			left: rect.left + (rect.width - width) / 2,
+			top: rect.top,
+			width,
+		};
+	}
+	const height = rect.width / cardAspect;
+
+	return {
+		height,
+		left: rect.left,
+		top: rect.top + (rect.height - height) / 2,
+		width: rect.width,
+	};
+}
+
 async function scanSourceRect(rect, source) {
 	if (isScanning) {
-		setStatus('Ya hay un escaneo en curso…');
-
 		return;
 	}
 	isScanning = true;
-	setStatus('Analizando la zona seleccionada…');
-	const clamped = clampSourceRect(rect);
-	if (source === 'region') {
-		showSelectionSource(clamped, 'scanning', 'Analizando recuadro…');
-	}
+	const sourceRect = source === 'region' ? fitRectToCardAspect(rect) : rect;
+	const clamped = clampSourceRect(sourceRect);
 	try {
 		drawSourceRectToCrop(clamped);
 		const mode = modeSelect.value;
-		const result = await scanCanvas(cropCanvas, mode, message => setStatus(message));
+		const result = await scanCanvas(cropCanvas, mode, () => {}, ocrCanvas);
 		recordScan(source, mode, result);
 		const accepted =
 			result.card !== undefined && result.trace.some(step => step.status === 'accepted');
-		if (source === 'region') {
-			showSelectionSource(
-				clamped,
-				accepted ? 'accepted' : 'rejected',
-				accepted
-					? `✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
-					: 'Sin lectura fiable en este recuadro'
-			);
-		} else if (source === 'upload') {
+		if (accepted && source === 'region') {
+			flashAcceptedSelection(clamped, `✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`);
+		} else if (source !== 'region') {
+			hideSelection();
+		}
+		if (!accepted) {
 			hideSelection();
 		}
 		handleScanResult(result, source);
 	} catch (error) {
 		console.error(error);
-		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
 		logEvent('scan-error', 'Error durante el escaneo', error instanceof Error ? error.message : String(error));
 	} finally {
 		isScanning = false;
@@ -848,28 +900,20 @@ async function scanPointAt(sourcePoint) {
 		}
 	}
 	isScanning = true;
-	setStatus(`Analizando el punto seleccionado (${candidates.length} escalas)…`);
 	const stages = mode === 'hybrid' ? ['hash', 'ocr', 'mobilenet'] : [mode];
-	let lastCandidate;
 	try {
 		for (const stageMode of stages) {
-			for (const [candidateIndex, rect] of candidates.entries()) {
-				lastCandidate = rect;
-				showSelectionSource(
-					rect,
-					'scanning',
-					`${ENGINE_LABELS[stageMode] ?? stageMode} · recorte ${candidateIndex + 1}/${candidates.length}`
-				);
+			for (const rect of candidates) {
+				hideSelection();
 				drawSourceRectToCrop(rect);
 				// eslint-disable-next-line no-await-in-loop -- se prueban escalas por etapas hasta acertar
-				const result = await scanCanvas(cropCanvas, stageMode, message => setStatus(message));
+				const result = await scanCanvas(cropCanvas, stageMode, () => {}, ocrCanvas);
 				recordScan('click', stageMode, result);
 				const accepted =
 					result.card !== undefined && result.trace.some(step => step.status === 'accepted');
 				if (accepted) {
-					showSelectionSource(
+					flashAcceptedSelection(
 						rect,
-						'accepted',
 						`✓ ${result.card.name} · ${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed}`
 					);
 					handleScanResult(result, 'click');
@@ -878,14 +922,10 @@ async function scanPointAt(sourcePoint) {
 				}
 			}
 		}
-		if (lastCandidate !== undefined) {
-			showSelectionSource(lastCandidate, 'rejected', 'Ningún recorte coincide con una carta');
-		}
+		hideSelection();
 		renderTrace([]);
-		setStatus('Sin lectura fiable en ese punto. Arrastra un recuadro ajustado sobre la carta.', 'error');
 	} catch (error) {
 		console.error(error);
-		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
 		logEvent('scan-error', 'Error durante el escaneo', error instanceof Error ? error.message : String(error));
 	} finally {
 		isScanning = false;
@@ -1276,7 +1316,6 @@ viewCanvas.addEventListener('pointerdown', event => {
 	}
 	selectionStartSource = sourcePointFromView(point);
 	isSelecting = true;
-	setStatus('Arrastra para marcar la carta o suelta para escanear esa zona…');
 });
 
 viewCanvas.addEventListener('pointermove', event => {
@@ -1348,10 +1387,10 @@ function finishPointer(event, cancelled) {
 			const transform = currentTransform();
 			const displayWidth = rect.width * transform.scale;
 			const displayHeight = rect.height * transform.scale;
+			hideSelection();
 			if (displayWidth < 14 || displayHeight < 14) {
 				void scanPointAt(start);
 			} else {
-				showSelectionSource(clampSourceRect(rect), 'scanning', 'Analizando recuadro…');
 				void scanSourceRect(rect, 'region');
 			}
 		} else {
