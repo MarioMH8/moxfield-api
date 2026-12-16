@@ -38,6 +38,18 @@ const resultConfidence = document.querySelector('#result-confidence');
 const resultTime = document.querySelector('#result-time');
 const historyList = document.querySelector('#history-list');
 const clearHistoryButton = document.querySelector('#clear-history');
+const cameraDeviceSelect = document.querySelector('#camera-device');
+const videoResolutionSelect = document.querySelector('#video-resolution');
+const videoFpsSelect = document.querySelector('#video-fps');
+const videoFacingSelect = document.querySelector('#video-facing');
+const constraintsExactInput = document.querySelector('#constraints-exact');
+const hardwareZoomField = document.querySelector('#hw-zoom-field');
+const hardwareZoomInput = document.querySelector('#hw-zoom');
+const hardwareZoomLabel = document.querySelector('#hw-zoom-label');
+const torchField = document.querySelector('#torch-field');
+const torchToggle = document.querySelector('#torch-toggle');
+const cameraCapabilitiesElement = document.querySelector('#camera-capabilities');
+const applyCameraOptionsButton = document.querySelector('#apply-camera-options');
 const traceElement = document.querySelector('#trace');
 const metricsSummary = document.querySelector('#metrics-summary');
 const scanLogElement = document.querySelector('#scan-log');
@@ -57,6 +69,12 @@ const cardAspect = CARD_WIDTH / CARD_HEIGHT;
 const MAX_LOGS = 1000;
 const MAX_ZOOM = 5;
 const POINT_SCAN_FRACTIONS = [0.28, 0.4, 0.55, 0.72, 0.9];
+const RESOLUTION_CONSTRAINTS = {
+	'1080p': { height: 1080, width: 1920 },
+	'1440p': { height: 1440, width: 2560 },
+	'4k': { height: 2160, width: 3840 },
+	'720p': { height: 720, width: 1280 },
+};
 
 const sessionStartedAt = new Date().toISOString();
 const logs = [];
@@ -75,6 +93,8 @@ const metrics = {
 };
 
 let stream;
+let currentVideoTrack;
+let hardwareZoomValue = Number.parseFloat(localStorage.getItem('poc-hw-zoom') ?? '1') || 1;
 let isCameraActive = false;
 let isScanning = false;
 let previewFrame;
@@ -883,6 +903,137 @@ async function scanUploadedImage() {
 // Camera lifecycle
 // ---------------------------------------------------------------------------
 
+function restoreCameraOptions() {
+	try {
+		const saved = JSON.parse(localStorage.getItem('poc-camera-options') ?? '{}');
+		if (typeof saved['resolution'] === 'string' && [...videoResolutionSelect.options].some(option => option.value === saved['resolution'])) {
+			videoResolutionSelect.value = saved['resolution'];
+		}
+		if (typeof saved['fps'] === 'string' && [...videoFpsSelect.options].some(option => option.value === saved['fps'])) {
+			videoFpsSelect.value = saved['fps'];
+		}
+		if (typeof saved['facing'] === 'string' && [...videoFacingSelect.options].some(option => option.value === saved['facing'])) {
+			videoFacingSelect.value = saved['facing'];
+		}
+		if (typeof saved['exact'] === 'boolean') {
+			constraintsExactInput.checked = saved['exact'];
+		}
+	} catch {
+		// Ignoramos opciones guardadas corruptas.
+	}
+}
+
+function saveCameraOptions() {
+	localStorage.setItem(
+		'poc-camera-options',
+		JSON.stringify({
+			exact: constraintsExactInput.checked,
+			facing: videoFacingSelect.value,
+			fps: videoFpsSelect.value,
+			resolution: videoResolutionSelect.value,
+		})
+	);
+}
+
+function buildVideoConstraints(useExact) {
+	const base = {};
+	const resolution = RESOLUTION_CONSTRAINTS[videoResolutionSelect.value];
+	const resolutionWidth = resolution?.width ?? 1920;
+	const resolutionHeight = resolution?.height ?? 1080;
+	if (useExact) {
+		base.width = { exact: resolutionWidth };
+		base.height = { exact: resolutionHeight };
+	} else {
+		base.width = { ideal: resolutionWidth };
+		base.height = { ideal: resolutionHeight };
+	}
+	const fpsValue = videoFpsSelect.value;
+	if (fpsValue !== 'auto') {
+		const fps = Number(fpsValue);
+		base.frameRate = useExact ? { exact: fps } : { ideal: fps };
+	} else {
+		base.frameRate = useExact ? { exact: 30 } : { ideal: 30 };
+	}
+
+	return base;
+}
+
+async function refreshCameraDevices() {
+	if (navigator.mediaDevices?.enumerateDevices === undefined) {
+		return;
+	}
+	try {
+		const devices = await navigator.mediaDevices.enumerateDevices();
+		const previous = cameraDeviceSelect.value;
+		const inputs = devices.filter(device => device.kind === 'videoinput');
+		const options = [new Option('Automática (trasera por defecto)', '')];
+		for (const [index, device] of inputs.entries()) {
+			options.push(new Option(device.label || `Cámara ${index + 1}`, device.deviceId));
+		}
+		cameraDeviceSelect.replaceChildren(...options);
+		if (inputs.some(device => device.deviceId === previous)) {
+			cameraDeviceSelect.value = previous;
+		}
+	} catch (error) {
+		logEvent('camera-devices-error', 'No se pudieron enumerar las cámaras', error instanceof Error ? error.message : String(error));
+	}
+}
+
+async function applyTrackAdvancedConstraints() {
+	if (currentVideoTrack === undefined) {
+		return;
+	}
+	const advanced = [];
+	if (!hardwareZoomField.hidden) {
+		advanced.push({ zoom: hardwareZoomValue });
+	}
+	if (!torchField.hidden) {
+		advanced.push({ torch: torchToggle.checked });
+	}
+	if (advanced.length === 0) {
+		return;
+	}
+	try {
+		await currentVideoTrack.applyConstraints({ advanced });
+	} catch (error) {
+		logEvent(
+			'camera-constraints-error',
+			'No se pudieron aplicar restricciones avanzadas',
+			error instanceof Error ? error.message : String(error)
+		);
+	}
+}
+
+function configureTrackCapabilities(track) {
+	const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+	const zoom = capabilities['zoom'];
+	if (zoom !== undefined && typeof zoom.max === 'number' && zoom.max > (zoom.min ?? 1)) {
+		hardwareZoomField.hidden = false;
+		const minimum = typeof zoom.min === 'number' ? zoom.min : 1;
+		hardwareZoomInput.min = String(minimum);
+		hardwareZoomInput.max = String(zoom.max);
+		hardwareZoomInput.step = String(typeof zoom.step === 'number' ? zoom.step : 0.1);
+		hardwareZoomValue = clamp(hardwareZoomValue, minimum, zoom.max);
+		hardwareZoomInput.value = String(hardwareZoomValue);
+		hardwareZoomLabel.textContent = `${hardwareZoomValue.toFixed(1)}×`;
+	} else {
+		hardwareZoomField.hidden = true;
+	}
+	const torch = capabilities['torch'];
+	const hasTorch = Array.isArray(torch) ? torch.includes(true) : Boolean(torch);
+	if (hasTorch) {
+		torchField.hidden = false;
+		torchToggle.checked = false;
+	} else {
+		torchField.hidden = true;
+		torchToggle.checked = false;
+	}
+	const focus = Array.isArray(capabilities['focusMode']) ? capabilities['focusMode'].join('/') : 'no';
+	const zoomSummary = zoom !== undefined ? `${zoom.min ?? 1}–${zoom.max}` : 'no';
+	cameraCapabilitiesElement.textContent = `Capacidades del track: zoom ${zoomSummary} · torch ${hasTorch ? 'sí' : 'no'} · focus ${focus}`;
+	void applyTrackAdvancedConstraints();
+}
+
 function shutdownCamera() {
 	isCameraActive = false;
 	cancelAnimationFrame(previewFrame);
@@ -892,6 +1043,11 @@ function shutdownCamera() {
 		}
 		stream = undefined;
 	}
+	currentVideoTrack = undefined;
+	hardwareZoomField.hidden = true;
+	torchField.hidden = true;
+	torchToggle.checked = false;
+	cameraCapabilitiesElement.textContent = 'Capacidades de la cámara: se mostrarán al activarla.';
 	video.srcObject = undefined;
 	previewFrame = undefined;
 	activePointers.clear();
@@ -934,31 +1090,40 @@ async function ensureHighResolution(track) {
 }
 
 async function openCameraStream() {
-	const high = { height: { ideal: 1080 }, width: { ideal: 1920 } };
-	const medium = { height: { ideal: 720 }, width: { ideal: 1280 } };
-	const attempts = [
-		{
-			audio: false,
-			video: {
-				facingMode: { exact: 'environment' },
-				height: { ideal: 1080, min: 720 },
-				width: { ideal: 1920, min: 1280 },
-			},
-		},
-		{ audio: false, video: { ...high, facingMode: { exact: 'environment' } } },
-		{ audio: false, video: { ...high, facingMode: { ideal: 'environment' } } },
-		{ audio: false, video: { ...medium, facingMode: { ideal: 'environment' } } },
-		{ audio: false, video: medium },
-		{ audio: false, video: true },
-	];
+	const deviceId = cameraDeviceSelect.value;
+	const facing = videoFacingSelect.value;
+	const exact = constraintsExactInput.checked;
+	const buildAttempts = useExact => {
+		const base = buildVideoConstraints(useExact);
+		const attempts = [];
+		if (deviceId !== '') {
+			attempts.push({ audio: false, video: { ...base, deviceId: { exact: deviceId } } });
+			if (!useExact) {
+				attempts.push({ audio: false, video: { ...base, deviceId: { ideal: deviceId } } });
+			}
+		} else if (facing !== 'any') {
+			attempts.push({ audio: false, video: { ...base, facingMode: { exact: facing } } });
+			attempts.push({ audio: false, video: { ...base, facingMode: { ideal: facing } } });
+		}
+		attempts.push({ audio: false, video: base });
+
+		return attempts;
+	};
+	const exactAttempts = buildAttempts(exact);
+	const relaxedAttempts = exact ? buildAttempts(false) : [];
+	const attempts = [...exactAttempts, ...relaxedAttempts];
 	let lastError;
-	for (const constraints of attempts) {
+	for (const [index, constraints] of attempts.entries()) {
 		try {
 			// eslint-disable-next-line no-await-in-loop -- fallback constraints are tried in order
 			const stream = await navigator.mediaDevices.getUserMedia(constraints);
-			// eslint-disable-next-line no-await-in-loop -- best effort upgrade when the device starts low
-			await ensureHighResolution(stream.getVideoTracks()[0]);
-			return stream;
+			const track = stream.getVideoTracks()[0];
+			if (!exact) {
+				// eslint-disable-next-line no-await-in-loop -- best effort upgrade when the device starts low
+				await ensureHighResolution(track);
+			}
+
+			return { relaxed: exact && index >= exactAttempts.length, stream };
 		} catch (error) {
 			lastError = error;
 			if (error instanceof DOMException && error.name === 'NotAllowedError') {
@@ -982,12 +1147,15 @@ async function startCamera() {
 	setStatus('Solicitando cámara…');
 
 	try {
-		stream = await openCameraStream();
+		const opened = await openCameraStream();
+		stream = opened.stream;
 		video.srcObject = stream;
 		await video.play();
 		const videoTrack = stream.getVideoTracks()[0];
-		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
-		const resolution = `${video.videoWidth}x${video.videoHeight}`;
+		currentVideoTrack = videoTrack;
+		const settings = videoTrack?.getSettings() ?? {};
+		const facingMode = settings.facingMode ?? 'unknown';
+		const resolution = `${settings.width ?? video.videoWidth}x${settings.height ?? video.videoHeight}`;
 		isCameraActive = true;
 		stage.dataset['camera'] = 'true';
 		placeholder.hidden = true;
@@ -996,14 +1164,23 @@ async function startCamera() {
 		renderPreview();
 		renderView();
 		previewFrame = requestAnimationFrame(previewLoop);
+		configureTrackCapabilities(videoTrack);
 		updateToolbarState();
+		void refreshCameraDevices();
 		setStatus(
 			facingMode === 'user'
 				? `Cámara frontal activa (${resolution}). Arrastra un recuadro o haz clic sobre una carta.`
 				: `Cámara activa (${resolution}). Arrastra un recuadro o haz clic sobre una carta.`,
 			'ok'
 		);
-		logEvent('camera', 'Cámara activa', `facingMode=${facingMode} · stream=${resolution} · rotación=${rotationDegrees}°`);
+		const fps = settings.frameRate === undefined ? '?' : Math.round(settings.frameRate);
+		const deviceLabel =
+			videoTrack?.label || settings.deviceId || cameraDeviceSelect.selectedOptions[0]?.textContent || '?';
+		logEvent(
+			'camera',
+			'Cámara activa',
+			`${resolution} @ ${fps}fps · facing=${facingMode} · device=${deviceLabel} · rotación=${rotationDegrees}°${opened.relaxed ? ' · restricciones exactas relajadas' : ''}`
+		);
 	} catch (error) {
 		isCameraActive = false;
 		updateToolbarState();
@@ -1246,6 +1423,40 @@ toggleSidebarButton.addEventListener('click', () => {
 clearHistoryButton.addEventListener('click', clearHistory);
 exportLogsButton.addEventListener('click', exportLogs);
 clearLogsButton.addEventListener('click', resetMetrics);
+applyCameraOptionsButton.addEventListener('click', async () => {
+	saveCameraOptions();
+	logEvent('camera-options', 'Aplicando opciones de cámara', {
+		device: cameraDeviceSelect.value || 'auto',
+		exact: constraintsExactInput.checked,
+		facing: videoFacingSelect.value,
+		fps: videoFpsSelect.value,
+		resolution: videoResolutionSelect.value,
+	});
+	if (isCameraActive) {
+		shutdownCamera();
+		await startCamera();
+	} else {
+		setStatus('Opciones guardadas; se aplicarán al activar la cámara.');
+	}
+});
+for (const select of [videoResolutionSelect, videoFpsSelect, videoFacingSelect]) {
+	select.addEventListener('change', saveCameraOptions);
+}
+constraintsExactInput.addEventListener('change', saveCameraOptions);
+hardwareZoomInput.addEventListener('input', () => {
+	hardwareZoomValue = Number.parseFloat(hardwareZoomInput.value) || 1;
+	localStorage.setItem('poc-hw-zoom', String(hardwareZoomValue));
+	hardwareZoomLabel.textContent = `${hardwareZoomValue.toFixed(1)}×`;
+	void applyTrackAdvancedConstraints();
+});
+torchToggle.addEventListener('change', () => {
+	void applyTrackAdvancedConstraints();
+});
+if (navigator.mediaDevices?.addEventListener !== undefined) {
+	navigator.mediaDevices.addEventListener('devicechange', () => {
+		void refreshCameraDevices();
+	});
+}
 window.addEventListener('resize', () => {
 	resizeViewport();
 	if (hasViewContent()) {
@@ -1305,6 +1516,8 @@ modeSelect.addEventListener('change', async () => {
 });
 
 catalogChip.textContent = `Índice Moxfield + demo ${catalog.length} · ${index.mobilenet.dimension}d`;
+restoreCameraOptions();
+void refreshCameraDevices();
 resizeViewport();
 resetView();
 updateToolbarState();

@@ -440,6 +440,75 @@ button.primary.big {
 	justify-content: center;
 }
 
+.advanced-panel {
+	border: 1px solid var(--line);
+	border-radius: 0.6rem;
+	padding: 0.5rem 0.55rem;
+	background: rgb(255 255 255 / 2%);
+}
+
+.advanced-panel summary {
+	cursor: pointer;
+	color: var(--text);
+	font-size: 0.76rem;
+}
+
+.advanced-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.45rem;
+	margin-top: 0.65rem;
+}
+
+.advanced-grid .field:last-child {
+	grid-column: 1 / -1;
+}
+
+.advanced-panel .field {
+	margin-top: 0.55rem;
+}
+
+.advanced-panel .advanced-grid .field {
+	margin-top: 0;
+}
+
+.checkbox-field {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin-top: 0.55rem;
+	color: var(--muted);
+	font-size: 0.74rem;
+	cursor: pointer;
+}
+
+.checkbox-field input {
+	accent-color: var(--accent);
+}
+
+.range-field input[type='range'] {
+	width: 100%;
+	accent-color: var(--accent);
+}
+
+.range-field output {
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+}
+
+.apply-button {
+	width: 100%;
+	margin-top: 0.55rem;
+	background: rgb(125 211 252 / 12%);
+	border-color: rgb(125 211 252 / 35%);
+	color: var(--accent);
+	font-size: 0.78rem;
+}
+
+.advanced-panel .fineprint {
+	margin-top: 0.5rem;
+}
+
 .result-empty {
 	color: var(--muted);
 	font-size: 0.82rem;

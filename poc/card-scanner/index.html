@@ -95,6 +95,68 @@
 					</section>
 
 					<section class="panel-block">
+						<div class="block-title">Cámara</div>
+						<label class="field">
+							<span>Entrada de vídeo</span>
+							<select id="camera-device">
+								<option value="">Automática</option>
+							</select>
+						</label>
+						<details class="advanced-panel" id="camera-advanced">
+							<summary>Opciones avanzadas de vídeo</summary>
+							<div class="advanced-grid">
+								<label class="field">
+									<span>Resolución</span>
+									<select id="video-resolution">
+										<option value="auto">Automática</option>
+										<option value="720p">720p</option>
+										<option value="1080p" selected>1080p</option>
+										<option value="1440p">1440p</option>
+										<option value="4k">4K</option>
+									</select>
+								</label>
+								<label class="field">
+									<span>FPS</span>
+									<select id="video-fps">
+										<option value="auto">Auto</option>
+										<option value="15">15</option>
+										<option value="24">24</option>
+										<option value="30" selected>30</option>
+										<option value="60">60</option>
+									</select>
+								</label>
+								<label class="field">
+									<span>Preferencia</span>
+									<select id="video-facing">
+										<option value="environment" selected>Trasera</option>
+										<option value="user">Frontal</option>
+										<option value="any">Cualquiera</option>
+									</select>
+								</label>
+								<label class="checkbox-field">
+									<input id="constraints-exact" type="checkbox" />
+									<span>Forzar restricciones exactas</span>
+								</label>
+							</div>
+							<label class="field range-field" id="hw-zoom-field" hidden>
+								<span>Zoom de cámara <output id="hw-zoom-label">1.0×</output></span>
+								<input id="hw-zoom" type="range" min="1" max="5" step="0.1" value="1" />
+							</label>
+							<label class="checkbox-field" id="torch-field" hidden>
+								<input id="torch-toggle" type="checkbox" />
+								<span>Linterna</span>
+							</label>
+							<p class="fineprint" id="camera-capabilities">Capacidades de la cámara: se mostrarán al activarla.</p>
+							<button class="apply-button" id="apply-camera-options" type="button">Aplicar y reiniciar cámara</button>
+							<p class="fineprint">
+								El escáner usa frames raw del track: no hay bitrate ni códec de vídeo que
+								ajustar. Lo que afecta de verdad es la resolución, FPS, foco, zoom y
+								linterna que exponga la cámara.
+							</p>
+						</details>
+					</section>
+
+					<section class="panel-block">
 						<div class="block-title">Última detección</div>
 						<div class="result-empty" id="result-empty">Sin detecciones todavía.</div>
 						<div class="result" id="result" hidden data-locked="false">

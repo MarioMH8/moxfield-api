@@ -49,6 +49,11 @@ pruebas de subida y evaluación offline.
   pipeline, métricas de sesión, log de eventos y exportación JSON.
 - **Probar con imagen**: carga una imagen y ejecuta el mismo pipeline sin cámara;
   también permite seleccionar zonas sobre la imagen.
+- **Cámara / opciones avanzadas**: selector de entrada de vídeo, resolución
+  (auto / 720p / 1080p / 1440p / 4K), FPS (auto / 15 / 24 / 30 / 60), preferencia
+  trasera/frontal, restricciones exactas con fallback, zoom de cámara y linterna
+  cuando el track los soporta. Se guardan en `localStorage`. No hay bitrate/códec
+  que ajustar porque el escáner consume frames raw del track de cámara.
 
 Requiere un navegador con `getUserMedia` y un contexto seguro (`localhost` vale).
 La primera vez que se usa OCR o MobileNet el navegador descarga sus recursos
