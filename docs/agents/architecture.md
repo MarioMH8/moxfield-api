@@ -2,16 +2,17 @@
 
 ## Public surfaces
 
-`tsdown` builds **two independent library entrypoints plus an MCP server binary**, and
+`tsdown` builds **three independent library entrypoints plus an MCP server binary**, and
 `package.json` maps them:
 
 | Subpath               | Source                | Output                                              |
 |-----------------------|-----------------------|-----------------------------------------------------|
-| `moxfield-api`        | `src/moxfield-api.ts` | `dist/moxfield-api.mjs` + `dist/moxfield-api.d.mts` |
-| `moxfield-api/strict` | `src/moxfield-api.strict.ts`       | `dist/moxfield-api.strict.mjs` + `dist/moxfield-api.strict.d.mts`             |
+| `moxfield-api`        | `src/moxfield-api.ts` | `dist/moxfield-api.mjs` + `dist/moxfield-api.d.mts`; no dependencies |
+| `moxfield-api/strict` | `src/moxfield-api.strict.ts` | `dist/moxfield-api.strict.mjs` + `dist/moxfield-api.strict.d.mts`; optional `zod` peer |
+| `moxfield-api/schemas` | `src/schemas.ts` | `dist/schemas.mjs` + `dist/schemas.d.mts`; exports input/output Zod schemas and types, optional `zod` peer |
 | MCP binary (`moxfield-api-mcp`) | `mcp/cli.ts` | `dist/mcp.mjs`, executable, needs the optional `@modelcontextprotocol/server` and `node-tls-client` peers |
 
-The two library entrypoints expose the same class, methods and types:
+The two API entrypoints expose the same class, methods and types (`moxfield-api/schemas` exports the schema values and types for both sides):
 
 | Surface                                                       | Responsibility                                                                                     |
 |---------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
@@ -128,7 +129,13 @@ performs the refresh.
 - `src/schemas/output/` holds the response Zod schemas.
 - `src/schemas/input/` holds the request/option Zod schemas. They are pure
   validation schemas: no trimming, coercion or defaults that would change the
-  value the API receives.
+  value the API receives. `src/schemas/input/contracts.ts` is not public: the
+  strict input contracts are internal, while the option schemas are exported
+  through the public entrypoint. The contract names live in the zod-free
+  `src/schemas/input/contract-names.ts` so the default entrypoint declaration
+  can type `ResponseReader.validateInput()` without importing zod.
+- `src/schemas.ts` is the public `moxfield-api/schemas` entrypoint. It
+  re-exports both schema trees and their types.
 - `src/schemas/types.ts` is the single type-only barrel for both sides.
 - `src/schemas/parity.ts` keeps every schema's `parse` output aligned with its
   generated type.
@@ -163,13 +170,14 @@ default entrypoint. `src/api/` contains no option or schema definitions; it
 only imports the generated types.
 
 `mcp/` is a separate consumer of the library: it imports `src/` through the
-`@lib/*` path alias (for example `@lib/moxfield-api`, `@lib/schemas/input` and
-`@lib/schemas/output`) instead of relative paths. MCP tools reuse the shared
-input option schemas, enums, `DeckReference` and pagination fields; `mcp/tools`
-keeps only MCP-specific wrappers: flat tool arguments, `detail`/`fields`
-projections, `searchTop.limit`, base64 `importFile` payloads and the permissive
-`printingData` for board-card moves. Field descriptions for LLM JSON Schemas
-come from the shared `.describe()` annotations.
+`@lib/*` path alias (for example `@lib/moxfield-api` and granular schema modules
+under `@lib/schemas/input/...` or `@lib/schemas/output/...`) instead of relative
+paths. MCP tools reuse the shared input option schemas, enums, `DeckReference`
+and pagination fields; `mcp/tools` keeps only MCP-specific wrappers: flat tool
+arguments, `detail`/`fields` projections, `searchTop.limit`, base64
+`importFile` payloads and the permissive `printingData` for board-card moves.
+Field descriptions for LLM JSON Schemas come from the shared `.describe()`
+annotations.
 
 ## Build output
 
@@ -177,9 +185,12 @@ come from the shared `.describe()` annotations.
 carry the zod schema declarations into the declaration file of the entrypoint
 that has no zod. The default entry must build to a `.d.mts` with no imports at
 all — `grep -c '^import' dist/moxfield-api.d.mts` returning `0` is the guard.
+The `./schemas` entry is independent as well, so zod values and declarations
+never leak into the default or strict entrypoints.
 
-`dependencies` is empty. `zod` is an **optional peer** for `/strict`; the MCP
-binary uses two more optional peers: `@modelcontextprotocol/server` (the SDK) and
-`node-tls-client` (the Cloudflare-capable transport). The binary authenticates
+`dependencies` is empty. `zod` is an **optional peer** for `/strict` and
+`./schemas`; the MCP binary uses two more optional peers:
+`@modelcontextprotocol/server` (the SDK) and `node-tls-client` (the
+Cloudflare-capable transport). The binary authenticates
 from a JSON session file captured manually from browser DevTools; the rotated
 refresh token is written back atomically through `onRefresh`.
