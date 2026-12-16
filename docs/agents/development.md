@@ -155,6 +155,22 @@ its replies and comments again). The like and reaction calls answer with
 `{ likeCount }`; the edit and delete calls answer without a body. Comment
 authors may omit `displayName`.
 
+## Card coverage
+
+The whole card surface (`search()`, `lookup()`, `named()`, `details()`,
+`prices()`, `editions()`, `rulings()`, `byId()`, `bySet()`, `cheapestPrintings()`
+and `scan()`) is read-only and needs no session, so its fixtures are **recorded
+from the live API** and replayed anonymously: `cards.coverage.test.ts` runs every
+method against them on `moxfield-api/strict`, next to the per-method tests each
+delivery adds. A `/strict` failure on a card fixture therefore means Moxfield
+changed the payload; re-record the endpoint and diff it against the committed
+fixture before touching the schema.
+
+`cards.search()` pages with `page` and answers a fixed page of cards, so the
+recorded page is small and stable (`q=sol ring`, three cards). The card search is
+also the endpoint with the widest payload: each card carries the full
+`CardSchema`, so a drift there reaches every method at once.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.

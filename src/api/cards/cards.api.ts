@@ -21,8 +21,10 @@ class CardsApi {
 	 * Resolves one card from its Moxfield id or its Scryfall id. The answer is
 	 * the card itself, unwrapped from the `card` field Moxfield sends.
 	 *
-	 * The id is an `id` or a `uniqueCardId`; `bySet()` is the same read by set
-	 * code and collector number, and `lookup()` by name.
+	 * The id is a printing id or a Scryfall id, not a `uniqueCardId`: the two
+	 * share one namespace, so a `uniqueCardId` can resolve the printing of another
+	 * card. `bySet()` is the same read by set code and collector number, and
+	 * `lookup()` by name.
 	 *
 	 * @param id Moxfield card id (or Scryfall id) to resolve.
 	 * @throws {TypeError} When the id is blank.
@@ -83,7 +85,9 @@ class CardsApi {
 	 * knows for its `uniqueCardId`. The card is the printing Moxfield picks as
 	 * the default, so `editions` is what tells them apart.
 	 *
-	 * @param id Printing id (`id`) or the oracle identity (`uniqueCardId`).
+	 * @param id Printing id, the `id` field of a card. A `uniqueCardId` is not
+	 * interchangeable with it: both live in one namespace, so one can resolve the
+	 * printing of another card.
 	 * @throws {TypeError} When the id is blank.
 	 * @throws {MoxfieldError} `404` for an unknown id.
 	 */
@@ -153,9 +157,10 @@ class CardsApi {
 	}
 
 	/**
-	 * Reads the price history of one printing, one point per day, oldest first.
-	 * Each point carries whatever providers Moxfield had a price for that day, so
-	 * a missing provider is an absent value, not a zero.
+	 * Reads the price history of one printing, one point per day, in the order
+	 * Moxfield returns them (oldest first in the observed payload). Each point
+	 * carries whatever providers had a price that day, so a missing provider is
+	 * an absent value, not a zero.
 	 *
 	 * @param id Printing id (`id`), not the `uniqueCardId`.
 	 * @throws {TypeError} When the id is blank.
@@ -167,9 +172,9 @@ class CardsApi {
 	}
 
 	/**
-	 * Lists the official rulings of one card, identified by its `uniqueCardId`,
-	 * oldest first. A card without rulings answers an empty list, so an empty
-	 * array is not an error.
+	 * Lists the official rulings of one card, identified by its `uniqueCardId`, in
+	 * the order Moxfield returns them. A card without rulings answers an empty
+	 * list, so an empty array is not an error.
 	 *
 	 * @param uniqueCardId Oracle identity shared by every printing of the card.
 	 * @throws {TypeError} When the id is blank.
