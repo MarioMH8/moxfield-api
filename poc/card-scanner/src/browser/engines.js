@@ -6,11 +6,11 @@ import { parseMoxfieldIndex } from '../shared/moxfield-index.js';
 import { ART_REGION, CARD_HEIGHT, CARD_WIDTH, TITLE_REGION } from '../shared/regions.js';
 import { cosineSimilarity, normalizeVector } from '../shared/similarity.js';
 import { createNameMatcher } from '../shared/text.js';
-import { HASH_MAX_DISTANCE, HASH_MIN_MARGIN, HYBRID_OCR_MIN } from '../shared/thresholds.js';
+import { HASH_EXTENDED_MAX_DISTANCE, isHashMatchAccepted } from '../shared/thresholds.js';
 
 const MOXFIELD_MANIFEST_URL = '/moxfield-scanner/v3/manifest.json';
 const MOXFIELD_INDEX_FILE = /^scanner-index\.[0-9a-f]{16}\.bin$/;
-const OCR_ACCEPT_MIN = Math.max(0.55, HYBRID_OCR_MIN);
+const OCR_ACCEPT_MIN = 0.8;
 const MOBILENET_MIN_SCORE = 0.6;
 const MOBILENET_MIN_MARGIN = 0.01;
 const TITLE_REGION_TIGHT = { height: 0.09, width: 0.7, x: 0.04, y: 0.035 };
@@ -151,7 +151,7 @@ function resolveMoxfieldPrinting(moxfield, nameIndex, frameHash) {
 			bestDistance = distance;
 		}
 	}
-	if (bestDistance > HASH_MAX_DISTANCE) {
+	if (bestDistance > HASH_EXTENDED_MAX_DISTANCE) {
 		return undefined;
 	}
 	const setIndexes = new Set();
@@ -206,7 +206,7 @@ function matchMoxfieldHash(moxfield, hash) {
 		}
 	}
 	const margin = runnerUpName < 0 ? 256 : runnerUpDistance - bestDistance;
-	const accepted = bestName >= 0 && bestDistance <= HASH_MAX_DISTANCE && margin >= HASH_MIN_MARGIN;
+	const accepted = bestName >= 0 && isHashMatchAccepted(bestDistance, margin);
 	const name = bestName >= 0 ? moxfield.names[bestName] : undefined;
 	const printing = accepted ? resolveMoxfieldPrinting(moxfield, bestName, hash) : undefined;
 
@@ -355,7 +355,10 @@ async function scanOcr(canvas) {
 		}
 	}
 	const name = match.index >= 0 ? moxfield.names[match.index] : undefined;
-	const accepted = name !== undefined && match.score >= OCR_ACCEPT_MIN;
+	const accepted =
+		name !== undefined &&
+		match.score >= OCR_ACCEPT_MIN &&
+		(match.textLength >= 4 || match.score >= 0.999);
 
 	return {
 		accepted,

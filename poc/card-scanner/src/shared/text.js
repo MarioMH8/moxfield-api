@@ -74,13 +74,20 @@ function boundedLevenshtein(left, right, previous, current) {
 }
 
 function createNameMatcher(names) {
-	const entries = names.map((name, index) => ({
-		aliases: name
-			.split('//')
-			.map(part => normalizeText(part))
-			.filter(alias => alias.length > 0),
-		index,
-	}));
+	const entries = names.map((name, index) => {
+		const fullName = normalizeText(name);
+		const aliases = fullName.length > 0 ? [fullName] : [];
+		if (name.includes('//')) {
+			for (const part of name.split('//')) {
+				const alias = normalizeText(part);
+				if (alias.length >= 5) {
+					aliases.push(alias);
+				}
+			}
+		}
+
+		return { aliases: [...new Set(aliases)], index };
+	});
 	let maxLength = 1;
 	for (const entry of entries) {
 		for (const alias of entry.aliases) {
@@ -98,6 +105,7 @@ function createNameMatcher(names) {
 		const candidates = lines.length > 0 ? lines : [normalizeText(text)].filter(line => line.length > 0);
 		let bestIndex = -1;
 		let bestScore = 0;
+		let bestTextLength = 0;
 
 		for (const normalizedLine of candidates) {
 			for (const entry of entries) {
@@ -115,12 +123,13 @@ function createNameMatcher(names) {
 					if (score > bestScore) {
 						bestScore = score;
 						bestIndex = entry.index;
+						bestTextLength = normalizedLine.length;
 					}
 				}
 			}
 		}
 
-		return { index: bestIndex, score: bestScore };
+		return { index: bestIndex, score: bestScore, textLength: bestTextLength };
 	};
 }
 
