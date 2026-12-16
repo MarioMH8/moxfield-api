@@ -1,9 +1,11 @@
 import type {
 	AccountContextType,
+	AuthorType,
 	BoardCardType,
 	BookmarksType,
 	CardType,
 	CommanderCardsType,
+	DeckAuthorRequestsType,
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCardMoveType,
@@ -48,7 +50,10 @@ interface ContractMap {
 	deckListReplies: DeckCommentsType;
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
+	decksAcceptAuthorRequest: undefined;
 	decksAddCard: DeckCardMutationType;
+	decksAllowEditing: undefined;
+	decksAuthorRequests: DeckAuthorRequestsType;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
@@ -61,8 +66,11 @@ interface ContractMap {
 	decksIncludeColor: undefined;
 	decksList: DeckOverviewType;
 	decksMoveCard: DeckCardMoveType;
+	decksRejectAuthorRequest: undefined;
 	decksRemotePreview: DeckRemotePreviewType;
+	decksRemoveAuthor: undefined;
 	decksRemoveCard: DeckCardRemovalType;
+	decksRequestAuthor: AuthorType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;

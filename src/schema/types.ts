@@ -28,6 +28,8 @@ export type * from './color-identity/color-identity.types';
 export type * from './color-percentages/color-percentages.types';
 export type * from './commander-brackets/commander-brackets.types';
 export type * from './commander-cards/commander-cards.types';
+export type * from './deck-author-request/deck-author-request.types';
+export type * from './deck-author-requests/deck-author-requests.types';
 export type * from './deck-bulk-edit/deck-bulk-edit.types';
 export type * from './deck-card-filter/deck-card-filter.types';
 export type * from './deck-card-move/deck-card-move.types';

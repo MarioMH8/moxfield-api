@@ -2,11 +2,13 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	AuthorType,
 	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
 	CardType,
 	ColorIdentityType,
+	DeckAuthorRequestsType,
 	DeckBulkEditType,
 	DeckCardMoveType,
 	DeckCardMutationType,
@@ -251,6 +253,26 @@ class DecksApi {
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
+	/**
+	 * Accepts the pending co-author request of one deck
+	 * (`POST /v2/decks/{id}/authors/requests/accept`). `internalId` is the
+	 * internal `decks[].id`; a blank id is rejected before sending. Moxfield
+	 * answers without a body, so call `authorRequests()` again to refresh the
+	 * inbox.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async acceptAuthorRequest(internalId: string): Promise<void> {
+		this.requireSession('acceptAuthorRequest');
+
+		await this.reader.empty(
+			'decksAcceptAuthorRequest',
+			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/accept`,
+			{ method: 'POST' }
+		);
+	}
+
 	async addCard(
 		deck: DeckReference,
 		board: BoardTypeType,
@@ -274,6 +296,41 @@ class DecksApi {
 			DecksApi.cardPath(deck, board),
 			DecksApi.mutationInit(deck, 'POST', payload)
 		);
+	}
+
+	/**
+	 * Lets the other authors edit the deck
+	 * (`POST /v2/decks/{id}/authors-editing-opt-in`). The request sends the
+	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers
+	 * without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async allowEditing(deck: DeckReference): Promise<void> {
+		this.requireSession('allowEditing');
+
+		await this.reader.empty(
+			'decksAllowEditing',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors-editing-opt-in`,
+			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Lists the pending co-author requests of the signed-in account
+	 * (`GET /v2/decks/author-requests`). Each item carries the `deck` and the
+	 * `user` who asked to become an author.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async authorRequests(): Promise<DeckAuthorRequestsType> {
+		this.requireSession('authorRequests');
+
+		return this.reader.json('decksAuthorRequests', `${API_BASE_URL}/v2/decks/author-requests`, {
+			method: 'GET',
+		});
 	}
 
 	/**
@@ -549,6 +606,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Rejects the pending co-author request of one deck
+	 * (`POST /v2/decks/{id}/authors/requests/reject`). `internalId` is the
+	 * internal `decks[].id`; a blank id is rejected before sending. Moxfield
+	 * answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async rejectAuthorRequest(internalId: string): Promise<void> {
+		this.requireSession('rejectAuthorRequest');
+
+		await this.reader.empty(
+			'decksRejectAuthorRequest',
+			`${API_BASE_URL}/v2/decks/${Input.path(internalId, 'internalId')}/authors/requests/reject`,
+			{ method: 'POST' }
+		);
+	}
+
+	/**
 	 * Previews a deck hosted on a site Moxfield can import from
 	 * (`POST /v2/decks/remote-preview`), typically Archidekt. It reads the
 	 * remote deck and returns its decklist text per board, its commander, the
@@ -568,6 +644,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Removes one co-author from a deck
+	 * (`DELETE /v2/decks/{id}/authors/{username}`). The request sends the deck
+	 * handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers
+	 * without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async removeAuthor(deck: DeckReference, username: string): Promise<void> {
+		this.requireSession('removeAuthor');
+
+		await this.reader.empty(
+			'decksRemoveAuthor',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
 	 * Removes one card from a board of a deck
 	 * (`DELETE /v2/decks/{id}/cards/{board}/{cardId}`). `cardId` is the
 	 * printing id the board card carries, not its `uniqueCardId`. The answer is
@@ -584,6 +679,23 @@ class DecksApi {
 			'decksRemoveCard',
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Sends a co-author request for one deck
+	 * (`POST /v2/decks/{id}/authors/{username}/request`). The request sends the
+	 * deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; the answer is the
+	 * `AuthorType` of the invited user. Needs `auth`; without a session it
+	 * throws `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async requestAuthor(deck: DeckReference, username: string): Promise<AuthorType> {
+		this.requireSession('requestAuthor');
+
+		return this.reader.json(
+			'decksRequestAuthor',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/authors/${Input.path(username, 'username')}/request`,
+			DecksApi.mutationInit(deck, 'POST')
 		);
 	}
 
