@@ -33,9 +33,12 @@ import StrictReader from '../../reader/strict.reader';
 import type {
 	BoardCardType,
 	CardType,
+	DeckCardEditionResultType,
+	DeckCardFinishResultType,
 	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
+	DeckCardUpdateResultType,
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
@@ -47,9 +50,12 @@ import {
 	BookmarksSchema,
 	CardSchema,
 	DeckBulkEditSchema,
+	DeckCardEditionResultSchema,
+	DeckCardFinishResultSchema,
 	DeckCardMoveSchema,
 	DeckCardMutationSchema,
 	DeckCardRemovalSchema,
+	DeckCardUpdateResultSchema,
 	DeckCommandersSchema,
 	DeckCreateSchema,
 	DeckEdhrecSchema,
@@ -1147,8 +1153,8 @@ describe('DecksApi.updateCard', () => {
 	const UPDATE_URL = `${BASE}/v2/decks/GoaeQ/cards/mainboard/EgDRZ`;
 	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
 
-	it('rewrites only the fields the caller passes', async () => {
-		const updated: DeckCardMutationType = await authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {
+	it('updates the quantity and finish and parses the answer', async () => {
+		const updated: DeckCardUpdateResultType = await authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {
 			finish: 'nonFoil',
 			quantity: 4,
 		});
@@ -1162,31 +1168,52 @@ describe('DecksApi.updateCard', () => {
 		expect(request?.headers.get('x-public-deck-id')).toBe('deck-01-public');
 		expect(request?.headers.get('x-deck-version')).toBe('7');
 
-		expect(updated.card.quantity).toBe(4);
-		expect(updated.card.finish).toBe('nonFoil');
+		expect(updated.card.name).toContain('Kroxa');
+		expect(updated.autoBracket).toBe(2);
 	});
 
-	it('sends a null override instead of dropping it', async () => {
+	it('sends the per-printing breakdown when the deck mixes printings', async () => {
 		await authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {
-			// eslint-disable-next-line unicorn/no-null -- Moxfield clears an override with an explicit null
-			cmcOverride: null,
-			colorIdentityOverride: ['B', 'R'],
-			useCmcOverride: true,
+			printingData: [
+				{
+					finish: 'foil',
+					id: 'LGNXZ',
+					isAlter: false,
+					isProxy: false,
+					lang: 'en',
+					quantity: 2,
+				},
+			],
+			quantity: 2,
 		});
 
 		expect(await requests.at(0)?.json()).toEqual({
-			// eslint-disable-next-line unicorn/no-null -- the payload must carry the explicit null Moxfield reads
-			cmcOverride: null,
-			colorIdentityOverride: ['B', 'R'],
-			useCmcOverride: true,
+			printingData: [
+				{
+					finish: 'foil',
+					id: 'LGNXZ',
+					isAlter: false,
+					isProxy: false,
+					lang: 'en',
+					quantity: 2,
+				},
+			],
+			quantity: 2,
 		});
 	});
 
-	it('rejects a mutation without a single field to change', async () => {
-		const error = await captureError(() => authenticated.updateCard(DECK_REF, 'mainboard', 'EgDRZ', {}));
+	it('requires a valid quantity', async () => {
+		const error = await captureError(() =>
+			authenticated.updateCard(
+				DECK_REF,
+				'mainboard',
+				'EgDRZ',
+				{} as unknown as Parameters<DecksApi['updateCard']>[3]
+			)
+		);
 
-		expect(error).toBeInstanceOf(TypeError);
-		expect((error as TypeError).message).toBe('updateCard() needs at least one field to change');
+		expect(error).toBeInstanceOf(RangeError);
+		expect((error as RangeError).message).toBe('quantity must be an integer between 1 and 99');
 		expect(requests).toHaveLength(0);
 	});
 
@@ -1220,8 +1247,8 @@ describe('DecksApi.updateCard', () => {
 
 		const updated = await strict.updateCard(DECK_REF, 'mainboard', 'EgDRZ', { quantity: 4 });
 
-		expect(updated.card.quantity).toBe(4);
-		expect(DeckCardMutationSchema.safeParse(deckCardUpdate).success).toBe(true);
+		expect(updated.card.uniqueCardId).toBe('EgDRZ');
+		expect(DeckCardUpdateResultSchema.safeParse(deckCardUpdate).success).toBe(true);
 	});
 });
 
@@ -1474,7 +1501,7 @@ describe('DecksApi.setFinish', () => {
 	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
 
 	it('changes the finish and reads the board card back', async () => {
-		const card: BoardCardType = await authenticated.setFinish(DECK_REF, 'EgDRZ', 'foil');
+		const card: DeckCardFinishResultType = await authenticated.setFinish(DECK_REF, 'EgDRZ', 'foil');
 
 		expect(requests).toHaveLength(1);
 		expect(requests.at(0)?.method).toBe('POST');
@@ -1487,6 +1514,7 @@ describe('DecksApi.setFinish', () => {
 
 		expect(card.finish).toBe('foil');
 		expect(card.isFoil).toBe(true);
+		expect(card.cardId).toBe('LGNXZ');
 	});
 
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {
@@ -1503,7 +1531,7 @@ describe('DecksApi.setFinish', () => {
 		const card = await strict.setFinish(DECK_REF, 'EgDRZ', 'foil');
 
 		expect(card.finish).toBe('foil');
-		expect(BoardCardSchema.safeParse(deckCardFinish).success).toBe(true);
+		expect(DeckCardFinishResultSchema.safeParse(deckCardFinish).success).toBe(true);
 	});
 });
 
@@ -1512,7 +1540,7 @@ describe('DecksApi.setEdition', () => {
 	const authenticated = new DecksApi(new JsonReader(fetch, authenticator), authenticator);
 
 	it('switches the printing with the finish and reads the board card back', async () => {
-		const card: BoardCardType = await authenticated.setEdition(DECK_REF, 'EgDRZ', {
+		const card: DeckCardEditionResultType = await authenticated.setEdition(DECK_REF, 'EgDRZ', {
 			finish: 'etched',
 			isAlter: false,
 			newEditionCardId: 'Y8PPa',
@@ -1532,7 +1560,7 @@ describe('DecksApi.setEdition', () => {
 		expect(request?.headers.get('x-deck-version')).toBe('7');
 
 		expect(card.finish).toBe('etched');
-		expect(card.quantity).toBe(2);
+		expect(card.card.id).toBe('LGNXZ');
 	});
 
 	it('rejects a blank printing id before sending the request', async () => {
@@ -1557,7 +1585,7 @@ describe('DecksApi.setEdition', () => {
 		const card = await strict.setEdition(DECK_REF, 'EgDRZ', { newEditionCardId: 'Y8PPa' });
 
 		expect(card.finish).toBe('etched');
-		expect(BoardCardSchema.safeParse(deckCardEdition).success).toBe(true);
+		expect(DeckCardEditionResultSchema.safeParse(deckCardEdition).success).toBe(true);
 	});
 });
 

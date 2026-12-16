@@ -11,10 +11,13 @@ import type {
 	DeckBracketType,
 	DeckBulkEditResultType,
 	DeckBulkEditType,
+	DeckCardEditionResultType,
 	DeckCardFilterType,
+	DeckCardFinishResultType,
 	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
+	DeckCardUpdateResultType,
 	DeckCommandersType,
 	DeckCommentsType,
 	DeckCommentType,
@@ -109,8 +112,8 @@ interface ContractMap {
 	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
 	decksSetCompanion: BoardCardType;
-	decksSetEdition: BoardCardType;
-	decksSetFinish: BoardCardType;
+	decksSetEdition: DeckCardEditionResultType;
+	decksSetFinish: DeckCardFinishResultType;
 	decksSetManaCostOverride: undefined;
 	decksSetMyViewSettings: undefined;
 	decksSetPrimaryTypeOverride: undefined;
@@ -126,7 +129,7 @@ interface ContractMap {
 	decksUnsetManaCostOverride: undefined;
 	decksUnsetPrimaryTypeOverride: undefined;
 	decksUpdate: DeckUpdateResultType;
-	decksUpdateCard: DeckCardMutationType;
+	decksUpdateCard: DeckCardUpdateResultType;
 	decksUpdateFolder: DeckFolderType;
 	decksUseCheapest: undefined;
 	decksUseCheapestCard: CardType;

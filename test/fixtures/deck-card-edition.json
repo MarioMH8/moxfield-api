@@ -1,10 +1,4 @@
 {
-	"quantity": 2,
-	"boardType": "mainboard",
-	"finish": "etched",
-	"isFoil": false,
-	"isAlter": false,
-	"isProxy": false,
 	"card": {
 		"id": "LGNXZ",
 		"uniqueCardId": "EgDRZ",
@@ -16,8 +10,8 @@
 		"layout": "normal",
 		"cmc": 2.0,
 		"type": "3",
-		"type_line": "Legendary Creature — Elder Giant",
-		"oracle_text": "When Kroxa enters, sacrifice it unless it escaped.\nWhenever Kroxa enters or attacks, each opponent discards a card, then each opponent who didn't discard a nonland card this way loses 3 life.\nEscape—{B}{B}{R}{R}, Exile five other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)",
+		"type_line": "Legendary Creature \u2014 Elder Giant",
+		"oracle_text": "When Kroxa enters, sacrifice it unless it escaped.\nWhenever Kroxa enters or attacks, each opponent discards a card, then each opponent who didn't discard a nonland card this way loses 3 life.\nEscape\u2014{B}{B}{R}{R}, Exile five other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)",
 		"mana_cost": "{B}{R}",
 		"power": "6",
 		"toughness": "6",
@@ -147,9 +141,8 @@
 		"isToken": false,
 		"defaultFinish": "nonFoil"
 	},
-	"useCmcOverride": true,
-	"useManaCostOverride": true,
-	"useColorIdentityOverride": true,
-	"usePrimaryTypeOverride": true,
-	"excludedFromColor": false
+	"finish": "etched",
+	"isAlter": false,
+	"isFoil": false,
+	"isProxy": false
 }

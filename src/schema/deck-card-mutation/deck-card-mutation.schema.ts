@@ -21,7 +21,7 @@ const DeckCardMutationSchema = z.strictObject({
 	cardsToTokens: CardsToTokensSchema.nullish(),
 	collection: z.array(z.unknown()).nullish(),
 	preferredPrinting: z.record(z.string(), z.unknown()).nullish(),
-	tags: z.record(z.string(), z.unknown()).nullish(),
+	tags: z.array(z.unknown()).nullish(),
 	tokenMappings: TokenMappingsSchema.nullish(),
 	tokens: z.array(CardSchema).nullish(),
 	tokensToCards: TokensToCardsSchema.nullish(),

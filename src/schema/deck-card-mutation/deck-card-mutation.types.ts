@@ -12,7 +12,7 @@ export type DeckCardMutationType = {
 	cardsToTokens?: CardsToTokensSchemaType | null | undefined;
 	collection?: unknown[] | null | undefined;
 	preferredPrinting?: Record<string, unknown> | null | undefined;
-	tags?: Record<string, unknown> | null | undefined;
+	tags?: unknown[] | null | undefined;
 	tokenMappings?: TokenMappingsType | null | undefined;
 	tokens?: CardType[] | null | undefined;
 	tokensToCards?: TokensToCardsType | null | undefined;

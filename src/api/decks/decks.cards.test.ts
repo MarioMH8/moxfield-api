@@ -14,9 +14,12 @@ import {
 } from '../../../test/fixtures';
 import StrictMoxfieldApi from '../../moxfield-api.strict';
 import {
+	DeckCardEditionResultSchema,
+	DeckCardFinishResultSchema,
 	DeckCardMoveSchema,
 	DeckCardMutationSchema,
 	DeckCardRemovalSchema,
+	DeckCardUpdateResultSchema,
 	DeckCommandersSchema,
 	DeckEdhrecSchema,
 } from '../../schema';
@@ -126,13 +129,13 @@ describe('deck card surface on the strict entrypoint', () => {
 		const { recs } = await api.decks.edhrec('deck-01-public');
 
 		expect(added.card.quantity).toBe(1);
-		expect(updated.card.quantity).toBe(4);
+		expect(updated.card.uniqueCardId).toBe('EgDRZ');
 		expect(removed.autoBracket).toBe(2);
 		expect(moved.sourceQuantity).toBe(0);
 		expect(commanders.deck.publicId).toBe('deck-06-public');
 		expect(companion.isCompanion).toBe(true);
 		expect(finished.finish).toBe('foil');
-		expect(edition.quantity).toBe(2);
+		expect(edition.card.uniqueCardId).toBe('EgDRZ');
 		expect(cheapestCard.uniqueCardId).toBe('EgDRZ');
 		expect(recs).toHaveLength(2);
 
@@ -161,7 +164,9 @@ describe('deck card surface on the strict entrypoint', () => {
 describe('deck card schemas', () => {
 	it('parses every recorded or derived card answer', () => {
 		expect(DeckCardMutationSchema.safeParse(deckCardAdd).success).toBe(true);
-		expect(DeckCardMutationSchema.safeParse(deckCardUpdate).success).toBe(true);
+		expect(DeckCardUpdateResultSchema.safeParse(deckCardUpdate).success).toBe(true);
+		expect(DeckCardFinishResultSchema.safeParse(deckCardFinish).success).toBe(true);
+		expect(DeckCardEditionResultSchema.safeParse(deckCardEdition).success).toBe(true);
 		expect(DeckCardRemovalSchema.safeParse(deckCardRemoval).success).toBe(true);
 		expect(DeckCardMoveSchema.safeParse(deckCardMove).success).toBe(true);
 		expect(DeckCommandersSchema.safeParse(deckCommanders).success).toBe(true);

@@ -57,15 +57,15 @@
     - [`setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`](#setbracketdeck-deckreference-options-deckbracketoptions-promisedeckbrackettype)
 - [Deck Cards](#deck-cards)
     - [`addCard(deck: DeckReference, board: BoardTypeType, options: DeckCardAddOptions): Promise<DeckCardMutationType>`](#addcarddeck-deckreference-board-boardtypetype-options-deckcardaddoptions-promisedeckcardmutationtype)
-    - [`updateCard(deck: DeckReference, board: BoardTypeType, cardId: string, options: DeckCardUpdateOptions): Promise<DeckCardMutationType>`](#updatecarddeck-deckreference-board-boardtypetype-cardid-string-options-deckcardupdateoptions-promisedeckcardmutationtype)
+    - [`updateCard(deck: DeckReference, board: BoardTypeType, cardId: string, options: DeckCardUpdateOptions): Promise<DeckCardUpdateResultType>`](#updatecarddeck-deckreference-board-boardtypetype-cardid-string-options-deckcardupdateoptions-promisedeckcardupdateresulttype)
     - [`removeCard(deck: DeckReference, board: BoardTypeType, cardId: string): Promise<DeckCardRemovalType>`](#removecarddeck-deckreference-board-boardtypetype-cardid-string-promisedeckcardremovaltype)
     - [`setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType>`](#setcardtagsdeck-deckreference-cardid-string-tags-string-promisecardtagnamestype)
     - [`moveCard(deck: DeckReference, source: BoardTypeType, cardId: string, target: BoardTypeType, options: DeckCardMoveOptions): Promise<DeckCardMoveType>`](#movecarddeck-deckreference-source-boardtypetype-cardid-string-target-boardtypetype-options-deckcardmoveoptions-promisedeckcardmovetype)
     - [`setCommanders(deck: DeckReference, options: DeckCommandersOptions): Promise<DeckCommandersType>`](#setcommandersdeck-deckreference-options-deckcommandersoptions-promisedeckcommanderstype)
     - [`setCompanion(deck: DeckReference, cardId: string): Promise<BoardCardType>`](#setcompaniondeck-deckreference-cardid-string-promiseboardcardtype)
     - [`unsetCompanion(deck: DeckReference): Promise<void>`](#unsetcompaniondeck-deckreference-promisevoid)
-    - [`setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<BoardCardType>`](#setfinishdeck-deckreference-cardid-string-finish-finishtype-promiseboardcardtype)
-    - [`setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<BoardCardType>`](#seteditiondeck-deckreference-cardid-string-options-deckcardeditionoptions-promiseboardcardtype)
+    - [`setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<DeckCardFinishResultType>`](#setfinishdeck-deckreference-cardid-string-finish-finishtype-promisedeckcardfinishresulttype)
+    - [`setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<DeckCardEditionResultType>`](#seteditiondeck-deckreference-cardid-string-options-deckcardeditionoptions-promisedeckcardeditionresulttype)
     - [`useCheapest(deck: DeckReference, options?: DeckCheapestOptions): Promise<void>`](#usecheapestdeck-deckreference-options-deckcheapestoptions-promisevoid)
     - [`useCheapestCard(deck: DeckReference, cardId: string, options?: DeckCheapestOptions): Promise<CardType>`](#usecheapestcarddeck-deckreference-cardid-string-options-deckcheapestoptions-promisecardtype)
     - [`usePreferred(deck: DeckReference): Promise<void>`](#usepreferreddeck-deckreference-promisevoid)
@@ -1137,18 +1137,20 @@ const { card } = await moxfield.decks.addCard(handle, 'mainboard', {
 | `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Finish of the copies; omitted, Moxfield keeps the card's default |
 | `usePrefPrinting` | `boolean` | Resolve the card with your preferred printing |
 
-### `updateCard(deck: DeckReference, board: BoardTypeType, cardId: string, options: DeckCardUpdateOptions): Promise<DeckCardMutationType>`
+### `updateCard(deck: DeckReference, board: BoardTypeType, cardId: string, options: DeckCardUpdateOptions): Promise<DeckCardUpdateResultType>`
 
-Rewrites the fields of one board card: `quantity`, `finish`, the `isFoil`,
-`isAlter` and `isProxy` flags, and the CMC, mana cost and colour overrides. Only
-the fields you pass travel in the payload; an `undefined` one is left out and a
-`null` one clears the override. A call without a single field is rejected
-instead of sent. The answer is the card as it is after the change.
+Updates the quantity and finish of one board card and, when the deck allows
+multiple printings, the per-printing breakdown. `cardId` is the printing id the
+board card carries, not its `uniqueCardId`; `quantity` is required and must be
+between 1 and 99. The answer carries the card's metadata under `card` and the
+recalculated `autoBracket`, not the whole board card, so read the
+deck again to see the updated board card. Override flags and values are handled
+by the separate override methods below.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/{board}/{cardId}`
 
 ```typescript
-await moxfield.decks.updateCard(handle, 'mainboard', 'EgDRZ', {
+await moxfield.decks.updateCard(handle, 'mainboard', 'LGNXZ', {
   finish: 'nonFoil',
   quantity: 4,
 });
@@ -1158,11 +1160,7 @@ await moxfield.decks.updateCard(handle, 'mainboard', 'EgDRZ', {
 |---|---|---|
 | `quantity` | `number` | Copies left on the board, an integer between 1 and 99 |
 | `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Finish of the copies |
-| `isFoil` / `isAlter` / `isProxy` | `boolean` | Card flags |
-| `useCmcOverride` / `useManaCostOverride` / `useColorIdentityOverride` | `boolean` | Turn an override on or off |
-| `cmcOverride` | `number \| null` | Mana value override; `null` clears it |
-| `manaCostOverride` | `string \| null` | Mana cost override; `null` clears it |
-| `colorIdentityOverride` | `('W' \| 'U' \| 'B' \| 'R' \| 'G')[] \| null` | Colour identity override; `null` clears it |
+| `printingData` | `DeckCardPrintingData[]` | Copies per printing (`id`, `quantity`, `finish`, `lang`, `isAlter`, `isProxy`) |
 
 ### `removeCard(deck: DeckReference, board: BoardTypeType, cardId: string): Promise<DeckCardRemovalType>`
 
@@ -1189,11 +1187,13 @@ const tags = await moxfield.decks.setCardTags(handle, 'LGNXZ', ['#ramp', '#!remo
 
 ### `moveCard(deck: DeckReference, source: BoardTypeType, cardId: string, target: BoardTypeType, options: DeckCardMoveOptions): Promise<DeckCardMoveType>`
 
-Moves copies of one card from one board to another. `quantity` travels as a
-query parameter and the copies left behind stay on the source board. The answer
+Moves copies of one card from one board to another. `cardId` is the printing id
+the board card carries, not its `uniqueCardId`. `quantity` travels as a query
+parameter and the copies left behind stay on the source board. The answer
 carries the card as it is left on both boards, how many copies remain on the
-source one (`sourceQuantity`, `0` when the move emptied it) and the bracket
-Moxfield recalculated.
+source one (`sourceQuantity`, `0` when the move emptied it), the destination
+quantity (`destinationQuantity`), `newMainCardId`, `companionIsMissing` and the
+bracket Moxfield recalculated.
 
 - **Endpoint**: `POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}?quantity={n}`
 
@@ -1260,27 +1260,31 @@ card in the sideboard, so read the deck again when you need the decklist.
 await moxfield.decks.unsetCompanion(handle);
 ```
 
-### `setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<BoardCardType>`
+### `setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<DeckCardFinishResultType>`
 
-Changes the finish of one board card. The answer is the card as it is after the
-change, so the printing it now carries needs no second request.
+Changes the finish of one board card. `cardId` is the printing id the board card
+carries, not its `uniqueCardId`. The answer carries the `cardId`, the new
+`finish` and its `isFoil`, `isAlter` and `isProxy` flags without a second
+request.
 
 - **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/finish`
 
 ```typescript
-const card = await moxfield.decks.setFinish(handle, 'EgDRZ', 'foil');
+const card = await moxfield.decks.setFinish(handle, 'LGNXZ', 'foil');
 ```
 
-### `setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<BoardCardType>`
+### `setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<DeckCardEditionResultType>`
 
-Switches the printing of one board card to a new edition. `newEditionCardId` is
-the printing id, not the `uniqueCardId`, and the finish travels with it so the
-copies keep theirs. The answer is the card as it is after the change.
+Switches the printing of one board card to a new edition. `cardId` is the
+printing id of the board card and `newEditionCardId` the printing id of the new
+edition, not their `uniqueCardId`; the finish travels with it so the copies keep
+theirs. The answer carries the new printing under `card` and its `finish`,
+`isFoil`, `isAlter` and `isProxy` flags.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/edition`
 
 ```typescript
-const card = await moxfield.decks.setEdition(handle, 'EgDRZ', {
+const card = await moxfield.decks.setEdition(handle, 'LGNXZ', {
   finish: 'etched',
   newEditionCardId: 'Y8PPa',
 });
@@ -1307,7 +1311,8 @@ await moxfield.decks.useCheapest(handle, { pricingProvider: 'cardkingdom' });
 
 ### `useCheapestCard(deck: DeckReference, cardId: string, options?: DeckCheapestOptions): Promise<CardType>`
 
-Repoints one card of the deck to its cheapest printing. The answer is the
+Repoints one card of the deck to its cheapest printing. `cardId` is the
+printing id the board card carries, not its `uniqueCardId`. The answer is the
 printing the card now carries.
 
 - **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/use-cheapest`
@@ -1371,9 +1376,10 @@ await moxfield.decks.includeColor(handle, 'EgDRZ');
 
 ### The override toggles
 
-Each pair turns one board-card override on and off. All of them need `auth` and
-send `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers without a body, so
-read the deck again to see the new card.
+Each pair turns one board-card override on and off. `cardId` is the printing id
+the board card carries, not its `uniqueCardId`. All of them need `auth` and send
+`X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers without a body, so read
+the deck again to see the new card.
 
 | Method | Endpoint |
 |---|---|

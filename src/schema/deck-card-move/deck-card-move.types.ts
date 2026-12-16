@@ -6,7 +6,10 @@ import type { CardType } from '../card/card.types';
 export type DeckCardMoveType = {
 	autoBracket?: number | null | undefined;
 	bracket?: number | null | undefined;
+	companionIsMissing: boolean;
+	destinationQuantity: number;
 	ignoreBrackets?: boolean | null | undefined;
+	newMainCardId?: number | null | undefined;
 	sourceDeckCard?: BoardCardType | null | undefined;
 	sourceQuantity: number;
 	targetDeckCard?: BoardCardType | null | undefined;

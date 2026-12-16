@@ -13,9 +13,12 @@ import type {
 	DeckBracketType,
 	DeckBulkEditResultType,
 	DeckBulkEditType,
+	DeckCardEditionResultType,
+	DeckCardFinishResultType,
 	DeckCardMoveType,
 	DeckCardMutationType,
 	DeckCardRemovalType,
+	DeckCardUpdateResultType,
 	DeckCommandersType,
 	DeckCommentType,
 	DeckCreateType,
@@ -43,6 +46,7 @@ import type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardPrintingData,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
@@ -67,25 +71,6 @@ const LIBRARY_SEARCH_PATH = {
 } as const;
 
 type LibrarySearchKind = keyof typeof LIBRARY_SEARCH_PATH;
-
-/**
- * Every field `decks.updateCard()` can rewrite. An `undefined` one is left out
- * of the payload; a `null` one is sent as `null`, which is how Moxfield clears
- * an override.
- */
-const UPDATE_CARD_FIELDS = [
-	'cmcOverride',
-	'colorIdentityOverride',
-	'finish',
-	'isAlter',
-	'isFoil',
-	'isProxy',
-	'manaCostOverride',
-	'quantity',
-	'useCmcOverride',
-	'useColorIdentityOverride',
-	'useManaCostOverride',
-] as const;
 
 /**
  * Every commander printing id `decks.setCommanders()` sends. An `undefined`
@@ -288,6 +273,25 @@ class DecksApi {
 	}
 
 	/**
+	 * The printing breakdown of `decks.updateCard()`: only the fields the deck
+	 * editor sends, with the ids and counts validated before reaching Moxfield.
+	 */
+	private static printingData(value: DeckCardPrintingData[]): Record<string, unknown>[] {
+		if (!Array.isArray(value)) {
+			throw new TypeError('printingData must be an array');
+		}
+
+		return value.map(entry => ({
+			finish: entry.finish,
+			id: Input.required(entry.id, 'printingData.id'),
+			isAlter: entry.isAlter,
+			isProxy: entry.isProxy,
+			lang: entry.lang,
+			quantity: this.quantity(entry.quantity, 'printingData.quantity'),
+		}));
+	}
+
+	/**
 	 * Moxfield caps a board card at 99 copies (the deck editor clamps it the
 	 * same way), so a larger or non-integer count is a caller error, not a
 	 * request Moxfield should answer.
@@ -330,23 +334,19 @@ class DecksApi {
 	}
 
 	/**
-	 * The fields of a board card the payload rewrites. A mutation without a
-	 * single field is a no-op Moxfield would still apply, so it is rejected
-	 * here instead of sent.
+	 * Body of `decks.updateCard()`: the new quantity, the optional finish and
+	 * the per-printing breakdown Moxfield reads when a deck allows multiple
+	 * printings of one card.
 	 */
 	private static updatePayload(options: DeckCardUpdateOptions): Record<string, unknown> {
-		const payload: Record<string, unknown> = {};
-		for (const field of UPDATE_CARD_FIELDS) {
-			if (options[field] !== undefined) {
-				payload[field] = options[field];
-			}
+		const payload: Record<string, unknown> = {
+			quantity: this.quantity(options.quantity, 'quantity'),
+		};
+		if (options.finish !== undefined) {
+			payload['finish'] = options.finish;
 		}
-
-		if (options.quantity !== undefined) {
-			payload['quantity'] = this.quantity(options.quantity, 'quantity');
-		}
-		if (Object.keys(payload).length === 0) {
-			throw new TypeError('updateCard() needs at least one field to change');
+		if (options.printingData !== undefined) {
+			payload['printingData'] = this.printingData(options.printingData);
 		}
 
 		return payload;
@@ -1308,14 +1308,19 @@ class DecksApi {
 
 	/**
 	 * Switches the printing of one board card to a new edition
-	 * (`PUT /v2/decks/{id}/cards/{cardId}/edition`). `newEditionCardId` is the
-	 * printing id, not the `uniqueCardId`, and the finish travels with it so the
-	 * copies keep theirs. The answer is the card as it is after the change.
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/edition`). `cardId` is the printing
+	 * id of the board card and `newEditionCardId` the printing id of the new
+	 * edition, not their `uniqueCardId`; the finish travels with it so the
+	 * copies keep theirs. The answer carries the new printing and its flags.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async setEdition(deck: DeckReference, cardId: string, options: DeckCardEditionOptions): Promise<BoardCardType> {
+	async setEdition(
+		deck: DeckReference,
+		cardId: string,
+		options: DeckCardEditionOptions
+	): Promise<DeckCardEditionResultType> {
 		this.requireSession('setEdition');
 
 		const payload: Record<string, unknown> = {
@@ -1337,14 +1342,14 @@ class DecksApi {
 
 	/**
 	 * Changes the finish of one board card
-	 * (`POST /v2/decks/{id}/cards/{cardId}/finish`). The answer is the card as
-	 * it is after the change, so the caller reads the printing it now carries
-	 * without a second request.
+	 * (`POST /v2/decks/{id}/cards/{cardId}/finish`). `cardId` is the printing
+	 * id of the board card, not its `uniqueCardId`. The answer carries the new
+	 * finish and its flags without a second request.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<BoardCardType> {
+	async setFinish(deck: DeckReference, cardId: string, finish: FinishType): Promise<DeckCardFinishResultType> {
 		this.requireSession('setFinish');
 
 		return this.reader.json(
@@ -1645,12 +1650,11 @@ class DecksApi {
 	}
 
 	/**
-	 * Rewrites the fields of one board card
-	 * (`PUT /v2/decks/{id}/cards/{board}/{cardId}`): quantity, finish, foil,
-	 * alter and proxy flags, and the CMC, mana cost and colour overrides. Only
-	 * the fields the caller passes are sent, and a mutation without one is
-	 * rejected instead of sent. `null` clears an override. The answer carries
-	 * the card as it is after the change.
+	 * Updates one board card (`PUT /v2/decks/{id}/cards/{board}/{cardId}`): the
+	 * new `quantity`, the optional `finish` and the per-printing
+	 * `printingData` when the deck allows multiple printings. `cardId` is the
+	 * printing id the board card carries, not its `uniqueCardId`. The answer
+	 * carries the card's metadata under `card` and the recalculated bracket.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
@@ -1660,7 +1664,7 @@ class DecksApi {
 		board: BoardTypeType,
 		cardId: string,
 		options: DeckCardUpdateOptions
-	): Promise<DeckCardMutationType> {
+	): Promise<DeckCardUpdateResultType> {
 		this.requireSession('updateCard');
 
 		return this.reader.json(

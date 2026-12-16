@@ -1,4 +1,4 @@
-import type { BoardTypeType, ColorIdentityType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
+import type { BoardTypeType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type LibrarySearchOptions = PaginationOptions;
@@ -39,23 +39,37 @@ interface DeckCardAddOptions {
 }
 
 /**
- * Body of `decks.updateCard()`: the fields of a board card that can be
- * rewritten. An `undefined` field is left out of the payload; `null` in
- * `cmcOverride`, `manaCostOverride` or `colorIdentityOverride` clears the
- * override instead of clearing the field.
+ * One printing entry of `decks.updateCard()`: the subset of a board card's
+ * `printingData` Moxfield accepts when a deck mixes printings of one card.
+ */
+interface DeckCardPrintingData {
+	finish: FinishType;
+	/**
+	 *Printing id of this entry.
+	 */
+	id: string;
+	isAlter: boolean;
+	isProxy: boolean;
+	lang: string;
+	/**
+	 *Copies of this printing, 1–99.
+	 */
+	quantity: number;
+}
+
+/**
+ * Body of `decks.updateCard()`: the new quantity, the optional finish and the
+ * per-printing breakdown when the deck allows multiple printings of a card.
+ * Override toggles are the separate `set*Override()` methods; the override
+ * values themselves are card-level data.
  */
 interface DeckCardUpdateOptions {
-	cmcOverride?: null | number | undefined;
-	colorIdentityOverride?: ColorIdentityType[] | null | undefined;
 	finish?: FinishType | undefined;
-	isAlter?: boolean | undefined;
-	isFoil?: boolean | undefined;
-	isProxy?: boolean | undefined;
-	manaCostOverride?: null | string | undefined;
-	quantity?: number | undefined;
-	useCmcOverride?: boolean | undefined;
-	useColorIdentityOverride?: boolean | undefined;
-	useManaCostOverride?: boolean | undefined;
+	printingData?: DeckCardPrintingData[] | undefined;
+	/**
+	 *Copies left on the board, 1–99.
+	 */
+	quantity: number;
 }
 
 /**
@@ -365,6 +379,7 @@ export type {
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardPrintingData,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
