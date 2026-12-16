@@ -406,6 +406,28 @@ function scheduleCameraLoop() {
 	}, 180);
 }
 
+async function openCameraStream() {
+	const baseVideo = { height: { ideal: 720 }, width: { ideal: 1280 } };
+	const attempts = [
+		{ audio: false, video: { ...baseVideo, facingMode: { exact: 'environment' } } },
+		{ audio: false, video: { ...baseVideo, facingMode: { ideal: 'environment' } } },
+		{ audio: false, video: baseVideo },
+	];
+	let lastError;
+	for (const constraints of attempts) {
+		try {
+			// eslint-disable-next-line no-await-in-loop -- fallback constraints are tried in order
+			return await navigator.mediaDevices.getUserMedia(constraints);
+		} catch (error) {
+			lastError = error;
+			if (error instanceof DOMException && error.name === 'NotAllowedError') {
+				throw error;
+			}
+		}
+	}
+	throw lastError ?? new Error('No se encontró ninguna cámara');
+}
+
 async function startCamera() {
 	clearTimeout(scanTimer);
 	if (uploadedUrl !== undefined) {
@@ -421,18 +443,15 @@ async function startCamera() {
 	setStatus('Solicitando cámara…');
 
 	try {
-		stream = await navigator.mediaDevices.getUserMedia({
-			audio: false,
-			video: {
-				facingMode: { ideal: 'environment' },
-				height: { ideal: 720 },
-				width: { ideal: 1280 },
-			},
-		});
+		stream = await openCameraStream();
 		video.srcObject = stream;
 		await video.play();
+		const videoTrack = stream.getVideoTracks()[0];
+		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
 		isCameraActive = true;
 		video.style.display = 'block';
+		// El escáner necesita la imagen sin espejar: el iPhone usa la trasera por defecto.
+		video.style.transform = 'none';
 		guide.hidden = false;
 		placeholder.hidden = true;
 		if (video.videoWidth > 0 && video.videoHeight > 0) {
@@ -441,8 +460,13 @@ async function startCamera() {
 		layoutGuide();
 		startButton.disabled = true;
 		stopButton.disabled = false;
-		setStatus('Cámara activa. Alinea la carta dentro de la guía.');
-		logEvent('camera', 'Cámara activa');
+		setStatus(
+			facingMode === 'user'
+				? 'Cámara frontal activa. Si se ve en espejo, gira el iPhone o usa la cámara trasera.'
+				: 'Cámara activa. Alinea la carta dentro de la guía.',
+			facingMode === 'user' ? '' : 'ok'
+		);
+		logEvent('camera', 'Cámara activa', `facingMode=${facingMode}`);
 		scheduleCameraLoop();
 	} catch (error) {
 		isCameraActive = false;
