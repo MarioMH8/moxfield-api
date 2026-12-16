@@ -35,5 +35,22 @@ const projectionFields = {
 };
 
 const boardTypeSchema = z.enum(boardTypes);
+const visibilitySchema = z.enum(['unlisted', 'private', 'public', 'deleted']);
+const finishSchema = z.enum(['nonFoil', 'foil', 'etched', 'glossy']);
+const colorIdentitySchema = z.enum(['W', 'U', 'B', 'R', 'G']);
+const deckReferenceSchema = z.object({
+	id: z.string().trim().min(1).describe('Internal deck id.'),
+	publicId: z.string().trim().min(1).describe('Public deck id sent in X-Public-Deck-ID.'),
+	version: z.number().int().nonnegative().describe('Deck version sent in X-Deck-Version.'),
+});
 
-export { boardTypes, boardTypeSchema, paginationFields, projectionFields };
+export {
+	boardTypes,
+	boardTypeSchema,
+	colorIdentitySchema,
+	deckReferenceSchema,
+	finishSchema,
+	paginationFields,
+	projectionFields,
+	visibilitySchema,
+};

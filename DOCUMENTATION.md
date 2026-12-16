@@ -2084,6 +2084,26 @@ context responses never include access/refresh tokens):
 | `list_folders` | `decks.folders` |
 | `list_my_decks` | `decks.list` |
 
+Authenticated deck lifecycle and configuration tools:
+
+| Tool | Library method |
+|---|---|
+| `create_deck` | `decks.create` |
+| `clone_deck` | `decks.clone` |
+| `import_deck_text` | `decks.importText` |
+| `import_deck_file` | `decks.importFile` (base64 `contentBase64` + `filename` input) |
+| `set_deck_primer` | `decks.setPrimer` |
+| `set_deck_bracket` | `decks.setBracket` |
+| `set_card_tags` | `decks.setCardTags` |
+| `delete_deck` | `decks.delete` |
+| `update_deck` | `decks.update` |
+| `set_deck_visibility` | `decks.setVisibility` |
+| `save_deck_boards` | `decks.saveBoards` |
+| `set_deck_view_settings` | `decks.setViewSettings` |
+| `reset_deck_view_settings` | `decks.resetViewSettings` |
+| `set_my_deck_view_settings` | `decks.setMyViewSettings` |
+| `reset_my_deck_view_settings` | `decks.resetMyViewSettings` |
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
