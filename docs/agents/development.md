@@ -57,6 +57,17 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Social deck coverage
+
+The deck social surface (`decks.like()`, `decks.unlike()`,
+`decks.addComment()`, `comments.edit()`, `comments.delete()`,
+`comments.reply()`, `comments.like()` and `comments.unlike()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.likes.test.ts`,
+`decks.social.test.ts`, `comments.api.test.ts` and
+`decks.social.surface.test.ts`, not by `test:integration`: every mutation writes
+to the signed-in account. The like and reaction calls answer with `{ likeCount }`;
+the edit and delete calls answer without a body.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
