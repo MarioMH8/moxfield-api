@@ -14,7 +14,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { AuthorSchema, DeckAuthorRequestsSchema } from '../../schema';
+import { AuthorSchema, DeckAuthorRequestsSchema } from '../../schemas/output';
 
 const DECK = { id: 'GoaeQ', publicId: PUBLIC_ID, version: 1 };
 const api = createApi().decks;

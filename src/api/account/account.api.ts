@@ -1,7 +1,7 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { AccountContextType } from '../../schema/types';
+import type { AccountContextType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 
 const LOGOUT_URL = `${API_BASE_URL}/v2/account/logout`;

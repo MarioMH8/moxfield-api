@@ -82,7 +82,7 @@ with the body is the only difference between the entrypoints:
 
 - `moxfield-api` uses `src/reader/json.reader.ts`: parses JSON and casts to the
   contract type. Moxfield timestamps arrive as strings, so a `JSON.parse`
-  reviver turns the keys listed in `src/schema/date-keys.ts` into `Date`.
+  reviver turns the keys listed in `src/schemas/output/date-keys.ts` into `Date`.
 - `moxfield-api/strict` overrides `createReader()` to return
   `src/reader/strict.reader.ts`, which parses the body against the zod schema
   the contract maps to in `src/reader/contract-schemas.ts`. That registry is
@@ -110,7 +110,7 @@ performs the refresh.
 
 ## Schemas and types
 
-`src/schema/` holds zod schemas plus their types. One folder may hold several
+`src/schemas/output/` holds zod schemas plus their types. One folder may hold several
 pairs (`hub/hub.schema.ts` and `hub/hub-item.schema.ts`). The type is
 **generated** from the schema and is the source of truth for the public API:
 
@@ -119,21 +119,21 @@ bun run types:generate   # rewrites the generated files
 bun run types:check      # fails when the committed files are out of date (CI)
 ```
 
-`scripts/generate-types.ts` walks every `*.schema.ts` in `src/schema` and emits:
+`scripts/generate-types.ts` walks every `*.schema.ts` in `src/schemas/output` and emits:
 
 | File                          | Content                                                         |
 |-------------------------------|-----------------------------------------------------------------|
-| `src/schema/**/*.types.ts`    | One literal type per schema, referencing sibling types by name   |
-| `src/schema/types.ts`         | Type-only barrel; the entrypoints import types from here         |
-| `src/schema/date-keys.ts`     | Property names the default reader converts into `Date`           |
-| `src/schema/parity.ts`        | `ReturnType<typeof Schema.parse>` must equal the generated type  |
+| `src/schemas/output/**/*.types.ts`    | One literal type per schema, referencing sibling types by name   |
+| `src/schemas/output/types.ts`         | Type-only barrel; the entrypoints import types from here         |
+| `src/schemas/output/date-keys.ts`     | Property names the default reader converts into `Date`           |
+| `src/schemas/output/parity.ts`        | `ReturnType<typeof Schema.parse>` must equal the generated type  |
 
-`src/schema/deck-comment/deck-comment.types.ts` is hand-written: it is recursive
+`src/schemas/output/deck-comment/deck-comment.types.ts` is hand-written: it is recursive
 and its fields carry the documentation of Moxfield's reply semantics. The parity
 file keeps it aligned.
 
 The generated files are excluded from ESLint; `types:check` owns their content.
-Types must be imported from `src/schema/types` (never from `src/schema`), because
+Types must be imported from `src/schemas/output/types` (never from `src/schemas/output`), because
 the schema barrel pulls the zod modules into the type graph of the default
 entrypoint.
 

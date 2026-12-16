@@ -5,7 +5,7 @@ import type {
 	DeckHistoryType,
 	DeckListType,
 	DeckPrimerType,
-} from '../../schema/types';
+} from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { NotFoundMoxfieldError } from '../../error';
-import type { CardScanType, CheapestPrintingsType } from '../../schema';
-import { CardScanSchema, CardSchema, CheapestPrintingsSchema } from '../../schema';
+import type { CardScanType, CheapestPrintingsType } from '../../schemas/output';
+import { CardScanSchema, CardSchema, CheapestPrintingsSchema } from '../../schemas/output';
 
 const api = createApi().cards;
 const strictApi = createStrictApi().cards;

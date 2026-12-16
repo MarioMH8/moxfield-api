@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 const { join } = path;
 
-const SCHEMA_DIRECTORY = join(import.meta.dir, '..', 'src', 'schema');
+const SCHEMA_DIRECTORY = join(import.meta.dir, '..', 'src', 'schemas', 'output');
 
 /*
  * `deck-comment` is hand-written: it is recursive and its fields carry the only
@@ -62,7 +62,7 @@ function aliasOf(schemaPath: string): string {
 	const match = /export (?:type|interface) (?<alias>\w+)/.exec(source);
 	const alias = match?.groups?.['alias'];
 	if (alias === undefined) {
-		throw new Error(`src/schema/${schemaPath}.types.ts does not export a named type`);
+		throw new Error(`src/schemas/output/${schemaPath}.types.ts does not export a named type`);
 	}
 
 	return alias;

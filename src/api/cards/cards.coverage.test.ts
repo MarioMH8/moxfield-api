@@ -22,7 +22,7 @@ import {
 	CardSchema,
 	CardSearchSchema,
 	CheapestPrintingsSchema,
-} from '../../schema';
+} from '../../schemas/output';
 
 const api = createStrictApi().cards;
 

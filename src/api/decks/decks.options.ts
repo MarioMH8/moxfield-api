@@ -1,4 +1,4 @@
-import type { BoardTypeType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
+import type { BoardTypeType, FinishType, PrintCardType, VisibilityType } from '../../schemas/output/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type LibrarySearchOptions = PaginationOptions;

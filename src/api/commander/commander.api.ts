@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardType } from '../../schema/types';
+import type { CardType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 
 type CommanderList = 'extra-turns' | 'game-changers' | 'mass-land-denial';

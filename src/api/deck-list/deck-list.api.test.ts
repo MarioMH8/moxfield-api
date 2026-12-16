@@ -16,7 +16,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
-import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schema';
+import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schemas/output';
 import {
 	DeckCardFilterSchema,
 	DeckCommentSchema,
@@ -24,7 +24,7 @@ import {
 	DeckHistoryItemSchema,
 	DeckHistorySchema,
 	DeckPrimerSchema,
-} from '../../schema';
+} from '../../schemas/output';
 import type { DeckExportFormat } from './deck-list.options';
 
 const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';

@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { UserProfileType, UserSearchType, UserTopType } from '../../schema/types';
+import type { UserProfileType, UserSearchType, UserTopType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';

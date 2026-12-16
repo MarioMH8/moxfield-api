@@ -22,8 +22,8 @@ Use the smallest command that validates the changed behavior.
 
 ## Generated types
 
-`src/schema/*/*.types.ts`, `src/schema/types.ts`, `src/schema/date-keys.ts` and
-`src/schema/parity.ts` are generated from the zod schemas. Never edit them by
+`src/schemas/output/*/*.types.ts`, `src/schemas/output/types.ts`, `src/schemas/output/date-keys.ts` and
+`src/schemas/output/parity.ts` are generated from the zod schemas. Never edit them by
 hand: change the schema, run `bun run types:generate`, and commit the result.
 CI runs `types:check`, which regenerates in place and fails on any difference.
 
@@ -70,7 +70,7 @@ The creation methods (`decks.create()`, `decks.clone()`, `decks.importText()`, `
 The whole card surface (`addCard()`, `updateCard()`, `removeCard()`,
 `moveCard()`, `setCommanders()`, the companion pair, the finish, edition and
 printing methods, the overrides and `edhrec()`) runs against its fixtures in
-`decks.api.test.ts` and `src/schema/fixtures.test.ts`, and against the live
+`decks.api.test.ts` and `src/schemas/output/fixtures.test.ts`, and against the live
 account in the authenticated lifecycle of `e2e/authenticated.e2e.ts`. The
 authenticated suite creates a test deck, exercises the card mutations and
 deletes it again.
@@ -89,7 +89,7 @@ and returns the card metadata plus `autoBracket`; `setFinish()` returns the
 The deck editing surface (`decks.update()`, `decks.setVisibility()`,
 `decks.saveBoards()`, `decks.setViewSettings()`, `decks.resetViewSettings()`,
 `decks.setMyViewSettings()` and `decks.resetMyViewSettings()`) runs against its
-fixtures in `decks.edit.test.ts` and `src/schema/fixtures.test.ts` and live in
+fixtures in `decks.edit.test.ts` and `src/schemas/output/fixtures.test.ts` and live in
 the authenticated lifecycle. The view-settings calls and `setVisibility()` answer
 without a body; `update()` returns `DeckUpdateResultType` (`exportId`, `bracket`,
 `autoBracket`, `ignoreBrackets`, `mediaLinks`); `saveBoards()` returns
@@ -104,7 +104,7 @@ The primer, bracket and card-tag surface (`decks.setPrimer()`,
 `update()`, `delete()`, `rename()`, `deleteAll()`, `deleteGlobal()`,
 `deleteDeck()`, `recentCardTags()` and `recentDeckTags()`) runs against its
 fixtures in `decks.tags.test.ts`, `card-tags.api.test.ts` and
-`src/schema/fixtures.test.ts`, and the non-destructive parts live in the
+`src/schemas/output/fixtures.test.ts`, and the non-destructive parts live in the
 authenticated lifecycle. `setBracket()` returns `autoBracket`, `bracket`,
 `userBracket` and `ignoreBrackets`; the tag list carries the deck summary and
 `deckId` of a deck tag; `rename()` returns the renamed/removed counts

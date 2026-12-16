@@ -5,8 +5,8 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { DeckBulkEditResultSchema, DeckListSchema, DeckUpdateResultSchema } from '../../schema';
-import { VisibilitySchema } from '../../schema/visibility';
+import { DeckBulkEditResultSchema, DeckListSchema, DeckUpdateResultSchema } from '../../schemas/output';
+import { VisibilitySchema } from '../../schemas/output/visibility';
 import type DecksApi from './decks.api';
 
 const DECK = { id: 'deck-06', publicId: 'deck-06-public', version: 1 };
