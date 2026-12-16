@@ -8,6 +8,7 @@ import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
+import deckBracket from './deck-bracket.json';
 import deckBulkEdit from './deck-bulk-edit.json';
 import deckCardAdd from './deck-card-add.json';
 import deckCardCheapest from './deck-card-cheapest.json';
@@ -167,6 +168,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/comments/:commentId/replies`, commentReplies),
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
+	serveEmptyPut(`${BASE_URL}/v1/decks/:deckId/primer`),
+	servePut(`${BASE_URL}/v1/decks/:deckId/bracket`, deckBracket),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
@@ -225,6 +228,7 @@ export {
 	commanderGameChangers,
 	commanderMassLandDenial,
 	defaultHandlers,
+	deckBracket,
 	deckBulkEdit,
 	deckCardAdd,
 	deckCardCheapest,

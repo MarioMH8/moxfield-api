@@ -4,6 +4,7 @@ import type {
 	BookmarksType,
 	CardType,
 	CommanderCardsType,
+	DeckBracketType,
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCardMoveType,
@@ -67,6 +68,7 @@ interface ContractMap {
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetBracket: DeckBracketType;
 	decksSetCmcOverride: undefined;
 	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
@@ -75,6 +77,7 @@ interface ContractMap {
 	decksSetFinish: BoardCardType;
 	decksSetManaCostOverride: undefined;
 	decksSetPrimaryTypeOverride: undefined;
+	decksSetPrimer: undefined;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
 	decksUnsetCompanion: undefined;
