@@ -1,12 +1,16 @@
 import type {
 	CardType,
 	DeckCommentType,
+	DeckEdhrecType,
 	DeckHistoryItemType,
 	DeckListType,
 	DeckPrimerType,
+	DeckRemotePreviewType,
 	DeckSearchItemType,
 	HubItemType,
+	UserProfileType,
 	UserSummaryType,
+	UserTopType,
 } from '../../src';
 
 interface ProjectionOptions {
@@ -36,6 +40,17 @@ class Projections {
 
 	static projectCard(card: CardType, options?: ProjectionOptions): unknown {
 		return this.project(card, options, value => this.projectCardSummary(value));
+	}
+
+	static projectCardList(cards: readonly CardType[], options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return cards;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return cards.map(card => this.pickFields(card, options.fields ?? []));
+		}
+
+		return cards.map(card => this.projectCardSummary(card));
 	}
 
 	static projectCardSummary(card: CardType): unknown {
@@ -132,6 +147,17 @@ class Projections {
 		};
 	}
 
+	static projectEdhrec(result: DeckEdhrecType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return result;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return { recs: result.recs.map(rec => this.pickFields(rec, options.fields ?? [])) };
+		}
+
+		return this.projectEdhrecSummary(result);
+	}
+
 	static projectHistoryItem(item: DeckHistoryItemType, options?: ProjectionOptions): unknown {
 		return this.project(item, options, value => ({
 			boardType: value.boardType,
@@ -178,12 +204,25 @@ class Projections {
 		return this.project(primer, options, value => this.projectPrimerSummary(value));
 	}
 
+	static projectRemotePreview(result: DeckRemotePreviewType): unknown {
+		return result;
+	}
+
+	static projectUserProfile(user: UserProfileType, options?: ProjectionOptions): unknown {
+		return this.project(user, options, value => this.projectUserProfileSummary(value));
+	}
+
 	static projectUserSummary(user: UserSummaryType): unknown {
 		return {
+			badges: user.badges,
 			displayName: user.displayName,
 			profileImageUrl: user.profileImageUrl,
 			userName: user.userName,
 		};
+	}
+
+	static projectUserTop(top: UserTopType, options?: ProjectionOptions): unknown {
+		return this.project(top, options, value => this.projectUserTopSummary(value));
 	}
 
 	private static deckBoardCounts(deck: DeckListType): Record<string, number> {
@@ -222,11 +261,48 @@ class Projections {
 		return { displayName: author.displayName, userName: author.userName };
 	}
 
+	private static projectEdhrecSummary(result: DeckEdhrecType): unknown {
+		return {
+			recs: result.recs.map(rec => ({
+				card: this.projectCardSummary(rec.card),
+				score: rec.score,
+				types: rec.info.types,
+			})),
+		};
+	}
+
 	private static projectPrimerSummary(primer: DeckPrimerType): unknown {
 		return {
 			content: primer.content,
 			lastUpdatedAtUtc: primer.lastUpdatedAtUtc,
 			lastUpdatedByUser: this.projectUserSummary(primer.lastUpdatedByUser),
+		};
+	}
+
+	private static projectUserProfileSummary(user: UserProfileType): unknown {
+		return {
+			badges: user.badges.map(badge => ({ key: badge.key, name: badge.name })),
+			collectionVisibility: user.collectionVisibility,
+			deckCount: user.deckCount,
+			displayName: user.displayName,
+			externalSites: user.externalSites,
+			followerCount: user.followerCount,
+			followingCount: user.followingCount,
+			preferredPronouns: user.preferredPronouns,
+			profile: user.profile,
+			profileImageUrl: user.profileImageUrl,
+			userName: user.userName,
+			userSinceUtc: user.userSinceUtc,
+			wishListVisibility: user.wishListVisibility,
+		};
+	}
+
+	private static projectUserTopSummary(top: UserTopType): unknown {
+		return {
+			spotlightUser: this.projectUserProfileSummary(top.spotlightUser),
+			topFollowedUsers: top.topFollowedUsers.map(user => this.projectUserSummary(user)),
+			topNewestUsers: top.topNewestUsers.map(user => this.projectUserSummary(user)),
+			topViewedUsers: top.topViewedUsers.map(user => this.projectUserSummary(user)),
 		};
 	}
 }
