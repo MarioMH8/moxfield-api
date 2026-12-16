@@ -27,4 +27,11 @@ export default defineConfig([
 		minify: false,
 		sourcemap: false,
 	},
+	{
+		dts: false,
+		entry: { mcp: './mcp/cli.ts' },
+		format: ['esm'],
+		minify: false,
+		sourcemap: false,
+	},
 ]);

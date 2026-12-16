@@ -51,6 +51,29 @@ const api = new MoxfieldApi();
 
 Both entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#entrypoints).
 
+## MCP server
+
+The package also ships the `moxfield-api-mcp` binary, an MCP server over stdio
+built on `@modelcontextprotocol/server` and the optional `node-tls-client` peer
+(Node `>=20`). Both packages are optional peers so library consumers do not pay
+for the MCP SDK:
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "-y",
+    "-p",
+    "moxfield-api",
+    "-p",
+    "@modelcontextprotocol/server",
+    "-p",
+    "node-tls-client",
+    "moxfield-api-mcp"
+  ]
+}
+```
+
 ## Documentation
 
 The library is ESM-only:
