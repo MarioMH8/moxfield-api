@@ -22,10 +22,10 @@
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`authorRequests(): Promise<DeckAuthorRequestsType>`](#authorrequests-promisedeckauthorrequeststype)
-    - [`requestAuthor(deck: DeckReference, userName: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
+    - [`requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
     - [`acceptAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid)
     - [`rejectAuthorRequest(internalId: string): Promise<void>`](#rejectauthorrequestinternalid-string-promisevoid)
-    - [`removeAuthor(deck: DeckReference, userName: string): Promise<void>`](#removeauthordeck-deckreference-username-string-promisevoid)
+    - [`removeAuthor(deck: DeckReference, username: string): Promise<void>`](#removeauthordeck-deckreference-username-string-promisevoid)
     - [`allowEditing(deck: DeckReference): Promise<void>`](#alloweditingdeck-deckreference-promisevoid)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
@@ -589,17 +589,17 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 
 Lists the pending co-author requests of the signed-in account (`GET /v2/decks/author-requests`). Each item carries the `deck` and the `user` who asked to become an author.
 
-### `requestAuthor(deck: DeckReference, userName: string): Promise<AuthorType>`
+### `requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`
 
-Sends a co-author request (`POST /v2/decks/{id}/authors/{userName}/request`) with the deck's `X-Public-Deck-ID` and `X-Deck-Version`. The answer is the invited user's `AuthorType`.
+Sends a co-author request (`POST /v2/decks/{id}/authors/{username}/request`) with the deck's `X-Public-Deck-ID` and `X-Deck-Version`. The answer is the invited user's `AuthorType`.
 
 ### `acceptAuthorRequest(internalId: string): Promise<void>` / `rejectAuthorRequest(internalId: string): Promise<void>`
 
 Accepts or rejects the pending request of one deck (`POST /v2/decks/{id}/authors/requests/accept` and `.../reject`). Moxfield answers without a body.
 
-### `removeAuthor(deck: DeckReference, userName: string): Promise<void>`
+### `removeAuthor(deck: DeckReference, username: string): Promise<void>`
 
-Removes one co-author (`DELETE /v2/decks/{id}/authors/{userName}`) with the deck headers.
+Removes one co-author (`DELETE /v2/decks/{id}/authors/{username}`) with the deck headers.
 
 ### `allowEditing(deck: DeckReference): Promise<void>`
 

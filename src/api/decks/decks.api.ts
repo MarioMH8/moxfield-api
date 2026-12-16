@@ -242,18 +242,6 @@ class DecksApi {
 	}
 
 	/**
-	 * Adds copies of one card to a board of a deck
-	 * (`POST /v2/decks/{id}/cards/{board}`). `deck` is the handle
-	 * `deckList.findById()` returns: its internal `id` goes in the path while
-	 * `publicId` and `version` travel as `X-Public-Deck-ID` and
-	 * `X-Deck-Version`. The answer carries the new board card under `card`,
-	 * the bracket Moxfield recalculated and the passive maps the deck editor
-	 * keeps next to it.
-	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
-	 */
-	/**
 	 * Accepts the pending co-author request of one deck
 	 * (`POST /v2/decks/{id}/authors/requests/accept`). `internalId` is the
 	 * internal `decks[].id`; a blank id is rejected before sending. Moxfield
@@ -273,6 +261,18 @@ class DecksApi {
 		);
 	}
 
+	/**
+	 * Adds copies of one card to a board of a deck
+	 * (`POST /v2/decks/{id}/cards/{board}`). `deck` is the handle
+	 * `deckList.findById()` returns: its internal `id` goes in the path while
+	 * `publicId` and `version` travel as `X-Public-Deck-ID` and
+	 * `X-Deck-Version`. The answer carries the new board card under `card`,
+	 * the bracket Moxfield recalculated and the passive maps the deck editor
+	 * keeps next to it.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
 	async addCard(
 		deck: DeckReference,
 		board: BoardTypeType,
