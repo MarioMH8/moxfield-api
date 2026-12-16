@@ -509,11 +509,9 @@ class DecksApi {
 	async like(publicId: string): Promise<LikeCountType> {
 		this.requireSession('like');
 
-		return this.reader.json(
-			'decksLike',
-			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`,
-			{ method: 'POST' }
-		);
+		return this.reader.json('decksLike', `${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`, {
+			method: 'POST',
+		});
 	}
 
 	/**
