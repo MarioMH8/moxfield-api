@@ -219,6 +219,65 @@ interface DeckImportOptions {
 	usePrefPrintings?: boolean | undefined;
 }
 
+interface DeckUpdateOptions {
+	/**
+	 *Allow other users to clone the primer of the deck.
+	 */
+	allowPrimerClone?: boolean | undefined;
+	/**
+	 *Enable comments on the deck page.
+	 */
+	areCommentsEnabled?: boolean | undefined;
+	/**
+	 *Clear the commander board while updating the deck.
+	 */
+	clearCommanders?: boolean | undefined;
+	/**
+	 *Internal id of the folder that holds the deck; `null` leaves it unfiled.
+	 */
+	deckFolderId?: null | string | undefined;
+	/**
+	 *Description shown under the deck name; an empty string clears it.
+	 */
+	description: string;
+	/**
+	 *Format of the deck, as Moxfield names it (`commander`, `modern`, ...).
+	 */
+	format: string;
+	/**
+	 *Hub names the deck belongs to.
+	 */
+	hubs?: string[] | undefined;
+	/**
+	 *Ignore the bracket Moxfield derives from the decklist.
+	 */
+	ignoreBrackets?: boolean | undefined;
+	/**
+	 *Printing id of the card shown as the deck thumbnail; `null` clears it.
+	 */
+	mainCardId?: null | string | undefined;
+	/**
+	 *Show the back face of the main card.
+	 */
+	mainCardIdIsBackFace?: boolean | undefined;
+	/**
+	 *Deck name; trimmed and required.
+	 */
+	name: string;
+	/**
+	 *Internal id of the set the deck belongs to; `null` clears it.
+	 */
+	setId?: null | string | undefined;
+	/**
+	 *Bracket the owner picked, 1–5; omitted leaves Moxfield's automatic bracket.
+	 */
+	userBracket?: null | number | undefined;
+	/**
+	 *Who can see the deck.
+	 */
+	visibility: VisibilityType;
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
@@ -241,5 +300,6 @@ export type {
 	DeckImportOptions,
 	DeckReference,
 	DeckRemotePreviewOptions,
+	DeckUpdateOptions,
 	LibrarySearchOptions,
 };
