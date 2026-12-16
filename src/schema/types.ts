@@ -22,6 +22,7 @@ export type * from './bookmarks/bookmarks.types';
 export type * from './card-edition/card-edition.types';
 export type * from './card-face/card-face.types';
 export type * from './card-price-point/card-price-point.types';
+export type * from './card-ruling/card-ruling.types';
 export type * from './card-search/card-search.types';
 export type * from './card-tag-deck/card-tag-deck.types';
 export type * from './card-tag-names/card-tag-names.types';

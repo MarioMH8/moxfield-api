@@ -6,6 +6,7 @@ const DATE_KEYS: ReadonlySet<string> = new Set([
 	"expiration",
 	"lastUpdatedAtUtc",
 	"mutedAtUtc",
+	"publishedAt",
 	"released_at",
 	"releasedAt",
 	"updatedAtUtc",
