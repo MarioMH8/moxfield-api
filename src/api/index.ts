@@ -54,5 +54,13 @@ class MoxfieldApi {
 	}
 }
 
-export type { MoxfieldApiOptions } from './moxfield-api.options';
+export type * from './card-tags/card-tags.options';
+export type * from './comments/comments.options';
+export type * from './deck-list/deck-list.options';
+export type * from './deck-search/deck-search.options';
+export type * from './decks/decks.options';
+export type * from './hubs/hubs.options';
+export type * from './moxfield-api.options';
+export type * from './pagination.options';
+export type * from './users/users.options';
 export default MoxfieldApi;

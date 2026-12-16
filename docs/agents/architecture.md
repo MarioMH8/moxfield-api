@@ -62,7 +62,8 @@ The two library entrypoints expose the same class, methods and types:
 
 Each entrypoint also exports the same `MoxfieldError`, `NotFoundMoxfieldError`,
 `RateLimitedMoxfieldError`, `UnauthenticatedMoxfieldError`, the `MoxfieldAuthOptions`
-type, the `ResponseReader` type and the response types.
+type, the `ResponseReader` type, the response types and every API option type
+from `src/api/*/*.options.ts`.
 Schema values (`*Schema`) are **not** part of the public API.
 
 ## The reader seam
