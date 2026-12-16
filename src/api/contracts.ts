@@ -58,6 +58,7 @@ interface ContractMap {
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
 	decksCreate: DeckCreateType;
+	decksDelete: undefined;
 	decksEdhrec: DeckEdhrecType;
 	decksExcludeColor: undefined;
 	decksFolders: DeckFolderListType;
@@ -70,6 +71,7 @@ interface ContractMap {
 	decksRemoveCard: DeckCardRemovalType;
 	decksResetMyViewSettings: undefined;
 	decksResetViewSettings: undefined;
+	decksRestore: undefined;
 	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;

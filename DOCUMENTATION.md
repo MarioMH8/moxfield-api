@@ -21,6 +21,8 @@
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [`delete(internalId: string): Promise<void>`](#deleteinternalid-string-promisevoid)
+    - [`restore(internalId: string): Promise<void>`](#restoreinternalid-string-promisevoid)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
     - [`bulkEdit(publicId: string): Promise<DeckBulkEditType>`](#bulkeditpublicid-string-promisedeckbulkedittype)
@@ -596,6 +598,31 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 ```
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### `delete(internalId: string): Promise<void>`
+
+Deletes one deck of the signed-in account (`DELETE /v1/decks/{id}`).
+`internalId` is the internal `decks[].id` from `decks.list()`; a blank id is
+rejected before sending. Moxfield answers without a body, so list the library
+again to see the deletion. Needs `auth`; without a session it throws
+`UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `DELETE /v1/decks/{id}`
+
+```typescript
+await moxfield.decks.delete('GoaeQ');
+```
+
+### `restore(internalId: string): Promise<void>`
+
+Restores one deleted deck (`DELETE /decks/deleted/{id}`). `internalId` is the
+internal id of the deleted deck; a blank id is rejected before sending.
+Moxfield answers without a body. Needs `auth`; without a session it throws
+`UnauthenticatedMoxfieldError` before sending the request.
+
+```typescript
+await moxfield.decks.restore('GoaeQ');
+```
 
 ### `bookmarks(internalId: string): Promise<BookmarksType>`
 
