@@ -30,6 +30,17 @@
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
     - [`saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType>`](#saveboardsdeck-deckreference-options-decksaveboardsoptions-promisedeckbulkeditresulttype)
+    - [`setPrimer(deck: DeckReference, content: string): Promise<void>`](#setprimerdeck-deckreference-content-string-promisevoid)
+    - [`setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`](#setbracketdeck-deckreference-options-deckbracketoptions-promisedeckbrackettype)
+    - [`setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType>`](#setcardtagsdeck-deckreference-cardid-string-tags-string-promisecardtagnamestype)
+- [Card Tags](#card-tags)
+    - [`list(options?: CardTagsOptions): Promise<CardTagPageType>`](#listoptions-cardtagsoptions-promisecardtagpagetype)
+    - [`update(id: string, options: CardTagUpdateOptions): Promise<void>`](#updateid-string-options-cardtagupdateoptions-promisevoid)
+    - [`delete(id: string, options?: CardTagDeleteOptions): Promise<CardTagPageType>`](#deleteid-string-options-cardtagdeleteoptions-promisecardtagpagetype)
+    - [`rename(oldName: string, newName: string): Promise<void>`](#renameoldname-string-newname-string-promisevoid)
+    - [`deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`](#deleteall--deleteglobal--deletedeckinternalid)
+    - [`recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`](#recentcardtagsoptions-paginationoptions-promiserecenttagstype)
+    - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
     - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedecklisttype)
     - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisedecklisttype)
 - [My Account](#my-account)
@@ -832,6 +843,47 @@ the deck with its new visibility. Needs `auth`; without a session it throws
 ```typescript
 const updated = await moxfield.decks.setVisibility(handle, 'public');
 ```
+### `setPrimer(deck: DeckReference, content: string): Promise<void>`
+
+Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id`. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v1/decks/{id}/primer`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+
+await moxfield.decks.setPrimer(deck, '## Introduction\n\nPlay the commander early.');
+```
+
+### `setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`
+
+Sets the Commander bracket of a deck (`userBracket`, 1–5) and/or the flag that makes Moxfield ignore brackets (`ignoreBrackets`). At least one of the two options is required; an `undefined` option is left out of the payload. The answer carries the recalculated `autoBracket`, the `bracket` the deck now carries and its `ignoreBrackets` flag. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v1/decks/{id}/bracket`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+const bracket = await moxfield.decks.setBracket(deck, { userBracket: 2 });
+
+console.log(bracket.bracket, bracket.autoBracket);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `userBracket` | `number` | Bracket the deck declares, 1–5 |
+| `ignoreBrackets` | `boolean` | Make Moxfield ignore brackets when calculating the deck bracket |
 
 ## Deck Cards
 
@@ -923,6 +975,17 @@ recalculated, so read the deck again when you need the new decklist.
 
 ```typescript
 const { autoBracket } = await moxfield.decks.removeCard(handle, 'mainboard', 'EgDRZ');
+```
+
+### `setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType>`
+
+Replaces the tags of one board card (`PUT /v2/decks/{id}/cards/{cardId}/tags`). `cardId` is the printing id the board card carries. Each tag travels in the form Moxfield stores it: `#tag` for a deck tag and `#!tag` for a global one; an empty list clears every tag. The answer is the list of tags the card now carries. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/tags`
+
+```typescript
+const handle = { id: deck.id, publicId: deck.publicId, version: deck.version };
+const tags = await moxfield.decks.setCardTags(handle, 'LGNXZ', ['#ramp', '#!removal']);
 ```
 
 ### `moveCard(deck: DeckReference, source: BoardTypeType, cardId: string, target: BoardTypeType, options: DeckCardMoveOptions): Promise<DeckCardMoveType>`
@@ -1128,6 +1191,80 @@ await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
 
 `setColorIdentityOverride()` takes the identity the deck should count
 (`('W' | 'U' | 'B' | 'R' | 'G')[]`), which can differ from the printed one.
+
+## Card Tags
+
+Methods on `moxfield.tags`. They manage the tags attached to cards and decks from
+the account settings page. Global tags apply to every deck; a deck tag belongs
+to one deck. Every method needs `auth` and throws `UnauthenticatedMoxfieldError`
+without a session, before sending the request.
+
+### `list(options?: CardTagsOptions): Promise<CardTagPageType>`
+
+Lists one page of the account's card tags (`GET /card-tags`). Each item carries
+its `id`, `name`, the `card` it is attached to and the `deck` that owns it
+(`null` for a global tag). The page has the usual pagination metadata and the
+optional `isEmpty` flag.
+
+| Option | Type | Description |
+|---|---|---|
+| `deckId` | `string` | Internal id of the deck to narrow the tags to |
+| `filter` | `string` | Case-insensitive substring match on the tag or card name |
+| `pricingProvider` | `string` | Affiliate used to price the tagged cards |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Tags per page, 1–100 |
+
+```typescript
+const tags = await moxfield.tags.list({ deckId: deck.id, pageSize: 25 });
+const ramp = tags.data.find(tag => tag.name === 'ramp');
+```
+
+### `update(id: string, options: CardTagUpdateOptions): Promise<void>`
+
+Renames one card tag (`PUT /card-tags/{id}`). `name` is trimmed and required; a
+tag that belongs to a deck sends its `deck.id` as `deckId` in the query, and a
+global tag omits it. Moxfield answers without a body.
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | New tag name |
+| `deckId` | `string` | Internal id of the deck that owns the tag |
+
+### `delete(id: string, options?: CardTagDeleteOptions): Promise<CardTagPageType>`
+
+Deletes one card tag (`DELETE /card-tags/{id}`). The query carries the filters of
+the list the caller was looking at (`deckId`, `filterDeckId`, `filter`,
+`pricingProvider`, `pageNumber`, `pageSize`) and the answer is the page that
+replaces it.
+
+### `rename(oldName: string, newName: string): Promise<void>`
+
+Renames every tag called `oldName` into `newName` (`PUT /card-tags/rename`),
+across the global and deck tags. Both names are trimmed and required. Moxfield
+answers without a body.
+
+### `deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`
+
+- `deleteAll()` deletes every global and per-deck tag of the account (`DELETE /card-tags/all`).
+- `deleteGlobal()` deletes every global tag without touching the deck tags (`DELETE /card-tags`).
+- `deleteDeck(internalId)` deletes every deck-specific tag of one deck without touching its global tags (`DELETE /decks/{id}/card-tags`); `internalId` is the internal `decks[].id` from `decks.list()`.
+
+All three answer without a body and need `auth`.
+
+### `recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`
+
+Lists the most recent global tag names of the account (`GET /v1/cards/tags`),
+one page at a time. `data` holds the tag names.
+
+### `recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`
+
+Lists the most recent tag names of one deck (`GET /v1/decks/{id}/tags`), one
+page at a time. `internalId` is the internal `decks[].id` from `decks.list()`.
+
+```typescript
+const suggestions = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
+console.log(suggestions.data);
+```
 
 ## My Account
 

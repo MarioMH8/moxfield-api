@@ -219,6 +219,25 @@ interface DeckImportOptions {
 	usePrefPrintings?: boolean | undefined;
 }
 
+interface DeckBracketOptions {
+	/**
+	 * Keep Moxfield from using brackets when it computes the deck bracket.
+	 */
+	ignoreBrackets?: boolean | undefined;
+	/**
+	 * Bracket the deck declares, 1–5. Omitted, Moxfield keeps its calculated one.
+	 */
+	userBracket?: number | undefined;
+}
+
+interface DeckCardTagsOptions {
+	/**
+	 *Tags the card carries, in the form Moxfield stores them: `#tag` for a deck
+	 *tag and `#!tag` for a global one. An empty list clears every tag.
+	 */
+	tags: string[];
+}
+
 interface DeckUpdateOptions {
 	/**
 	 *Allow other users to clone the primer of the deck.
@@ -311,9 +330,11 @@ interface DeckRemotePreviewOptions {
 }
 
 export type {
+	DeckBracketOptions,
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,

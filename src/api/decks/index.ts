@@ -1,8 +1,10 @@
 export { default } from './decks.api';
 export type {
+	DeckBracketOptions,
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
