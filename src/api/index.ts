@@ -5,6 +5,7 @@ import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
 import AccountApi from './account';
 import CardTagsApi from './card-tags';
+import CardsApi from './cards';
 import CardsNamedApi from './cards-named';
 import CommanderApi from './commander';
 import CommentsApi from './comments';
@@ -17,6 +18,7 @@ import UsersApi from './users';
 
 class MoxfieldApi {
 	readonly account: AccountApi;
+	readonly cards: CardsApi;
 	readonly cardsNamed: CardsNamedApi;
 	readonly commander: CommanderApi;
 	readonly comments: CommentsApi;
@@ -33,6 +35,7 @@ class MoxfieldApi {
 		const reader = this.createReader(fetcher, authenticator);
 
 		this.account = new AccountApi(reader, authenticator);
+		this.cards = new CardsApi(reader);
 		this.cardsNamed = new CardsNamedApi(reader);
 		this.tags = new CardTagsApi(reader, authenticator);
 		this.commander = new CommanderApi(reader);
@@ -55,6 +58,7 @@ class MoxfieldApi {
 }
 
 export type * from './card-tags/card-tags.options';
+export type * from './cards/cards.options';
 export type * from './comments/comments.options';
 export type * from './deck-list/deck-list.options';
 export type * from './deck-search/deck-search.options';

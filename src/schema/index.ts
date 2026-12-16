@@ -19,6 +19,7 @@ export * from './bookmark';
 export * from './bookmarks';
 export * from './card';
 export * from './card-face';
+export * from './card-search';
 export * from './card-tag';
 export * from './card-tag-deck';
 export * from './card-tag-names';

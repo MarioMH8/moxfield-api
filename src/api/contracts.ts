@@ -3,6 +3,7 @@ import type {
 	AuthorType,
 	BoardCardType,
 	BookmarksType,
+	CardSearchType,
 	CardTagNamesType,
 	CardTagPageType,
 	CardTagRenameResultType,
@@ -55,6 +56,7 @@ interface ContractMap {
 	accountLogoutEverywhere: undefined;
 	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
+	cardsSearch: CardSearchType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;
 	commentsEdit: undefined;

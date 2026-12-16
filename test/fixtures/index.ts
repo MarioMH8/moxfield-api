@@ -2,6 +2,7 @@ import accountContext from './account-context.json';
 import author from './author.json';
 import bookmarks from './bookmarks.json';
 import cardPrices from './card-prices.json';
+import cardSearch from './card-search.json';
 import cardTagNames from './card-tag-names.json';
 import cardTagRenameResult from './card-tag-rename-result.json';
 import cardTags from './card-tags.json';
@@ -66,6 +67,7 @@ export {
 	author,
 	bookmarks,
 	cardPrices,
+	cardSearch,
 	cardTagNames,
 	cardTagRenameResult,
 	cardTags,
