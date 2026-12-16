@@ -89,6 +89,8 @@
     - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
 - [Cards](#cards)
     - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
+    - [`lookup(options: CardLookupOptions): Promise<CardType>`](#lookupoptions-cardlookupoptions-promisecardtype)
+    - [`named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`](#namedfuzzy-string-options-cardnamedoptions-promisecardtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
@@ -1597,6 +1599,51 @@ The page carries `data` (the cards), `hasMore` (whether another page exists) and
 of the library returns: `id` (the printing id), `uniqueCardId`, `name`, `set`,
 `set_name`, `cn`, `rarity`, `mana_cost`, `type_line`, `oracle_text`, `legalities`,
 `prices`, `card_faces` and the rest of `CardType`.
+
+### `lookup(options: CardLookupOptions): Promise<CardType>`
+
+Resolves one printing by name and, optionally, by set and collector number, and
+answers the card itself rather than a page. `uniqueCardId` is the oracle identity
+every printing shares; `id` is the printing.
+
+Without `set` Moxfield answers the printing it treats as the default, which is
+not necessarily the original one, so pass `set` and `collectorNumber` when the
+printing matters. A blank name is rejected with a `TypeError` before any request;
+an unknown name and set pair throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v2/cards/lookup`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const card = await moxfield.cards.lookup({ collectorNumber: 57, name: 'Sol Ring', set: 'ecc' });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Card name; trimmed and required |
+| `set` | `string` | Set code that narrows the answer, for example `ecc` |
+| `collectorNumber` | `string \| number` | Collector number inside the set; sent as `cn` |
+
+### `named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`
+
+Resolves a card from a partial name, the way the deck editor's card box does, and
+answers the best match. It is the fuzzy endpoint: `cards.search()` runs a whole
+Scryfall query, `lookup()` is the exact one and `cardsNamed.findByName()` is the
+plural search over `GET /v3/cards/named`. A blank name is rejected with a
+`TypeError`; nothing matching throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /v2/cards/named`
+
+```typescript
+const card = await moxfield.cards.named('sol rin');
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `set` | `string` | Set code to restrict the answer to one set |
 
 ## Cards Named
 

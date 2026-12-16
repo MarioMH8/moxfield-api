@@ -55,7 +55,9 @@ interface ContractMap {
 	accountLogout: undefined;
 	accountLogoutEverywhere: undefined;
 	accountStartup: AccountContextType;
+	cardsLookup: CardType;
 	cardsNamedFindByName: { cards: CardType[] };
+	cardsNamedFuzzy: CardType;
 	cardsSearch: CardSearchType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;

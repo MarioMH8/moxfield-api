@@ -1,13 +1,57 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardSearchType } from '../../schema/types';
+import type { CardSearchType, CardType } from '../../schema/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
-import type { CardSearchOptions } from './cards.options';
+import type { CardLookupOptions, CardNamedOptions, CardSearchOptions } from './cards.options';
 
 class CardsApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Resolves one printing by name and, optionally, by set and collector
+	 * number. The answer is the card itself, not a page: `uniqueCardId` is the
+	 * oracle identity shared by every printing and `id` is the printing.
+	 *
+	 * Without `set` Moxfield answers the printing it considers the default, which
+	 * is not necessarily the original one; pass `set` and `collectorNumber` when
+	 * the printing matters.
+	 *
+	 * @param options Card name (required), set code and collector number.
+	 * @throws {TypeError} When the name is blank.
+	 * @throws {MoxfieldError} `404` when Moxfield has no card for the name and set.
+	 */
+	async lookup(options: CardLookupOptions): Promise<CardType> {
+		const parameters = new URLSearchParams({ name: Input.required(options.name, 'name') });
+		Query.optional(parameters, 'set', options.set);
+		Query.optional(parameters, 'cn', options.collectorNumber?.toString());
+
+		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/lookup`, parameters);
+
+		return this.reader.json('cardsLookup', url, { method: 'GET' });
+	}
+
+	/**
+	 * Resolves a card from a partial name, the way the deck editor's card box
+	 * does, and answers the best match as a card.
+	 *
+	 * This is the fuzzy endpoint; `cardsNamed.findByName()` is the plural search
+	 * (`GET /v3/cards/named`) and `lookup()` is the exact one.
+	 *
+	 * @param fuzzy Partial card name, for example `sol rin`.
+	 * @param options Set code to restrict the answer to one set.
+	 * @throws {TypeError} When the name is blank.
+	 * @throws {MoxfieldError} `404` when nothing matches.
+	 */
+	async named(fuzzy: string, options: CardNamedOptions = {}): Promise<CardType> {
+		const parameters = new URLSearchParams({ fuzzy: Input.required(fuzzy, 'fuzzy') });
+		Query.optional(parameters, 'set', options.set);
+
+		const url = Query.withParameters(`${API_BASE_URL}/v2/cards/named`, parameters);
+
+		return this.reader.json('cardsNamedFuzzy', url, { method: 'GET' });
+	}
 
 	/**
 	 * Runs a Scryfall-style query against the public card search and returns one
