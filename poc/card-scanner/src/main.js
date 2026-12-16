@@ -93,6 +93,9 @@ let pinchState;
 let panPointerLast;
 let selectionStartSource;
 let isSelecting = false;
+let selectionSourceRect;
+let selectionState = 'selecting';
+let selectionText = '';
 
 function newEngineMetrics() {
 	return { accepted: 0, calls: 0, fallback: 0, maxMs: 0, minMs: null, rejected: 0, totalMs: 0 };
@@ -432,6 +435,7 @@ function renderView() {
 		previewCanvas.width * transform.scale,
 		previewCanvas.height * transform.scale
 	);
+	redrawSelection();
 }
 
 function previewLoop() {
@@ -495,24 +499,40 @@ function viewPointFromSource(point) {
 	};
 }
 
-function showSelectionSource(rect, state = 'selecting', label = '') {
-	if (rect === undefined) {
+function redrawSelection() {
+	if (selectionSourceRect === undefined || viewCanvas.width === 0 || viewCanvas.height === 0) {
 		selectionElement.hidden = true;
 
 		return;
 	}
-	const topLeft = viewPointFromSource({ x: rect.left, y: rect.top });
-	const bottomRight = viewPointFromSource({ x: rect.left + rect.width, y: rect.top + rect.height });
+	const topLeft = viewPointFromSource({ x: selectionSourceRect.left, y: selectionSourceRect.top });
+	const bottomRight = viewPointFromSource({
+		x: selectionSourceRect.left + selectionSourceRect.width,
+		y: selectionSourceRect.top + selectionSourceRect.height,
+	});
 	selectionElement.hidden = false;
-	selectionElement.dataset['state'] = state;
-	selectionLabel.textContent = label;
+	selectionElement.dataset['state'] = selectionState;
+	selectionLabel.textContent = selectionText;
 	selectionElement.style.left = `${(topLeft.x / viewCanvas.width) * 100}%`;
 	selectionElement.style.top = `${(topLeft.y / viewCanvas.height) * 100}%`;
 	selectionElement.style.width = `${((bottomRight.x - topLeft.x) / viewCanvas.width) * 100}%`;
 	selectionElement.style.height = `${((bottomRight.y - topLeft.y) / viewCanvas.height) * 100}%`;
 }
 
+function showSelectionSource(rect, state = 'selecting', label = '') {
+	if (rect === undefined) {
+		hideSelection();
+
+		return;
+	}
+	selectionSourceRect = rect;
+	selectionState = state;
+	selectionText = label;
+	redrawSelection();
+}
+
 function hideSelection() {
+	selectionSourceRect = undefined;
 	selectionElement.hidden = true;
 }
 
@@ -1006,9 +1026,11 @@ viewCanvas.addEventListener('pointerdown', event => {
 	activePointers.set(event.pointerId, point);
 
 	if (activePointers.size === 2) {
+		if (selectionState === 'selecting') {
+			hideSelection();
+		}
 		isSelecting = false;
 		selectionStartSource = undefined;
-		hideSelection();
 		panPointerLast = undefined;
 		const [first, second] = [...activePointers.values()];
 		const midpoint = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
@@ -1033,7 +1055,6 @@ viewCanvas.addEventListener('pointerdown', event => {
 	}
 	selectionStartSource = sourcePointFromView(point);
 	isSelecting = true;
-	showSelectionSource({ height: 0, left: selectionStartSource.x, top: selectionStartSource.y, width: 0 }, 'selecting');
 	setStatus('Arrastra para marcar la carta o suelta para escanear esa zona…');
 });
 
@@ -1079,7 +1100,10 @@ viewCanvas.addEventListener('pointermove', event => {
 
 	if (isSelecting && selectionStartSource !== undefined) {
 		const current = sourcePointFromView(point);
-		showSelectionSource(selectionBounds(selectionStartSource, current), 'selecting', 'Recuadro de escaneo');
+		const rect = selectionBounds(selectionStartSource, current);
+		if (rect.width > 0 || rect.height > 0) {
+			showSelectionSource(rect, 'selecting', 'Recuadro de escaneo');
+		}
 	}
 });
 
@@ -1110,16 +1134,20 @@ function finishPointer(event, cancelled) {
 				void scanSourceRect(rect, 'region');
 			}
 		} else {
+			if (isSelecting && selectionState === 'selecting') {
+				hideSelection();
+			}
 			selectionStartSource = undefined;
 			isSelecting = false;
-			hideSelection();
 		}
 
 		return;
 	}
+	if (isSelecting && selectionState === 'selecting') {
+		hideSelection();
+	}
 	selectionStartSource = undefined;
 	isSelecting = false;
-	hideSelection();
 	if (activeTool === 'pan') {
 		panPointerLast = point;
 	}
