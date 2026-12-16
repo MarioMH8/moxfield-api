@@ -4,8 +4,8 @@ import { BASE, captureError, createApi, requestedUrl, requests, without } from '
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
-import type { HubItemType, HubSearchType } from '../../schema';
-import { HubItemSchema, HubSearchSchema } from '../../schema';
+import type { HubItemType, HubSearchType } from '../../schemas/output';
+import { HubItemSchema, HubSearchSchema } from '../../schemas/output';
 
 const HUBS_URL = `${BASE}/v1/hubs`;
 

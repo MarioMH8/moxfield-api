@@ -53,7 +53,7 @@ import {
 	UserProfileSchema,
 	UserSearchSchema,
 	UserTopSchema,
-} from '../schema';
+} from '../schemas/output';
 
 const CardsNamedSchema = z.object({ cards: z.array(CardSchema) });
 

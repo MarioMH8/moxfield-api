@@ -2,8 +2,14 @@ import { userProfile, userSearch, userTop } from '@test/fixtures';
 import { BASE, captureError, createApi, requestedUrl, requests, without } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
-import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schema';
-import { BadgeSchema, UserProfileSchema, UserSearchSchema, UserSummarySchema, UserTopSchema } from '../../schema';
+import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schemas/output';
+import {
+	BadgeSchema,
+	UserProfileSchema,
+	UserSearchSchema,
+	UserSummarySchema,
+	UserTopSchema,
+} from '../../schemas/output';
 
 const SEARCH_URL = `${BASE}/v2/users/search-sfw`;
 

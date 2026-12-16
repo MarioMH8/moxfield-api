@@ -14,7 +14,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { CardTagPageSchema, CardTagRenameResultSchema, CardTagSchema, RecentTagsSchema } from '../../schema';
+import { CardTagPageSchema, CardTagRenameResultSchema, CardTagSchema, RecentTagsSchema } from '../../schemas/output';
 
 const LIST_URL = `${BASE}/card-tags`;
 

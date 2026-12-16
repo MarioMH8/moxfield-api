@@ -1,7 +1,7 @@
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CardTagPageType, CardTagRenameResultType, RecentTagsType } from '../../schema/types';
+import type { CardTagPageType, CardTagRenameResultType, RecentTagsType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';

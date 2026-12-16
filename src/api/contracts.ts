@@ -50,7 +50,7 @@ import type {
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
-} from '../schema/types';
+} from '../schemas/output/types';
 
 /**
  * Response type of every endpoint. Its keys are what the API classes hand to

@@ -1,7 +1,7 @@
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { DeckCommentType, LikeCountType } from '../../schema/types';
+import type { DeckCommentType, LikeCountType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Query from '../query';

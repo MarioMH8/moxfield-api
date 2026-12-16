@@ -4,8 +4,8 @@ import { BASE, createApi, requestedUrl, requests, without } from '@test/support'
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
-import type { CardType, CommanderCardsType } from '../../schema';
-import { CardSchema, CommanderCardsSchema } from '../../schema';
+import type { CardType, CommanderCardsType } from '../../schemas/output';
+import { CardSchema, CommanderCardsSchema } from '../../schemas/output';
 
 const GAME_CHANGERS_URL = `${BASE}/v1/commander/game-changers`;
 

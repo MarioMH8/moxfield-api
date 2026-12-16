@@ -5,8 +5,8 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { NotFoundMoxfieldError } from '../../error';
-import type { CardType } from '../../schema';
-import { CardNamedResultSchema, CardSchema } from '../../schema';
+import type { CardType } from '../../schemas/output';
+import { CardNamedResultSchema, CardSchema } from '../../schemas/output';
 
 const LOOKUP_URL = `${BASE}/v2/cards/lookup`;
 const NAMED_URL = `${BASE}/v2/cards/named`;

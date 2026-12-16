@@ -5,7 +5,7 @@ import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
 import { MOXFIELD_USER_AGENT } from '../../fetcher/moxfield.fetcher';
-import type { DeckSearchType } from '../../schema';
+import type { DeckSearchType } from '../../schemas/output';
 
 const SEARCH_URL = `${BASE}/v2/decks/search-sfw`;
 const SEARCH_ANY_URL = `${BASE}/v2/decks/search`;

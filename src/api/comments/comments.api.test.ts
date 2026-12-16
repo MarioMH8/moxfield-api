@@ -14,7 +14,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { DeckCommentSchema, LikeCountSchema } from '../../schema';
+import { DeckCommentSchema, LikeCountSchema } from '../../schemas/output';
 
 const api = createApi().comments;
 const authenticated = createApi({ auth: TEST_AUTH }).comments;

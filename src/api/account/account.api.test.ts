@@ -16,7 +16,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { AccountContextSchema } from '../../schema';
+import { AccountContextSchema } from '../../schemas/output';
 
 function authenticated(rotated: string[] = []) {
 	const api = createApi({

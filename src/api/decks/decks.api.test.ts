@@ -53,7 +53,7 @@ import type {
 	DeckEdhrecType,
 	DeckFolderListType,
 	DeckOverviewType,
-} from '../../schema';
+} from '../../schemas/output';
 import {
 	BoardCardSchema,
 	BookmarkSchema,
@@ -79,7 +79,7 @@ import {
 	DeckSummarySchema,
 	DeckViewerSchema,
 	PersonalDeckSearchSchema,
-} from '../../schema';
+} from '../../schemas/output';
 import type DecksApi from './decks.api';
 
 const DECKS_URL = `${BASE}/v3/decks`;

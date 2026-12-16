@@ -1,4 +1,4 @@
-import type { BoardTypeType } from '../../schema/types';
+import type { BoardTypeType } from '../../schemas/output/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type DeckExportFormat = 'full' | 'mtga' | 'mtgo' | 'plaintext';

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { CardTagNamesSchema, DeckBracketSchema } from '../../schema';
+import { CardTagNamesSchema, DeckBracketSchema } from '../../schemas/output';
 
 const PRIMER_URL = `${BASE}/v1/decks/GoaeQ/primer`;
 const BRACKET_URL = `${BASE}/v1/decks/GoaeQ/bracket`;

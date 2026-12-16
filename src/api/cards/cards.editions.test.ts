@@ -4,8 +4,8 @@ import { BASE, captureError, createApi, createStrictApi, requestedUrl, requests,
 import { describe, expect, it } from 'bun:test';
 import { http } from 'msw';
 
-import type { CardEditionType, CardRulingType } from '../../schema';
-import { CardEditionSchema, CardRulingSchema } from '../../schema';
+import type { CardEditionType, CardRulingType } from '../../schemas/output';
+import { CardEditionSchema, CardRulingSchema } from '../../schemas/output';
 
 const api = createApi().cards;
 const strictApi = createStrictApi().cards;

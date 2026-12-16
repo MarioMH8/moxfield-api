@@ -2,7 +2,7 @@ import type { ContractKey, ContractResponse } from '../api/contracts';
 import type { RequestAuthenticator } from '../auth/auth.type';
 import type { EmptyFetcherType, FetcherType, TextFetcherType } from '../fetcher';
 import { MoxfieldFetcher } from '../fetcher';
-import DATE_KEYS from '../schema/date-keys';
+import DATE_KEYS from '../schemas/output/date-keys';
 import type { ResponseReader } from './response-reader.type';
 
 /**

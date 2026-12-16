@@ -10,10 +10,10 @@ export default hexadrop(
 	{
 		ignores: [
 			'test/fixtures/**',
-			'src/schema/**/*.types.ts',
-			'src/schema/date-keys.ts',
-			'src/schema/parity.ts',
-			'src/schema/types.ts',
+			'src/schemas/output/**/*.types.ts',
+			'src/schemas/output/date-keys.ts',
+			'src/schemas/output/parity.ts',
+			'src/schemas/output/types.ts',
 		],
 	}
 );

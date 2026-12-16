@@ -1,5 +1,5 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { HubSearchType } from '../../schema/types';
+import type { HubSearchType } from '../../schemas/output/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
 import Query from '../query';

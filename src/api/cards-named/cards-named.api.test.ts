@@ -4,7 +4,7 @@ import { BASE, captureError, createApi, createStrictApi, recordRequest, requeste
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { CardSchema } from '../../schema';
+import { CardSchema } from '../../schemas/output';
 
 const NAMED_URL = `${BASE}/v3/cards/named`;
 
