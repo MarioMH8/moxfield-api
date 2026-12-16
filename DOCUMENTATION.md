@@ -671,7 +671,7 @@ await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
 
 ### `authorRequests(): Promise<DeckAuthorRequestsType>`
 
-Lists the pending co-author requests of the signed-in account (`GET /v2/decks/author-requests`). Each item carries the `deck` and the `user` who asked to become an author.
+Lists the pending co-author requests of the signed-in account (`GET /v2/decks/author-requests`). Each item carries the `deck` and the `user` who asked to become an author. Needs `auth`; without a session Moxfield answers `401` and this throws `UnauthenticatedMoxfieldError`.
 
 ### `requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`
 
@@ -1411,8 +1411,9 @@ await moxfield.comments.delete(reply.id);
 
 Methods on `moxfield.tags`. They manage the tags attached to cards and decks from
 the account settings page. Global tags apply to every deck; a deck tag belongs
-to one deck. Every method needs `auth` and throws `UnauthenticatedMoxfieldError`
-without a session, before sending the request.
+to one deck. Every method needs `auth`: the mutations throw
+`UnauthenticatedMoxfieldError` before sending the request without a session,
+while the reads throw it when Moxfield answers `401`.
 
 ### `list(options?: CardTagsOptions): Promise<CardTagPageType>`
 

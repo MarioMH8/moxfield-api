@@ -86,14 +86,6 @@ describe('CardTagsApi.list', () => {
 		expect(requests).toHaveLength(0);
 	});
 
-	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
-		const error = await captureError(() => api.list());
-
-		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
-		expect((error as Error).message).toBe('tags.list() needs a session');
-		expect(requests).toHaveLength(0);
-	});
-
 	it('throws UnauthenticatedMoxfieldError when the endpoint answers 401 without a session', async () => {
 		network.use(http.get(LIST_URL, () => new HttpResponse('unauthorized', { status: 401 })));
 
@@ -298,7 +290,12 @@ describe('CardTagsApi recent tags', () => {
 		expect(requests).toHaveLength(0);
 	});
 
-	it('throws UnauthenticatedMoxfieldError for both reads without a session', async () => {
+	it('throws UnauthenticatedMoxfieldError when the reads answer 401', async () => {
+		network.use(
+			http.get(`${BASE}/v1/cards/tags`, () => new HttpResponse('unauthorized', { status: 401 })),
+			http.get(`${BASE}/v1/decks/GoaeQ/tags`, () => new HttpResponse('unauthorized', { status: 401 }))
+		);
+
 		const errors = await Promise.all([
 			captureError(() => api.recentCardTags()),
 			captureError(() => api.recentDeckTags('GoaeQ')),
@@ -307,7 +304,6 @@ describe('CardTagsApi recent tags', () => {
 		for (const error of errors) {
 			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		}
-		expect(requests).toHaveLength(0);
 	});
 
 	it('validates both fixtures on the strict entrypoint', async () => {

@@ -100,7 +100,6 @@ describe('DecksApi co-authors', () => {
 
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {
 		const errors = await Promise.all([
-			captureError(() => api.authorRequests()),
 			captureError(() => api.requestAuthor(DECK, 'friend')),
 			captureError(() => api.acceptAuthorRequest('GoaeQ')),
 			captureError(() => api.rejectAuthorRequest('GoaeQ')),
@@ -112,6 +111,16 @@ describe('DecksApi co-authors', () => {
 			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		}
 		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError when the requests read answers 401', async () => {
+		network.use(
+			http.get(`${BASE}/v2/decks/author-requests`, () => new HttpResponse('unauthorized', { status: 401 }))
+		);
+
+		const error = await captureError(() => api.authorRequests());
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 
 	it('throws UnauthenticatedMoxfieldError when the endpoint answers 401', async () => {

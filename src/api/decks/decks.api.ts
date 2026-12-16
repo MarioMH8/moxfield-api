@@ -523,12 +523,10 @@ class DecksApi {
 	 * (`GET /v2/decks/author-requests`). Each item carries the `deck` and the
 	 * `user` who asked to become an author.
 	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async authorRequests(): Promise<DeckAuthorRequestsType> {
-		this.requireSession('authorRequests');
-
 		return this.reader.json('decksAuthorRequests', `${API_BASE_URL}/v2/decks/author-requests`, {
 			method: 'GET',
 		});

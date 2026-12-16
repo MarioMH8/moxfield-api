@@ -91,12 +91,10 @@ class CardTagsApi {
 	 * optionally narrowed to one deck and/or a case-insensitive filter on the
 	 * tag or card name.
 	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async list(options: CardTagsOptions = {}): Promise<CardTagPageType> {
-		this.requireSession('list');
-
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
 		Query.optional(parameters, 'deckId', options.deckId);
@@ -113,12 +111,10 @@ class CardTagsApi {
 	 * (`GET /v1/cards/tags`), one page at a time. The deck builder shows them
 	 * as the global tag suggestions of its quick-tag menu.
 	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async recentCardTags(options: PaginationOptions = {}): Promise<RecentTagsType> {
-		this.requireSession('recentCardTags');
-
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
 
@@ -132,12 +128,10 @@ class CardTagsApi {
 	 * one page at a time. `internalId` is the internal `decks[].id` from
 	 * `decks.list()`, not the `publicId`.
 	 *
-	 * Requires `auth`: without a session this throws
-	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
 	 */
 	async recentDeckTags(internalId: string, options: PaginationOptions = {}): Promise<RecentTagsType> {
-		this.requireSession('recentDeckTags');
-
 		const parameters = new URLSearchParams();
 		Pagination.append(parameters, options);
 
