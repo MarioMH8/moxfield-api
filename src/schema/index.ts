@@ -26,6 +26,7 @@ export * from './color-identity-percentages';
 export * from './color-percentages';
 export * from './commander-brackets';
 export * from './commander-cards';
+export * from './deck-bracket';
 export * from './deck-bulk-edit';
 export * from './deck-card-filter';
 export * from './deck-card-move';

@@ -29,6 +29,8 @@
     - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
+    - [`setPrimer(deck: DeckReference, content: string): Promise<void>`](#setprimerdeck-deckreference-content-string-promisevoid)
+    - [`setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`](#setbracketdeck-deckreference-options-deckbracketoptions-promisedeckbrackettype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -748,6 +750,48 @@ const mainboard = preview.mainboard;
 | `pricingProvider` | `string` | Affiliate used to price the preview; Moxfield picks its default when omitted |
 
 The answer carries `name`, `format`, the decklist text per board (`mainboard`, `sideboard`, `maybeboard`, `attractions`, `stickers`), the `commander` (`name`, `cardId` and `finish`, or `null` when the deck has none), the `provider` it came from (`provider`, `siteName`, `siteUrl` and `deckUrl`) and the lines Moxfield could not resolve (`errors`).
+
+### `setPrimer(deck: DeckReference, content: string): Promise<void>`
+
+Writes the long-form markdown primer of a deck. `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id`. Moxfield answers without a body, so read `deckList.primer()` again to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v1/decks/{id}/primer`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+
+await moxfield.decks.setPrimer(deck, '## Introduction\n\nPlay the commander early.');
+```
+
+### `setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`
+
+Sets the Commander bracket of a deck (`userBracket`, 1–5) and/or the flag that makes Moxfield ignore brackets (`ignoreBrackets`). At least one of the two options is required; an `undefined` option is left out of the payload. The answer carries the recalculated `autoBracket`, the `bracket` the deck now carries and its `ignoreBrackets` flag. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v1/decks/{id}/bracket`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const deck = await moxfield.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
+const bracket = await moxfield.decks.setBracket(deck, { userBracket: 2 });
+
+console.log(bracket.bracket, bracket.autoBracket);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `userBracket` | `number` | Bracket the deck declares, 1–5 |
+| `ignoreBrackets` | `boolean` | Make Moxfield ignore brackets when calculating the deck bracket |
 
 ## Deck Cards
 

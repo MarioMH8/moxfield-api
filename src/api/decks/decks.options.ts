@@ -219,6 +219,17 @@ interface DeckImportOptions {
 	usePrefPrintings?: boolean | undefined;
 }
 
+interface DeckBracketOptions {
+	/**
+	 * Keep Moxfield from using brackets when it computes the deck bracket.
+	 */
+	ignoreBrackets?: boolean | undefined;
+	/**
+	 * Bracket the deck declares, 1–5. Omitted, Moxfield keeps its calculated one.
+	 */
+	userBracket?: number | undefined;
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
@@ -228,6 +239,7 @@ interface DeckRemotePreviewOptions {
 }
 
 export type {
+	DeckBracketOptions,
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
