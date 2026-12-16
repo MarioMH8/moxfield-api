@@ -2,6 +2,8 @@ import type {
 	AccountContextType,
 	BoardCardType,
 	BookmarksType,
+	CardTagNamesType,
+	CardTagPageType,
 	CardType,
 	CommanderCardsType,
 	DeckBracketType,
@@ -25,6 +27,7 @@ import type {
 	DeckViewerType,
 	HubSearchType,
 	PersonalDeckSearchType,
+	RecentTagsType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -69,6 +72,7 @@ interface ContractMap {
 	decksSearchLiked: DeckSearchType;
 	decksSearchPersonal: PersonalDeckSearchType;
 	decksSetBracket: DeckBracketType;
+	decksSetCardTags: CardTagNamesType;
 	decksSetCmcOverride: undefined;
 	decksSetColorIdentityOverride: undefined;
 	decksSetCommanders: DeckCommandersType;
@@ -89,6 +93,15 @@ interface ContractMap {
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	tagsDelete: CardTagPageType;
+	tagsDeleteAll: undefined;
+	tagsDeleteDeck: undefined;
+	tagsDeleteGlobal: undefined;
+	tagsList: CardTagPageType;
+	tagsRecentCards: RecentTagsType;
+	tagsRecentDeck: RecentTagsType;
+	tagsRename: undefined;
+	tagsUpdate: undefined;
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;

@@ -4,6 +4,9 @@ import API_BASE_URL from '../../src/api/base-url';
 import accountContext from './account-context.json';
 import bookmarks from './bookmarks.json';
 import cardPrices from './card-prices.json';
+import cardTagNames from './card-tag-names.json';
+import cardTags from './card-tags.json';
+import cardTagsDeleted from './card-tags-deleted.json';
 import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
@@ -41,6 +44,8 @@ import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import personalSearch from './personal-search.json';
+import recentTagsCards from './recent-tags-cards.json';
+import recentTagsDeck from './recent-tags-deck.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
@@ -162,6 +167,14 @@ const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
+	serve(`${BASE_URL}/card-tags`, cardTags),
+	serveEmptyPut(`${BASE_URL}/card-tags/rename`),
+	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),
+	serveDelete(`${BASE_URL}/card-tags/:tagId`, cardTagsDeleted),
+	serveEmptyDelete(`${BASE_URL}/card-tags/all`),
+	serveEmptyDelete(`${BASE_URL}/card-tags`),
+	serveEmptyDelete(`${BASE_URL}/decks/:deckId/card-tags`),
+	serve(`${BASE_URL}/v1/cards/tags`, recentTagsCards),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),
@@ -170,6 +183,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serveEmptyPut(`${BASE_URL}/v1/decks/:deckId/primer`),
 	servePut(`${BASE_URL}/v1/decks/:deckId/bracket`, deckBracket),
+	serve(`${BASE_URL}/v1/decks/:deckId/tags`, recentTagsDeck),
+	servePut(`${BASE_URL}/v2/decks/:deckId/cards/:cardId/tags`, cardTagNames),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
 	serve(`${BASE_URL}/v1/hubs`, hubs),
@@ -223,6 +238,9 @@ export {
 	accountContext,
 	bookmarks,
 	cardPrices,
+	cardTagNames,
+	cardTags,
+	cardTagsDeleted,
 	commentReplies,
 	commanderExtraTurns,
 	commanderGameChangers,
@@ -263,6 +281,8 @@ export {
 	lastRequest,
 	librarySearch,
 	personalSearch,
+	recentTagsCards,
+	recentTagsDeck,
 	requests,
 	resetRequests,
 	userProfile,

@@ -36,6 +36,7 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.importText(internalId, text, options)` / `importFile(internalId, file, options)` | Imports decklist text or a multipart file into a deck (`POST /v3/decks/{id}/import`, `/import-file`) and returns the deck after the import; needs `auth` |
 | `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
 | `decks.setPrimer(deck, content)` / `decks.setBracket(deck, options)` | Writes the deck primer markdown and sets or ignores the Commander bracket; both need `auth` |
+| `decks.setCardTags(deck, cardId, tags)` / `tags.*`                 | Replaces the tags of a board card and manages the account's card tags through `CardTagsApi` (`/card-tags`, `/v1/cards/tags`, `/v1/decks/{id}/tags`); needs `auth` |
 | `decks.addCard` / `updateCard` / `removeCard`                 | Adds, rewrites or removes one board card (`POST`/`PUT`/`DELETE /v2/decks/{id}/cards/{board}[/{cardId}]`); each sends `X-Public-Deck-ID` and `X-Deck-Version` and needs `auth` |
 | `decks.moveCard(deck, source, cardId, target, options)`       | Moves copies between boards (`POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}`); needs `auth` |
 | `decks.setCommanders(deck, options)` / `setCompanion` / `unsetCompanion` | Replaces the commander board (`PUT /v4/decks/{id}/commanders`) or fixes and clears the companion (`PUT`/`DELETE /v2/decks/{id}/cards/companions`); need `auth` |
