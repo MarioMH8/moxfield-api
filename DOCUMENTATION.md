@@ -21,7 +21,12 @@
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [`bookmark(internalId: string): Promise<void>`](#bookmarkinternalid-string-promisevoid)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
+    - [`pin(internalId: string): Promise<void>`](#pininternalid-string-promisevoid)
+    - [`reorderPins(deckIds: string[]): Promise<void>`](#reorderpinsdeckids-string-promisevoid)
+    - [`unbookmark(internalId: string): Promise<void>`](#unbookmarkinternalid-string-promisevoid)
+    - [`unpin(internalId: string): Promise<void>`](#unpininternalid-string-promisevoid)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
     - [`bulkEdit(publicId: string): Promise<DeckBulkEditType>`](#bulkeditpublicid-string-promisedeckbulkedittype)
     - [`searchLiked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchlikedoptions-librarysearchoptions-promisedecksearchtype)
@@ -584,6 +589,26 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 ```
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### `bookmark(internalId: string): Promise<void>` / `unbookmark(internalId: string): Promise<void>`
+
+Adds or removes the bookmark of one deck (`POST`/`DELETE /v1/deck-bookmarks/{id}`). `internalId` is the internal `decks[].id` from `decks.list()`; a blank id is rejected before sending. Moxfield answers without a body, so read `decks.viewer()` again to see `isBookmarked`.
+
+### `pin(internalId: string): Promise<void>` / `unpin(internalId: string): Promise<void>`
+
+Pins or unpins one deck (`POST`/`DELETE /decks/pins/{id}`). `internalId` is the internal `decks[].id`; a blank id is rejected before sending. Moxfield answers without a body, so call `decks.list()` again to see the pinned order.
+
+### `reorderPins(deckIds: string[]): Promise<void>`
+
+Rewrites the pinned order (`PUT /decks/pins/order`) with `{ deckIds }`. Every entry must be a non-empty string; Moxfield answers without a body.
+
+```typescript
+await moxfield.decks.pin('GoaeQ');
+await moxfield.decks.reorderPins(['GoaeQ', 'deck-02']);
+await moxfield.decks.unpin('GoaeQ');
+await moxfield.decks.bookmark('GoaeQ');
+await moxfield.decks.unbookmark('GoaeQ');
+```
 
 ### `bookmarks(internalId: string): Promise<BookmarksType>`
 

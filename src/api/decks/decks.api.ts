@@ -277,6 +277,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Bookmarks one deck (`POST /v1/deck-bookmarks/{id}`). `internalId` is the
+	 * internal `decks[].id` from `decks.list()`; a blank id is rejected before
+	 * sending. Moxfield answers without a body, so read the viewer state again
+	 * to see `isBookmarked`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async bookmark(internalId: string): Promise<void> {
+		this.requireSession('bookmark');
+
+		await this.reader.empty(
+			'decksBookmark',
+			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
+			{ method: 'POST' }
+		);
+	}
+
+	/**
 	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
 	 * deck (`GET /v2/decks/all/{internalId}/bookmarks`), one page at a time.
 	 * `internalId` is the internal `decks[].id` from `decks.list()`, not
@@ -549,6 +568,23 @@ class DecksApi {
 	}
 
 	/**
+	 * Pins one deck of the signed-in account (`POST /decks/pins/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`; a blank id
+	 * is rejected before sending. Moxfield answers without a body, so list the
+	 * library again to see the pinned order.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async pin(internalId: string): Promise<void> {
+		this.requireSession('pin');
+
+		await this.reader.empty('decksPin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Previews a deck hosted on a site Moxfield can import from
 	 * (`POST /v2/decks/remote-preview`), typically Archidekt. It reads the
 	 * remote deck and returns its decklist text per board, its commander, the
@@ -585,6 +621,27 @@ class DecksApi {
 			`${DecksApi.cardPath(deck, board)}/${Input.path(cardId, 'cardId')}`,
 			DecksApi.mutationInit(deck, 'DELETE')
 		);
+	}
+
+	/**
+	 * Rewrites the order of the pinned decks (`PUT /decks/pins/order`). The
+	 * body carries `{ deckIds }` with the internal ids from `decks.list()`.
+	 * Every entry must be a non-empty string; Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async reorderPins(deckIds: string[]): Promise<void> {
+		this.requireSession('reorderPins');
+		if (!Array.isArray(deckIds) || deckIds.some(id => typeof id !== 'string' || id.trim() === '')) {
+			throw new TypeError('deckIds must be an array of non-empty strings');
+		}
+
+		await this.reader.empty('decksReorderPins', `${API_BASE_URL}/decks/pins/order`, {
+			body: JSON.stringify({ deckIds: deckIds.map(id => id.trim()) }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**
@@ -822,6 +879,42 @@ class DecksApi {
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'POST')
 		);
+	}
+
+	/**
+	 * Removes the bookmark from one deck (`DELETE /v1/deck-bookmarks/{id}`).
+	 * `internalId` is the internal `decks[].id` from `decks.list()`; a blank id
+	 * is rejected before sending. Moxfield answers without a body, so read the
+	 * viewer state again to see `isBookmarked`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unbookmark(internalId: string): Promise<void> {
+		this.requireSession('unbookmark');
+
+		await this.reader.empty(
+			'decksUnbookmark',
+			`${API_BASE_URL}/v1/deck-bookmarks/${Input.path(internalId, 'internalId')}`,
+			{ method: 'DELETE' }
+		);
+	}
+
+	/**
+	 * Removes the pin from one deck (`DELETE /decks/pins/{id}`). `internalId`
+	 * is the internal `decks[].id` from `decks.list()`; a blank id is rejected
+	 * before sending. Moxfield answers without a body, so list the library
+	 * again to see the pinned order.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async unpin(internalId: string): Promise<void> {
+		this.requireSession('unpin');
+
+		await this.reader.empty('decksUnpin', `${API_BASE_URL}/decks/pins/${Input.path(internalId, 'internalId')}`, {
+			method: 'DELETE',
+		});
 	}
 
 	/**
