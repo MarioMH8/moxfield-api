@@ -5,6 +5,7 @@ import AuthDeckCardTools from './auth-deck-cards';
 import AuthDeckLifecycleTools from './auth-deck-lifecycle';
 import AuthDeckOrgTools from './auth-deck-org';
 import AuthReadTools from './auth-read';
+import AuthSocialTools from './auth-social';
 import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
@@ -27,6 +28,7 @@ class McpTools {
 		AuthDeckLifecycleTools,
 		AuthDeckCardTools,
 		AuthDeckOrgTools,
+		AuthSocialTools,
 	];
 
 	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {
