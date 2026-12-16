@@ -4,6 +4,7 @@ import type {
 	BookmarksType,
 	CardType,
 	CommanderCardsType,
+	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardFilterType,
 	DeckCardMoveType,
@@ -63,6 +64,7 @@ interface ContractMap {
 	decksMoveCard: DeckCardMoveType;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveCard: DeckCardRemovalType;
+	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
 	decksSearchLiked: DeckSearchType;

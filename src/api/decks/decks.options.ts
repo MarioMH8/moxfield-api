@@ -1,4 +1,4 @@
-import type { ColorIdentityType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
+import type { BoardTypeType, ColorIdentityType, FinishType, PrintCardType, VisibilityType } from '../../schema/types';
 import type { PaginationOptions } from '../pagination.options';
 
 type LibrarySearchOptions = PaginationOptions;
@@ -278,6 +278,30 @@ interface DeckUpdateOptions {
 	visibility: VisibilityType;
 }
 
+interface DeckSaveBoardsOptions {
+	/**
+	 *Whether the bulk editor may resolve a card to more than one printing.
+	 */
+	allowMultiplePrintings?: boolean | undefined;
+	/**
+	 *Decklist text keyed by board, exactly as `decks.bulkEdit()` returns it.
+	 * An empty string clears that board.
+	 */
+	boards: Partial<Record<BoardTypeType, string>>;
+	/**
+	 *Ignore flavor names when resolving card lines (default: `false`).
+	 */
+	ignoreFlavorNames?: boolean | undefined;
+	/**
+	 *Affiliate whose prices Moxfield uses (default: `cardMarket`).
+	 */
+	pricingProvider?: string | undefined;
+	/**
+	 *Resolve cards with the viewer's preferred printings (default: `true`).
+	 */
+	usePrefPrintings?: boolean | undefined;
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
@@ -300,6 +324,7 @@ export type {
 	DeckImportOptions,
 	DeckReference,
 	DeckRemotePreviewOptions,
+	DeckSaveBoardsOptions,
 	DeckUpdateOptions,
 	LibrarySearchOptions,
 };

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckList, requests } from '../../../test/fixtures';
+import { deckBulkEditResult, deckList, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
-import { DeckListSchema } from '../../schema';
+import { DeckBulkEditResultSchema, DeckListSchema } from '../../schema';
 import { VisibilitySchema } from '../../schema/visibility';
 import DecksApi from './decks.api';
 
@@ -168,6 +168,86 @@ describe('DecksApi.update', () => {
 
 		expect(DeckListSchema.safeParse(deckList).success).toBe(true);
 		expect(deck.id).toBe('GoaeQ');
+	});
+});
+
+describe('DecksApi.saveBoards', () => {
+	const SAVE_URL = `${BASE}/v3/decks/deck-06-public/bulk-edit`;
+
+	it('replaces the boards with the deck headers and parses the answer', async () => {
+		const result = await authenticated.saveBoards(DECK, {
+			boards: { mainboard: '1 Island\n', sideboard: '1 Negate\n' },
+		});
+
+		expect(requests).toHaveLength(1);
+		const request = requests.at(0);
+		expect(request?.method).toBe('PUT');
+		expect(requestedUrl(0).href).toBe(SAVE_URL);
+		expect(request?.headers.get('content-type')).toBe('application/json');
+		expect(request?.headers.get('x-public-deck-id')).toBe('deck-06-public');
+		expect(request?.headers.get('x-deck-version')).toBe('1');
+		expect(await request?.json()).toEqual({
+			allowMultiplePrintings: false,
+			boards: { mainboard: '1 Island\n', sideboard: '1 Negate\n' },
+			ignoreFlavorNames: false,
+			pricingProvider: 'cardMarket',
+			usePrefPrintings: true,
+		});
+		expect(result).toEqual(deckBulkEditResult);
+	});
+
+	it('sends the optional flags when set', async () => {
+		await authenticated.saveBoards(DECK, {
+			allowMultiplePrintings: true,
+			boards: { mainboard: '' },
+			ignoreFlavorNames: true,
+			pricingProvider: 'cardkingdom',
+			usePrefPrintings: false,
+		});
+
+		expect(await requests.at(0)?.json()).toEqual({
+			allowMultiplePrintings: true,
+			boards: { mainboard: '' },
+			ignoreFlavorNames: true,
+			pricingProvider: 'cardkingdom',
+			usePrefPrintings: false,
+		});
+	});
+
+	it('rejects malformed boards before sending the request', async () => {
+		const empty = await captureError(() => authenticated.saveBoards(DECK, { boards: {} }));
+		expect(empty).toBeInstanceOf(TypeError);
+		expect((empty as TypeError).message).toBe('boards must contain at least one board');
+
+		const array = await captureError(() =>
+			authenticated.saveBoards(DECK, { boards: [] as unknown as Record<string, string> })
+		);
+		expect(array).toBeInstanceOf(TypeError);
+		expect((array as TypeError).message).toBe('boards must be an object of decklist text per board');
+
+		const text = await captureError(() =>
+			authenticated.saveBoards(DECK, { boards: { mainboard: 1 as unknown as string } })
+		);
+		expect(text).toBeInstanceOf(TypeError);
+		expect((text as TypeError).message).toBe('boards.mainboard must be a string');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session, without sending the request', async () => {
+		const error = await captureError(() => api.saveBoards(DECK, { boards: { mainboard: '1 Island' } }));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toBe('decks.saveBoards() needs a session');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates the fixture on the strict entrypoint', async () => {
+		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
+
+		const result = await strict.saveBoards(DECK, { boards: { mainboard: '1 Island' } });
+
+		expect(DeckBulkEditResultSchema.safeParse(deckBulkEditResult).success).toBe(true);
+		expect(result.isSuccessful).toBe(true);
 	});
 });
 

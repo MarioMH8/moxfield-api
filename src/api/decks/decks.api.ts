@@ -7,6 +7,7 @@ import type {
 	BookmarksType,
 	CardType,
 	ColorIdentityType,
+	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardMoveType,
 	DeckCardMutationType,
@@ -43,6 +44,7 @@ import type {
 	DeckImportOptions,
 	DeckReference,
 	DeckRemotePreviewOptions,
+	DeckSaveBoardsOptions,
 	DeckUpdateOptions,
 	LibrarySearchOptions,
 } from './decks.options';
@@ -251,6 +253,35 @@ class DecksApi {
 		}
 
 		return value;
+	}
+
+	/**
+	 * Body of `decks.saveBoards()`: every board key maps to decklist text and
+	 * the flags choose how Moxfield resolves the lines. A call without a
+	 * board is rejected instead of sending an empty edit.
+	 */
+	private static saveBoardsPayload(options: DeckSaveBoardsOptions): Record<string, unknown> {
+		const boards: unknown = options.boards;
+		if (boards === null || typeof boards !== 'object' || Array.isArray(boards)) {
+			throw new TypeError('boards must be an object of decklist text per board');
+		}
+		const entries = Object.entries(boards as Record<string, unknown>);
+		if (entries.length === 0) {
+			throw new TypeError('boards must contain at least one board');
+		}
+		for (const [board, text] of entries) {
+			if (typeof text !== 'string') {
+				throw new TypeError(`boards.${board} must be a string`);
+			}
+		}
+
+		return {
+			allowMultiplePrintings: options.allowMultiplePrintings ?? false,
+			boards,
+			ignoreFlavorNames: options.ignoreFlavorNames ?? false,
+			pricingProvider: Input.optional(options.pricingProvider) ?? 'cardMarket',
+			usePrefPrintings: options.usePrefPrintings ?? true,
+		};
 	}
 
 	/**
@@ -644,6 +675,23 @@ class DecksApi {
 	 * Requires `auth`: without a session Moxfield answers `401` and this throws
 	 * `UnauthenticatedMoxfieldError`.
 	 */
+	/**
+	 * Replaces every board of the deck with decklist text
+	 * (`PUT /v3/decks/{publicId}/bulk-edit`). The request sends the deck
+	 * handle's `X-Public-Deck-ID` and `X-Deck-Version`, and the answer says
+	 * whether Moxfield applied the edit. Needs `auth`; without a session it
+	 * throws `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType> {
+		this.requireSession('saveBoards');
+
+		return this.reader.json(
+			'decksSaveBoards',
+			`${API_BASE_URL}/v3/decks/${Input.path(deck.publicId, 'publicId')}/bulk-edit`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.saveBoardsPayload(options))
+		);
+	}
+
 	async searchBookmarked(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
 		return this.reader.json('decksSearchBookmarked', this.librarySearchUrl('bookmarked', options), {
 			method: 'GET',

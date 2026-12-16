@@ -29,6 +29,7 @@
     - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
+    - [`saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType>`](#saveboardsdeck-deckreference-options-decksaveboardsoptions-promisedeckbulkeditresulttype)
     - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedecklisttype)
     - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisedecklisttype)
 - [My Account](#my-account)
@@ -750,6 +751,35 @@ const mainboard = preview.mainboard;
 | `pricingProvider` | `string` | Affiliate used to price the preview; Moxfield picks its default when omitted |
 
 The answer carries `name`, `format`, the decklist text per board (`mainboard`, `sideboard`, `maybeboard`, `attractions`, `stickers`), the `commander` (`name`, `cardId` and `finish`, or `null` when the deck has none), the `provider` it came from (`provider`, `siteName`, `siteUrl` and `deckUrl`) and the lines Moxfield could not resolve (`errors`).
+
+### `saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType>`
+
+Replaces every board of the deck with decklist text
+(`PUT /v3/decks/{publicId}/bulk-edit`). `boards` maps each board type to its
+decklist text, exactly as `decks.bulkEdit()` returns it; at least one board is
+required and an empty string clears that board. The request sends the deck
+handle's `X-Public-Deck-ID` and `X-Deck-Version`, and the answer carries
+`isSuccessful` plus the updated `deck`. Needs `auth`; without a session it
+throws `UnauthenticatedMoxfieldError` before sending the request.
+
+- **Endpoint**: `PUT /v3/decks/{publicId}/bulk-edit`
+
+| Option | Type | Description |
+|---|---|---|
+| `boards` | `Partial<Record<BoardTypeType, string>>` | Decklist text per board |
+| `pricingProvider` | `string` | Affiliate whose prices Moxfield uses (default: `cardMarket`) |
+| `usePrefPrintings` | `boolean` | Resolve with preferred printings (default: `true`) |
+| `ignoreFlavorNames` | `boolean` | Ignore flavor names (default: `false`) |
+| `allowMultiplePrintings` | `boolean` | Allow multiple printings per card (default: `false`) |
+
+```typescript
+const result = await moxfield.decks.saveBoards(handle, {
+  boards: { mainboard: '1 Island\n1 Counterspell\n', sideboard: '1 Negate\n' },
+});
+if (result.isSuccessful) {
+  console.log(result.deck?.version);
+}
+```
 
 ### `update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`
 
