@@ -5,8 +5,10 @@ import type {
 	BoardCardType,
 	BoardTypeType,
 	BookmarksType,
+	CardTagNamesType,
 	CardType,
 	ColorIdentityType,
+	DeckBracketType,
 	DeckBulkEditResultType,
 	DeckBulkEditType,
 	DeckCardMoveType,
@@ -31,9 +33,11 @@ import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
 import type {
+	DeckBracketOptions,
 	DeckCardAddOptions,
 	DeckCardEditionOptions,
 	DeckCardMoveOptions,
+	DeckCardTagsOptions,
 	DeckCardUpdateOptions,
 	DeckCheapestOptions,
 	DeckCloneOptions,
@@ -123,11 +127,46 @@ class DecksApi {
 	}
 
 	/**
+	 * Body of `decks.setBracket()`: only the fields the caller set travel, and
+	 * a call without either is rejected before it reaches Moxfield.
+	 */
+	private static bracketPayload(options: DeckBracketOptions): Record<string, unknown> {
+		const payload: Record<string, unknown> = {};
+		if (options.userBracket !== undefined) {
+			if (!Number.isSafeInteger(options.userBracket) || options.userBracket < 1 || options.userBracket > 5) {
+				throw new RangeError('userBracket must be an integer between 1 and 5');
+			}
+			payload['userBracket'] = options.userBracket;
+		}
+		if (options.ignoreBrackets !== undefined) {
+			payload['ignoreBrackets'] = options.ignoreBrackets;
+		}
+		if (Object.keys(payload).length === 0) {
+			throw new TypeError('setBracket() needs userBracket or ignoreBrackets');
+		}
+
+		return payload;
+	}
+
+	/**
 	 * Path of one board of one deck, with both identifiers validated before
 	 * they reach the route.
 	 */
 	private static cardPath(deck: DeckReference, board: BoardTypeType): string {
 		return `${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(board, 'board')}`;
+	}
+
+	/**
+	 * Body of `decks.setCardTags()`: every tag is a non-empty string, and the
+	 * array travels whole, empty included, because Moxfield replaces the tags
+	 * of the card with it.
+	 */
+	private static cardTagsPayload(options: DeckCardTagsOptions): { tags: string[] } {
+		if (!Array.isArray(options.tags) || options.tags.some(tag => typeof tag !== 'string' || tag.trim() === '')) {
+			throw new TypeError('tags must be an array of non-empty strings');
+		}
+
+		return { tags: options.tags };
 	}
 
 	/**
@@ -815,6 +854,47 @@ class DecksApi {
 	}
 
 	/**
+	 * Fixes the bracket of a deck (`PUT /v1/decks/{id}/bracket`). The payload
+	 * carries the `userBracket` (1–5) and/or the `ignoreBrackets` flag the
+	 * caller passes; a call with neither is rejected before sending the
+	 * request. The answer is the bracket Moxfield recalculated, the bracket
+	 * the deck carries and the ignore flag.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType> {
+		this.requireSession('setBracket');
+
+		return this.reader.json(
+			'decksSetBracket',
+			`${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/bracket`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.bracketPayload(options))
+		);
+	}
+
+	/**
+	 * Replaces the tags of one board card
+	 * (`PUT /v2/decks/{id}/cards/{cardId}/tags`). Each tag travels as
+	 * Moxfield stores it, `#tag` for a deck tag and `#!tag` for a global one;
+	 * an empty list clears them all. The answer is the list of tags the card
+	 * now carries.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setCardTags(deck: DeckReference, cardId: string, tags: string[]): Promise<CardTagNamesType> {
+		this.requireSession('setCardTags');
+		const payload = DecksApi.cardTagsPayload({ tags });
+
+		return this.reader.json(
+			'decksSetCardTags',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/cards/${Input.path(cardId, 'cardId')}/tags`,
+			DecksApi.mutationInit(deck, 'PUT', payload)
+		);
+	}
+
+	/**
 	 * Turns the mana value override of one card on, so the deck reads the
 	 * `cmcOverride` the board card carries instead of the printed mana value
 	 * (`POST /v2/decks/{id}/cards/{cardId}/use-cmc-override`). Moxfield answers
@@ -1013,6 +1093,28 @@ class DecksApi {
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'POST')
 		);
+	}
+
+	/**
+	 * Writes the primer of a deck (`PUT /v1/decks/{id}/primer`), the long-form
+	 * markdown the deck page shows. `content` travels verbatim, including an
+	 * empty string, which is how a primer is cleared. Moxfield answers without
+	 * a body, so read the primer again to see its updated timestamp.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setPrimer(deck: DeckReference, content: string): Promise<void> {
+		this.requireSession('setPrimer');
+		if (typeof content !== 'string') {
+			throw new TypeError('content must be a string');
+		}
+
+		await this.reader.empty('decksSetPrimer', `${API_BASE_URL}/v1/decks/${Input.path(deck.id, 'id')}/primer`, {
+			body: JSON.stringify({ content }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**
