@@ -65,6 +65,7 @@ export type * from './hub-search/hub-search.types';
 export type * from './hub/hub.types';
 export type * from './hub/hub-item.types';
 export type * from './legalities/legalities.types';
+export type * from './like-count/like-count.types';
 export type * from './meld-part/meld-part.types';
 export type * from './meld-result/meld-result.types';
 export type * from './original-deck/original-deck.types';

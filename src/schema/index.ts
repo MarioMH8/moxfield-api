@@ -62,6 +62,7 @@ export * from './folder';
 export * from './hub';
 export * from './hub-search';
 export * from './legalities';
+export * from './like-count';
 export * from './meld-part';
 export * from './meld-result';
 export * from './original-deck';

@@ -30,6 +30,7 @@ import type {
 	DeckSearchType,
 	DeckViewerType,
 	HubSearchType,
+	LikeCountType,
 	PersonalDeckSearchType,
 	RecentTagsType,
 	UserProfileType,
@@ -77,6 +78,7 @@ interface ContractMap {
 	decksImportFile: DeckImportType;
 	decksImportText: DeckImportType;
 	decksIncludeColor: undefined;
+	decksLike: LikeCountType;
 	decksList: DeckOverviewType;
 	decksMoveCard: DeckCardMoveType;
 	decksPin: undefined;
@@ -109,6 +111,7 @@ interface ContractMap {
 	decksSetViewSettings: undefined;
 	decksSetVisibility: DeckListType;
 	decksUnbookmark: undefined;
+	decksUnlike: LikeCountType;
 	decksUnpin: undefined;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;

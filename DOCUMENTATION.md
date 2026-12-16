@@ -21,6 +21,8 @@
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
+    - [`like(publicId: string): Promise<LikeCountType>`](#likepublicid-string-promiselikecounttype)
+    - [`unlike(publicId: string): Promise<LikeCountType>`](#unlikepublicid-string-promiselikecounttype)
     - [`authorRequests(): Promise<DeckAuthorRequestsType>`](#authorrequests-promisedeckauthorrequeststype)
     - [`requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
     - [`acceptAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid)
@@ -616,6 +618,15 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 ```
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
+
+### `like(publicId: string): Promise<LikeCountType>` / `unlike(publicId: string): Promise<LikeCountType>`
+
+Likes or unlikes one public deck (`POST /v1/decks/all/{publicId}/like` and `/unlike`). `publicId` is the id in the deck URL, the same one `deckList.findById()` takes; the answer is `{ likeCount }`. Both need `auth` and throw `UnauthenticatedMoxfieldError` before sending the request without a session.
+
+```typescript
+const liked = await moxfield.decks.like('oEWXWHM5eEGMmopExLWRCA');
+console.log(liked.likeCount);
+```
 
 ### `authorRequests(): Promise<DeckAuthorRequestsType>`
 
