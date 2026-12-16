@@ -478,7 +478,7 @@ Methods on `moxfield.decks`. Every read needs a session and throws `Unauthentica
 
 ### `create(options: DeckCreateOptions): Promise<DeckCreateType>`
 
-Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, the new deck itself (`deck`), how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`, omitting the boards Moxfield does not include) and the lines Moxfield could not resolve (`errors`).
+Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`, omitting the boards Moxfield does not include) and the lines Moxfield could not resolve (`errors`). When the request includes `importText` (or board text), it also carries the full new deck under `deck`; an empty deck omits it.
 
 - **Endpoint**: `POST /v3/decks`
 
@@ -596,7 +596,7 @@ await moxfield.decks.deleteFolder(folder.id);
 
 ### `importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`
 
-Imports decklist text into an existing deck: the same text the bulk edit textarea holds, one card per line. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The answer is the deck as it is after the import, so a second read is unnecessary; a partial import still answers `isSuccessful: true`.
+Imports decklist text into an existing deck: the same text the bulk edit textarea holds, one card per line. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The answer is the deck as it is after the import, plus `isSuccessful`, `totalImportedCount`, `errors`, `boardSummary.boardCounts` and the deck's `publicId`, so a second read is unnecessary; a partial import still answers `isSuccessful: true`.
 
 - **Endpoint**: `POST /v3/decks/{internalId}/import`
 

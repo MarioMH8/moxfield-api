@@ -15,14 +15,15 @@ const BoardSummarySchema = z.strictObject({
 });
 
 /**
- * Answer of `POST /v3/decks`. Moxfield creates the deck, returns it in full
- * under `deck` (with its `tags` map) and reports how many cards the initial
- * `importText` and the board texts contributed; `errors` lists the lines it
- * could not resolve, so a deck can exist with errors.
+ * Answer of `POST /v3/decks`. Moxfield creates the deck and reports how many
+ * cards the initial `importText` and the board texts contributed; `errors`
+ * lists the lines it could not resolve, so a deck can exist with errors. The
+ * full deck under `deck` is only included when the create request imported
+ * text; a deck created empty only carries the summary and its `publicId`.
  */
 const DeckCreateSchema = z.strictObject({
 	boardSummary: BoardSummarySchema,
-	deck: DeckListSchema,
+	deck: DeckListSchema.optional(),
 	errors: z.array(z.string()),
 	isSuccessful: z.boolean(),
 	publicId: z.string(),

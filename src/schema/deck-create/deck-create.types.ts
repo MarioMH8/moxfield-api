@@ -7,7 +7,7 @@ export type DeckCreateType = {
 	boardSummary: {
 		boardCounts: Partial<Record<BoardTypeType, number>>;
 	};
-	deck: DeckListType;
+	deck?: DeckListType | undefined;
 	errors: string[];
 	isSuccessful: boolean;
 	publicId: string;

@@ -228,7 +228,7 @@ describe('DecksApi.create', () => {
 		expect(created.totalImportedCount).toBe(4);
 		expect(created.errors).toEqual([]);
 		expect(created.boardSummary.boardCounts.mainboard).toBe(3);
-		expect(created.deck.publicId).toBe('deck-06-public');
+		expect(created.deck?.publicId).toBe('deck-06-public');
 	});
 
 	it('leaves undefined optional fields out of the payload', async () => {
@@ -522,6 +522,17 @@ describe('deck import schemas', () => {
 
 	it('rejects an import answer without its deck', () => {
 		expect(DeckImportSchema.safeParse(without(deckImported, 'deck')).success).toBe(false);
+	});
+
+	it('reports the imported count, errors and board summary', () => {
+		const result = DeckImportSchema.safeParse(deckImported);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.boardSummary.boardCounts.sideboard).toBe(1);
+			expect(result.data.errors).toEqual([]);
+			expect(result.data.totalImportedCount).toBe(4);
+		}
 	});
 });
 
@@ -932,8 +943,8 @@ describe('deck folder schemas', () => {
 			expect(result.data.publicId).toBe('deck-06-public');
 			expect(result.data.boardSummary.boardCounts.sideboard).toBe(1);
 			expect(result.data.boardSummary.boardCounts.companions).toBeUndefined();
-			expect(result.data.deck.publicId).toBe('deck-06-public');
-			expect(result.data.deck.tags).toEqual({});
+			expect(result.data.deck?.publicId).toBe('deck-06-public');
+			expect(result.data.deck?.tags).toEqual({});
 		}
 	});
 
@@ -943,10 +954,10 @@ describe('deck folder schemas', () => {
 		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
 	});
 
-	it('rejects a created deck without its deck', () => {
+	it('accepts a created deck without the optional full deck', () => {
 		const created = without(deckCreated, 'deck');
 
-		expect(DeckCreateSchema.safeParse(created).success).toBe(false);
+		expect(DeckCreateSchema.safeParse(created).success).toBe(true);
 	});
 
 	it('parses a recorded folder page', () => {

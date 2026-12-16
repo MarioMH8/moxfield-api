@@ -68,5 +68,22 @@
 		"viewCount": 0,
 		"visibility": "public"
 	},
-	"isSuccessful": true
+	"isSuccessful": true,
+	"boardSummary": {
+		"boardCounts": {
+			"mainboard": 3,
+			"sideboard": 1,
+			"maybeboard": 0,
+			"companions": 0,
+			"attractions": 0,
+			"stickers": 0,
+			"contraptions": 0,
+			"planes": 0,
+			"schemes": 0,
+			"tokens": 0
+		}
+	},
+	"errors": [],
+	"publicId": "deck-08-public",
+	"totalImportedCount": 4
 }
