@@ -2,116 +2,140 @@
 <html lang="es">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 		<title>Card Scanner POC · hash + OCR + MobileNet</title>
 		<link rel="icon" href="data:," />
 		<link rel="stylesheet" href="/src/styles.css" />
 	</head>
 	<body>
-		<header class="topbar">
-			<div>
-				<p class="eyebrow">POC · reconocimiento local en navegador</p>
-				<h1>Card Scanner <span>hash + OCR + MobileNet</span></h1>
-			</div>
-			<div class="catalog-chip" id="catalog-chip">—</div>
-		</header>
+		<div id="app">
+			<main class="stage" id="stage" data-camera="false" data-tool="select">
+				<video id="video" playsinline muted></video>
+				<canvas id="preview" hidden></canvas>
+				<canvas id="view"></canvas>
+				<div class="selection" id="selection" hidden></div>
 
-		<main class="layout">
-			<section class="scanner-panel">
-				<div class="stage" id="stage">
-					<video id="video" playsinline muted></video>
-					<canvas id="preview" hidden></canvas>
-					<img id="upload-preview" alt="Imagen cargada para probar" hidden />
-					<div class="placeholder" id="placeholder">
-						<strong>La cámara está apagada</strong>
-						<span>Activa la cámara o carga una imagen de carta para probar el pipeline.</span>
+				<div class="empty-state" id="placeholder">
+					<div class="empty-card">
+						<p class="eyebrow">POC · reconocimiento local en navegador</p>
+						<h1>Card Scanner</h1>
+						<p>
+							Abre la cámara y arrastra un recuadro sobre cualquier carta de la mesa.
+							También puedes hacer clic sobre una carta o probar con una imagen.
+						</p>
+						<div class="empty-actions">
+							<button class="primary big" id="start-camera" type="button">Activar cámara</button>
+							<label class="file-button">
+								Probar con imagen
+								<input id="file-input" type="file" accept="image/*" />
+							</label>
+						</div>
 					</div>
-					<div class="guide" id="guide" data-locked="false">
-						<span id="guide-label">Alinea la carta</span>
-					</div>
-					<div class="selection" id="selection" hidden></div>
 				</div>
 
-				<div class="controls">
-					<button class="primary" id="start-camera" type="button">Activar cámara</button>
+				<div class="toolbar" id="toolbar">
+					<div class="tool-group" role="group" aria-label="Herramienta">
+						<button class="tool-button active" id="tool-select" type="button" title="Seleccionar zona">
+							▭ Recuadro
+						</button>
+						<button class="tool-button" id="tool-pan" type="button" title="Arrastrar cámara">
+							✥ Mover
+						</button>
+					</div>
+					<div class="tool-group" role="group" aria-label="Zoom">
+						<button id="zoom-out" type="button" aria-label="Alejar">−</button>
+						<span class="zoom-label" id="zoom-label">100%</span>
+						<button id="zoom-in" type="button" aria-label="Acercar">+</button>
+						<button id="zoom-reset" type="button">Centrar</button>
+					</div>
+					<div class="tool-group" role="group" aria-label="Rotación">
+						<button id="rotate-left" type="button" title="Girar a la izquierda">⟲</button>
+						<button id="rotate-right" type="button" title="Girar a la derecha">⟳</button>
+					</div>
 					<button id="stop-camera" type="button" disabled>Detener</button>
-					<button id="rotate-left" type="button" disabled>⟲ Girar</button>
-					<button id="rotate-right" type="button" disabled>Girar ⟳</button>
-					<span class="rotation-label" id="rotation-label">0°</span>
-					<label class="select-label">
-						Modo
-						<select id="mode">
-							<option value="hybrid">Híbrido (hash → OCR → MobileNet)</option>
-							<option value="hash">Hash DCT</option>
-							<option value="ocr">OCR (tesseract.js)</option>
-							<option value="mobilenet">MobileNetV2</option>
-						</select>
-					</label>
-					<label class="file-button">
-						Probar con imagen
-						<input id="file-input" type="file" accept="image/*" />
-					</label>
 				</div>
 
-				<p class="status" id="status" role="status">Listo.</p>
-				<p class="hint">
-					Si una carta no se detecta dentro de la guía, <strong>arrastra un recuadro</strong>
-					sobre ella en la imagen o haz clic para escanear esa zona. Así puedes apuntar a
-					cualquiera de las cartas que hay sobre la mesa.
-				</p>
-
-				<details class="engine-info">
-					<summary>Qué hace cada motor</summary>
-					<ul>
-						<li><strong>Hash DCT:</strong> huella perceptual de 256 bits; ~0,3 ms por frame.</li>
-						<li><strong>OCR:</strong> lee la franja del título con Tesseract.js y la compara con el catálogo.</li>
-						<li><strong>MobileNetV2:</strong> embedding del recorte de arte + similitud coseno.</li>
-						<li><strong>Híbrido:</strong> usa hash si supera confianza, si no OCR, y si no MobileNet.</li>
-					</ul>
-				</details>
-			</section>
-
-			<aside class="result-panel">
-				<div class="result-header">
-					<h2>Resultado</h2>
-					<button class="resume-button" id="resume-camera" type="button" hidden>Escanear otra</button>
+				<div class="status-pill" id="status" role="status">Listo.</div>
+				<div class="hint-pill">
+					Arrastra un recuadro o haz clic sobre una carta · rueda / pinza para zoom · “Mover” para desplazar
 				</div>
-				<div class="result-empty" id="result-empty">
-					Activa la cámara y coloca una carta dentro de la guía.
-				</div>
-				<div class="result" id="result" hidden data-locked="false">
-					<img id="result-image" alt="" />
-					<div class="result-copy">
-						<span class="engine-badge" id="result-engine">—</span>
-						<h3 id="result-name">—</h3>
-						<p id="result-print">—</p>
-						<p class="confidence" id="result-confidence">—</p>
-						<p class="timing" id="result-time">—</p>
+			</main>
+
+			<aside class="sidebar" id="sidebar" data-collapsed="false">
+				<header class="sidebar-header">
+					<div class="sidebar-title-text">
+						<p class="eyebrow">POC local · índice Moxfield</p>
+						<h2>Detecciones</h2>
+						<span class="catalog-chip" id="catalog-chip">Cargando índice…</span>
 					</div>
+					<button class="icon-button" id="toggle-sidebar" type="button" aria-label="Ocultar panel">›</button>
+				</header>
+
+				<div class="sidebar-scroll">
+					<section class="panel-block">
+						<div class="block-title">Escaneo</div>
+						<label class="field">
+							<span>Modo</span>
+							<select id="mode">
+								<option value="hybrid">Híbrido (hash → OCR → MobileNet)</option>
+								<option value="hash">Hash DCT</option>
+								<option value="ocr">OCR (tesseract.js)</option>
+								<option value="mobilenet">MobileNetV2</option>
+							</select>
+						</label>
+						<div class="sidebar-actions">
+							<button id="start-camera-sidebar" type="button">Activar cámara</button>
+							<label class="file-button sidebar-file">
+								Probar con imagen
+								<input id="file-input-sidebar" type="file" accept="image/*" />
+							</label>
+						</div>
+					</section>
+
+					<section class="panel-block">
+						<div class="block-title">Última detección</div>
+						<div class="result-empty" id="result-empty">Sin detecciones todavía.</div>
+						<div class="result" id="result" hidden data-locked="false">
+							<img id="result-image" alt="" />
+							<div class="result-copy">
+								<span class="engine-badge" id="result-engine">—</span>
+								<h3 id="result-name">—</h3>
+								<p id="result-print">—</p>
+								<p class="confidence" id="result-confidence">—</p>
+								<p class="timing" id="result-time">—</p>
+							</div>
+						</div>
+					</section>
+
+					<section class="panel-block">
+						<div class="block-title-row">
+							<span class="block-title">Historial</span>
+							<button class="link-button" id="clear-history" type="button">Limpiar</button>
+						</div>
+						<div class="history-list" id="history-list"></div>
+					</section>
+
+					<details class="debug-panel">
+						<summary>Debug · traza, métricas y logs</summary>
+						<h3>Traza del pipeline</h3>
+						<ol class="trace" id="trace"></ol>
+						<h3>Métricas de sesión</h3>
+						<dl class="metrics-grid" id="metrics-summary"></dl>
+						<div class="log-toolbar">
+							<button id="export-logs" type="button">Descargar logs JSON</button>
+							<button id="clear-logs" type="button">Reiniciar métricas</button>
+						</div>
+						<pre class="scan-log" id="scan-log">Sin eventos todavía.</pre>
+					</details>
+
+					<p class="fineprint">
+						Hash y OCR usan el índice público de Moxfield (35 215 nombres, 106 947 hashes,
+						109 118 impresiones). MobileNet es el fallback de comparativa sobre el catálogo
+						demo de 40 cartas.
+					</p>
 				</div>
-				<p class="lock-note" id="lock-note" hidden></p>
-
-				<details class="engine-info technical-details">
-					<summary>Ver traza, métricas y logs</summary>
-					<h3>Traza del pipeline</h3>
-					<ol class="trace" id="trace"></ol>
-					<h3>Métricas de sesión</h3>
-					<dl class="metrics-grid" id="metrics-summary"></dl>
-					<div class="log-toolbar">
-						<button id="export-logs" type="button">Descargar logs JSON</button>
-						<button id="clear-logs" type="button">Reiniciar</button>
-					</div>
-					<pre class="scan-log" id="scan-log">Sin eventos todavía.</pre>
-				</details>
-
-				<p class="fineprint">
-					El modo hash usa el índice público de Moxfield (35 215 nombres, ~4,6 MB
-					descargados vía el proxy de Vite) y OCR compara contra esos nombres. MobileNet
-					sigue usando el catálogo demo de 40 cartas como comparativa/fallback con umbral
-					de confianza.
-				</p>
 			</aside>
-		</main>
+		</div>
 
 		<script type="module" src="/src/main.js"></script>
 	</body>

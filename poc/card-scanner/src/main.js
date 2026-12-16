@@ -1,24 +1,32 @@
 import { catalog, getMoxfieldIndex, index, resolveCardDetails, scanCanvas } from './browser/engines.js';
 import { CARD_HEIGHT, CARD_WIDTH } from './shared/regions.js';
 
+const app = document.querySelector('#app');
+const stage = document.querySelector('#stage');
 const video = document.querySelector('#video');
 const previewCanvas = document.querySelector('#preview');
 const previewContext = previewCanvas.getContext('2d');
-const stage = document.querySelector('#stage');
-const guide = document.querySelector('#guide');
-const guideLabel = document.querySelector('#guide-label');
+const viewCanvas = document.querySelector('#view');
+const viewContext = viewCanvas.getContext('2d');
 const selectionElement = document.querySelector('#selection');
 const placeholder = document.querySelector('#placeholder');
-const uploadPreview = document.querySelector('#upload-preview');
 const startButton = document.querySelector('#start-camera');
+const startSidebarButton = document.querySelector('#start-camera-sidebar');
 const stopButton = document.querySelector('#stop-camera');
+const toolSelectButton = document.querySelector('#tool-select');
+const toolPanButton = document.querySelector('#tool-pan');
+const zoomInButton = document.querySelector('#zoom-in');
+const zoomOutButton = document.querySelector('#zoom-out');
+const zoomResetButton = document.querySelector('#zoom-reset');
+const zoomLabel = document.querySelector('#zoom-label');
 const rotateLeftButton = document.querySelector('#rotate-left');
 const rotateRightButton = document.querySelector('#rotate-right');
-const rotationLabel = document.querySelector('#rotation-label');
 const modeSelect = document.querySelector('#mode');
-const fileInput = document.querySelector('#file-input');
+const fileInputs = document.querySelectorAll('#file-input, #file-input-sidebar');
 const statusElement = document.querySelector('#status');
 const catalogChip = document.querySelector('#catalog-chip');
+const sidebar = document.querySelector('#sidebar');
+const toggleSidebarButton = document.querySelector('#toggle-sidebar');
 const resultEmpty = document.querySelector('#result-empty');
 const resultPanel = document.querySelector('#result');
 const resultImage = document.querySelector('#result-image');
@@ -27,8 +35,8 @@ const resultName = document.querySelector('#result-name');
 const resultPrint = document.querySelector('#result-print');
 const resultConfidence = document.querySelector('#result-confidence');
 const resultTime = document.querySelector('#result-time');
-const resumeButton = document.querySelector('#resume-camera');
-const lockNote = document.querySelector('#lock-note');
+const historyList = document.querySelector('#history-list');
+const clearHistoryButton = document.querySelector('#clear-history');
 const traceElement = document.querySelector('#trace');
 const metricsSummary = document.querySelector('#metrics-summary');
 const scanLogElement = document.querySelector('#scan-log');
@@ -46,10 +54,12 @@ const ENGINE_LABELS = { hash: 'Hash DCT', mobilenet: 'MobileNetV2', ocr: 'OCR' }
 const ENGINE_NAMES = ['hash', 'ocr', 'mobilenet'];
 const cardAspect = CARD_WIDTH / CARD_HEIGHT;
 const MAX_LOGS = 1000;
-const STABLE_REQUIRED = 2;
+const MAX_ZOOM = 5;
+const POINT_SCAN_FRACTIONS = [0.28, 0.4, 0.55, 0.72, 0.9];
 
 const sessionStartedAt = new Date().toISOString();
 const logs = [];
+const history = [];
 const metrics = {
 	byDecision: { hash: 0, mobilenet: 0, none: 0, ocr: 0 },
 	byMode: {},
@@ -66,18 +76,22 @@ const metrics = {
 let stream;
 let isCameraActive = false;
 let isScanning = false;
-let isLocked = false;
-let isSelecting = false;
-let selectionStart;
-let scanTimer;
 let previewFrame;
-let stableCandidate;
-let guideRect = { height: 1, width: 1, x: 0, y: 0 };
 let uploadedImage;
 let uploadedUrl;
-let resultRenderToken = 0;
+let currentResult;
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let activeTool = 'select';
 let rotationDegrees = Number.parseInt(localStorage.getItem('poc-rotation') ?? '0', 10) || 0;
 rotationDegrees = ((rotationDegrees % 360) + 360) % 360;
+
+const activePointers = new Map();
+let pinchState;
+let panPointerLast;
+let selectionStartSource;
+let isSelecting = false;
 
 function newEngineMetrics() {
 	return { accepted: 0, calls: 0, fallback: 0, maxMs: 0, minMs: null, rejected: 0, totalMs: 0 };
@@ -89,10 +103,42 @@ function round(value, digits = 2) {
 	return Math.round(value * factor) / factor;
 }
 
+function clamp(value, minimum, maximum) {
+	return Math.min(maximum, Math.max(minimum, value));
+}
+
 function setStatus(message, kind = '') {
 	statusElement.textContent = message;
 	statusElement.dataset['kind'] = kind;
 }
+
+function updateZoomLabel() {
+	zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+}
+
+function hasViewContent() {
+	return isCameraActive || uploadedImage !== undefined;
+}
+
+function updateToolbarState() {
+	const interactive = hasViewContent();
+	const panAvailable = interactive;
+	for (const button of [toolSelectButton, toolPanButton, zoomInButton, zoomOutButton, zoomResetButton]) {
+		button.disabled = !panAvailable;
+	}
+	rotateLeftButton.disabled = !isCameraActive;
+	rotateRightButton.disabled = !isCameraActive;
+	stopButton.disabled = !isCameraActive;
+	startSidebarButton.disabled = isCameraActive;
+	startSidebarButton.textContent = isCameraActive ? 'Cámara activa' : 'Activar cámara';
+	toolSelectButton.classList.toggle('active', activeTool === 'select');
+	toolPanButton.classList.toggle('active', activeTool === 'pan');
+	stage.dataset['tool'] = activeTool;
+}
+
+// ---------------------------------------------------------------------------
+// Metrics and logs
+// ---------------------------------------------------------------------------
 
 function snapshotMetrics() {
 	return {
@@ -122,7 +168,7 @@ function renderMetrics() {
 			`hash ${metrics.byDecision['hash']} · ocr ${metrics.byDecision['ocr']} · mobilenet ${metrics.byDecision['mobilenet']} · vacío ${metrics.byDecision['none']}`,
 		],
 		['Tiempo medio', metrics.scans === 0 ? '—' : `${(metrics.totalTimeMs / metrics.scans).toFixed(1)} ms`],
-		['Catálogo activo', `${catalog.length} cartas`],
+		['Catálogo activo', `${catalog.length} demo + Moxfield`],
 		...ENGINE_NAMES.map(engine => {
 			const value = metrics.engines[engine];
 			const label = ENGINE_LABELS[engine];
@@ -290,24 +336,62 @@ function exportLogs() {
 	console.info('[scanner] logs exported', { events: logs.length });
 }
 
-function updateRotationLabel() {
-	rotationLabel.textContent = `${rotationDegrees}°`;
-}
+// ---------------------------------------------------------------------------
+// View transform, zoom and pan
+// ---------------------------------------------------------------------------
 
 function rotatedVideoSize() {
-	const isQuarterTurn = rotationDegrees % 180 !== 0;
+	const quarterTurn = rotationDegrees % 180 !== 0;
 
-	return isQuarterTurn
+	return quarterTurn
 		? { height: video.videoWidth, width: video.videoHeight }
 		: { height: video.videoHeight, width: video.videoWidth };
 }
 
-function resizeStageForRotation() {
-	if (!isCameraActive || video.videoWidth === 0 || video.videoHeight === 0) {
-		return;
+function rawTransform(targetZoom, targetPanX, targetPanY) {
+	const sourceWidth = previewCanvas.width;
+	const sourceHeight = previewCanvas.height;
+	const viewWidth = viewCanvas.width;
+	const viewHeight = viewCanvas.height;
+	if (sourceWidth === 0 || sourceHeight === 0) {
+		return { baseScale: 1, scale: 1, tx: 0, ty: 0, viewHeight, viewWidth };
 	}
-	const size = rotatedVideoSize();
-	stage.style.aspectRatio = `${size.width} / ${size.height}`;
+	const baseScale = Math.max(viewWidth / sourceWidth, viewHeight / sourceHeight);
+	const scale = baseScale * targetZoom;
+
+	return {
+		baseScale,
+		scale,
+		tx: viewWidth / 2 + targetPanX - (sourceWidth * scale) / 2,
+		ty: viewHeight / 2 + targetPanY - (sourceHeight * scale) / 2,
+		viewHeight,
+		viewWidth,
+	};
+}
+
+function clampPan() {
+	const transform = rawTransform(zoom, 0, 0);
+	const overflowX = Math.max(0, previewCanvas.width * transform.scale - viewCanvas.width);
+	const overflowY = Math.max(0, previewCanvas.height * transform.scale - viewCanvas.height);
+	panX = clamp(panX, -overflowX / 2, overflowX / 2);
+	panY = clamp(panY, -overflowY / 2, overflowY / 2);
+}
+
+function currentTransform() {
+	clampPan();
+
+	return rawTransform(zoom, panX, panY);
+}
+
+function resizeViewport() {
+	const dpr = Math.min(2, window.devicePixelRatio || 1);
+	const bounds = stage.getBoundingClientRect();
+	const width = Math.max(1, Math.round(bounds.width * dpr));
+	const height = Math.max(1, Math.round(bounds.height * dpr));
+	if (viewCanvas.width !== width || viewCanvas.height !== height) {
+		viewCanvas.width = width;
+		viewCanvas.height = height;
+	}
 }
 
 function renderPreview() {
@@ -327,157 +411,138 @@ function renderPreview() {
 	previewContext.restore();
 }
 
+function renderView() {
+	if (viewCanvas.width === 0 || viewCanvas.height === 0) {
+		return;
+	}
+	viewContext.setTransform(1, 0, 0, 1, 0, 0);
+	viewContext.fillStyle = '#05070a';
+	viewContext.fillRect(0, 0, viewCanvas.width, viewCanvas.height);
+	if (previewCanvas.width === 0 || previewCanvas.height === 0) {
+		return;
+	}
+	const transform = currentTransform();
+	viewContext.imageSmoothingEnabled = true;
+	viewContext.imageSmoothingQuality = 'high';
+	viewContext.drawImage(
+		previewCanvas,
+		transform.tx,
+		transform.ty,
+		previewCanvas.width * transform.scale,
+		previewCanvas.height * transform.scale
+	);
+}
+
 function previewLoop() {
 	if (!isCameraActive) {
 		return;
 	}
 	renderPreview();
+	renderView();
 	previewFrame = requestAnimationFrame(previewLoop);
 }
 
-function setRotation(nextRotation) {
-	rotationDegrees = ((nextRotation % 360) + 360) % 360;
-	localStorage.setItem('poc-rotation', String(rotationDegrees));
-	updateRotationLabel();
-	if (isCameraActive) {
-		resizeStageForRotation();
-		renderPreview();
-		layoutGuide();
-		resetScanState('Buscando carta… manténla dentro de la guía');
-		scheduleCameraLoop();
-	}
-	logEvent('rotation', `Rotación de cámara: ${rotationDegrees}°`);
+function resetView() {
+	zoom = 1;
+	panX = 0;
+	panY = 0;
+	updateZoomLabel();
+	renderView();
 }
 
-function layoutGuide() {
-	if (!isCameraActive) {
-		return;
-	}
-	const aspect =
-		previewCanvas.width > 0 && previewCanvas.height > 0
-			? previewCanvas.width / previewCanvas.height
-			: 16 / 9;
-	let heightFraction = 0.82;
-	let widthFraction = (heightFraction * cardAspect) / aspect;
-	if (widthFraction > 0.82) {
-		widthFraction = 0.82;
-		heightFraction = (widthFraction * aspect) / cardAspect;
-	}
-	guideRect = {
-		height: heightFraction,
-		width: widthFraction,
-		x: (1 - widthFraction) / 2,
-		y: (1 - heightFraction) / 2,
-	};
-	guide.style.left = `${guideRect.x * 100}%`;
-	guide.style.top = `${guideRect.y * 100}%`;
-	guide.style.width = `${guideRect.width * 100}%`;
-	guide.style.height = `${guideRect.height * 100}%`;
+function zoomAroundViewPoint(nextZoom, viewPoint) {
+	const before = currentTransform();
+	const sourceX = (viewPoint.x - before.tx) / before.scale;
+	const sourceY = (viewPoint.y - before.ty) / before.scale;
+	zoom = clamp(nextZoom, 1, MAX_ZOOM);
+	const after = rawTransform(zoom, 0, 0);
+	panX = viewPoint.x - sourceX * after.scale - viewCanvas.width / 2 + (previewCanvas.width * after.scale) / 2;
+	panY = viewPoint.y - sourceY * after.scale - viewCanvas.height / 2 + (previewCanvas.height * after.scale) / 2;
+	clampPan();
+	updateZoomLabel();
+	renderView();
 }
 
-function drawVideoCrop() {
-	renderPreview();
-	const sourceX = guideRect.x * previewCanvas.width;
-	const sourceY = guideRect.y * previewCanvas.height;
-	const sourceWidth = guideRect.width * previewCanvas.width;
-	const sourceHeight = guideRect.height * previewCanvas.height;
-	cropContext.drawImage(previewCanvas, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, CARD_WIDTH, CARD_HEIGHT);
+function zoomBy(factor, viewPoint) {
+	zoomAroundViewPoint(zoom * factor, viewPoint ?? { x: viewCanvas.width / 2, y: viewCanvas.height / 2 });
 }
 
-function canvasPointFromEvent(event) {
-	const bounds = previewCanvas.getBoundingClientRect();
+function viewPointFromEvent(event) {
+	const bounds = viewCanvas.getBoundingClientRect();
 
 	return {
-		x: ((event.clientX - bounds.left) / bounds.width) * previewCanvas.width,
-		y: ((event.clientY - bounds.top) / bounds.height) * previewCanvas.height,
+		x: ((event.clientX - bounds.left) / bounds.width) * viewCanvas.width,
+		y: ((event.clientY - bounds.top) / bounds.height) * viewCanvas.height,
 	};
 }
 
-function selectionBounds(start, current) {
-	const left = Math.min(start.x, current.x);
-	const top = Math.min(start.y, current.y);
-	const right = Math.max(start.x, current.x);
-	const bottom = Math.max(start.y, current.y);
+function sourcePointFromView(point) {
+	const transform = currentTransform();
 
-	return { height: bottom - top, left, top, width: right - left };
+	return {
+		x: (point.x - transform.tx) / transform.scale,
+		y: (point.y - transform.ty) / transform.scale,
+	};
 }
 
-function showSelection(bounds) {
+function viewPointFromSource(point) {
+	const transform = currentTransform();
+
+	return {
+		x: transform.tx + point.x * transform.scale,
+		y: transform.ty + point.y * transform.scale,
+	};
+}
+
+function showSelectionSource(rect) {
+	if (rect === undefined) {
+		selectionElement.hidden = true;
+
+		return;
+	}
+	const topLeft = viewPointFromSource({ x: rect.left, y: rect.top });
+	const bottomRight = viewPointFromSource({ x: rect.left + rect.width, y: rect.top + rect.height });
 	selectionElement.hidden = false;
-	selectionElement.style.left = `${(bounds.left / previewCanvas.width) * 100}%`;
-	selectionElement.style.top = `${(bounds.top / previewCanvas.height) * 100}%`;
-	selectionElement.style.width = `${(bounds.width / previewCanvas.width) * 100}%`;
-	selectionElement.style.height = `${(bounds.height / previewCanvas.height) * 100}%`;
+	selectionElement.style.left = `${(topLeft.x / viewCanvas.width) * 100}%`;
+	selectionElement.style.top = `${(topLeft.y / viewCanvas.height) * 100}%`;
+	selectionElement.style.width = `${((bottomRight.x - topLeft.x) / viewCanvas.width) * 100}%`;
+	selectionElement.style.height = `${((bottomRight.y - topLeft.y) / viewCanvas.height) * 100}%`;
 }
 
 function hideSelection() {
 	selectionElement.hidden = true;
 }
 
-function clampedSelectionRect(start, current) {
-	let bounds = selectionBounds(start, current);
-	if (bounds.width < 20 || bounds.height < 20) {
-		const guideWidth = Math.max(60, guideRect.width * previewCanvas.width);
-		const guideHeight = Math.max(84, guideRect.height * previewCanvas.height);
-		bounds = {
-			height: guideHeight,
-			left: start.x - guideWidth / 2,
-			top: start.y - guideHeight / 2,
-			width: guideWidth,
-		};
-	}
-	const left = Math.max(0, Math.min(previewCanvas.width - 20, bounds.left));
-	const top = Math.max(0, Math.min(previewCanvas.height - 20, bounds.top));
-	const width = Math.max(20, Math.min(previewCanvas.width - left, bounds.width));
-	const height = Math.max(20, Math.min(previewCanvas.height - top, bounds.height));
+function clampSourceRect(rect) {
+	const left = clamp(rect.left, 0, Math.max(0, previewCanvas.width - 1));
+	const top = clamp(rect.top, 0, Math.max(0, previewCanvas.height - 1));
+	const right = clamp(rect.left + rect.width, left + 1, previewCanvas.width);
+	const bottom = clamp(rect.top + rect.height, top + 1, previewCanvas.height);
 
-	return { height, left, top, width };
+	return { height: bottom - top, left, top, width: right - left };
 }
 
-function drawSelectedRegion(rect) {
-	renderPreview();
-	cropContext.drawImage(
-		previewCanvas,
-		rect.left,
-		rect.top,
-		rect.width,
-		rect.height,
-		0,
-		0,
-		CARD_WIDTH,
-		CARD_HEIGHT
-	);
+// ---------------------------------------------------------------------------
+// Results and history
+// ---------------------------------------------------------------------------
+
+function formatPrint(card) {
+	const parts = [];
+	if (card.set) {
+		parts.push(card.set.toUpperCase());
+	}
+	if (card.collectorNumber) {
+		parts.push(`#${card.collectorNumber}`);
+	}
+	if (card.setName) {
+		parts.push(card.setName);
+	}
+
+	return parts.length === 0 ? 'Resolviendo impresión…' : parts.join(' · ');
 }
 
-async function scanSelectedRegion(rect) {
-	for (let attempt = 0; attempt < 50 && isScanning; attempt++) {
-		// Espera a que termine el escaneo automático en curso antes de reemplazarlo.
-		// eslint-disable-next-line no-await-in-loop
-		await new Promise(resolve => setTimeout(resolve, 20));
-	}
-	clearTimeout(scanTimer);
-	resetScanState('Analizando la zona seleccionada…');
-	drawSelectedRegion(rect);
-	setStatus('Analizando la zona seleccionada…');
-	await scanCurrentCanvas('region');
-}
-
-function drawUploadedImage(image) {
-	const sourceWidth = image.naturalWidth || image.width;
-	const sourceHeight = image.naturalHeight || image.height;
-	const sourceAspect = sourceWidth / sourceHeight;
-	let sx = 0;
-	let sy = 0;
-	let sw = sourceWidth;
-	let sh = sourceHeight;
-	if (sourceAspect > cardAspect) {
-		sw = sourceHeight * cardAspect;
-		sx = (sourceWidth - sw) / 2;
-	} else if (sourceAspect < cardAspect) {
-		sh = sourceWidth / cardAspect;
-		sy = (sourceHeight - sh) / 2;
-	}
-	cropContext.drawImage(image, sx, sy, sw, sh, 0, 0, CARD_WIDTH, CARD_HEIGHT);
+function cardKey(card) {
+	return card.id || card.name;
 }
 
 function renderTrace(trace) {
@@ -506,187 +571,182 @@ function renderTrace(trace) {
 	}
 }
 
-function formatPrint(card) {
-	const parts = [];
-	if (card.set) {
-		parts.push(card.set.toUpperCase());
-	}
-	if (card.collectorNumber) {
-		parts.push(`#${card.collectorNumber}`);
-	}
-	if (card.setName) {
-		parts.push(card.setName);
-	}
-
-	return parts.length === 0 ? 'Resolviendo impresión…' : parts.join(' · ');
-}
-
-function showSearchingState(message = 'Buscando carta… manténla dentro de la guía') {
-	if (isLocked) {
-		return;
-	}
-	resultRenderToken++;
-	resultPanel.hidden = true;
-	resultEmpty.hidden = false;
-	resultEmpty.dataset['state'] = 'searching';
-	resultEmpty.textContent = message;
-	lockNote.hidden = true;
-}
-
-function resetScanState(message = 'Activa la cámara y coloca una carta dentro de la guía.') {
-	isLocked = false;
-	stableCandidate = undefined;
-	guide.dataset['locked'] = 'false';
-	guideLabel.textContent = 'Alinea la carta';
-	resumeButton.hidden = true;
-	lockNote.hidden = true;
-	resultPanel.dataset['locked'] = 'false';
-	resultRenderToken++;
-	resultPanel.hidden = true;
-	resultEmpty.hidden = false;
-	resultEmpty.dataset['state'] = '';
-	resultEmpty.textContent = message;
-}
-
-function renderResult(result) {
-	renderTrace(result.trace);
-	const token = ++resultRenderToken;
-	lockNote.hidden = true;
-	if (result.card === undefined) {
+function renderCurrentResult(entry) {
+	if (entry === undefined) {
 		resultPanel.hidden = true;
 		resultEmpty.hidden = false;
-		resultEmpty.dataset['state'] = '';
-		resultEmpty.textContent = 'Sin lectura fiable.';
-		setStatus('Sin lectura fiable; recoloca la carta e inténtalo de nuevo.');
+		resultEmpty.textContent = 'Sin detecciones todavía.';
 
 		return;
 	}
+	renderTrace(entry.trace ?? []);
 	resultEmpty.hidden = true;
 	resultPanel.hidden = false;
-	if (result.card.imageUrl) {
-		resultImage.src = result.card.imageUrl;
+	if (entry.card.imageUrl) {
+		resultImage.src = entry.card.imageUrl;
 	} else {
 		resultImage.removeAttribute('src');
 	}
-	resultImage.alt = result.card.name;
-	resultEngine.textContent = ENGINE_LABELS[result.engineUsed] ?? result.engineUsed;
-	resultEngine.dataset['engine'] = result.engineUsed;
-	resultName.textContent = result.card.name;
-	resultPrint.textContent = formatPrint(result.card);
-	resultConfidence.textContent = result.confidence;
-	resultTime.textContent = `${result.timeMs.toFixed(1)} ms en total`;
-	setStatus(`Leído: ${result.card.name} (${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed})`, 'ok');
-	if (!result.card.imageUrl) {
-		void resolveCardDetails(result.card)
+	resultImage.alt = entry.card.name;
+	resultEngine.textContent = ENGINE_LABELS[entry.engineUsed] ?? entry.engineUsed;
+	resultEngine.dataset['engine'] = entry.engineUsed;
+	resultName.textContent = entry.card.name;
+	resultPrint.textContent = formatPrint(entry.card);
+	resultConfidence.textContent = entry.confidence;
+	resultTime.textContent = `${entry.timeMs.toFixed(1)} ms en total`;
+}
+
+function renderHistory() {
+	historyList.replaceChildren();
+	if (history.length === 0) {
+		const empty = document.createElement('div');
+		empty.className = 'history-empty';
+		empty.textContent = 'Aún no hay cartas detectadas.';
+		historyList.append(empty);
+
+		return;
+	}
+	for (const entry of history) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'history-item';
+		button.dataset['key'] = entry.key;
+
+		let thumb;
+		if (entry.card.imageUrl) {
+			thumb = document.createElement('img');
+			thumb.src = entry.card.imageUrl;
+			thumb.alt = '';
+		} else {
+			thumb = document.createElement('div');
+			thumb.className = 'history-thumb-placeholder';
+		}
+
+		const info = document.createElement('div');
+		info.className = 'history-info';
+		const name = document.createElement('div');
+		name.className = 'history-name';
+		name.textContent = entry.card.name;
+		const print = document.createElement('div');
+		print.className = 'history-print';
+		print.textContent = formatPrint(entry.card);
+		const meta = document.createElement('div');
+		meta.className = 'history-meta';
+		meta.textContent = `${ENGINE_LABELS[entry.engineUsed] ?? entry.engineUsed} · ${entry.confidence}`;
+		info.append(name, print, meta);
+
+		const time = document.createElement('span');
+		time.className = 'history-time';
+		time.textContent = new Date(entry.timestamp).toLocaleTimeString([], {
+			hour: '2-digit',
+			minute: '2-digit',
+		});
+
+		button.append(thumb, info, time);
+		button.addEventListener('click', () => {
+			currentResult = entry;
+			renderCurrentResult(entry);
+			setStatus(`Mostrando ${entry.card.name}`, 'ok');
+		});
+		historyList.append(button);
+	}
+}
+
+function addHistory(result, source) {
+	const card = result.card;
+	if (card === undefined) {
+		return undefined;
+	}
+	const key = cardKey(card);
+	const existingIndex = history.findIndex(entry => entry.key === key);
+	if (existingIndex >= 0) {
+		history.splice(existingIndex, 1);
+	}
+	const entry = {
+		card,
+		confidence: result.confidence,
+		engineUsed: result.engineUsed,
+		key,
+		source,
+		timeMs: result.timeMs,
+		timestamp: new Date().toISOString(),
+		trace: result.trace,
+	};
+	history.unshift(entry);
+	renderHistory();
+	if (!card.imageUrl) {
+		void resolveCardDetails(card)
 			.then(resolved => {
-				if (token !== resultRenderToken) {
-					return;
+				entry.card = resolved;
+				renderHistory();
+				if (currentResult?.key === key) {
+					currentResult.card = resolved;
+					renderCurrentResult(currentResult);
 				}
-				if (resolved.imageUrl) {
-					resultImage.src = resolved.imageUrl;
-				}
-				resultImage.alt = resolved.name;
-				resultName.textContent = resolved.name;
-				resultPrint.textContent = formatPrint(resolved);
 			})
 			.catch(error => {
-				if (token === resultRenderToken) {
-					resultPrint.textContent = 'No se pudo cargar la ficha en Scryfall';
-				}
 				console.warn('[scanner] no se pudo resolver la carta en Scryfall', error);
 			});
 	}
+
+	return entry;
 }
 
-function handleCameraResult(result) {
-	const accepted =
-		result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+function clearHistory() {
+	history.length = 0;
+	currentResult = undefined;
+	renderCurrentResult(undefined);
+	renderHistory();
+	setStatus('Historial limpio.');
+}
+
+// ---------------------------------------------------------------------------
+// Selection and scanning
+// ---------------------------------------------------------------------------
+
+function drawSourceRectToCrop(rect) {
+	const clamped = clampSourceRect(rect);
+	cropContext.drawImage(
+		previewCanvas,
+		clamped.left,
+		clamped.top,
+		clamped.width,
+		clamped.height,
+		0,
+		0,
+		CARD_WIDTH,
+		CARD_HEIGHT
+	);
+}
+
+function handleScanResult(result, source) {
+	const accepted = result.card !== undefined && result.trace.some(step => step.status === 'accepted');
 	if (!accepted) {
-		stableCandidate = undefined;
-		showSearchingState();
-		setStatus('Buscando carta… manténla dentro de la guía');
+		renderTrace(result.trace);
+		setStatus('Sin lectura fiable en esa zona. Prueba a arrastrar un recuadro más ajustado.', 'error');
 
 		return;
 	}
-	const key = result.card.name.toLowerCase();
-	if (stableCandidate?.key === key) {
-		stableCandidate.count++;
-	} else {
-		stableCandidate = { count: 1, key, result };
-	}
-	if (stableCandidate.count < STABLE_REQUIRED) {
-		const message = `Estabilizando lectura… (${stableCandidate.count}/${STABLE_REQUIRED})`;
-		showSearchingState(message);
-		setStatus(message);
-
-		return;
-	}
-	isLocked = true;
-	stableCandidate = undefined;
-	clearTimeout(scanTimer);
-	guide.dataset['locked'] = 'true';
-	guideLabel.textContent = 'Carta detectada';
-	renderResult(result);
-	resultPanel.dataset['locked'] = 'true';
-	resumeButton.hidden = false;
-	lockNote.hidden = false;
-	lockNote.textContent = `Lectura estable en ${STABLE_REQUIRED} escaneos consecutivos. Pulsa “Escanear otra” para seguir.`;
-	logEvent('lock', `Carta bloqueada: ${result.card.name}`, `${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed} · ${result.confidence}`);
+	const entry = addHistory(result, source);
+	currentResult = entry;
+	renderCurrentResult(entry);
+	setStatus(`Detectada: ${result.card.name} (${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed})`, 'ok');
 }
 
-async function scanCurrentCanvas(source) {
-	if (isScanning || (isLocked && source === 'camera')) {
+async function scanSourceRect(rect, source) {
+	if (isScanning) {
+		setStatus('Ya hay un escaneo en curso…');
+
 		return;
 	}
 	isScanning = true;
+	setStatus('Analizando la zona seleccionada…');
 	try {
+		drawSourceRectToCrop(rect);
 		const mode = modeSelect.value;
-		const result = await scanCanvas(cropCanvas, mode, message => {
-			if (!isLocked) {
-				setStatus(message);
-			}
-		});
+		const result = await scanCanvas(cropCanvas, mode, message => setStatus(message));
 		recordScan(source, mode, result);
-		if (source === 'upload') {
-			renderResult(result);
-			resultPanel.dataset['locked'] = result.card === undefined ? 'false' : 'true';
-
-			return;
-		}
-		if (source === 'region') {
-			const accepted = result.card !== undefined && result.trace.some(step => step.status === 'accepted');
-			if (accepted) {
-				isLocked = true;
-				guide.dataset['locked'] = 'true';
-				guideLabel.textContent = 'Carta detectada';
-				renderResult(result);
-				resultPanel.dataset['locked'] = 'true';
-				resumeButton.hidden = false;
-				lockNote.hidden = false;
-				lockNote.textContent =
-					'Lectura de la zona seleccionada. Selecciona otra zona o pulsa “Escanear otra” para volver a la guía.';
-				logEvent(
-					'lock',
-					`Carta bloqueada en zona: ${result.card.name}`,
-					`${ENGINE_LABELS[result.engineUsed] ?? result.engineUsed} · ${result.confidence}`
-				);
-			} else {
-				isLocked = false;
-				guide.dataset['locked'] = 'false';
-				guideLabel.textContent = 'Selecciona una zona';
-				resultRenderToken++;
-				resultPanel.hidden = true;
-				resultEmpty.hidden = false;
-				resultEmpty.dataset['state'] = '';
-				resultEmpty.textContent = 'Sin lectura fiable en esa zona. Selecciona otra zona o pulsa “Escanear otra”.';
-				resumeButton.hidden = false;
-				lockNote.hidden = true;
-				setStatus('Sin lectura fiable en esa zona.');
-			}
-
-			return;
-		}
-		handleCameraResult(result);
+		handleScanResult(result, source);
 	} catch (error) {
 		console.error(error);
 		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
@@ -696,33 +756,97 @@ async function scanCurrentCanvas(source) {
 	}
 }
 
-function scheduleCameraLoop() {
-	if (!isCameraActive || isLocked) {
+async function scanPointAt(sourcePoint) {
+	if (isScanning) {
+		setStatus('Ya hay un escaneo en curso…');
+
 		return;
 	}
-	clearTimeout(scanTimer);
-	scanTimer = setTimeout(async () => {
-		if (!isCameraActive || isLocked) {
-			return;
+	const point = {
+		x: clamp(sourcePoint.x, 0, previewCanvas.width),
+		y: clamp(sourcePoint.y, 0, previewCanvas.height),
+	};
+	const transform = currentTransform();
+	const visibleHeight = viewCanvas.height / transform.scale;
+	const mode = modeSelect.value;
+	const candidates = [];
+	const seen = new Set();
+	for (const fraction of POINT_SCAN_FRACTIONS) {
+		let height = clamp(visibleHeight * fraction, 40, previewCanvas.height);
+		let width = height * cardAspect;
+		if (width > previewCanvas.width) {
+			width = previewCanvas.width;
+			height = width / cardAspect;
 		}
-		if (!isScanning) {
-			drawVideoCrop();
-			await scanCurrentCanvas('camera');
+		const left = clamp(point.x - width / 2, 0, previewCanvas.width - width);
+		const top = clamp(point.y - height / 2, 0, previewCanvas.height - height);
+		const rect = { height, left, top, width };
+		const key = `${Math.round(left)}:${Math.round(top)}:${Math.round(width)}:${Math.round(height)}`;
+		if (!seen.has(key)) {
+			seen.add(key);
+			candidates.push(rect);
 		}
-		scheduleCameraLoop();
-	}, 220);
+	}
+	isScanning = true;
+	setStatus(`Analizando el punto seleccionado (${candidates.length} escalas)…`);
+	const stages = mode === 'hybrid' ? ['hash', 'ocr', 'mobilenet'] : [mode];
+	try {
+		for (const stageMode of stages) {
+			for (const rect of candidates) {
+				drawSourceRectToCrop(rect);
+				// eslint-disable-next-line no-await-in-loop -- se prueban escalas por etapas hasta acertar
+				const result = await scanCanvas(cropCanvas, stageMode, message => setStatus(message));
+				recordScan('click', stageMode, result);
+				const accepted =
+					result.card !== undefined && result.trace.some(step => step.status === 'accepted');
+				if (accepted) {
+					handleScanResult(result, 'click');
+
+					return;
+				}
+			}
+		}
+		renderTrace([]);
+		setStatus('Sin lectura fiable en ese punto. Arrastra un recuadro ajustado sobre la carta.', 'error');
+	} catch (error) {
+		console.error(error);
+		setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`, 'error');
+		logEvent('scan-error', 'Error durante el escaneo', error instanceof Error ? error.message : String(error));
+	} finally {
+		isScanning = false;
+	}
 }
 
-function resumeScanning() {
-	if (!isCameraActive) {
+async function scanUploadedImage() {
+	if (uploadedImage === undefined || previewCanvas.width === 0) {
 		return;
 	}
+	await scanSourceRect({ height: previewCanvas.height, left: 0, top: 0, width: previewCanvas.width }, 'upload');
+}
+
+// ---------------------------------------------------------------------------
+// Camera lifecycle
+// ---------------------------------------------------------------------------
+
+function shutdownCamera() {
+	isCameraActive = false;
+	cancelAnimationFrame(previewFrame);
+	if (stream !== undefined) {
+		for (const track of stream.getTracks()) {
+			track.stop();
+		}
+		stream = undefined;
+	}
+	video.srcObject = undefined;
+	previewFrame = undefined;
+	activePointers.clear();
+	pinchState = undefined;
+	panPointerLast = undefined;
+	selectionStartSource = undefined;
 	isSelecting = false;
 	hideSelection();
-	resetScanState('Buscando carta… manténla dentro de la guía');
-	setStatus('Buscando carta… manténla dentro de la guía');
-	logEvent('resume', 'Reanudando búsqueda');
-	scheduleCameraLoop();
+	stage.dataset['camera'] = 'false';
+	updateToolbarState();
 }
 
 async function openCameraStream() {
@@ -748,17 +872,15 @@ async function openCameraStream() {
 }
 
 async function startCamera() {
-	clearTimeout(scanTimer);
 	if (uploadedUrl !== undefined) {
 		URL.revokeObjectURL(uploadedUrl);
 		uploadedUrl = undefined;
-		uploadedImage = undefined;
 	}
-	uploadPreview.hidden = true;
-	uploadPreview.removeAttribute('src');
+	uploadedImage = undefined;
+	shutdownCamera();
 	placeholder.hidden = false;
-	placeholder.querySelector('strong').textContent = 'Solicitando cámara…';
-	placeholder.querySelector('span').textContent = 'Acepta el permiso del navegador.';
+	placeholder.querySelector('h1').textContent = 'Card Scanner';
+	placeholder.querySelector('p:not(.eyebrow)').textContent = 'Solicitando cámara… acepta el permiso del navegador.';
 	setStatus('Solicitando cámara…');
 
 	try {
@@ -769,39 +891,26 @@ async function startCamera() {
 		const facingMode = videoTrack?.getSettings().facingMode ?? 'unknown';
 		isCameraActive = true;
 		stage.dataset['camera'] = 'true';
-		video.style.display = 'none';
-		previewCanvas.hidden = false;
-		guide.hidden = false;
 		placeholder.hidden = true;
-		resizeStageForRotation();
+		resizeViewport();
+		resetView();
 		renderPreview();
-		layoutGuide();
-		resetScanState('Buscando carta… manténla dentro de la guía');
+		renderView();
 		previewFrame = requestAnimationFrame(previewLoop);
-		startButton.disabled = true;
-		stopButton.disabled = false;
-		rotateLeftButton.disabled = false;
-		rotateRightButton.disabled = false;
+		updateToolbarState();
 		setStatus(
 			facingMode === 'user'
-				? 'Cámara frontal activa. Si se ve en espejo, usa la cámara trasera.'
-				: 'Cámara activa. Alinea la carta dentro de la guía. Si sale girada, usa Girar.',
-			facingMode === 'user' ? '' : 'ok'
+				? 'Cámara frontal activa. Arrastra un recuadro o haz clic sobre una carta.'
+				: 'Cámara activa. Arrastra un recuadro o haz clic sobre una carta.',
+			'ok'
 		);
 		logEvent('camera', 'Cámara activa', `facingMode=${facingMode} · rotación=${rotationDegrees}°`);
-		scheduleCameraLoop();
 	} catch (error) {
 		isCameraActive = false;
-		stage.dataset['camera'] = 'false';
-		stopButton.disabled = true;
-		startButton.disabled = false;
-		rotateLeftButton.disabled = true;
-		rotateRightButton.disabled = true;
-		previewCanvas.hidden = true;
-		video.style.display = 'none';
+		updateToolbarState();
 		placeholder.hidden = false;
-		placeholder.querySelector('strong').textContent = 'No se pudo abrir la cámara';
-		placeholder.querySelector('span').textContent =
+		placeholder.querySelector('h1').textContent = 'No se pudo abrir la cámara';
+		placeholder.querySelector('p:not(.eyebrow)').textContent =
 			error instanceof DOMException && error.name === 'NotAllowedError'
 				? 'Permiso denegado. Puedes usar “Probar con imagen”.'
 				: 'Puedes usar “Probar con imagen” como alternativa.';
@@ -811,92 +920,237 @@ async function startCamera() {
 }
 
 function stopCamera() {
-	isCameraActive = false;
-	isSelecting = false;
-	hideSelection();
-	stage.dataset['camera'] = 'false';
-	clearTimeout(scanTimer);
-	cancelAnimationFrame(previewFrame);
-	if (stream !== undefined) {
-		for (const track of stream.getTracks()) {
-			track.stop();
-		}
-		stream = undefined;
+	shutdownCamera();
+	if (uploadedUrl !== undefined) {
+		URL.revokeObjectURL(uploadedUrl);
+		uploadedUrl = undefined;
 	}
-	video.srcObject = undefined;
-	video.style.display = 'none';
-	previewCanvas.hidden = true;
-	guide.hidden = true;
-	resetScanState('Cámara detenida. Activa la cámara o carga una imagen de carta.');
-	startButton.disabled = false;
-	stopButton.disabled = true;
-	rotateLeftButton.disabled = true;
-	rotateRightButton.disabled = true;
-	if (uploadPreview.hidden) {
-		placeholder.hidden = false;
-		placeholder.querySelector('strong').textContent = 'La cámara está apagada';
-		placeholder.querySelector('span').textContent =
-			'Activa la cámara o carga una imagen de carta para probar el pipeline.';
-	}
+	uploadedImage = undefined;
+	previewCanvas.width = 0;
+	previewCanvas.height = 0;
+	resetView();
+	placeholder.hidden = false;
+	placeholder.querySelector('h1').textContent = 'Card Scanner';
+	placeholder.querySelector('p:not(.eyebrow)').textContent =
+		'Abre la cámara y arrastra un recuadro sobre cualquier carta de la mesa. También puedes hacer clic sobre una carta o probar con una imagen.';
+	updateToolbarState();
 	setStatus('Cámara detenida.');
 }
+
+function setRotation(nextRotation) {
+	rotationDegrees = ((nextRotation % 360) + 360) % 360;
+	localStorage.setItem('poc-rotation', String(rotationDegrees));
+	if (isCameraActive) {
+		resetView();
+		renderPreview();
+		renderView();
+	}
+	logEvent('rotation', `Rotación de cámara: ${rotationDegrees}°`);
+}
+
+// ---------------------------------------------------------------------------
+// Pointer interaction: selection, click, pan and pinch
+// ---------------------------------------------------------------------------
+
+function selectionBounds(start, current) {
+	const left = Math.min(start.x, current.x);
+	const top = Math.min(start.y, current.y);
+	const right = Math.max(start.x, current.x);
+	const bottom = Math.max(start.y, current.y);
+
+	return { height: bottom - top, left, top, width: right - left };
+}
+
+viewCanvas.addEventListener('pointerdown', event => {
+	if (!hasViewContent()) {
+		return;
+	}
+	event.preventDefault();
+	viewCanvas.setPointerCapture(event.pointerId);
+	const point = viewPointFromEvent(event);
+	activePointers.set(event.pointerId, point);
+
+	if (activePointers.size === 2) {
+		isSelecting = false;
+		selectionStartSource = undefined;
+		hideSelection();
+		panPointerLast = undefined;
+		const [first, second] = [...activePointers.values()];
+		const midpoint = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+		pinchState = {
+			distance: Math.hypot(first.x - second.x, first.y - second.y) || 1,
+			source: sourcePointFromView(midpoint),
+			startZoom: zoom,
+		};
+
+		return;
+	}
+	if (activePointers.size > 2) {
+		return;
+	}
+	if (activeTool === 'pan') {
+		panPointerLast = point;
+
+		return;
+	}
+	if (isScanning) {
+		return;
+	}
+	selectionStartSource = sourcePointFromView(point);
+	isSelecting = true;
+	showSelectionSource({ height: 0, left: selectionStartSource.x, top: selectionStartSource.y, width: 0 });
+	setStatus('Arrastra para marcar la carta o suelta para escanear esa zona…');
+});
+
+viewCanvas.addEventListener('pointermove', event => {
+	if (!activePointers.has(event.pointerId)) {
+		return;
+	}
+	const point = viewPointFromEvent(event);
+	activePointers.set(event.pointerId, point);
+
+	if (activePointers.size >= 2 && pinchState !== undefined) {
+		const [first, second] = [...activePointers.values()];
+		const distance = Math.hypot(first.x - second.x, first.y - second.y) || 1;
+		const midpoint = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+		zoom = clamp(pinchState.startZoom * (distance / pinchState.distance), 1, MAX_ZOOM);
+		const transform = rawTransform(zoom, 0, 0);
+		panX =
+			midpoint.x -
+			pinchState.source.x * transform.scale -
+			viewCanvas.width / 2 +
+			(previewCanvas.width * transform.scale) / 2;
+		panY =
+			midpoint.y -
+			pinchState.source.y * transform.scale -
+			viewCanvas.height / 2 +
+			(previewCanvas.height * transform.scale) / 2;
+		clampPan();
+		updateZoomLabel();
+		renderView();
+
+		return;
+	}
+
+	if (activeTool === 'pan' && panPointerLast !== undefined && activePointers.size === 1) {
+		panX += point.x - panPointerLast.x;
+		panY += point.y - panPointerLast.y;
+		panPointerLast = point;
+		clampPan();
+		renderView();
+
+		return;
+	}
+
+	if (isSelecting && selectionStartSource !== undefined) {
+		const current = sourcePointFromView(point);
+		showSelectionSource(selectionBounds(selectionStartSource, current));
+	}
+});
+
+function finishPointer(event, cancelled) {
+	if (!activePointers.has(event.pointerId)) {
+		return;
+	}
+	const point = viewPointFromEvent(event);
+	activePointers.delete(event.pointerId);
+	if (activePointers.size < 2) {
+		pinchState = undefined;
+	}
+	if (activePointers.size === 0) {
+		panPointerLast = undefined;
+		if (!cancelled && isSelecting && selectionStartSource !== undefined) {
+			const start = selectionStartSource;
+			const current = sourcePointFromView(point);
+			selectionStartSource = undefined;
+			isSelecting = false;
+			const rect = selectionBounds(start, current);
+			hideSelection();
+			const transform = currentTransform();
+			const displayWidth = rect.width * transform.scale;
+			const displayHeight = rect.height * transform.scale;
+			if (displayWidth < 14 || displayHeight < 14) {
+				void scanPointAt(start);
+			} else {
+				void scanSourceRect(rect, 'region');
+			}
+		} else {
+			selectionStartSource = undefined;
+			isSelecting = false;
+			hideSelection();
+		}
+
+		return;
+	}
+	selectionStartSource = undefined;
+	isSelecting = false;
+	hideSelection();
+	if (activeTool === 'pan') {
+		panPointerLast = point;
+	}
+}
+
+viewCanvas.addEventListener('pointerup', event => finishPointer(event, false));
+viewCanvas.addEventListener('pointercancel', event => finishPointer(event, true));
+viewCanvas.addEventListener(
+	'wheel',
+	event => {
+		if (!hasViewContent()) {
+			return;
+		}
+		event.preventDefault();
+		const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+		zoomBy(factor, viewPointFromEvent(event));
+	},
+	{ passive: false }
+);
+
+// ---------------------------------------------------------------------------
+// Controls and file inputs
+// ---------------------------------------------------------------------------
 
 startButton.addEventListener('click', () => {
 	void startCamera();
 });
+startSidebarButton.addEventListener('click', () => {
+	void startCamera();
+});
 stopButton.addEventListener('click', stopCamera);
-resumeButton.addEventListener('click', resumeScanning);
 rotateLeftButton.addEventListener('click', () => setRotation(rotationDegrees - 90));
 rotateRightButton.addEventListener('click', () => setRotation(rotationDegrees + 90));
-window.addEventListener('resize', layoutGuide);
-
-previewCanvas.addEventListener('pointerdown', event => {
-	if (!isCameraActive) {
-		return;
+zoomInButton.addEventListener('click', () => zoomBy(1.25));
+zoomOutButton.addEventListener('click', () => zoomBy(1 / 1.25));
+zoomResetButton.addEventListener('click', resetView);
+toolSelectButton.addEventListener('click', () => {
+	activeTool = 'select';
+	updateToolbarState();
+});
+toolPanButton.addEventListener('click', () => {
+	activeTool = 'pan';
+	updateToolbarState();
+});
+toggleSidebarButton.addEventListener('click', () => {
+	const collapsed = sidebar.dataset['collapsed'] === 'true';
+	sidebar.dataset['collapsed'] = String(!collapsed);
+	app.classList.toggle('sidebar-collapsed', !collapsed);
+	toggleSidebarButton.textContent = collapsed ? '›' : '‹';
+	toggleSidebarButton.setAttribute('aria-label', collapsed ? 'Ocultar panel' : 'Mostrar panel');
+});
+clearHistoryButton.addEventListener('click', clearHistory);
+exportLogsButton.addEventListener('click', exportLogs);
+clearLogsButton.addEventListener('click', resetMetrics);
+window.addEventListener('resize', () => {
+	resizeViewport();
+	if (hasViewContent()) {
+		renderView();
 	}
-	event.preventDefault();
-	previewCanvas.setPointerCapture(event.pointerId);
-	selectionStart = canvasPointFromEvent(event);
-	isSelecting = true;
-	clearTimeout(scanTimer);
-	showSelection(selectionBounds(selectionStart, selectionStart));
-	setStatus('Arrastra para marcar la carta o suelta para usar esta zona…');
 });
 
-previewCanvas.addEventListener('pointermove', event => {
-	if (!isSelecting || selectionStart === undefined) {
-		return;
-	}
-	showSelection(selectionBounds(selectionStart, canvasPointFromEvent(event)));
-});
-
-previewCanvas.addEventListener('pointerup', event => {
-	if (!isSelecting || selectionStart === undefined) {
-		return;
-	}
-	isSelecting = false;
-	const rect = clampedSelectionRect(selectionStart, canvasPointFromEvent(event));
-	selectionStart = undefined;
-	hideSelection();
-	void scanSelectedRegion(rect);
-});
-
-previewCanvas.addEventListener('pointercancel', () => {
-	if (!isSelecting) {
-		return;
-	}
-	isSelecting = false;
-	selectionStart = undefined;
-	hideSelection();
-	scheduleCameraLoop();
-});
-
-fileInput.addEventListener('change', async event => {
-	const file = event.target.files?.[0];
+async function handleImageFile(file) {
 	if (file === undefined) {
 		return;
 	}
-	stopCamera();
+	shutdownCamera();
 	if (uploadedUrl !== undefined) {
 		URL.revokeObjectURL(uploadedUrl);
 	}
@@ -912,32 +1166,43 @@ fileInput.addEventListener('change', async event => {
 		return;
 	}
 	uploadedImage = image;
-	stage.style.aspectRatio = `${CARD_WIDTH} / ${CARD_HEIGHT}`;
-	guide.hidden = true;
+	previewCanvas.width = image.naturalWidth || image.width;
+	previewCanvas.height = image.naturalHeight || image.height;
+	previewContext.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+	previewContext.drawImage(image, 0, 0, previewCanvas.width, previewCanvas.height);
 	placeholder.hidden = true;
-	uploadPreview.hidden = false;
-	uploadPreview.src = uploadedUrl;
-	drawUploadedImage(image);
+	activePointers.clear();
+	pinchState = undefined;
+	selectionStartSource = undefined;
+	isSelecting = false;
+	hideSelection();
+	resizeViewport();
+	resetView();
+	updateToolbarState();
 	logEvent('upload', `Imagen cargada: ${file.name}`, `${file.size} bytes`);
-	await scanCurrentCanvas('upload');
-});
+	await scanUploadedImage();
+}
+
+for (const input of fileInputs) {
+	input.addEventListener('change', async event => {
+		const file = event.target.files?.[0];
+		await handleImageFile(file);
+		event.target.value = '';
+	});
+}
 
 modeSelect.addEventListener('change', async () => {
-	if (uploadedImage !== undefined && !uploadPreview.hidden) {
-		drawUploadedImage(uploadedImage);
-		await scanCurrentCanvas('upload');
-	} else if (isCameraActive) {
-		resetScanState('Buscando carta… manténla dentro de la guía');
-		setStatus('Buscando carta… manténla dentro de la guía');
-		scheduleCameraLoop();
+	if (uploadedImage !== undefined) {
+		await scanUploadedImage();
 	}
 });
 
-exportLogsButton.addEventListener('click', exportLogs);
-clearLogsButton.addEventListener('click', resetMetrics);
-
 catalogChip.textContent = `Índice Moxfield + demo ${catalog.length} · ${index.mobilenet.dimension}d`;
-updateRotationLabel();
+resizeViewport();
+resetView();
+updateToolbarState();
+renderCurrentResult(undefined);
+renderHistory();
 renderMetrics();
 renderLogs();
 
@@ -954,4 +1219,4 @@ void getMoxfieldIndex()
 		logEvent('index-error', 'No se pudo cargar el índice de Moxfield', error instanceof Error ? error.message : String(error));
 	});
 
-window.scannerPoc = { catalog, index, logs, metrics, scanCanvas };
+window.scannerPoc = { catalog, history, index, logs, metrics, scanCanvas };

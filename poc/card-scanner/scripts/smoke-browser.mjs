@@ -59,7 +59,7 @@ await page.waitForFunction(() => document.querySelector('#result-engine')?.textC
 console.log('mobilenet:', await page.locator('#result-name').textContent(), '|', await page.locator('#result-confidence').textContent());
 
 // 4. Camera start with fake device.
-await page.locator('#start-camera').click();
+await page.locator('#start-camera-sidebar').click();
 await page.waitForFunction(() => document.querySelector('#status')?.textContent?.includes('Cámara activa'), undefined, { timeout: 15_000 });
 console.log('camera status:', await page.locator('#status').textContent());
 await page.locator('#stop-camera').click();

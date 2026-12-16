@@ -10,10 +10,11 @@ Pequeña web para probar un escáner de cartas híbrido en el navegador:
    coseno sobre el catálogo demo de 40 cartas.
 
 El modo **Híbrido** ejecuta en cascada: hash si supera el umbral; si no, OCR; y
-si tampoco, MobileNet (solo si supera un umbral de confianza). La cámara se abre
-con `getUserMedia`, se encuadra la carta en la guía y todo ocurre en el cliente:
-no se sube ninguna imagen. El índice de Moxfield se descarga a través del proxy
-de Vite (`vite.config.js`) desde `assets.moxfield.net/scanner/v3/`.
+si tampoco, MobileNet (solo si supera un umbral de confianza). La cámara ocupa
+toda la pantalla y el escaneo se dispara seleccionando una zona o haciendo clic
+sobre una carta; todo ocurre en el cliente y no se sube ninguna imagen. El
+índice de Moxfield se descarga a través del proxy de Vite (`vite.config.js`)
+desde `assets.moxfield.net/scanner/v3/`.
 
 ## Arrancar
 
@@ -31,26 +32,22 @@ pruebas de subida y evaluación offline.
 
 ### Controles de la web
 
-- **Activar cámara**: pide permiso (preferentemente cámara trasera) y muestra el
-  vídeo con la guía de la carta. El escáner exige **2 lecturas consecutivas de la
-  misma carta** antes de mostrar un resultado; cuando lo consigue, bloquea el
-  resultado y se detiene hasta pulsar **Escanear otra**. Así no parpadean
-  candidatos distintos en pantalla.
+- **Activar cámara**: pide permiso (preferentemente cámara trasera) y muestra la
+  cámara a pantalla completa, sin recuadro guía.
+- **Arrastrar un recuadro** sobre una carta: escanea exactamente esa zona.
+- **Hacer clic** sobre una carta: prueba varias escalas centradas en el punto y
+  escanea la que mejor encaje. Sirve para apuntar a cartas concretas cuando hay
+  varias sobre la mesa.
+- **Zoom y mover**: rueda del ratón o pinza táctil para zoom; botón **Mover**
+  (o dos dedos) para arrastrar la vista; **Centrar** restablece el encuadre.
 - **Girar ⟲ / Girar ⟳**: rota el vídeo y el recorte 90° para corregir cámaras que
   entregan la imagen girada; la orientación se recuerda en el navegador.
-- **Seleccionar zona**: arrastra un recuadro sobre una carta en la vista previa
-  (o haz clic para usar un recuadro centrado en ese punto). Se escanea solo esa
-  zona, útil para cartas fuera de la guía o para ir carta por carta cuando hay
-  varias sobre la mesa. “Escanear otra” vuelve al modo guía automático.
-- **Modo**: híbrido, hash, OCR o MobileNet.
-- **Probar con imagen**: carga una imagen de carta y ejecuta el mismo pipeline
-  sin cámara. Al cambiar de modo se vuelve a analizar la imagen cargada.
-- El panel derecho muestra la carta, el motor que respondió, la confianza, el
-  tiempo y la traza de cada etapa.
-- Debajo hay **métricas de sesión** (escaneos, decisiones por motor, llamadas y
-  tiempos medios/máximos por etapa) y un **log de eventos** con las últimas
-  lecturas. Cada evento también se emite por consola con el prefijo `[scanner]`
-  y se puede descargar como JSON con “Descargar logs JSON”.
+- **Sidebar derecha**: última detección, historial de detecciones (se actualiza
+  por carta y se puede limpiar), modo de escaneo y opciones de depuración.
+- **Debug · traza, métricas y logs**: plegado por defecto; incluye la traza del
+  pipeline, métricas de sesión, log de eventos y exportación JSON.
+- **Probar con imagen**: carga una imagen y ejecuta el mismo pipeline sin cámara;
+  también permite seleccionar zonas sobre la imagen.
 
 Requiere un navegador con `getUserMedia` y un contexto seguro (`localhost` vale).
 La primera vez que se usa OCR o MobileNet el navegador descarga sus recursos
