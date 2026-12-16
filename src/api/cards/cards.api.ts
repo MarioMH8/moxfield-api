@@ -21,8 +21,10 @@ class CardsApi {
 	 * Resolves one card from its Moxfield id or its Scryfall id. The answer is
 	 * the card itself, unwrapped from the `card` field Moxfield sends.
 	 *
-	 * The id is an `id` or a `uniqueCardId`; `bySet()` is the same read by set
-	 * code and collector number, and `lookup()` by name.
+	 * The id is a printing id or a Scryfall id, not a `uniqueCardId`: the two
+	 * share one namespace, so a `uniqueCardId` can resolve the printing of another
+	 * card. `bySet()` is the same read by set code and collector number, and
+	 * `lookup()` by name.
 	 *
 	 * @param id Moxfield card id (or Scryfall id) to resolve.
 	 * @throws {TypeError} When the id is blank.
@@ -83,7 +85,9 @@ class CardsApi {
 	 * knows for its `uniqueCardId`. The card is the printing Moxfield picks as
 	 * the default, so `editions` is what tells them apart.
 	 *
-	 * @param id Printing id (`id`) or the oracle identity (`uniqueCardId`).
+	 * @param id Printing id, the `id` field of a card. A `uniqueCardId` is not
+	 * interchangeable with it: both live in one namespace, so one can resolve the
+	 * printing of another card.
 	 * @throws {TypeError} When the id is blank.
 	 * @throws {MoxfieldError} `404` for an unknown id.
 	 */

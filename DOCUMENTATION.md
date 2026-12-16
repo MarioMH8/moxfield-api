@@ -1574,9 +1574,14 @@ Methods on `moxfield.cards`.
 
 ### `byId(id: string): Promise<CardType>`
 
-Resolves one card from its Moxfield id or its Scryfall id and answers the card
-itself, unwrapped from the `card` field Moxfield sends. A blank id is rejected
-with a `TypeError`; an unknown id throws a `MoxfieldError` with status `404`.
+Resolves one card from its Moxfield printing id or its Scryfall id and answers
+the card itself, unwrapped from the `card` field Moxfield sends. A blank id is
+rejected with a `TypeError`; an unknown id throws a `MoxfieldError` with status
+`404`.
+
+A `uniqueCardId` is not a valid id here either: the two share one namespace, so
+pass the printing `id` when the printing matters and use `editions()` when you
+have an oracle identity.
 
 - **Endpoint**: `GET /v1/cards/{id}`
 
@@ -1623,6 +1628,12 @@ Reads the card page payload: the card plus every printing Moxfield knows for its
 `editions` is what tells the printings apart. A blank id is rejected with a
 `TypeError` before any request; an unknown id throws a `MoxfieldError` with
 status `404`.
+
+`id` is the **printing** id. Printing ids and `uniqueCardId`s share one namespace,
+so a `uniqueCardId` that also identifies a printing of another card resolves that
+printing instead: `details('EZyKV')` answers Shambling Remains, because `EZyKV` is
+also a printing id, while `editions('EZyKV')` answers the 149 printings of Sol
+Ring. Read the `id` field of the card and pass that.
 
 - **Endpoint**: `GET /v2/cards/details/{id}`
 
