@@ -2,18 +2,21 @@ import { NotFoundMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	CardEditionType,
+	CardLookupOptions,
+	CardNamedOptions,
 	CardPricePointType,
 	CardRulingType,
+	CardScanOptions,
 	CardScanType,
+	CardSearchOptions,
 	CardSearchType,
 	CardType,
 	CheapestPrintingsType,
-} from '../../schemas/output/types';
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
-import type { CardLookupOptions, CardNamedOptions, CardScanOptions, CardSearchOptions } from './cards.options';
 
 class CardsApi {
 	constructor(private readonly reader: ResponseReader) {}

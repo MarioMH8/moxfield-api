@@ -22,10 +22,11 @@ Use the smallest command that validates the changed behavior.
 
 ## Generated types
 
-`src/schemas/output/*/*.types.ts`, `src/schemas/output/types.ts`, `src/schemas/output/date-keys.ts` and
-`src/schemas/output/parity.ts` are generated from the zod schemas. Never edit them by
-hand: change the schema, run `bun run types:generate`, and commit the result.
-CI runs `types:check`, which regenerates in place and fails on any difference.
+`src/schemas/{input,output}/**/*.types.ts`, `src/schemas/types.ts`,
+`src/schemas/output/date-keys.ts` and `src/schemas/parity.ts` are generated from
+the zod schemas. Never edit them by hand: change the schema, run
+`bun run types:generate`, and commit the result. CI runs `types:check`, which
+regenerates in place and fails on any difference.
 
 ## Test layout
 

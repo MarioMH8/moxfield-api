@@ -25,7 +25,7 @@ import {
 	DeckHistorySchema,
 	DeckPrimerSchema,
 } from '../../schemas/output';
-import type { DeckExportFormat } from './deck-list.options';
+import type { DeckExportFormat } from '../../schemas/types';
 
 const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';
 const INTERNAL_ID = 'GoaeQ';

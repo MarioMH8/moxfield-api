@@ -1,9 +1,8 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { UserProfileType, UserSearchType, UserTopType } from '../../schemas/output/types';
+import type { UserProfileType, UserSearchOptions, UserSearchType, UserTopType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
-import type { UserSearchOptions } from './users.options';
 
 class UsersApi {
 	constructor(private readonly reader: ResponseReader) {}

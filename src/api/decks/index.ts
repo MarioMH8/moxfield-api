@@ -1,4 +1,3 @@
-export { default } from './decks.api';
 export type {
 	DeckBracketOptions,
 	DeckCardAddOptions,
@@ -19,4 +18,5 @@ export type {
 	DeckUpdateOptions,
 	DeckViewSettingsOptions,
 	LibrarySearchOptions,
-} from './decks.options';
+} from '../../schemas/types';
+export { default } from './decks.api';

@@ -1,6 +1,7 @@
 import type { RequestAuthenticator } from '../auth/auth.type';
 import MoxfieldSession from '../auth/session';
 import type { FetcherType } from '../fetcher';
+import type { MoxfieldApiOptions } from '../moxfield-api.options';
 import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
 import AccountApi from './account';
@@ -13,7 +14,6 @@ import DeckListApi from './deck-list';
 import DeckSearchApi from './deck-search';
 import DecksApi from './decks';
 import HubsApi from './hubs';
-import type { MoxfieldApiOptions } from './moxfield-api.options';
 import UsersApi from './users';
 
 class MoxfieldApi {
@@ -57,14 +57,5 @@ class MoxfieldApi {
 	}
 }
 
-export type * from './card-tags/card-tags.options';
-export type * from './cards/cards.options';
-export type * from './comments/comments.options';
-export type * from './deck-list/deck-list.options';
-export type * from './deck-search/deck-search.options';
-export type * from './decks/decks.options';
-export type * from './hubs/hubs.options';
-export type * from './moxfield-api.options';
-export type * from './pagination.options';
-export type * from './users/users.options';
+export type { MoxfieldApiOptions } from '../moxfield-api.options';
 export default MoxfieldApi;

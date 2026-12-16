@@ -1,8 +1,7 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { DeckSearchType } from '../../schemas/output/types';
+import type { DeckSearchOptions, DeckSearchSort, DeckSearchTopOptions, DeckSearchType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Pagination from '../pagination';
-import type { DeckSearchOptions, DeckSearchSort, DeckSearchTopOptions } from './deck-search.options';
 
 const SORT_MAP: Record<DeckSearchSort, { sortDirection: 'descending'; sortType: string }> = {
 	mostLiked: { sortDirection: 'descending', sortType: 'likes' },
