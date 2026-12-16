@@ -3,6 +3,7 @@
 - [Entrypoints](#entrypoints)
 - [Authenticated sessions](#authenticated-sessions)
     - [Using the file](#using-the-file)
+- [MCP server](#mcp-server)
 - [Decklist](#decklist)
     - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
     - [`export(idOrUrl: string, format: DeckExportFormat): Promise<string>`](#exportidorurl-string-format-deckexportformat-promisestring)
@@ -2026,6 +2027,29 @@ const landDenial = await moxfield.commander.massLandDenial();
 ```
 
 > The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list) and is not exposed by this library.
+
+## MCP server
+
+The `moxfield-api-mcp` binary exposes the library over MCP stdio. Run it with
+`@modelcontextprotocol/server` and `node-tls-client` as optional peers (see the
+README for the `npx` configuration). Tools return compact summaries by default
+and accept `detail: "full"` or a top-level `fields` list when the raw payload is
+needed.
+
+Public deck tools:
+
+| Tool | Library method |
+|---|---|
+| `get_deck` | `deckList.findById` |
+| `export_deck` | `deckList.export` |
+| `get_deck_comments` | `deckList.comments` |
+| `get_comment_replies` | `deckList.replies` |
+| `get_deck_history` | `deckList.history` |
+| `filter_deck_cards` | `deckList.filter` |
+| `get_deck_primer` | `deckList.primer` |
+| `search_decks` | `deckSearch.search` |
+| `search_decks_top` | `deckSearch.searchTop` |
+| `list_hubs` | `hubs.list` |
 
 ## Running outside a browser
 
