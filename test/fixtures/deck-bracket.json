@@ -1,5 +1,6 @@
 {
 	"autoBracket": 2,
 	"bracket": 2,
-	"ignoreBrackets": false
+	"ignoreBrackets": false,
+	"userBracket": 2
 }

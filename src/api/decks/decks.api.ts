@@ -27,6 +27,7 @@ import type {
 	DeckOverviewType,
 	DeckRemotePreviewType,
 	DeckSearchType,
+	DeckUpdateResultType,
 	DeckViewerType,
 	FinishType,
 	LikeCountType,
@@ -1457,15 +1458,16 @@ class DecksApi {
 	/**
 	 * Changes the visibility of one deck (`PUT /v2/decks/{id}/visibility`).
 	 * The request sends the deck handle's `X-Public-Deck-ID` and
-	 * `X-Deck-Version`; the answer is the deck with its new visibility.
+	 * `X-Deck-Version`; Moxfield answers without a body, so read the deck
+	 * again to see its new visibility.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType> {
+	async setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<void> {
 		this.requireSession('setVisibility');
 
-		return this.reader.json(
+		await this.reader.empty(
 			'decksSetVisibility',
 			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/visibility`,
 			DecksApi.mutationInit(deck, 'PUT', { visibility: Input.required(visibility, 'visibility') })
@@ -1625,12 +1627,14 @@ class DecksApi {
 	 * Updates the deck settings (`PUT /v2/decks/{id}`): name, format,
 	 * description, visibility, hubs and the remaining fields the settings form
 	 * sends. The request carries `X-Public-Deck-ID` and `X-Deck-Version` from
-	 * the deck handle, and the answer is the updated deck.
+	 * the deck handle; the answer carries the recalculated bracket, the export
+	 * id and the media links, not the whole deck, so read the deck again to
+	 * see its new settings.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
-	async update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType> {
+	async update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckUpdateResultType> {
 		this.requireSession('update');
 
 		return this.reader.json(

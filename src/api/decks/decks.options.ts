@@ -315,7 +315,7 @@ interface DeckSaveBoardsOptions {
 
 interface DeckViewSettingsOptions {
 	/**
-	 *How the deck shows card collections (`paper`, `arena`, ...).
+	 *How the deck shows card collections (`arena`, ...).
 	 */
 	collectionStyle: string;
 	/**

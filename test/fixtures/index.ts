@@ -34,6 +34,7 @@ import deckFolders from './deck-folders.json';
 import deckHistory from './deck-history.json';
 import deckImported from './deck-imported.json';
 import deckList from './deck.json';
+import deckUpdateResult from './deck-update-result.json';
 import deckOverview from './decks.json';
 import deckPrimer from './deck-primer.json';
 import deckRemotePreview from './deck-remote-preview.json';
@@ -230,8 +231,8 @@ const defaultHandlers = [
 	serveEmptyDelete(`${BASE_URL}/v2/decks/all/:deckId/view-settings`),
 	serveEmptyPut(`${BASE_URL}/v2/decks/:deckId/view-settings`),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/view-settings`),
-	servePut(`${BASE_URL}/v2/decks/:deckId/visibility`, deckList),
-	servePut(`${BASE_URL}/v2/decks/:deckId`, deckList),
+	serveEmptyPut(`${BASE_URL}/v2/decks/:deckId/visibility`),
+	servePut(`${BASE_URL}/v2/decks/:deckId`, deckUpdateResult),
 	servePut(`${BASE_URL}/v4/decks/:deckId/commanders`, deckCommanders),
 	servePut(`${BASE_URL}/v2/decks/:deckId/cards/companions`, deckCompanion),
 	serveEmptyDelete(`${BASE_URL}/v2/decks/:deckId/cards/companions`),
@@ -321,6 +322,7 @@ export {
 	deckSearchItem,
 	deckSearchPage1,
 	deckSearchPage2,
+	deckUpdateResult,
 	deckViewer,
 	hubs,
 	hubsFilteredByCommander,

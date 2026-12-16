@@ -58,6 +58,7 @@ export type * from './deck-remote-preview/deck-remote-preview.types';
 export type * from './deck-search-item/deck-search-item.types';
 export type * from './deck-search/deck-search.types';
 export type * from './deck-summary/deck-summary.types';
+export type * from './deck-update-result/deck-update-result.types';
 export type * from './deck-viewer/deck-viewer.types';
 export type * from './finish/finish.types';
 export type * from './folder/folder.types';

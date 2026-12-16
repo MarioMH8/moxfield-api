@@ -4,4 +4,5 @@ export type DeckBracketType = {
 	autoBracket?: number | null | undefined;
 	bracket?: number | null | undefined;
 	ignoreBrackets: boolean;
+	userBracket?: number | null | undefined;
 };

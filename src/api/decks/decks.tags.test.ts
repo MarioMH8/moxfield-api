@@ -123,6 +123,7 @@ describe('DecksApi.setBracket', () => {
 		expect(await request?.json()).toEqual({ ignoreBrackets: false, userBracket: 2 });
 		expect(answer.bracket).toBe(2);
 		expect(answer.autoBracket).toBe(2);
+		expect(answer.userBracket).toBe(2);
 		expect(answer.ignoreBrackets).toBe(false);
 	});
 

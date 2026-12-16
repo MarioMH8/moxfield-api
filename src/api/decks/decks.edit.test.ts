@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
-import { deckBulkEditResult, deckList, requests } from '../../../test/fixtures';
+import { deckBulkEditResult, deckList, deckUpdateResult, requests } from '../../../test/fixtures';
 import network from '../../../test/setup';
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import JsonReader from '../../reader/json.reader';
 import StrictReader from '../../reader/strict.reader';
-import { DeckBulkEditResultSchema, DeckListSchema } from '../../schema';
+import { DeckBulkEditResultSchema, DeckListSchema, DeckUpdateResultSchema } from '../../schema';
 import { VisibilitySchema } from '../../schema/visibility';
 import DecksApi from './decks.api';
 
@@ -44,11 +44,11 @@ async function captureError(run: () => Promise<unknown>): Promise<unknown> {
 }
 
 const VIEW_SETTINGS = {
-	collectionStyle: 'paper',
-	foilMode: 'show',
-	groupBy: 'cardType',
+	collectionStyle: 'arena',
+	foilMode: 'animated',
+	groupBy: 'type',
 	ignoreAuthorOverrides: false,
-	sortBy: 'alphabetical',
+	sortBy: 'name',
 	useMana: true,
 	usePrice: true,
 	useSet: false,
@@ -166,7 +166,9 @@ describe('DecksApi.update', () => {
 			name: 'Tuned Deck',
 			visibility: 'public',
 		});
-		expect(deck.id).toBe('GoaeQ');
+		expect(deck.exportId).toBe('0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f');
+		expect(deck.bracket).toBe(2);
+		expect(deck.mediaLinks).toEqual([]);
 	});
 
 	it('sends the optional fields only when set', async () => {
@@ -261,8 +263,11 @@ describe('DecksApi.update', () => {
 			visibility: 'private',
 		});
 
+		expect(DeckUpdateResultSchema.safeParse(deckUpdateResult).success).toBe(true);
 		expect(DeckListSchema.safeParse(deckList).success).toBe(true);
-		expect(deck.id).toBe('GoaeQ');
+		expect(deck.exportId).toBe('0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f');
+		expect(deck.bracket).toBe(2);
+		expect(deck.mediaLinks).toEqual([]);
 	});
 });
 
@@ -288,7 +293,11 @@ describe('DecksApi.saveBoards', () => {
 			pricingProvider: 'cardMarket',
 			usePrefPrintings: true,
 		});
-		expect(result).toEqual(deckBulkEditResult);
+		expect(result.isSuccessful).toBe(true);
+		expect(result.boardSummary).toEqual(deckBulkEditResult.boardSummary);
+		expect(result.bulkEdit).toEqual(deckBulkEditResult.bulkEdit);
+		expect(result.errors).toEqual(deckBulkEditResult.errors);
+		expect(result.deck?.publicId).toBe('oEWXWHM5eEGMmopExLWRCA');
 	});
 
 	it('sends the optional flags when set', async () => {
@@ -347,8 +356,8 @@ describe('DecksApi.saveBoards', () => {
 });
 
 describe('DecksApi.setVisibility', () => {
-	it('changes visibility with the deck headers and parses the answer', async () => {
-		const deck = await authenticated.setVisibility(DECK, 'public');
+	it('changes visibility with the deck headers and accepts the empty answer', async () => {
+		const result = await authenticated.setVisibility(DECK, 'public');
 
 		expect(requests).toHaveLength(1);
 		const request = requests.at(0);
@@ -357,7 +366,7 @@ describe('DecksApi.setVisibility', () => {
 		expect(request?.headers.get('x-public-deck-id')).toBe('deck-06-public');
 		expect(request?.headers.get('x-deck-version')).toBe('1');
 		expect(await request?.json()).toEqual({ visibility: 'public' });
-		expect(deck.publicId).toBe('oEWXWHM5eEGMmopExLWRCA');
+		expect(result).toBeUndefined();
 	});
 
 	it('rejects a blank visibility before sending the request', async () => {
@@ -387,9 +396,9 @@ describe('DecksApi.setVisibility', () => {
 	it('validates the fixture on the strict entrypoint', async () => {
 		const strict = new DecksApi(new StrictReader(fetch, authenticator), authenticator);
 
-		const deck = await strict.setVisibility(DECK, 'unlisted');
+		const result = await strict.setVisibility(DECK, 'unlisted');
 
 		expect(VisibilitySchema.safeParse('unlisted').success).toBe(true);
-		expect(deck.id).toBe('GoaeQ');
+		expect(result).toBeUndefined();
 	});
 });

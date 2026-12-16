@@ -47,8 +47,8 @@
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
     - [`saveBoards(deck: DeckReference, options: DeckSaveBoardsOptions): Promise<DeckBulkEditResultType>`](#saveboardsdeck-deckreference-options-decksaveboardsoptions-promisedeckbulkeditresulttype)
-    - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedecklisttype)
-    - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisedecklisttype)
+    - [`update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckUpdateResultType>`](#updatedeck-deckreference-options-deckupdateoptions-promisedeckupdateresulttype)
+    - [`setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<void>`](#setvisibilitydeck-deckreference-visibility-visibilitytype-promisevoid)
     - [`setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
     - [`resetViewSettings(deck: DeckReference): Promise<void>`](#resetviewsettingsdeck-deckreference-promisevoid)
     - [`setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`](#setmyviewsettingsdeck-deckreference-options-deckviewsettingsoptions-promisevoid)
@@ -945,19 +945,21 @@ const result = await moxfield.decks.saveBoards(handle, {
   boards: { mainboard: '1 Island\n1 Counterspell\n', sideboard: '1 Negate\n' },
 });
 if (result.isSuccessful) {
-  console.log(result.deck?.version);
+  console.log(result.deck?.version, result.boardSummary.boardCounts);
 }
 ```
 
-### `update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckListType>`
+### `update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckUpdateResultType>`
 
 Updates the deck settings (`PUT /v2/decks/{id}`): name, format, description,
 visibility, hubs and the remaining fields the settings form sends. The request
 carries `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle, and the
-answer is the updated deck. `name`, `format`, `description` and `visibility`
-are required; the other fields are sent only when the caller sets them. Needs
-`auth`; without a session it throws `UnauthenticatedMoxfieldError` before
-sending the request.
+answer carries the recalculated bracket (`bracket`, `autoBracket`), the
+`exportId`, `ignoreBrackets` and the deck's `mediaLinks`, not the whole deck;
+read the deck again to see its new settings. `name`, `format`, `description`
+and `visibility` are required; the other fields are sent only when the caller
+sets them. Needs `auth`; without a session it throws
+`UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v2/decks/{id}`
 
@@ -988,17 +990,18 @@ const updated = await moxfield.decks.update(handle, {
 });
 ```
 
-### `setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<DeckListType>`
+### `setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<void>`
 
 Changes who can see the deck (`PUT /v2/decks/{id}/visibility`). The request
-sends the deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; the answer is
-the deck with its new visibility. Needs `auth`; without a session it throws
-`UnauthenticatedMoxfieldError` before sending the request.
+sends the deck handle's `X-Public-Deck-ID` and `X-Deck-Version`; Moxfield
+answers without a body, so read the deck again to see its new visibility. Needs
+`auth`; without a session it throws `UnauthenticatedMoxfieldError` before
+sending the request.
 
 - **Endpoint**: `PUT /v2/decks/{id}/visibility`
 
 ```typescript
-const updated = await moxfield.decks.setVisibility(handle, 'public');
+await moxfield.decks.setVisibility(handle, 'public');
 ```
 
 ### `setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`
@@ -1012,11 +1015,11 @@ a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 ```typescript
 await moxfield.decks.setViewSettings(handle, {
-  collectionStyle: 'paper',
-  foilMode: 'show',
-  groupBy: 'cardType',
+  collectionStyle: 'arena',
+  foilMode: 'animated',
+  groupBy: 'type',
   ignoreAuthorOverrides: false,
-  sortBy: 'alphabetical',
+  sortBy: 'name',
   useMana: true,
   usePrice: true,
   useSet: false,
@@ -1059,7 +1062,7 @@ await moxfield.decks.setPrimer(deck, '## Introduction\n\nPlay the commander earl
 
 ### `setBracket(deck: DeckReference, options: DeckBracketOptions): Promise<DeckBracketType>`
 
-Sets the Commander bracket of a deck (`userBracket`, 1–5) and/or the flag that makes Moxfield ignore brackets (`ignoreBrackets`). At least one of the two options is required; an `undefined` option is left out of the payload. The answer carries the recalculated `autoBracket`, the `bracket` the deck now carries and its `ignoreBrackets` flag. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+Sets the Commander bracket of a deck (`userBracket`, 1–5) and/or the flag that makes Moxfield ignore brackets (`ignoreBrackets`). At least one of the two options is required; an `undefined` option is left out of the payload. The answer carries the recalculated `autoBracket`, the `bracket` the deck now carries, the owner `userBracket` and its `ignoreBrackets` flag. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v1/decks/{id}/bracket`
 

@@ -58,6 +58,7 @@ import DeckRemotePreviewTypeSchema from './deck-remote-preview/deck-remote-previ
 import DeckSearchItemTypeSchema from './deck-search-item/deck-search-item.schema';
 import DeckSearchTypeSchema from './deck-search/deck-search.schema';
 import DeckSummaryTypeSchema from './deck-summary/deck-summary.schema';
+import DeckUpdateResultTypeSchema from './deck-update-result/deck-update-result.schema';
 import DeckViewerTypeSchema from './deck-viewer/deck-viewer.schema';
 import FinishTypeSchema from './finish/finish.schema';
 import FolderTypeSchema from './folder/folder.schema';
@@ -144,6 +145,7 @@ import type { DeckRemotePreviewType } from './deck-remote-preview/deck-remote-pr
 import type { DeckSearchItemType } from './deck-search-item/deck-search-item.types';
 import type { DeckSearchType } from './deck-search/deck-search.types';
 import type { DeckSummaryType } from './deck-summary/deck-summary.types';
+import type { DeckUpdateResultType } from './deck-update-result/deck-update-result.types';
 import type { DeckViewerType } from './deck-viewer/deck-viewer.types';
 import type { FinishType } from './finish/finish.types';
 import type { FolderType } from './folder/folder.types';
@@ -233,6 +235,7 @@ export type DeckRemotePreviewTypeParity = Assert<Equal<ReturnType<typeof DeckRem
 export type DeckSearchItemTypeParity = Assert<Equal<ReturnType<typeof DeckSearchItemTypeSchema.parse>, DeckSearchItemType>>;
 export type DeckSearchTypeParity = Assert<Equal<ReturnType<typeof DeckSearchTypeSchema.parse>, DeckSearchType>>;
 export type DeckSummaryTypeParity = Assert<Equal<ReturnType<typeof DeckSummaryTypeSchema.parse>, DeckSummaryType>>;
+export type DeckUpdateResultTypeParity = Assert<Equal<ReturnType<typeof DeckUpdateResultTypeSchema.parse>, DeckUpdateResultType>>;
 export type DeckViewerTypeParity = Assert<Equal<ReturnType<typeof DeckViewerTypeSchema.parse>, DeckViewerType>>;
 export type FinishTypeParity = Assert<Equal<ReturnType<typeof FinishTypeSchema.parse>, FinishType>>;
 export type FolderTypeParity = Assert<Equal<ReturnType<typeof FolderTypeSchema.parse>, FolderType>>;

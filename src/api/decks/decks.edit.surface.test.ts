@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
-import { deckBulkEditResult, deckList } from '../../../test/fixtures';
+import { deckBulkEditResult, deckUpdateResult } from '../../../test/fixtures';
 import StrictMoxfieldApi from '../../moxfield-api.strict';
-import { DeckBulkEditResultSchema, DeckListSchema } from '../../schema';
+import { DeckBulkEditResultSchema, DeckUpdateResultSchema } from '../../schema';
 
 const DECK = { id: 'deck-06', publicId: 'deck-06-public', version: 1 };
 const VIEW_SETTINGS = {
-	collectionStyle: 'paper',
-	foilMode: 'show',
-	groupBy: 'cardType',
+	collectionStyle: 'arena',
+	foilMode: 'animated',
+	groupBy: 'type',
 	ignoreAuthorOverrides: false,
-	sortBy: 'alphabetical',
+	sortBy: 'name',
 	useMana: true,
 	usePrice: true,
 	useSet: false,
@@ -24,8 +24,8 @@ interface Answer {
 }
 
 const ANSWERS: readonly Answer[] = [
-	{ body: deckList, method: 'PUT', path: '/v2/decks/deck-06' },
-	{ body: deckList, method: 'PUT', path: '/v2/decks/deck-06/visibility' },
+	{ body: deckUpdateResult, method: 'PUT', path: '/v2/decks/deck-06' },
+	{ body: undefined, method: 'PUT', path: '/v2/decks/deck-06/visibility' },
 	{ body: deckBulkEditResult, method: 'PUT', path: '/v3/decks/deck-06-public/bulk-edit' },
 	{ body: undefined, method: 'PUT', path: '/v2/decks/all/deck-06/view-settings' },
 	{ body: undefined, method: 'DELETE', path: '/v2/decks/all/deck-06/view-settings' },
@@ -73,8 +73,8 @@ describe('deck edit surface on the strict entrypoint', () => {
 		await api.decks.setMyViewSettings(DECK, VIEW_SETTINGS);
 		await api.decks.resetMyViewSettings(DECK);
 
-		expect(updated.id).toBe('GoaeQ');
-		expect(visibility.publicId).toBe('oEWXWHM5eEGMmopExLWRCA');
+		expect(updated.exportId).toBe('0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f');
+		expect(visibility).toBeUndefined();
 		expect(saved.isSuccessful).toBe(true);
 		const called = calls.map(call => `${call.method} ${call.path}`);
 		called.sort((left, right) => left.localeCompare(right));
@@ -84,11 +84,11 @@ describe('deck edit surface on the strict entrypoint', () => {
 	});
 
 	it('parses both edit fixtures and rejects them when a required field is gone', () => {
-		expect(DeckListSchema.safeParse(deckList).success).toBe(true);
+		expect(DeckUpdateResultSchema.safeParse(deckUpdateResult).success).toBe(true);
 		expect(DeckBulkEditResultSchema.safeParse(deckBulkEditResult).success).toBe(true);
 
-		const deck = Object.fromEntries(Object.entries(deckList).filter(([key]) => key !== 'id'));
-		expect(DeckListSchema.safeParse(deck).success).toBe(false);
+		const update = Object.fromEntries(Object.entries(deckUpdateResult).filter(([key]) => key !== 'exportId'));
+		expect(DeckUpdateResultSchema.safeParse(update).success).toBe(false);
 		const result = Object.fromEntries(Object.entries(deckBulkEditResult).filter(([key]) => key !== 'isSuccessful'));
 		expect(DeckBulkEditResultSchema.safeParse(result).success).toBe(false);
 	});

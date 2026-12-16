@@ -29,6 +29,7 @@ import type {
 	DeckPrimerType,
 	DeckRemotePreviewType,
 	DeckSearchType,
+	DeckUpdateResultType,
 	DeckViewerType,
 	HubSearchType,
 	LikeCountType,
@@ -115,7 +116,7 @@ interface ContractMap {
 	decksSetPrimaryTypeOverride: undefined;
 	decksSetPrimer: undefined;
 	decksSetViewSettings: undefined;
-	decksSetVisibility: DeckListType;
+	decksSetVisibility: undefined;
 	decksUnbookmark: undefined;
 	decksUnlike: LikeCountType;
 	decksUnpin: undefined;
@@ -124,7 +125,7 @@ interface ContractMap {
 	decksUnsetCompanion: undefined;
 	decksUnsetManaCostOverride: undefined;
 	decksUnsetPrimaryTypeOverride: undefined;
-	decksUpdate: DeckListType;
+	decksUpdate: DeckUpdateResultType;
 	decksUpdateCard: DeckCardMutationType;
 	decksUpdateFolder: DeckFolderType;
 	decksUseCheapest: undefined;

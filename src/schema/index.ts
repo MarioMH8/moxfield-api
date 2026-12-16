@@ -56,6 +56,7 @@ export * from './deck-remote-preview';
 export * from './deck-search';
 export * from './deck-search-item';
 export * from './deck-summary';
+export * from './deck-update-result';
 export * from './deck-viewer';
 export * from './finish';
 export * from './folder';
