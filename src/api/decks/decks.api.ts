@@ -12,6 +12,7 @@ import type {
 	DeckCardMutationType,
 	DeckCardRemovalType,
 	DeckCommandersType,
+	DeckCommentType,
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
@@ -278,6 +279,27 @@ class DecksApi {
 	}
 
 	/**
+	 * Adds a comment to one public deck
+	 * (`POST /v1/decks/all/{publicId}/comments`). `publicId` is the id in the
+	 * deck URL; the text is trimmed and required, and the answer is the new
+	 * comment. Needs `auth`; without a session it throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async addComment(publicId: string, text: string): Promise<DeckCommentType> {
+		this.requireSession('addComment');
+
+		return this.reader.json(
+			'decksAddComment',
+			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/comments`,
+			{
+				body: JSON.stringify({ text: Input.required(text, 'text') }),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'POST',
+			}
+		);
+	}
+
+	/**
 	 * Lists the bookmark lists (Moxfield calls them "lists") that contain one
 	 * deck (`GET /v2/decks/all/{internalId}/bookmarks`), one page at a time.
 	 * `internalId` is the internal `decks[].id` from `decks.list()`, not
@@ -509,11 +531,9 @@ class DecksApi {
 	async like(publicId: string): Promise<LikeCountType> {
 		this.requireSession('like');
 
-		return this.reader.json(
-			'decksLike',
-			`${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`,
-			{ method: 'POST' }
-		);
+		return this.reader.json('decksLike', `${API_BASE_URL}/v1/decks/all/${Input.path(publicId, 'publicId')}/like`, {
+			method: 'POST',
+		});
 	}
 
 	/**

@@ -80,7 +80,9 @@ describe('DecksApi like and unlike', () => {
 	});
 
 	it('throws UnauthenticatedMoxfieldError when the endpoint answers 401', async () => {
-		network.use(http.post(`${BASE}/v1/decks/all/${PUBLIC_ID}/like`, () => new HttpResponse('unauthorized', { status: 401 })));
+		network.use(
+			http.post(`${BASE}/v1/decks/all/${PUBLIC_ID}/like`, () => new HttpResponse('unauthorized', { status: 401 }))
+		);
 
 		const error = await captureError(() => authenticated.like(PUBLIC_ID));
 

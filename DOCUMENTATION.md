@@ -23,6 +23,7 @@
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
     - [`like(publicId: string): Promise<LikeCountType>`](#likepublicid-string-promiselikecounttype)
     - [`unlike(publicId: string): Promise<LikeCountType>`](#unlikepublicid-string-promiselikecounttype)
+    - [`addComment(publicId: string, text: string): Promise<DeckCommentType>`](#addcommentpublicid-string-text-string-promisedeckcommenttype)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
     - [`viewer(publicId: string): Promise<DeckViewerType>`](#viewerpublicid-string-promisedeckviewertype)
     - [`bulkEdit(publicId: string): Promise<DeckBulkEditType>`](#bulkeditpublicid-string-promisedeckbulkedittype)
@@ -31,6 +32,12 @@
     - [`searchPersonal(options?: LibrarySearchOptions): Promise<PersonalDeckSearchType>`](#searchpersonaloptions-librarysearchoptions-promisepersonaldecksearchtype)
     - [`searchBookmarked(options?: LibrarySearchOptions): Promise<DeckSearchType>`](#searchbookmarkedoptions-librarysearchoptions-promisedecksearchtype)
     - [`remotePreview(remoteUrl: string, options?: DeckRemotePreviewOptions): Promise<DeckRemotePreviewType>`](#remotepreviewremoteurl-string-options-deckremotepreviewoptions-promisedeckremotepreviewtype)
+- [Comments](#comments)
+    - [`edit(commentId: string, text: string): Promise<void>`](#editcommentid-string-text-string-promisevoid)
+    - [`delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`](#deletecommentid-string-options-commentdeleteoptions-promisevoid)
+    - [`reply(commentId: string, text: string): Promise<DeckCommentType>`](#replycommentid-string-text-string-promisedeckcommenttype)
+    - [`like(commentId: string): Promise<LikeCountType>`](#likecommentid-string-promiselikecounttype)
+    - [`unlike(commentId: string): Promise<LikeCountType>`](#unlikecommentid-string-promiselikecounttype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -590,6 +597,10 @@ const liked = await moxfield.decks.like('oEWXWHM5eEGMmopExLWRCA');
 console.log(liked.likeCount);
 ```
 
+### `addComment(publicId: string, text: string): Promise<DeckCommentType>`
+
+Adds a comment to one public deck (`POST /v1/decks/all/{publicId}/comments`). `publicId` is the id in the deck URL; the text is trimmed and required; the answer is the new comment. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
+
 ### `bookmarks(internalId: string): Promise<BookmarksType>`
 
 Lists the bookmark lists (Moxfield calls them "lists") that contain one deck, one page at a time. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The page carries the usual pagination metadata, and each list has its `id`, `name`, `description`, `deckCount`, `visibility`, owner and timestamps.
@@ -1055,6 +1066,34 @@ await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
 
 `setColorIdentityOverride()` takes the identity the deck should count
 (`('W' | 'U' | 'B' | 'R' | 'G')[]`), which can differ from the printed one.
+
+## Comments
+
+Methods on `moxfield.comments` that edit, delete, reply to and react to comments. Every method needs `auth` and throws `UnauthenticatedMoxfieldError` before sending the request without a session.
+
+### `edit(commentId: string, text: string): Promise<void>`
+
+Edits the text of one comment (`PUT /v1/comments/{commentId}`). Moxfield answers without a body.
+
+### `delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`
+
+Deletes one comment (`DELETE /v1/comments/{commentId}`). `options.remove` travels as the `remove` query parameter when set; Moxfield answers without a body.
+
+### `reply(commentId: string, text: string): Promise<DeckCommentType>`
+
+Replies to one comment (`POST /v1/comments/{commentId}/replies`) and returns the new reply comment.
+
+### `like(commentId: string): Promise<LikeCountType>` / `unlike(commentId: string): Promise<LikeCountType>`
+
+Likes or unlikes one comment (`POST /v1/comments/{commentId}/like` and `/unlike`) and returns `{ likeCount }`.
+
+```typescript
+const comment = await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
+const reply = await moxfield.comments.reply(comment.id, 'Thanks!');
+const liked = await moxfield.comments.like(reply.id);
+await moxfield.comments.edit(reply.id, 'Thanks again!');
+await moxfield.comments.delete(reply.id);
+```
 
 ## My Account
 

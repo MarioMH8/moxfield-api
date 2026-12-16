@@ -45,6 +45,9 @@ import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
 
+/** The first comment of the recorded deck comments page. */
+const deckComment = deckComments.data[0] as (typeof deckComments.data)[number];
+
 /*
  * Every recorded Moxfield payload, plus the default MSW handlers built from
  * them. `test/setup.ts` installs `defaultHandlers` on the shared network
@@ -169,6 +172,12 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v1/deck-folders`, deckFolders),
 	serve(`${BASE_URL}/v1/decks/:deckId/primer`, deckPrimer),
 	serve(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComments),
+	servePost(`${BASE_URL}/v1/decks/all/:publicId/comments`, deckComment),
+	serveEmptyPut(`${BASE_URL}/v1/comments/:commentId`),
+	serveEmptyDelete(`${BASE_URL}/v1/comments/:commentId`),
+	servePost(`${BASE_URL}/v1/comments/:commentId/replies`, deckComment),
+	servePost(`${BASE_URL}/v1/comments/:commentId/like`, likeCount),
+	servePost(`${BASE_URL}/v1/comments/:commentId/unlike`, likeCount),
 	servePost(`${BASE_URL}/v1/decks/all/:publicId/like`, likeCount),
 	servePost(`${BASE_URL}/v1/decks/all/:publicId/unlike`, likeCount),
 	serve(`${BASE_URL}/v1/decks/bookmarked/search`, librarySearch),
@@ -239,6 +248,7 @@ export {
 	deckCloned,
 	deckCommanders,
 	deckCompanion,
+	deckComment,
 	deckComments,
 	deckCreated,
 	deckEdhrec,

@@ -35,7 +35,8 @@ The two library entrypoints expose the same class, methods and types:
 | `decks.clone(publicId, options)`                              | Clones a public deck into the signed-in account (`POST /v2/decks/{publicId}/clone`) and returns the full new deck; needs `auth` |
 | `decks.importText(internalId, text, options)` / `importFile(internalId, file, options)` | Imports decklist text or a multipart file into a deck (`POST /v3/decks/{id}/import`, `/import-file`) and returns the deck after the import; needs `auth` |
 | `decks.remotePreview(remoteUrl, options)`                     | Previews a deck hosted outside Moxfield (`POST /v2/decks/remote-preview`) as decklist text per board; no session needed |
-| `decks.like` / `unlike`                                       | Likes or unlikes a public deck (`POST /v1/decks/all/{publicId}/like` and `/unlike`) and returns `{ likeCount }`; needs `auth` |
+| `decks.like` / `unlike` / `addComment`                        | Likes or unlikes a public deck (`POST /v1/decks/all/{publicId}/like` and `/unlike`) and adds a comment (`.../comments`); need `auth` |
+| `comments.edit` / `delete` / `reply` / `like` / `unlike`      | Edits, deletes, replies to and reacts to comments (`/v1/comments/{commentId}...`); every call needs `auth` |
 | `decks.addCard` / `updateCard` / `removeCard`                 | Adds, rewrites or removes one board card (`POST`/`PUT`/`DELETE /v2/decks/{id}/cards/{board}[/{cardId}]`); each sends `X-Public-Deck-ID` and `X-Deck-Version` and needs `auth` |
 | `decks.moveCard(deck, source, cardId, target, options)`       | Moves copies between boards (`POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}`); needs `auth` |
 | `decks.setCommanders(deck, options)` / `setCompanion` / `unsetCompanion` | Replaces the commander board (`PUT /v4/decks/{id}/commanders`) or fixes and clears the companion (`PUT`/`DELETE /v2/decks/{id}/cards/companions`); need `auth` |

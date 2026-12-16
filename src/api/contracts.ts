@@ -11,6 +11,7 @@ import type {
 	DeckCardRemovalType,
 	DeckCommandersType,
 	DeckCommentsType,
+	DeckCommentType,
 	DeckCreateType,
 	DeckEdhrecType,
 	DeckFolderListType,
@@ -41,6 +42,11 @@ interface ContractMap {
 	accountStartup: AccountContextType;
 	cardsNamedFindByName: { cards: CardType[] };
 	commanderCards: CommanderCardsType;
+	commentsDelete: undefined;
+	commentsEdit: undefined;
+	commentsLike: LikeCountType;
+	commentsReply: DeckCommentType;
+	commentsUnlike: LikeCountType;
 	deckListComments: DeckCommentsType;
 	deckListFilter: DeckCardFilterType;
 	deckListFindById: DeckListType;
@@ -50,6 +56,7 @@ interface ContractMap {
 	deckSearchSearch: DeckSearchType;
 	deckSearchSearchTop: DeckSearchType;
 	decksAddCard: DeckCardMutationType;
+	decksAddComment: DeckCommentType;
 	decksBookmarks: BookmarksType;
 	decksBulkEdit: DeckBulkEditType;
 	decksClone: DeckListType;
