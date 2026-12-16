@@ -2136,6 +2136,20 @@ Authenticated organization and co-author tools:
 | `accept_author_request` / `reject_author_request` | `decks.acceptAuthorRequest` / `decks.rejectAuthorRequest` |
 | `remove_deck_author` / `allow_deck_editing` | `decks.removeAuthor` / `decks.allowEditing` |
 
+Authenticated social, comment and card-tag tools:
+
+| Tool | Library method |
+|---|---|
+| `like_deck` / `unlike_deck` | `decks.like` / `decks.unlike` |
+| `add_deck_comment` | `decks.addComment` |
+| `edit_comment` / `delete_comment` | `comments.edit` / `comments.delete` |
+| `reply_to_comment` | `comments.reply` |
+| `like_comment` / `unlike_comment` | `comments.like` / `comments.unlike` |
+| `list_card_tags` / `update_card_tag` / `delete_card_tag` | `tags.list` / `tags.update` / `tags.delete` |
+| `rename_card_tags` | `tags.rename` |
+| `delete_all_card_tags` / `delete_global_card_tags` / `delete_deck_card_tags` | `tags.deleteAll` / `tags.deleteGlobal` / `tags.deleteDeck` |
+| `recent_card_tags` / `recent_deck_tags` | `tags.recentCardTags` / `tags.recentDeckTags` |
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
