@@ -57,6 +57,16 @@ document. `deck-edhrec.json` is the exception — it is a recorded payload of
 from what Moxfield now sends; the fastest confirmation is to run the method once
 with a real session.
 
+## Co-author coverage
+
+The co-author surface (`decks.authorRequests()`, `requestAuthor()`,
+`acceptAuthorRequest()`, `rejectAuthorRequest()`, `removeAuthor()` and
+`allowEditing()`) runs on `moxfield-api/strict` against its fixtures in
+`decks.authors.test.ts` and `decks.authors.surface.test.ts`, not by
+`test:integration`: every mutation writes to the signed-in account. The
+requests list answers with the pending items; the mutations answer without a
+body except `requestAuthor()`, which returns the invited author.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
