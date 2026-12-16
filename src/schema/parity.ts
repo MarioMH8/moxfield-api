@@ -33,6 +33,7 @@ import ColorPercentagesTypeSchema from './color-percentages/color-percentages.sc
 import CommanderBracketsTypeSchema from './commander-brackets/commander-brackets.schema';
 import CommanderCardsTypeSchema from './commander-cards/commander-cards.schema';
 import DeckBracketTypeSchema from './deck-bracket/deck-bracket.schema';
+import DeckBulkEditResultTypeSchema from './deck-bulk-edit-result/deck-bulk-edit-result.schema';
 import DeckBulkEditTypeSchema from './deck-bulk-edit/deck-bulk-edit.schema';
 import DeckCardFilterTypeSchema from './deck-card-filter/deck-card-filter.schema';
 import DeckCardMoveTypeSchema from './deck-card-move/deck-card-move.schema';
@@ -115,6 +116,7 @@ import type { ColorPercentagesType } from './color-percentages/color-percentages
 import type { CommanderBracketsType } from './commander-brackets/commander-brackets.types';
 import type { CommanderCardsType } from './commander-cards/commander-cards.types';
 import type { DeckBracketType } from './deck-bracket/deck-bracket.types';
+import type { DeckBulkEditResultType } from './deck-bulk-edit-result/deck-bulk-edit-result.types';
 import type { DeckBulkEditType } from './deck-bulk-edit/deck-bulk-edit.types';
 import type { DeckCardFilterType } from './deck-card-filter/deck-card-filter.types';
 import type { DeckCardMoveType } from './deck-card-move/deck-card-move.types';
@@ -200,6 +202,7 @@ export type ColorPercentagesTypeParity = Assert<Equal<ReturnType<typeof ColorPer
 export type CommanderBracketsTypeParity = Assert<Equal<ReturnType<typeof CommanderBracketsTypeSchema.parse>, CommanderBracketsType>>;
 export type CommanderCardsTypeParity = Assert<Equal<ReturnType<typeof CommanderCardsTypeSchema.parse>, CommanderCardsType>>;
 export type DeckBracketTypeParity = Assert<Equal<ReturnType<typeof DeckBracketTypeSchema.parse>, DeckBracketType>>;
+export type DeckBulkEditResultTypeParity = Assert<Equal<ReturnType<typeof DeckBulkEditResultTypeSchema.parse>, DeckBulkEditResultType>>;
 export type DeckBulkEditTypeParity = Assert<Equal<ReturnType<typeof DeckBulkEditTypeSchema.parse>, DeckBulkEditType>>;
 export type DeckCardFilterTypeParity = Assert<Equal<ReturnType<typeof DeckCardFilterTypeSchema.parse>, DeckCardFilterType>>;
 export type DeckCardMoveTypeParity = Assert<Equal<ReturnType<typeof DeckCardMoveTypeSchema.parse>, DeckCardMoveType>>;

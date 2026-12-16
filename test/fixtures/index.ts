@@ -13,6 +13,7 @@ import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
 import deckBracket from './deck-bracket.json';
 import deckBulkEdit from './deck-bulk-edit.json';
+import deckBulkEditResult from './deck-bulk-edit-result.json';
 import deckCardAdd from './deck-card-add.json';
 import deckCardCheapest from './deck-card-cheapest.json';
 import deckCardEdition from './deck-card-edition.json';
@@ -218,6 +219,7 @@ const defaultHandlers = [
 	serveDelete(`${BASE_URL}/v2/decks/:deckId/cards/:board/:cardId`, deckCardRemoval),
 	servePost(`${BASE_URL}/v2/decks/:deckId/cards/:board`, deckCardAdd),
 	serve(`${BASE_URL}/v2/decks/:publicId/bulk-edit`, deckBulkEdit),
+	servePut(`${BASE_URL}/v3/decks/:publicId/bulk-edit`, deckBulkEditResult),
 	serve(`${BASE_URL}/v2/decks/all/:internalId/bookmarks`, bookmarks),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/filter`, deckFilter),
 	serve(`${BASE_URL}/v2/decks/all/:publicId/history`, deckHistory),
@@ -250,6 +252,7 @@ export {
 	defaultHandlers,
 	deckBracket,
 	deckBulkEdit,
+	deckBulkEditResult,
 	deckCardAdd,
 	deckCardCheapest,
 	deckCardEdition,
