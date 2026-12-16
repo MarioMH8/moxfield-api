@@ -46,6 +46,7 @@ import type {
 	DeckRemotePreviewOptions,
 	DeckSaveBoardsOptions,
 	DeckUpdateOptions,
+	DeckViewSettingsOptions,
 	LibrarySearchOptions,
 } from './decks.options';
 
@@ -317,6 +318,44 @@ class DecksApi {
 		}
 
 		return String(deck.version);
+	}
+
+	/**
+	 * Body of the four view-settings calls: Moxfield reads the nine keys the
+	 * deck editor sends and replaces the stored settings with them. A missing
+	 * or mistyped key is rejected before the request, because the endpoint
+	 * would otherwise store a partial view.
+	 */
+	private static viewSettingsPayload(options: DeckViewSettingsOptions): Record<string, unknown> {
+		const raw: unknown = options;
+		if (raw === null || typeof raw !== 'object') {
+			throw new TypeError('viewSettings options are required');
+		}
+		const values = options as unknown as Record<string, unknown>;
+		const strings = ['collectionStyle', 'foilMode', 'groupBy', 'sortBy', 'viewMode'] as const;
+		const booleans = ['ignoreAuthorOverrides', 'useMana', 'usePrice', 'useSet'] as const;
+		for (const key of strings) {
+			if (typeof values[key] !== 'string') {
+				throw new TypeError(`viewSettings.${key} must be a string`);
+			}
+		}
+		for (const key of booleans) {
+			if (typeof values[key] !== 'boolean') {
+				throw new TypeError(`viewSettings.${key} must be a boolean`);
+			}
+		}
+
+		return {
+			collectionStyle: values['collectionStyle'],
+			foilMode: values['foilMode'],
+			groupBy: values['groupBy'],
+			ignoreAuthorOverrides: values['ignoreAuthorOverrides'],
+			sortBy: values['sortBy'],
+			useMana: values['useMana'],
+			usePrice: values['usePrice'],
+			useSet: values['useSet'],
+			viewMode: values['viewMode'],
+		};
 	}
 
 	/**
@@ -668,13 +707,41 @@ class DecksApi {
 	}
 
 	/**
-	 * Runs the personal search of the decks the signed-in account bookmarked
-	 * (`GET /v1/decks/bookmarked/search`). The result is a normal deck search
-	 * page: the same items and the same pagination metadata.
+	 * Clears the signed-in viewer's view settings for one deck
+	 * (`DELETE /v2/decks/{id}/view-settings`). Moxfield answers without a body,
+	 * so read the deck again to see the view the author intended.
 	 *
-	 * Requires `auth`: without a session Moxfield answers `401` and this throws
-	 * `UnauthenticatedMoxfieldError`.
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
 	 */
+	async resetMyViewSettings(deck: DeckReference): Promise<void> {
+		this.requireSession('resetMyViewSettings');
+
+		await this.reader.empty(
+			'decksResetMyViewSettings',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
+	/**
+	 * Clears the deck's saved view settings (`DELETE /v2/decks/all/{id}/view-settings`).
+	 * Moxfield answers without a body, so read the deck again to see the
+	 * defaults the deck now carries.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async resetViewSettings(deck: DeckReference): Promise<void> {
+		this.requireSession('resetViewSettings');
+
+		await this.reader.empty(
+			'decksResetViewSettings',
+			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'DELETE')
+		);
+	}
+
 	/**
 	 * Replaces every board of the deck with decklist text
 	 * (`PUT /v3/decks/{publicId}/bulk-edit`). The request sends the deck
@@ -692,6 +759,14 @@ class DecksApi {
 		);
 	}
 
+	/**
+	 * Runs the personal search of the decks the signed-in account bookmarked
+	 * (`GET /v1/decks/bookmarked/search`). The result is a normal deck search
+	 * page: the same items and the same pagination metadata.
+	 *
+	 * Requires `auth`: without a session Moxfield answers `401` and this throws
+	 * `UnauthenticatedMoxfieldError`.
+	 */
 	async searchBookmarked(options: LibrarySearchOptions = {}): Promise<DeckSearchType> {
 		return this.reader.json('decksSearchBookmarked', this.librarySearchUrl('bookmarked', options), {
 			method: 'GET',
@@ -902,6 +977,25 @@ class DecksApi {
 	}
 
 	/**
+	 * Saves the signed-in viewer's own view settings for one deck
+	 * (`PUT /v2/decks/{id}/view-settings`). The nine keys mirror the deck
+	 * editor; the request sends the deck handle's `X-Public-Deck-ID` and
+	 * `X-Deck-Version`, and Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
+		this.requireSession('setMyViewSettings');
+
+		await this.reader.empty(
+			'decksSetMyViewSettings',
+			`${API_BASE_URL}/v2/decks/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
+		);
+	}
+
+	/**
 	 * Turns the primary type override of one card on, so the deck groups it by
 	 * the type the board card carries instead of the printed one
 	 * (`POST /v1/decks/{id}/cards/{cardId}/use-primary-type-override`).
@@ -918,6 +1012,25 @@ class DecksApi {
 			'decksSetPrimaryTypeOverride',
 			DecksApi.cardUrl(deck, cardId, 'use-primary-type-override', 'v1'),
 			DecksApi.mutationInit(deck, 'POST')
+		);
+	}
+
+	/**
+	 * Saves the deck's default view settings (`PUT /v2/decks/all/{id}/view-settings`).
+	 * The nine keys mirror the deck editor; the request sends the deck handle's
+	 * `X-Public-Deck-ID` and `X-Deck-Version`, and Moxfield answers without a
+	 * body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async setViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void> {
+		this.requireSession('setViewSettings');
+
+		await this.reader.empty(
+			'decksSetViewSettings',
+			`${API_BASE_URL}/v2/decks/all/${Input.path(deck.id, 'id')}/view-settings`,
+			DecksApi.mutationInit(deck, 'PUT', DecksApi.viewSettingsPayload(options))
 		);
 	}
 

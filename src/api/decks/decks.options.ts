@@ -302,6 +302,45 @@ interface DeckSaveBoardsOptions {
 	usePrefPrintings?: boolean | undefined;
 }
 
+interface DeckViewSettingsOptions {
+	/**
+	 *How the deck shows card collections (`paper`, `arena`, ...).
+	 */
+	collectionStyle: string;
+	/**
+	 *Foil display mode of the deck editor.
+	 */
+	foilMode: string;
+	/**
+	 *How the cards are grouped in the deck editor.
+	 */
+	groupBy: string;
+	/**
+	 *Ignore the author view settings the deck carries.
+	 */
+	ignoreAuthorOverrides: boolean;
+	/**
+	 *Order of the cards in the deck editor.
+	 */
+	sortBy: string;
+	/**
+	 *Show mana costs next to the cards.
+	 */
+	useMana: boolean;
+	/**
+	 *Show prices next to the cards.
+	 */
+	usePrice: boolean;
+	/**
+	 *Show set names next to the cards.
+	 */
+	useSet: boolean;
+	/**
+	 *How the deck editor lays out the cards (`table`, `visual`, ...).
+	 */
+	viewMode: string;
+}
+
 interface DeckRemotePreviewOptions {
 	/**
 	 * Affiliate used to price the preview; Moxfield picks its default when it
@@ -326,5 +365,6 @@ export type {
 	DeckRemotePreviewOptions,
 	DeckSaveBoardsOptions,
 	DeckUpdateOptions,
+	DeckViewSettingsOptions,
 	LibrarySearchOptions,
 };

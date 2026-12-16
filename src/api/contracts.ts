@@ -64,6 +64,8 @@ interface ContractMap {
 	decksMoveCard: DeckCardMoveType;
 	decksRemotePreview: DeckRemotePreviewType;
 	decksRemoveCard: DeckCardRemovalType;
+	decksResetMyViewSettings: undefined;
+	decksResetViewSettings: undefined;
 	decksSaveBoards: DeckBulkEditResultType;
 	decksSearchBookmarked: DeckSearchType;
 	decksSearchFollowed: DeckSearchType;
@@ -76,7 +78,9 @@ interface ContractMap {
 	decksSetEdition: BoardCardType;
 	decksSetFinish: BoardCardType;
 	decksSetManaCostOverride: undefined;
+	decksSetMyViewSettings: undefined;
 	decksSetPrimaryTypeOverride: undefined;
+	decksSetViewSettings: undefined;
 	decksSetVisibility: DeckListType;
 	decksUnsetCmcOverride: undefined;
 	decksUnsetColorIdentityOverride: undefined;
