@@ -2123,6 +2123,19 @@ Authenticated deck card and override tools:
 | `set_color_identity_override` / `unset_color_identity_override` | `decks.setColorIdentityOverride` / `decks.unsetColorIdentityOverride` |
 | `include_color` / `exclude_color` | `decks.includeColor` / `decks.excludeColor` |
 
+Authenticated organization and co-author tools:
+
+| Tool | Library method |
+|---|---|
+| `pin_deck` / `unpin_deck` / `reorder_pinned_decks` | `decks.pin` / `decks.unpin` / `decks.reorderPins` |
+| `bookmark_deck` / `unbookmark_deck` | `decks.bookmark` / `decks.unbookmark` |
+| `create_folder` / `update_folder` / `delete_folder` | `decks.createFolder` / `decks.updateFolder` / `decks.deleteFolder` |
+| `add_deck_to_folder` / `remove_deck_from_folder` | `decks.addDeckToFolder` / `decks.removeDeckFromFolder` |
+| `list_author_requests` | `decks.authorRequests` |
+| `request_deck_author` | `decks.requestAuthor` |
+| `accept_author_request` / `reject_author_request` | `decks.acceptAuthorRequest` / `decks.rejectAuthorRequest` |
+| `remove_deck_author` / `allow_deck_editing` | `decks.removeAuthor` / `decks.allowEditing` |
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
