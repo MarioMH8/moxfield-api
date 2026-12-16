@@ -108,6 +108,17 @@ The co-author surface (`decks.authorRequests()`, `requestAuthor()`,
 requests list answers with the pending items; the mutations answer without a
 body except `requestAuthor()`, which returns the invited author.
 
+## Social deck coverage
+
+The deck social surface (`decks.like()`, `decks.unlike()`,
+`decks.addComment()`, `comments.edit()`, `comments.delete()`,
+`comments.reply()`, `comments.like()` and `comments.unlike()`) runs on
+`moxfield-api/strict` against its fixtures in `decks.likes.test.ts`,
+`decks.social.test.ts`, `comments.api.test.ts` and
+`decks.social.surface.test.ts`, not by `test:integration`: every mutation writes
+to the signed-in account. The like and reaction calls answer with `{ likeCount }`;
+the edit and delete calls answer without a body.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
