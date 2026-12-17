@@ -67,11 +67,15 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
 | `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |
 
-Each entrypoint also exports the same `MoxfieldError`, `NotFoundMoxfieldError`,
-`RateLimitedMoxfieldError`, `UnauthenticatedMoxfieldError`, the `MoxfieldAuthOptions`
-type, the `ResponseReader` type, the response types and every API option type
-from `src/api/*/*.options.ts`.
-Schema values (`*Schema`) are **not** part of the public API.
+Both method entrypoints (`moxfield-api` and `moxfield-api/strict`) export the
+same `MoxfieldError`, `NotFoundMoxfieldError`, `RateLimitedMoxfieldError`,
+`UnauthenticatedMoxfieldError`, the `MoxfieldAuthOptions` type, the
+`ResponseReader` type, the response types and every API option type: the
+generated types live under `src/schemas/{input,output}/**/*.types.ts` and are
+re-exported through the `src/schemas/types.ts` type-only barrel.
+Schema values (`*Schema`) are **not** exported from either method entrypoint;
+`moxfield-api/schemas` is the only public surface that publishes them, together
+with their types.
 
 ## The reader seam
 
