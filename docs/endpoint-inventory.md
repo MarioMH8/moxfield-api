@@ -32,7 +32,7 @@ backlog the library can draw from.
 | Request headers | `Authorization: Bearer <access_token>` and `X-Session-User: <userId>` (the masked id, e.g. `QgOj2`). |
 | Access token | 15 minutes. |
 | Refresh | `POST /v1/account/token/refresh` with the `refresh_token_<userId>` cookie and `{ userId, isAppLogin }`. Rotates the cookie. **Implemented.** |
-| Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. **Not implemented.** |
+| Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. **Implemented** (`account.startup()`). |
 | Social host | `/posts`, `/feeds/*` and `/notifications*` live on `https://social-api.moxfield.com`, not `api2`. Same bearer headers. |
 | Deck writes | Several mutations also require `X-Public-Deck-ID` and `X-Deck-Version` (the `version` field of the deck). |
 | Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library currently omits it and works. |
@@ -132,7 +132,7 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `GET` | `/v2/decks/all/{internalId}/bookmarks` | public* | Users who bookmarked a deck. The client marks it auth, but anonymous `GET` answered `200`; it needs the **internal** id. |
 | `GET` | `/v2/decks/all/{internalId}/bookmarks-alt` | auth | Mature-content variant. |
 | `GET` | `/v2/decks/all/{publicId}/history-alt` | auth | Mature-content variant of the history. |
-| `GET` | `/v2/decks/{internalId}/bulk-edit` | auth | Cards in the bulk-edit shape (`ignoreFlavorNames`, `allowMultiplePrintings`). |
+| `GET` | `/v2/decks/{publicId}/bulk-edit` | auth | Cards in the bulk-edit shape (`ignoreFlavorNames`, `allowMultiplePrintings`). Keyed by the **public** id (`decks.bulkEdit(publicId)`). |
 | `GET` | `/v2/decks/all/{publicId}/viewer` | auth | Viewer info for the signed-in user (like/bookmark state). |
 | `GET` | `/v2/decks/author-requests` | auth | Pending author requests for the user's decks. |
 | `GET` | `/v2/decks/mod-search` | auth | Moderation deck search. |
@@ -188,7 +188,7 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `PUT` | `/v2/decks/{id}/cards/{cardId}/tags` | Set card tags. |
 | `POST` | `/v2/decks/{id}/clone` | Clone a deck. |
 | `DELETE` | `/v1/decks/{id}` | Delete a deck. |
-| `DELETE` | `/decks/deleted/{id}` | Restore a deleted deck. |
+| `DELETE` | `/decks/deleted/{id}` | Restore a deleted deck. Moderator-only: answers `401` to a regular session (`modDeletedDecks`) and is not exposed (#412). |
 | `POST`/`DELETE` | `/decks/pins/{id}` | Pin/unpin a deck. |
 | `PUT` | `/decks/pins/order` | Reorder pins (`{ deckIds }`). |
 | `POST`/`DELETE` | `/v1/deck-bookmarks/{id}` | Bookmark/unbookmark a deck. |
@@ -295,9 +295,15 @@ Base URL: `https://social-api.moxfield.com`.
 | `POST` | `/posts/{postId}/moderate` | auth | Moderate. |
 | `POST` | `/posts/meta-data` | public | Link preview metadata (`{ url }`). |
 
-### Public discovery (no session, easy additions)
+### Public discovery (no session)
 
-Cards:
+Cards. Every read served by `cards.*` is implemented: `/v3/cards/named`,
+`/v2/cards/named`, `/v2/cards/lookup`, `/v2/cards/search`,
+`/v2/cards/details/{id}`, `/v2/cards/{id}/prices`,
+`/v3/cards/editions/{uniqueCardId}`, `/v3/cards/rulings/{uniqueCardId}`,
+`/v1/cards/{id}`, `/v1/cards/{setCode}/{collectorNumber}`,
+`/v1/cards/cheapest-printings` and `/v1/card-scanning/lookup`. Still pending:
+the collection/user searches and the card resync/overrides (H29).
 
 | Method | Path | What it does |
 |---|---|---|
@@ -403,19 +409,19 @@ Other public discovery:
 
 ## Suggested roadmap
 
-1. **Session bootstrap (P1).** Add `account.startup()` backed by
-   `POST /v1/startup/authenticated`. One request returns the access token, the
+1. **Session bootstrap (P1).** `account.startup()` is implemented on top of
+   `POST /v1/startup/authenticated`: one request returns the access token, the
    profile, permissions, preferences, follows, muted users, wishlist, kickbacks
-   and the commander lists. It also gives the session a cheaper way to restore
-   itself than a bare refresh. Then add the small reads it does not cover:
-   deck folders, deleted decks, collection search, wishlist, trade binders,
-   notifications/feed, followers/following, user details.
-2. **Deck writing (P2).** `decks.create`, `decks.update`, `decks.updateMetadata`,
+   and the commander lists, and the session adopts the rotated cookie. The reads
+   it does not cover are collection search, wishlist, trade binders,
+   notifications/feed, followers/following and user details (H2, H3, H5, H6);
+   deck folders are delivered and deleted decks stays out (#412).
+2. **Deck writing (P2).** `decks.create`, `decks.update`,
    `decks.addCard`, `decks.updateCard`, `decks.removeCard`, `decks.moveCard`,
    `decks.setCommanders`, `decks.importText`, `decks.importFile`, `decks.clone`,
-   `decks.delete`, `decks.restore`, plus folders, pins and bookmarks. This is
-   where the session pays off. Capture the `X-Public-Deck-ID`/`X-Deck-Version`
-   requirement in the API class, not in every caller.
+   `decks.delete`, plus folders, pins and bookmarks. This is where the session
+   pays off. Capture the `X-Public-Deck-ID`/`X-Deck-Version` requirement in the
+   API class, not in every caller. Restoring a deleted deck stays out (#412).
 3. **Social and collection writing (P3).** Comments, likes, replies, collection
    CRUD/import, wishlist, preferred printings, trade binders, follow/block/mute,
    notification read state.
