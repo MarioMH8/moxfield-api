@@ -1,0 +1,183 @@
+import type {
+	AccountContextType,
+	AuthorType,
+	BoardCardType,
+	BookmarksType,
+	CardEditionType,
+	CardNamedResultType,
+	CardPricePointType,
+	CardRulingType,
+	CardScanType,
+	CardSearchResultType,
+	CardTagNamesType,
+	CardTagPageType,
+	CardTagRenameResultType,
+	CardType,
+	CheapestPrintingsType,
+	CommanderCardsType,
+	DeckAuthorRequestsType,
+	DeckBracketType,
+	DeckBulkEditResultType,
+	DeckBulkEditType,
+	DeckCardEditionResultType,
+	DeckCardFilterType,
+	DeckCardFinishResultType,
+	DeckCardMoveType,
+	DeckCardMutationType,
+	DeckCardRemovalType,
+	DeckCardUpdateResultType,
+	DeckCloneResultType,
+	DeckCommandersType,
+	DeckCommentsType,
+	DeckCommentType,
+	DeckCreateType,
+	DeckEdhrecType,
+	DeckFolderListType,
+	DeckFolderType,
+	DeckHistoryType,
+	DeckImportType,
+	DeckListType,
+	DeckOverviewType,
+	DeckPrimerType,
+	DeckRemotePreviewType,
+	DeckSearchType,
+	DeckUpdateResultType,
+	DeckViewerType,
+	HubSearchType,
+	LikeCountType,
+	PersonalDeckSearchType,
+	RecentTagsType,
+	UserProfileType,
+	UserSearchType,
+	UserTopType,
+} from '../schemas/types';
+
+/**
+ * Response type of every endpoint. Its keys are what the API classes hand to
+ * the `ResponseReader`, the only seam between the default entrypoint (parses
+ * JSON) and `moxfield-api/strict` (validates with zod).
+ */
+interface ContractMap {
+	accountLogout: undefined;
+	accountLogoutEverywhere: undefined;
+	accountStartup: AccountContextType;
+	cardsById: { card: CardType };
+	cardsBySet: { card: CardType };
+	cardsCheapestPrintings: { cheapestPrintings: CheapestPrintingsType };
+	cardsDetails: { card: CardType; editions: CardEditionType[] };
+	cardsEditions: CardEditionType[];
+	cardsLookup: CardType;
+	cardsNamedFindByName: { cards: CardType[] };
+	cardsNamedFuzzy: CardNamedResultType;
+	cardsPrices: CardPricePointType[];
+	cardsRulings: CardRulingType[];
+	cardsScan: CardScanType;
+	cardsSearch: CardSearchResultType;
+	commanderCards: CommanderCardsType;
+	commentsDelete: undefined;
+	commentsEdit: undefined;
+	commentsLike: LikeCountType;
+	commentsReply: DeckCommentType;
+	commentsUnlike: LikeCountType;
+	deckListComments: DeckCommentsType;
+	deckListFilter: DeckCardFilterType;
+	deckListFindById: DeckListType;
+	deckListHistory: DeckHistoryType;
+	deckListPrimer: DeckPrimerType;
+	deckListReplies: DeckCommentsType;
+	deckSearchSearch: DeckSearchType;
+	deckSearchSearchTop: DeckSearchType;
+	decksAcceptAuthorRequest: undefined;
+	decksAddCard: DeckCardMutationType;
+	decksAddComment: DeckCommentType;
+	decksAddDeckToFolder: undefined;
+	decksAllowEditing: undefined;
+	decksAuthorRequests: DeckAuthorRequestsType;
+	decksBookmark: undefined;
+	decksBookmarks: BookmarksType;
+	decksBulkEdit: DeckBulkEditType;
+	decksClone: DeckCloneResultType;
+	decksCreate: DeckCreateType;
+	decksCreateFolder: DeckFolderType;
+	decksDelete: undefined;
+	decksDeleteFolder: undefined;
+	decksEdhrec: DeckEdhrecType;
+	decksExcludeColor: undefined;
+	decksFolders: DeckFolderListType;
+	decksImportFile: DeckImportType;
+	decksImportText: DeckImportType;
+	decksIncludeColor: undefined;
+	decksLike: LikeCountType;
+	decksList: DeckOverviewType;
+	decksMoveCard: DeckCardMoveType;
+	decksPin: undefined;
+	decksRejectAuthorRequest: undefined;
+	decksRemotePreview: DeckRemotePreviewType;
+	decksRemoveAuthor: undefined;
+	decksRemoveCard: DeckCardRemovalType;
+	decksRemoveDeckFromFolder: undefined;
+	decksReorderPins: undefined;
+	decksRequestAuthor: AuthorType;
+	decksResetMyViewSettings: undefined;
+	decksResetViewSettings: undefined;
+	decksSaveBoards: DeckBulkEditResultType;
+	decksSearchBookmarked: DeckSearchType;
+	decksSearchFollowed: DeckSearchType;
+	decksSearchLiked: DeckSearchType;
+	decksSearchPersonal: PersonalDeckSearchType;
+	decksSetBracket: DeckBracketType;
+	decksSetCardTags: CardTagNamesType;
+	decksSetCmcOverride: undefined;
+	decksSetColorIdentityOverride: undefined;
+	decksSetCommanders: DeckCommandersType;
+	decksSetCompanion: BoardCardType;
+	decksSetEdition: DeckCardEditionResultType;
+	decksSetFinish: DeckCardFinishResultType;
+	decksSetManaCostOverride: undefined;
+	decksSetMyViewSettings: undefined;
+	decksSetPrimaryTypeOverride: undefined;
+	decksSetPrimer: undefined;
+	decksSetViewSettings: undefined;
+	decksSetVisibility: undefined;
+	decksUnbookmark: undefined;
+	decksUnlike: LikeCountType;
+	decksUnpin: undefined;
+	decksUnsetCmcOverride: undefined;
+	decksUnsetColorIdentityOverride: undefined;
+	decksUnsetCompanion: undefined;
+	decksUnsetManaCostOverride: undefined;
+	decksUnsetPrimaryTypeOverride: undefined;
+	decksUpdate: DeckUpdateResultType;
+	decksUpdateCard: DeckCardUpdateResultType;
+	decksUpdateFolder: DeckFolderType;
+	decksUseCheapest: undefined;
+	decksUseCheapestCard: CardType;
+	decksUsePreferred: undefined;
+	decksViewer: DeckViewerType;
+	hubsList: HubSearchType;
+	tagsDelete: CardTagPageType;
+	tagsDeleteAll: undefined;
+	tagsDeleteDeck: undefined;
+	tagsDeleteGlobal: undefined;
+	tagsList: CardTagPageType;
+	tagsRecentCards: RecentTagsType;
+	tagsRecentDeck: RecentTagsType;
+	tagsRename: CardTagRenameResultType;
+	tagsUpdate: undefined;
+	usersFindById: UserProfileType;
+	usersSearch: UserSearchType;
+	usersTop: UserTopType;
+}
+
+type ContractKey = keyof ContractMap;
+
+type ContractResponse<Contract extends ContractKey> = ContractMap[Contract];
+
+/**
+ * Every contract must have exactly one schema, and the schema output must match
+ * the contract response: a missing endpoint or a mismatched schema is a
+ * compile error, not a response that reaches the caller unvalidated.
+ */
+type ContractSchemas = { [Contract in ContractKey]: { parse: (value: unknown) => ContractMap[Contract] } };
+
+export type { ContractKey, ContractResponse, ContractSchemas };

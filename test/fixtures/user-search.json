@@ -1,0 +1,26 @@
+{
+	"data": [
+		{
+			"badges": [],
+			"displayName": "Aur",
+			"userName": "Aur"
+		},
+		{
+			"badges": [],
+			"displayName": "auroraknights",
+			"userName": "auroraknights"
+		},
+		{
+			"badges": [
+				"creator"
+			],
+			"displayName": "aureliatheangel",
+			"profileImageUrl": "https://assets.moxfield.net/profile/profile-1-abc",
+			"userName": "aureliatheangel"
+		}
+	],
+	"pageNumber": 2,
+	"pageSize": 3,
+	"totalPages": 1434,
+	"totalResults": 4301
+}

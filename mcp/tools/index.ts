@@ -1,0 +1,43 @@
+import type MoxfieldApi from '@lib/moxfield-api';
+import type { McpServer } from '@modelcontextprotocol/server';
+
+import AuthDeckCardTools from './auth-deck-cards';
+import AuthDeckLifecycleTools from './auth-deck-lifecycle';
+import AuthDeckOrgTools from './auth-deck-org';
+import AuthReadTools from './auth-read';
+import AuthSocialTools from './auth-social';
+import CardTools from './cards';
+import DeckSearchTools from './deck-search';
+import DeckPublicTools from './decks-public';
+import HubTools from './hubs';
+import LookupPublicTools from './lookup-public';
+
+interface ToolRegistrar {
+	register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void;
+}
+
+/**
+ * Registers every MCP tool domain on the server.
+ */
+class McpTools {
+	private static readonly registrars: ToolRegistrar[] = [
+		DeckPublicTools,
+		DeckSearchTools,
+		HubTools,
+		LookupPublicTools,
+		AuthReadTools,
+		AuthDeckLifecycleTools,
+		AuthDeckCardTools,
+		AuthDeckOrgTools,
+		AuthSocialTools,
+		CardTools,
+	];
+
+	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {
+		for (const registrar of this.registrars) {
+			registrar.register(server, api, hasAuth);
+		}
+	}
+}
+
+export default McpTools;

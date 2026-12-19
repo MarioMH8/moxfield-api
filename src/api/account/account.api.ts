@@ -1,0 +1,89 @@
+import type { AccountSession } from '../../auth/auth.type';
+import { UnauthenticatedMoxfieldError } from '../../error';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { AccountContextType } from '../../schemas/types';
+import API_BASE_URL from '../base-url';
+
+const LOGOUT_URL = `${API_BASE_URL}/v2/account/logout`;
+const LOGOUT_EVERYWHERE_URL = `${API_BASE_URL}/v1/account/logout-everywhere`;
+
+class AccountApi {
+	constructor(
+		private readonly reader: ResponseReader,
+		private readonly session?: AccountSession
+	) {}
+
+	/**
+	 * Body of both logout calls: the web client sends `{ userId }` so Moxfield
+	 * knows which session to revoke.
+	 */
+	private static logoutInit(session: AccountSession): RequestInit {
+		if (session.userId === undefined) {
+			throw new UnauthenticatedMoxfieldError('account logout needs a session user');
+		}
+
+		return {
+			body: JSON.stringify({ userId: session.userId }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		};
+	}
+
+	/**
+	 * Closes the current session. The refresh cookie it invalidates stops
+	 * working, so the caller has to sign in again to get a new one.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async logout(): Promise<void> {
+		const session = this.requireSession('logout');
+
+		await this.reader.empty('accountLogout', LOGOUT_URL, AccountApi.logoutInit(session));
+	}
+
+	/**
+	 * Revokes every session of the account, including the ones opened on other
+	 * devices, so every stored refresh cookie stops working.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async logoutEverywhere(): Promise<void> {
+		const session = this.requireSession('logoutEverywhere');
+
+		await this.reader.empty('accountLogoutEverywhere', LOGOUT_EVERYWHERE_URL, AccountApi.logoutInit(session));
+	}
+
+	/**
+	 * Bootstraps the context of the signed-in account from its refresh cookie:
+	 * profile, preferences, follows, wish list and the Commander card lists, in
+	 * one request.
+	 *
+	 * Requires `auth` configured with a `refreshToken`. The session owns the
+	 * request and adopts the fresh bearer token and the rotated refresh token
+	 * the answer carries, so the caller only has to persist the value
+	 * `onRefresh` receives. Without a session, or with one that holds a bare
+	 * access token, this throws `UnauthenticatedMoxfieldError` instead of
+	 * making an anonymous call.
+	 */
+	async startup(): Promise<AccountContextType> {
+		return this.reader.parse('accountStartup', await this.requireSession('startup').startup());
+	}
+
+	/**
+	 * The session every authenticated method needs. A missing one fails here,
+	 * before any request, instead of turning into a silent anonymous call that
+	 * Moxfield answers with `401`.
+	 */
+	private requireSession(method: string): AccountSession {
+		const session = this.session;
+		if (session === undefined) {
+			throw new UnauthenticatedMoxfieldError(`account.${method}() needs a session`);
+		}
+
+		return session;
+	}
+}
+
+export default AccountApi;

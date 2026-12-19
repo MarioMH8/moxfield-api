@@ -1,0 +1,142 @@
+{
+	"data": [
+		{
+			"areCommentsEnabled": true,
+			"authors": [
+				{
+					"badges": [],
+					"displayName": "Mario Menéndez",
+					"profileImageUrl": "https://assets.moxfield.net/profile/avatar/default-user.png",
+					"promos": [],
+					"userName": "MarioMH8"
+				}
+			],
+			"authorsCanEdit": false,
+			"autoBracket": 2,
+			"bookmarkCount": 12,
+			"bracket": 2,
+			"colorIdentity": [
+				"U"
+			],
+			"colorIdentityPercentages": {
+				"black": 0,
+				"blue": 100,
+				"green": 0,
+				"red": 0,
+				"white": 0
+			},
+			"colorPercentages": {
+				"black": 0,
+				"blue": 100,
+				"green": 0,
+				"red": 0,
+				"white": 0
+			},
+			"colors": [
+				"U"
+			],
+			"commanders": [],
+			"commentCount": 0,
+			"createdAtUtc": "2026-11-01T12:00:00.000Z",
+			"createdByUser": {
+				"badges": [],
+				"displayName": "Mario Menéndez",
+				"profileImageUrl": "https://assets.moxfield.net/profile/avatar/default-user.png",
+				"promos": [],
+				"userName": "MarioMH8"
+			},
+			"format": "commander",
+			"hasPrimer": false,
+			"hubNames": [],
+			"id": "deck-a",
+			"ignoreBrackets": false,
+			"isLegal": true,
+			"isShared": false,
+			"lastUpdatedAtUtc": "2026-12-09T08:30:00.000Z",
+			"likeCount": 3,
+			"mainboardCount": 99,
+			"mainCardIdIsBackFace": false,
+			"mainCardIdIsCardFace": true,
+			"maybeboardCount": 0,
+			"name": "Deck A",
+			"publicId": "deck-a",
+			"publicUrl": "https://moxfield.com/decks/deck-a",
+			"sfwCommentCount": 0,
+			"sideboardCount": 0,
+			"signatureSpells": [],
+			"viewCount": 240,
+			"visibility": "public"
+		},
+		{
+			"areCommentsEnabled": true,
+			"authors": [
+				{
+					"badges": [],
+					"displayName": "Mario Menéndez",
+					"profileImageUrl": "https://assets.moxfield.net/profile/avatar/default-user.png",
+					"promos": [],
+					"userName": "MarioMH8"
+				}
+			],
+			"authorsCanEdit": false,
+			"autoBracket": 2,
+			"bookmarkCount": 12,
+			"bracket": 2,
+			"colorIdentity": [
+				"U"
+			],
+			"colorIdentityPercentages": {
+				"black": 0,
+				"blue": 100,
+				"green": 0,
+				"red": 0,
+				"white": 0
+			},
+			"colorPercentages": {
+				"black": 0,
+				"blue": 100,
+				"green": 0,
+				"red": 0,
+				"white": 0
+			},
+			"colors": [
+				"U"
+			],
+			"commanders": [],
+			"commentCount": 0,
+			"createdAtUtc": "2026-11-01T12:00:00.000Z",
+			"createdByUser": {
+				"badges": [],
+				"displayName": "Mario Menéndez",
+				"profileImageUrl": "https://assets.moxfield.net/profile/avatar/default-user.png",
+				"promos": [],
+				"userName": "MarioMH8"
+			},
+			"format": "commander",
+			"hasPrimer": false,
+			"hubNames": [],
+			"id": "deck-b",
+			"ignoreBrackets": false,
+			"isLegal": true,
+			"isShared": false,
+			"lastUpdatedAtUtc": "2026-12-09T08:30:00.000Z",
+			"likeCount": 3,
+			"mainboardCount": 99,
+			"mainCardIdIsBackFace": false,
+			"mainCardIdIsCardFace": true,
+			"maybeboardCount": 0,
+			"name": "Deck B",
+			"publicId": "deck-b",
+			"publicUrl": "https://moxfield.com/decks/deck-b",
+			"sfwCommentCount": 0,
+			"sideboardCount": 0,
+			"signatureSpells": [],
+			"viewCount": 240,
+			"visibility": "public"
+		}
+	],
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalPages": 2,
+	"totalResults": 3
+}

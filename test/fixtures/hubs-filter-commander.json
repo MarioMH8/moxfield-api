@@ -1,0 +1,16 @@
+{
+	"pageNumber": 1,
+	"pageSize": 3,
+	"totalResults": 1,
+	"totalPages": 1,
+	"data": [
+		{
+			"id": 122,
+			"name": "cEDH",
+			"description": "This is a competitive Commander / EDH deck.",
+			"showsInDeckList": false,
+			"createdAtUtc": "2023-02-20T15:50:05.303Z",
+			"lastUpdatedAtUtc": "2023-02-20T15:50:05.303Z"
+		}
+	]
+}

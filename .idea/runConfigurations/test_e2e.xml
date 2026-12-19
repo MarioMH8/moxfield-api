@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="test:e2e" type="js.build_tools.npm" nameIsGenerated="true">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="test:e2e" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs>
+      <env name="MOXFIELD_E2E" value="1" />
+      <env name="MOXFIELD_AUTH_FILE" value="$PROJECT_DIR$/test/auth.json" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>
