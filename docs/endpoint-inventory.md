@@ -14,8 +14,8 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **101 implemented, 112 pending
-and 26 out of scope**. The *Suggested roadmap* keeps the original sequencing
+The 329 raw descriptors collapse into 239 rows: **101 implemented, 101 pending
+and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
 ## How this list was obtained
@@ -101,11 +101,11 @@ sensitive, admin or niche.
 | `PUT` | `/v1/users/content-preferences` | pending | auth | Set the mature-content preference. |
 | `POST` | `/v1/users/date-of-birth` | pending | auth | Set the date of birth. |
 | `GET`/`PUT` | `/v1/notifications/preferences` | pending | auth | Read/write notification preferences (`access_token` query). |
-| `POST` | `/promos/check?promoId=` | pending | auth | Check a promo code. |
-| `POST` | `/v2/collectables/{id}` | pending | auth | Claim a collectible. |
-| `GET` | `/v1/connect/patreon` | pending | auth | Patreon link status. |
-| `GET` | `/v1/connect/patreon/authorize-url` | pending | auth | Patreon OAuth URL. |
-| `DELETE` | `/v1/connect/patreon` | pending | auth | Unlink Patreon. |
+| `POST` | `/promos/check?promoId=` | out of scope | auth | Check a promo code. |
+| `POST` | `/v2/collectables/{id}` | out of scope | auth | Claim a collectible. |
+| `GET` | `/v1/connect/patreon` | out of scope | auth | Patreon link status. |
+| `GET` | `/v1/connect/patreon/authorize-url` | out of scope | auth | Patreon OAuth URL. |
+| `DELETE` | `/v1/connect/patreon` | out of scope | auth | Unlink Patreon. |
 
 ### Profile and users (P1 reads, P3 writes)
 
@@ -403,13 +403,13 @@ Other public discovery:
 | `GET` | `/v1/users/{userName}/followers` / `following` | pending | Public follower lists. |
 | `GET` | `/v2/dashboards/user` | pending | Public dashboard. |
 | `GET` | `/v2/search?q=` | out of scope | Generic search (client helper). |
-| `GET` | `/v1/end-step/{userId}/{runId}`, `/profile`, `/highlights`, … | pending | "End Step" feature (auth). |
-| `GET` | `/moxle`, `POST /moxle/guess`, `/moxle/reset-guesses` | pending | Daily game (auth). |
+| `GET` | `/v1/end-step/{userId}/{runId}`, `/profile`, `/highlights`, … | out of scope | "End Step" feature (auth). |
+| `GET` | `/moxle`, `POST /moxle/guess`, `/moxle/reset-guesses` | out of scope | Daily game (auth). |
 | `GET` | `/v1/badges` | out of scope | Badge catalog (auth). |
-| `GET` | `/v1/affiliates/tcgplayer/articles?format=` | pending | Affiliate articles (public). |
-| `POST` | `/v1/affiliates/card-conduit/estimates`, `/card-trader/wishlist`, `/star-city-games/bulk-purchase` | pending | Affiliate bulk-purchase estimates (public). |
-| `POST` | `/v1/affiliates/playedh/decks/{id}/clone-to-user` | pending | Clone a deck to the user (`{ name, userName, hubs }`). |
-| `POST` | `/v1/affiliates/storage`, `GET /v1/affiliates/storage/{id}` | pending | Affiliate storage payload (public). |
+| `GET` | `/v1/affiliates/tcgplayer/articles?format=` | out of scope | Affiliate articles (public). |
+| `POST` | `/v1/affiliates/card-conduit/estimates`, `/card-trader/wishlist`, `/star-city-games/bulk-purchase` | out of scope | Affiliate bulk-purchase estimates (public). |
+| `POST` | `/v1/affiliates/playedh/decks/{id}/clone-to-user` | out of scope | Clone a deck to the user (`{ name, userName, hubs }`). |
+| `POST` | `/v1/affiliates/storage`, `GET /v1/affiliates/storage/{id}` | out of scope | Affiliate storage payload (public). |
 
 ### Out of scope (sensitive, admin or unrelated)
 
@@ -434,11 +434,10 @@ Other public discovery:
 - Mature or unfiltered variants: every `-alt` path and `/v2/users/search`.
 - Unverified client helpers: `/v2/decks/all/{publicId}/export/arena` and
   `/v2/search`.
+- Niche features: `/v1/end-step/*`, `/moxle*`, `/promos/check`,
+  `/v2/collectables/*`, `/v1/connect/patreon*`, `/v1/affiliates/*`.
 - Draft/CMS: `/v1/content/*` and `/v2/cdn/*` are Storyblok, not Moxfield.
 - Debug: `/v1/tests/*`.
-
-End Step, Moxle, promos, collectables, Patreon and affiliates are **in scope**
-(#191, H33–H35): they are pending, not excluded.
 
 ## Suggested roadmap
 
@@ -468,12 +467,9 @@ End Step, Moxle, promos, collectables, Patreon and affiliates are **in scope**
   client just reuse the flag for "needs the current user"? Live probing with a
   valid session would settle the `auth*` rows and capture the response shapes.
 - `GET /v1/users/details/{userName}` returns private account data (email,
-  preferences). Decide whether the library exposes it at all, and under what
-  name.
+  preferences). The epic keeps the read in H2 and leaves `PUT` out of scope.
 - `POST /v1/startup/authenticated` needs the refresh cookie, not the bearer
-  token. The session type currently stores the refresh token in memory, so this
-  is feasible, but the method must be careful not to rotate the cookie without
-  reporting it through `onRefresh`.
+  token. Implemented as `account.startup()`, which adopts the rotated cookie.
 - Some unversioned paths (`/sets`, `/tournaments`, `/preferred-printings`,
   `/decks/pins`, `/decks/{user}/deleted`, `/card-tags`) are real and do not
   mirror a `/v1` prefix. Do not "normalise" them.
