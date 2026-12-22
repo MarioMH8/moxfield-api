@@ -4,6 +4,20 @@ Research note for the endpoints exposed by the Moxfield web client, with an
 emphasis on what the session support unlocks. It is not a commitment: it is the
 backlog the library can draw from.
 
+## Status
+
+Every row in the tables below carries the state of that request in `develop`,
+audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
+`src/schemas/input/contracts.ts` and `mcp/tools/*`:
+
+- **implemented** — a public method or the session issues that request.
+- **pending** — in the epic's surface (#191) and not delivered yet.
+- **out of scope** — documented as not planned (see *Out of scope* below).
+
+The 329 raw descriptors collapse into 239 rows: **101 implemented, 101 pending
+and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
+idea; the status column is what counts.
+
 ## How this list was obtained
 
 - Read the production web client bundles served by `assets.moxfield.net`
@@ -38,7 +52,10 @@ backlog the library can draw from.
 | Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library currently omits it and works. |
 | `-sfw` vs `-alt` | `-sfw` is the public safe-for-work variant. `-alt` is the mature-content variant and answers `401` anonymously (`/v2/decks/search-alt`, `/v2/users/search-alt`, `/v3/decks/all/alt/…`, `/v2/decks/all/{id}/history-alt`, `/v1/packages/search-alt`). |
 
-## Already implemented
+## Implemented methods at a glance
+
+The per-row *Status* column is authoritative; this table names the methods that
+already existed when the inventory was written.
 
 | Method | Path | Surface |
 |---|---|---|
@@ -67,55 +84,58 @@ sensitive, admin or niche.
 
 ### Session and account bootstrap (P1)
 
-| Method | Path | Auth | What it does |
-|---|---|---|---|
-| `POST` | `/v1/startup/authenticated` | refresh cookie | Full account bootstrap: `refresh.access_token`, user id/name/email, `permissions`, `preferences`, `view_settings`, `collectionPublicId`, `collectionVisibility`, `date_of_birth`, `mature_content_pref`, `follows`, `muted`, `wishList.deck`, `kickbacks`, `allLists` (commander lists). *Shape inferred.* |
-| `GET` | `/v1/startup/anonymous` | public | `allLists` (`gameChangers`, `extraTurns`, `massLandDenial`, `tutors`) and `commanderBrackets.rulesVersion`/`gameChangerCategories`. The library already fetches three of those lists separately. |
-| `POST` | `/v2/account/logout` | auth | Sign out this session (`{ userId }`). |
-| `POST` | `/v1/account/logout-everywhere` | auth | Revoke every session (`{ userId }`). |
-| `POST` | `/v1/account/token/download` | auth | Download the account token (used by the app/desktop flow). |
-| `GET` | `/user-devices` | auth | List devices signed into the account. |
-| `DELETE` | `/user-devices/{deviceId}` | auth | Revoke one device. |
-| `POST` | `/user-browsers` | auth | Register a web-push subscription (`endpoint`, `auth`, `p256dh`). |
-| `DELETE` | `/user-browsers` | auth | Remove a web-push subscription. |
-| `PUT` | `/v1/user-preferences` | auth | Save one or many preferences (`{ key: value }`). `GET` answers `405`; preferences come from startup. |
-| `PUT` | `/v1/users/view-settings` | auth | Save the deck view settings. |
-| `PUT` | `/v1/users/collection-visibility` | auth | Set collection visibility. |
-| `PUT` | `/v1/users/content-preferences` | auth | Set the mature-content preference. |
-| `POST` | `/v1/users/date-of-birth` | auth | Set the date of birth. |
-| `GET`/`PUT` | `/v1/notifications/preferences` | auth | Read/write notification preferences (`access_token` query). |
-| `POST` | `/promos/check?promoId=` | auth | Check a promo code. |
-| `POST` | `/v2/collectables/{id}` | auth | Claim a collectible. |
-| `GET` | `/v1/connect/patreon` | auth | Patreon link status. |
-| `GET` | `/v1/connect/patreon/authorize-url` | auth | Patreon OAuth URL. |
-| `DELETE` | `/v1/connect/patreon` | auth | Unlink Patreon. |
+| Method | Path | Status | Auth | What it does |
+|---|---|---|---|---|
+| `POST` | `/v1/startup/authenticated` | implemented | refresh cookie | Full account bootstrap: `refresh.access_token`, user id/name/email, `permissions`, `preferences`, `view_settings`, `collectionPublicId`, `collectionVisibility`, `date_of_birth`, `mature_content_pref`, `follows`, `muted`, `wishList.deck`, `kickbacks`, `allLists` (commander lists). *Shape inferred.* |
+| `GET` | `/v1/startup/anonymous` | pending | public | `allLists` (`gameChangers`, `extraTurns`, `massLandDenial`, `tutors`) and `commanderBrackets.rulesVersion`/`gameChangerCategories`. The library already fetches three of those lists separately. |
+| `POST` | `/v2/account/logout` | implemented | auth | Sign out this session (`{ userId }`). |
+| `POST` | `/v1/account/logout-everywhere` | implemented | auth | Revoke every session (`{ userId }`). |
+| `POST` | `/v1/account/token/download` | out of scope | auth | Download the account token (used by the app/desktop flow). |
+| `GET` | `/user-devices` | out of scope | auth | List devices signed into the account. |
+| `DELETE` | `/user-devices/{deviceId}` | out of scope | auth | Revoke one device. |
+| `POST` | `/user-browsers` | out of scope | auth | Register a web-push subscription (`endpoint`, `auth`, `p256dh`). |
+| `DELETE` | `/user-browsers` | out of scope | auth | Remove a web-push subscription. |
+| `PUT` | `/v1/user-preferences` | pending | auth | Save one or many preferences (`{ key: value }`). `GET` answers `405`; preferences come from startup. |
+| `PUT` | `/v1/users/view-settings` | pending | auth | Save the deck view settings. |
+| `PUT` | `/v1/users/collection-visibility` | pending | auth | Set collection visibility. |
+| `PUT` | `/v1/users/content-preferences` | pending | auth | Set the mature-content preference. |
+| `POST` | `/v1/users/date-of-birth` | pending | auth | Set the date of birth. |
+| `GET`/`PUT` | `/v1/notifications/preferences` | pending | auth | Read/write notification preferences (`access_token` query). |
+| `POST` | `/promos/check?promoId=` | out of scope | auth | Check a promo code. |
+| `POST` | `/v2/collectables/{id}` | out of scope | auth | Claim a collectible. |
+| `GET` | `/v1/connect/patreon` | out of scope | auth | Patreon link status. |
+| `GET` | `/v1/connect/patreon/authorize-url` | out of scope | auth | Patreon OAuth URL. |
+| `DELETE` | `/v1/connect/patreon` | out of scope | auth | Unlink Patreon. |
 
 ### Profile and users (P1 reads, P3 writes)
 
-| Method | Path | Auth | What it does |
-|---|---|---|---|
-| `GET` | `/v1/users/{userName}` | public | Public profile (implemented). |
-| `GET` | `/v1/users/alt/{userName}` | auth | Mature-content variant of the profile. |
-| `GET` | `/v2/users/search-sfw`, `/search`, `/search-alt` | public / auth | User search (implemented for the first two); `-alt` is the mature variant and answers `401`. |
-| `GET` | `/v2/users/top`, `/top-alt` | public / auth | Top/spotlight users; `top-alt` answers `401` anonymously. |
-| `GET` | `/v1/users/{userName}/followers` | public | Followers page. |
-| `GET` | `/v1/users/{userName}/following` | public | Following page. |
-| `GET` | `/v1/users/follows` | auth | Every follow of the signed-in user. |
-| `POST` | `/v1/users/follow/{userName}` | auth | Follow. |
-| `POST` | `/v1/users/unfollow/{userName}` | auth | Unfollow. |
-| `GET` | `/v1/users/blocked` | auth | Blocked users. |
-| `POST` | `/v1/users/{userName}/block` | auth | Block. |
-| `DELETE` | `/v1/users/blocked/{id}` | auth | Unblock. |
-| `GET` | `/v1/users/muted` | auth | Muted users. |
-| `POST` | `/v1/users/{userName}/mute` | auth | Mute. |
-| `DELETE` | `/v1/users/muted/{userName}` | auth | Unmute. |
-| `GET` | `/v1/users/details/{userName}` | auth | Private account details (email, preferences, …). Also accepts the numeric id. |
-| `PUT` | `/v1/users/details/{userName}` | auth | Edit account details. |
-| `GET` | `/v1/users/details/search` | auth | Search account details (admin/support). |
-| `PUT` | `/v1/users/profile` | auth | Update the public profile (multipart form). |
-| `POST`/`DELETE` | `/v1/users/profile/image` | auth | Upload/remove avatar. |
-| `POST`/`DELETE` | `/v1/users/profile/background-image` | auth | Upload/remove banner. |
-| `GET` | `/v2/dashboards/user`, `/user-alt` | public* | Dashboard feed (`followingPageSize`, `following_fmt`, `allPageSize`, `all_fmt`). Anonymous `GET` works; `user-alt` may not. |
+| Method | Path | Status | Auth | What it does |
+|---|---|---|---|---|
+| `GET` | `/v1/users/{userName}` | implemented | public | Public profile (implemented). |
+| `GET` | `/v1/users/alt/{userName}` | out of scope | auth | Mature-content variant of the profile. |
+| `GET` | `/v2/users/search-sfw` | implemented | public | User search, safe-for-work variant (`users.search()`). |
+| `GET` | `/v2/users/search`, `/search-alt` | out of scope | public / auth | Unfiltered and mature variants; the library exposes only the SFW search and `-alt` is excluded. |
+| `GET` | `/v2/users/top` | implemented | public | Top/spotlight users (`users.top()`). |
+| `GET` | `/v2/users/top-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
+| `GET` | `/v1/users/{userName}/followers` | pending | public | Followers page. |
+| `GET` | `/v1/users/{userName}/following` | pending | public | Following page. |
+| `GET` | `/v1/users/follows` | pending | auth | Every follow of the signed-in user. |
+| `POST` | `/v1/users/follow/{userName}` | pending | auth | Follow. |
+| `POST` | `/v1/users/unfollow/{userName}` | pending | auth | Unfollow. |
+| `GET` | `/v1/users/blocked` | pending | auth | Blocked users. |
+| `POST` | `/v1/users/{userName}/block` | pending | auth | Block. |
+| `DELETE` | `/v1/users/blocked/{id}` | pending | auth | Unblock. |
+| `GET` | `/v1/users/muted` | pending | auth | Muted users. |
+| `POST` | `/v1/users/{userName}/mute` | pending | auth | Mute. |
+| `DELETE` | `/v1/users/muted/{userName}` | pending | auth | Unmute. |
+| `GET` | `/v1/users/details/{userName}` | pending | auth | Private account details (email, preferences, …). Also accepts the numeric id. |
+| `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
+| `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |
+| `PUT` | `/v1/users/profile` | pending | auth | Update the public profile (multipart form). |
+| `POST`/`DELETE` | `/v1/users/profile/image` | pending | auth | Upload/remove avatar. |
+| `POST`/`DELETE` | `/v1/users/profile/background-image` | pending | auth | Upload/remove banner. |
+| `GET` | `/v2/dashboards/user` | pending | public* | Dashboard feed (`followingPageSize`, `following_fmt`, `allPageSize`, `all_fmt`); anonymous `GET` works. |
+| `GET` | `/v2/dashboards/user-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
 
 Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 `DELETE …/suspend`, `DELETE /v1/users/{userName}`, badge assignment
@@ -124,176 +144,176 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 
 ### Deck library: reads (P1)
 
-| Method | Path | Auth | What it does |
-|---|---|---|---|
-| `GET` | `/v3/decks` | auth | Own library with private/unlisted decks, folder and pins (implemented). |
-| `GET` | `/v3/decks/all/{publicId}` | public | Public deck (implemented). |
-| `GET` | `/v3/decks/all/alt/{publicId}` | auth | Mature-content variant of the deck. |
-| `GET` | `/v2/decks/all/{internalId}/bookmarks` | public* | Users who bookmarked a deck. The client marks it auth, but anonymous `GET` answered `200`; it needs the **internal** id. |
-| `GET` | `/v2/decks/all/{internalId}/bookmarks-alt` | auth | Mature-content variant. |
-| `GET` | `/v2/decks/all/{publicId}/history-alt` | auth | Mature-content variant of the history. |
-| `GET` | `/v2/decks/{publicId}/bulk-edit` | auth | Cards in the bulk-edit shape (`ignoreFlavorNames`, `allowMultiplePrintings`). Keyed by the **public** id (`decks.bulkEdit(publicId)`). |
-| `GET` | `/v2/decks/all/{publicId}/viewer` | auth | Viewer info for the signed-in user (like/bookmark state). |
-| `GET` | `/v2/decks/author-requests` | auth | Pending author requests for the user's decks. |
-| `GET` | `/v2/decks/mod-search` | auth | Moderation deck search. |
-| `GET` | `/v2/decks/liked/search` | public | Decks the user liked. |
-| `GET` | `/v2/decks/followed/search` | public | Decks the user follows. |
-| `GET` | `/v2/decks/personal/search` | auth | The user's private decks. |
-| `GET` | `/v1/decks/bookmarked/search` | auth | Decks the user bookmarked. |
-| `GET` | `/decks/{userName}/deleted` | auth | Deleted decks (`?pageNumber=`). |
-| `GET` | `/v1/decks/{internalId}/primer` | public | Primer (implemented). |
-| `GET` | `/v1/decks/all/{publicId}/comments` | public | Comments (implemented). |
-| `GET` | `/v1/comments/{commentId}/replies` | public | Replies (implemented). |
-| `GET` | `/v1/comments/most-recent` | auth | Recent comments; supports `userName`, `fmt`, pagination. |
-| `GET` | `/v2/decks/all/{publicId}/history` | public | History (implemented). |
-| `GET` | `/v2/decks/all/{publicId}/filter?q=` | public | Scryfall filter (implemented). |
-| `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | public | Text export (implemented). |
-| `GET` | `/v2/decks/all/{publicId}/export/arena` | public | Arena export? The client calls it; it answered `404` for a deck without the format/export id. |
+| Method | Path | Status | Auth | What it does |
+|---|---|---|---|---|
+| `GET` | `/v3/decks` | implemented | auth | Own library with private/unlisted decks, folder and pins (implemented). |
+| `GET` | `/v3/decks/all/{publicId}` | implemented | public | Public deck (implemented). |
+| `GET` | `/v3/decks/all/alt/{publicId}` | out of scope | auth | Mature-content variant of the deck. |
+| `GET` | `/v2/decks/all/{internalId}/bookmarks` | implemented | public* | Users who bookmarked a deck. The client marks it auth, but anonymous `GET` answered `200`; it needs the **internal** id. |
+| `GET` | `/v2/decks/all/{internalId}/bookmarks-alt` | out of scope | auth | Mature-content variant. |
+| `GET` | `/v2/decks/all/{publicId}/history-alt` | out of scope | auth | Mature-content variant of the history. |
+| `GET` | `/v2/decks/{publicId}/bulk-edit` | implemented | auth | Cards in the bulk-edit shape (`ignoreFlavorNames`, `allowMultiplePrintings`). Keyed by the **public** id (`decks.bulkEdit(publicId)`). |
+| `GET` | `/v2/decks/all/{publicId}/viewer` | implemented | auth | Viewer info for the signed-in user (like/bookmark state). |
+| `GET` | `/v2/decks/author-requests` | implemented | auth | Pending author requests for the user's decks. |
+| `GET` | `/v2/decks/mod-search` | out of scope | auth | Moderation deck search. |
+| `GET` | `/v2/decks/liked/search` | implemented | public | Decks the user liked. |
+| `GET` | `/v2/decks/followed/search` | implemented | public | Decks the user follows. |
+| `GET` | `/v2/decks/personal/search` | implemented | auth | The user's private decks. |
+| `GET` | `/v1/decks/bookmarked/search` | implemented | auth | Decks the user bookmarked. |
+| `GET` | `/decks/{userName}/deleted` | pending | auth | Deleted decks (`?pageNumber=`). |
+| `GET` | `/v1/decks/{internalId}/primer` | implemented | public | Primer (implemented). |
+| `GET` | `/v1/decks/all/{publicId}/comments` | implemented | public | Comments (implemented). |
+| `GET` | `/v1/comments/{commentId}/replies` | implemented | public | Replies (implemented). |
+| `GET` | `/v1/comments/most-recent` | pending | auth | Recent comments; supports `userName`, `fmt`, pagination. |
+| `GET` | `/v2/decks/all/{publicId}/history` | implemented | public | History (implemented). |
+| `GET` | `/v2/decks/all/{publicId}/filter?q=` | implemented | public | Scryfall filter (implemented). |
+| `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | implemented | public | Text export (implemented). |
+| `GET` | `/v2/decks/all/{publicId}/export/arena` | out of scope | public | Arena export? The client calls it; it answered `404` for a deck without the format/export id. |
 
 ### Deck library: writes (P2)
 
-| Method | Path | Notes |
-|---|---|---|
-| `POST` | `/v3/decks` | Create deck. Body: `name`, `format`, `visibility`, `commanderCardId`, `partnerCardId`, `mainboard`, `sideboard`, `maybeboard`, `importText`, `commanderSignatureSpellCardId`, `partnerSignatureSpellCardId`, `pricingProvider`, `setId`, `deckFolderId`, `usePrefPrintings`. |
-| `PUT` | `/v3/decks/{publicId}/bulk-edit` | Save boards. Body: `boards`, `pricingProvider`, `usePrefPrintings`, `ignoreFlavorNames`, `allowMultiplePrintings`. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
-| `POST` | `/v3/decks/{id}/import` | Import text (`importText`, `replaceAll`, `pricingProvider`, `usePrefPrintings`). |
-| `POST` | `/v3/decks/{id}/import-file` | Import a file (multipart). |
-| `POST` | `/v3/decks/{id}/use-cheapest` | Switch every card to its cheapest printing. |
-| `POST` | `/v3/decks/{id}/use-preferred` | Switch every card to the preferred printing. |
-| `PUT` | `/v2/decks/{id}` | Update metadata: name, format, description, visibility, commanders, comments flag, bracket, hubs, folder, … |
-| `PUT` | `/v2/decks/{id}/visibility` | Set visibility. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
-| `PUT` | `/v2/decks/{id}/view-settings` | Save view settings for other viewers. |
-| `DELETE` | `/v2/decks/{id}/view-settings` | Reset them. |
-| `PUT` | `/v2/decks/all/{id}/view-settings` | Save the owner's view settings. |
-| `DELETE` | `/v2/decks/all/{id}/view-settings` | Reset them. |
-| `POST` | `/v2/decks/{id}/cards/{board}` | Add a card. Body: `cardId`, `quantity`, `finish`, `usePrefPrinting`. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
-| `PUT` | `/v2/decks/{id}/cards/{board}/{cardId}` | Update quantity/printing. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
-| `DELETE` | `/v2/decks/{id}/cards/{board}/{cardId}` | Remove a card. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
-| `POST` | `/v2/decks/{id}/cards/{cardId}/finish` | Set finish (foil/etched/…). |
-| `PUT`/`DELETE` | `/v2/decks/{id}/cards/companions` | Set/unset the companion. |
-| `POST` | `/v2/decks/{id}/edhrec` | EDHREC recommendations. |
-| `POST` | `/v2/decks/{id}/edhrec/for-user` | Personalized EDHREC recommendations. |
-| `PUT` | `/v2/decks/{id}/cards/{cardId}/edition` | Set the printing. |
-| `POST` | `/v2/decks/{id}/cards/{cardId}/use-cheapest` | Use the cheapest printing for one card. |
-| `PUT`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/color-id-override` | Override/reset the color identity. |
-| `POST`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/use-cmc-override` | Override/reset the CMC. |
-| `POST`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/use-mana-cost-override` | Override/reset the mana cost. |
-| `POST`/`DELETE` | `/v1/decks/{id}/cards/{cardId}/use-primary-type-override` | Override/reset the primary type. |
-| `POST` | `/v1/decks/{id}/colors/include/{uniqueCardId}` | Force a card into the color identity. |
-| `POST` | `/v1/decks/{id}/colors/exclude/{uniqueCardId}` | Exclude a card from the color identity. |
-| `POST` | `/v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}` | Move a card across boards. |
-| `PUT` | `/v4/decks/{id}/commanders` | Set commanders/partner/signature spells. |
-| `PUT` | `/v1/decks/{id}/primer` | Write the primer. |
-| `PUT` | `/v1/decks/{id}/bracket` | Set the bracket. |
-| `PUT` | `/v2/decks/{id}/cards/{cardId}/tags` | Set card tags. |
-| `POST` | `/v2/decks/{id}/clone` | Clone a deck. |
-| `DELETE` | `/v1/decks/{id}` | Delete a deck. |
-| `DELETE` | `/decks/deleted/{id}` | Restore a deleted deck. Moderator-only: answers `401` to a regular session (`modDeletedDecks`) and is not exposed (#412). |
-| `POST`/`DELETE` | `/decks/pins/{id}` | Pin/unpin a deck. |
-| `PUT` | `/decks/pins/order` | Reorder pins (`{ deckIds }`). |
-| `POST`/`DELETE` | `/v1/deck-bookmarks/{id}` | Bookmark/unbookmark a deck. |
-| `POST` | `/v2/decks/{id}/authors/{userId}/request` | Ask to co-author. |
-| `POST` | `/v2/decks/{id}/authors/requests/accept` / `reject` | Accept/reject a co-author request. |
-| `DELETE` | `/v2/decks/{id}/authors/{userId}` | Remove a co-author. |
-| `POST` | `/v2/decks/{id}/authors-editing-opt-in` | Allow others to edit. |
-| `POST` | `/v2/decks/{id}/moderate` | Moderation flag. |
-| `POST` | `/v2/decks/all/{id}/purge-cache` | Purge the deck cache. |
-| `POST` | `/v2/decks/remote-preview` | Import a deck from a remote URL (`remoteUrl`, `pricingProvider`). |
+| Method | Path | Status | Notes |
+|---|---|---|---|
+| `POST` | `/v3/decks` | implemented | Create deck. Body: `name`, `format`, `visibility`, `commanderCardId`, `partnerCardId`, `mainboard`, `sideboard`, `maybeboard`, `importText`, `commanderSignatureSpellCardId`, `partnerSignatureSpellCardId`, `pricingProvider`, `setId`, `deckFolderId`, `usePrefPrintings`. |
+| `PUT` | `/v3/decks/{publicId}/bulk-edit` | implemented | Save boards. Body: `boards`, `pricingProvider`, `usePrefPrintings`, `ignoreFlavorNames`, `allowMultiplePrintings`. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
+| `POST` | `/v3/decks/{id}/import` | implemented | Import text (`importText`, `replaceAll`, `pricingProvider`, `usePrefPrintings`). |
+| `POST` | `/v3/decks/{id}/import-file` | implemented | Import a file (multipart). |
+| `POST` | `/v3/decks/{id}/use-cheapest` | implemented | Switch every card to its cheapest printing. |
+| `POST` | `/v3/decks/{id}/use-preferred` | implemented | Switch every card to the preferred printing. |
+| `PUT` | `/v2/decks/{id}` | implemented | Update metadata: name, format, description, visibility, commanders, comments flag, bracket, hubs, folder, … |
+| `PUT` | `/v2/decks/{id}/visibility` | implemented | Set visibility. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
+| `PUT` | `/v2/decks/{id}/view-settings` | implemented | Save view settings for other viewers. |
+| `DELETE` | `/v2/decks/{id}/view-settings` | implemented | Reset them. |
+| `PUT` | `/v2/decks/all/{id}/view-settings` | implemented | Save the owner's view settings. |
+| `DELETE` | `/v2/decks/all/{id}/view-settings` | implemented | Reset them. |
+| `POST` | `/v2/decks/{id}/cards/{board}` | implemented | Add a card. Body: `cardId`, `quantity`, `finish`, `usePrefPrinting`. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
+| `PUT` | `/v2/decks/{id}/cards/{board}/{cardId}` | implemented | Update quantity/printing. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
+| `DELETE` | `/v2/decks/{id}/cards/{board}/{cardId}` | implemented | Remove a card. Requires `X-Public-Deck-ID` + `X-Deck-Version`. |
+| `POST` | `/v2/decks/{id}/cards/{cardId}/finish` | implemented | Set finish (foil/etched/…). |
+| `PUT`/`DELETE` | `/v2/decks/{id}/cards/companions` | implemented | Set/unset the companion. |
+| `POST` | `/v2/decks/{id}/edhrec` | implemented | EDHREC recommendations. |
+| `POST` | `/v2/decks/{id}/edhrec/for-user` | implemented | Personalized EDHREC recommendations. |
+| `PUT` | `/v2/decks/{id}/cards/{cardId}/edition` | implemented | Set the printing. |
+| `POST` | `/v2/decks/{id}/cards/{cardId}/use-cheapest` | implemented | Use the cheapest printing for one card. |
+| `PUT`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/color-id-override` | implemented | Override/reset the color identity. |
+| `POST`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/use-cmc-override` | implemented | Override/reset the CMC. |
+| `POST`/`DELETE` | `/v2/decks/{id}/cards/{cardId}/use-mana-cost-override` | implemented | Override/reset the mana cost. |
+| `POST`/`DELETE` | `/v1/decks/{id}/cards/{cardId}/use-primary-type-override` | implemented | Override/reset the primary type. |
+| `POST` | `/v1/decks/{id}/colors/include/{uniqueCardId}` | implemented | Force a card into the color identity. |
+| `POST` | `/v1/decks/{id}/colors/exclude/{uniqueCardId}` | implemented | Exclude a card from the color identity. |
+| `POST` | `/v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}` | implemented | Move a card across boards. |
+| `PUT` | `/v4/decks/{id}/commanders` | implemented | Set commanders/partner/signature spells. |
+| `PUT` | `/v1/decks/{id}/primer` | implemented | Write the primer. |
+| `PUT` | `/v1/decks/{id}/bracket` | implemented | Set the bracket. |
+| `PUT` | `/v2/decks/{id}/cards/{cardId}/tags` | implemented | Set card tags. |
+| `POST` | `/v2/decks/{id}/clone` | implemented | Clone a deck. |
+| `DELETE` | `/v1/decks/{id}` | implemented | Delete a deck. |
+| `DELETE` | `/decks/deleted/{id}` | out of scope | Restore a deleted deck. Moderator-only: answers `401` to a regular session (`modDeletedDecks`) and is not exposed (#412). |
+| `POST`/`DELETE` | `/decks/pins/{id}` | implemented | Pin/unpin a deck. |
+| `PUT` | `/decks/pins/order` | implemented | Reorder pins (`{ deckIds }`). |
+| `POST`/`DELETE` | `/v1/deck-bookmarks/{id}` | implemented | Bookmark/unbookmark a deck. |
+| `POST` | `/v2/decks/{id}/authors/{userId}/request` | implemented | Ask to co-author. |
+| `POST` | `/v2/decks/{id}/authors/requests/accept` / `reject` | implemented | Accept/reject a co-author request. |
+| `DELETE` | `/v2/decks/{id}/authors/{userId}` | implemented | Remove a co-author. |
+| `POST` | `/v2/decks/{id}/authors-editing-opt-in` | implemented | Allow others to edit. |
+| `POST` | `/v2/decks/{id}/moderate` | out of scope | Moderation flag. |
+| `POST` | `/v2/decks/all/{id}/purge-cache` | out of scope | Purge the deck cache. |
+| `POST` | `/v2/decks/remote-preview` | implemented | Import a deck from a remote URL (`remoteUrl`, `pricingProvider`). |
 
 Deck folders:
 
-| Method | Path |
-|---|---|
-| `GET` | `/v1/deck-folders?filter=&pageNumber=&pageSize=` |
-| `POST` | `/v1/deck-folders` (`{ name }`) |
-| `PUT` | `/v1/deck-folders/{id}` (`{ name }`) |
-| `DELETE` | `/v1/deck-folders/{id}` |
-| `POST` | `/v1/deck-folders/{folderId}/decks/{deckId}` |
-| `DELETE` | `/v1/deck-folders/{folderId}/decks/{deckId}` |
+| Method | Path | Status |
+|---|---|---|
+| `GET` | `/v1/deck-folders?filter=&pageNumber=&pageSize=` | implemented |
+| `POST` | `/v1/deck-folders` (`{ name }`) | implemented |
+| `PUT` | `/v1/deck-folders/{id}` (`{ name }`) | implemented |
+| `DELETE` | `/v1/deck-folders/{id}` | implemented |
+| `POST` | `/v1/deck-folders/{folderId}/decks/{deckId}` | implemented |
+| `DELETE` | `/v1/deck-folders/{folderId}/decks/{deckId}` | implemented |
 
 ### Deck social (P2/P3)
 
-| Method | Path | What it does |
-|---|---|---|
-| `POST` | `/v1/decks/all/{publicId}/like` | Like a deck. |
-| `POST` | `/v1/decks/all/{publicId}/unlike` | Unlike. |
-| `POST` | `/v1/decks/all/{publicId}/comments` | Add a comment (`{ text }`). |
-| `PUT` | `/v1/comments/{commentId}` | Edit a comment (`{ text }`). |
-| `DELETE` | `/v1/comments/{commentId}?remove=` | Delete a comment. |
-| `POST` | `/v1/comments/{commentId}/replies` | Reply (`{ text }`). |
-| `POST` | `/v1/comments/{commentId}/like` / `unlike` | React to a comment. |
-| `GET` | `/v1/comments/most-recent` | Recent comments (auth). |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `POST` | `/v1/decks/all/{publicId}/like` | implemented | Like a deck. |
+| `POST` | `/v1/decks/all/{publicId}/unlike` | implemented | Unlike. |
+| `POST` | `/v1/decks/all/{publicId}/comments` | implemented | Add a comment (`{ text }`). |
+| `PUT` | `/v1/comments/{commentId}` | implemented | Edit a comment (`{ text }`). |
+| `DELETE` | `/v1/comments/{commentId}?remove=` | implemented | Delete a comment. |
+| `POST` | `/v1/comments/{commentId}/replies` | implemented | Reply (`{ text }`). |
+| `POST` | `/v1/comments/{commentId}/like` / `unlike` | implemented | React to a comment. |
+| `GET` | `/v1/comments/most-recent` | pending | Recent comments (auth). |
 
 ### Card and deck tags (P3)
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/card-tags?pageNumber=&pageSize=&deckId=&filter=&pricingProvider=` | List tags (auth). |
-| `PUT` | `/card-tags/{id}?deckId=` | Rename/edit a tag (`{ name }`). |
-| `DELETE` | `/card-tags/{id}?deckId=&filterDeckId=&filter=&pricingProvider=&pageNumber=&pageSize=` | Delete a tag. |
-| `PUT` | `/card-tags/rename` | Rename a tag (`{ oldName, newName }`). |
-| `DELETE` | `/card-tags` | Delete every global tag. |
-| `DELETE` | `/card-tags/all` | Delete all tags. |
-| `DELETE` | `/decks/{deckId}/card-tags` | Delete a deck's tags. |
-| `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | Recent tags (auth). |
-| `GET` | `/v1/decks/{deckId}/tags` | Recent tags for a deck (auth). |
-| `PUT` | `/v2/decks/{deckId}/cards/{cardId}/tags` | Set the tags of one card (auth). |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/card-tags?pageNumber=&pageSize=&deckId=&filter=&pricingProvider=` | implemented | List tags (auth). |
+| `PUT` | `/card-tags/{id}?deckId=` | implemented | Rename/edit a tag (`{ name }`). |
+| `DELETE` | `/card-tags/{id}?deckId=&filterDeckId=&filter=&pricingProvider=&pageNumber=&pageSize=` | implemented | Delete a tag. |
+| `PUT` | `/card-tags/rename` | implemented | Rename a tag (`{ oldName, newName }`). |
+| `DELETE` | `/card-tags` | implemented | Delete every global tag. |
+| `DELETE` | `/card-tags/all` | implemented | Delete all tags. |
+| `DELETE` | `/decks/{deckId}/card-tags` | implemented | Delete a deck's tags. |
+| `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | implemented | Recent tags (auth). |
+| `GET` | `/v1/decks/{deckId}/tags` | implemented | Recent tags for a deck (auth). |
+| `PUT` | `/v2/decks/{deckId}/cards/{cardId}/tags` | implemented | Set the tags of one card (auth). |
 
 ### Collections (P3)
 
-| Method | Path | What it does |
-|---|---|---|
-| `POST` | `/v1/collections` | Add a card. Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
-| `PUT` | `/v1/collections/{id}` | Edit a collection item (same fields). |
-| `DELETE` | `/v1/collections/{id}` | Remove one item. |
-| `DELETE` | `/v1/collections` | Clear the collection. |
-| `POST` | `/v1/collections/bulk/remove` | Remove many (`{ collectionCardIds }`). |
-| `POST` | `/v1/collections/bulk/move-to-trade-binder` | Move to a binder (`{ collectionCardIds, tradeBinderId }`). |
-| `POST` | `/v1/collections/bulk/remove-from-trade-binder` | Remove from a binder. |
-| `POST` | `/v1/collections/import-deck` | Import a deck (query: deck ids, condition, language, binder, pricing). |
-| `POST` | `/v1/collections/import-file` | Import a file (multipart). |
-| `POST` | `/v1/collections/import-profile` | Import another user's collection. |
-| `GET` | `/v1/collections/search` | Private collection search (Scryfall syntax + filters + pagination). |
-| `GET` | `/v1/collections/search/{publicId}` | Public collection search. |
-| `GET` | `https://api.moxfield.com/v1/collections/download` | Download the collection (different host). |
-| `GET` | `/v3/wishlist` | Wishlist deck. |
-| `GET` | `/preferred-printings` | Preferred printings, paginated. |
-| `GET` | `/preferred-printings/{uniqueCardId}` | Preferred printing for one card. |
-| `PUT` | `/preferred-printings/{uniqueCardId}` | Set it (`{ cardId, finish }`). |
-| `DELETE` | `/preferred-printings/{uniqueCardId}` | Remove it. |
-| `DELETE` | `/preferred-printings` | Clear all. |
-| `POST` | `/preferred-printings/import-from-collection?clearExisting=` | Import from the collection. |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `POST` | `/v1/collections` | pending | Add a card. Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
+| `PUT` | `/v1/collections/{id}` | pending | Edit a collection item (same fields). |
+| `DELETE` | `/v1/collections/{id}` | pending | Remove one item. |
+| `DELETE` | `/v1/collections` | pending | Clear the collection. |
+| `POST` | `/v1/collections/bulk/remove` | pending | Remove many (`{ collectionCardIds }`). |
+| `POST` | `/v1/collections/bulk/move-to-trade-binder` | pending | Move to a binder (`{ collectionCardIds, tradeBinderId }`). |
+| `POST` | `/v1/collections/bulk/remove-from-trade-binder` | pending | Remove from a binder. |
+| `POST` | `/v1/collections/import-deck` | pending | Import a deck (query: deck ids, condition, language, binder, pricing). |
+| `POST` | `/v1/collections/import-file` | pending | Import a file (multipart). |
+| `POST` | `/v1/collections/import-profile` | pending | Import another user's collection. |
+| `GET` | `/v1/collections/search` | pending | Private collection search (Scryfall syntax + filters + pagination). |
+| `GET` | `/v1/collections/search/{publicId}` | pending | Public collection search. |
+| `GET` | `https://api.moxfield.com/v1/collections/download` | pending | Download the collection (different host). |
+| `GET` | `/v3/wishlist` | pending | Wishlist deck. |
+| `GET` | `/preferred-printings` | pending | Preferred printings, paginated. |
+| `GET` | `/preferred-printings/{uniqueCardId}` | pending | Preferred printing for one card. |
+| `PUT` | `/preferred-printings/{uniqueCardId}` | pending | Set it (`{ cardId, finish }`). |
+| `DELETE` | `/preferred-printings/{uniqueCardId}` | pending | Remove it. |
+| `DELETE` | `/preferred-printings` | pending | Clear all. |
+| `POST` | `/preferred-printings/import-from-collection?clearExisting=` | pending | Import from the collection. |
 
 Trade binders:
 
-| Method | Path |
-|---|---|
-| `GET` | `/v1/trade-binders` |
-| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) |
-| `GET` | `/v1/trade-binders/{publicId}/search` |
-| `PUT` | `/v1/trade-binders/{id}` |
-| `DELETE` | `/v1/trade-binders/{id}?deleteCards=` |
-| `POST` | `/v1/trade-binders/{id}/moderate` |
+| Method | Path | Status |
+|---|---|---|
+| `GET` | `/v1/trade-binders` | pending |
+| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | pending |
+| `GET` | `/v1/trade-binders/{publicId}/search` | pending |
+| `PUT` | `/v1/trade-binders/{id}` | pending |
+| `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | pending |
+| `POST` | `/v1/trade-binders/{id}/moderate` | out of scope |
 
 ### Notifications and feed (social-api, P1/P3)
 
 Base URL: `https://social-api.moxfield.com`.
 
-| Method | Path | Auth | What it does |
-|---|---|---|---|
-| `GET` | `/notifications?limit=&action=&timestamp=` | auth | Notification feed. |
-| `GET` | `/notifications/unread-count` | auth | Unread badge count. |
-| `POST` | `/notifications/mark-as-read/all` | auth | Mark everything read. |
-| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | auth | Home timeline. |
-| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | public | Deck comment/post feed. |
-| `GET` | `/posts/{postId}?limit=` | public | One post. |
-| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | public | Replies. |
-| `POST` | `/posts` | auth | Create a post (multipart: text, mentions, parentPostId, attachmentKeys, context, contextId). |
-| `POST` | `/posts/{postId}/like` / `unlike` | auth | React. |
-| `POST` | `/posts/{postId}/repost` / `unrepost` | auth | Repost. |
-| `DELETE` | `/posts/{postId}` | auth | Delete. |
-| `POST` | `/posts/{postId}/moderate` | auth | Moderate. |
-| `POST` | `/posts/meta-data` | public | Link preview metadata (`{ url }`). |
+| Method | Path | Status | Auth | What it does |
+|---|---|---|---|---|
+| `GET` | `/notifications?limit=&action=&timestamp=` | pending | auth | Notification feed. |
+| `GET` | `/notifications/unread-count` | pending | auth | Unread badge count. |
+| `POST` | `/notifications/mark-as-read/all` | pending | auth | Mark everything read. |
+| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | pending | auth | Home timeline. |
+| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | pending | public | Deck comment/post feed. |
+| `GET` | `/posts/{postId}?limit=` | pending | public | One post. |
+| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | pending | public | Replies. |
+| `POST` | `/posts` | pending | auth | Create a post (multipart: text, mentions, parentPostId, attachmentKeys, context, contextId). |
+| `POST` | `/posts/{postId}/like` / `unlike` | pending | auth | React. |
+| `POST` | `/posts/{postId}/repost` / `unrepost` | pending | auth | Repost. |
+| `DELETE` | `/posts/{postId}` | pending | auth | Delete. |
+| `POST` | `/posts/{postId}/moderate` | out of scope | auth | Moderate. |
+| `POST` | `/posts/meta-data` | pending | public | Link preview metadata (`{ url }`). |
 
 ### Public discovery (no session)
 
@@ -305,107 +325,119 @@ Cards. Every read served by `cards.*` is implemented: `/v3/cards/named`,
 `/v1/cards/cheapest-printings` and `/v1/card-scanning/lookup`. Still pending:
 the collection/user searches and the card resync/overrides (H29).
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/v3/cards/named?q=&count=` | Name lookup (implemented). |
-| `GET` | `/v2/cards/named?fuzzy=&set=` | Fuzzy lookup. |
-| `GET` | `/v2/cards/lookup?name=&set=&cn=&pricingProvider=` | Exact lookup by set + collector number. |
-| `GET` | `/v2/cards/search?q=` | Full Scryfall-style card search (`{ hasMore, totalCards, data }`). |
-| `GET` | `/v2/cards/search/collection?q=&page=&searchSessionId=` | Collection search (auth; `401` anonymously). |
-| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | User collection search (auth). |
-| `GET` | `/v2/cards/details/{id}` | Card detail + editions (`{ card, editions }`). |
-| `GET` | `/v2/cards/{id}/prices?days=` | Price history (`array(days)`). |
-| `GET` | `/v3/cards/editions/{uniqueCardId}` | All printings. |
-| `GET` | `/v3/cards/rulings/{uniqueCardId}` | Rulings. |
-| `GET` | `/v1/cards/{id}` | Card by internal id. |
-| `GET` | `/v1/cards/{setCode}/{collectorNumber}` | Card by set + number. |
-| `GET` | `/v1/cards/cheapest-printings?uniqueCardIds=a,b` | Cheapest printing per card. |
-| `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | Recent card tags (auth). |
-| `GET` | `/v1/card-scanning/lookup?name=&set=&cn=` | Scanner lookup (`{ card, match }`). |
-| `POST` | `/cards/{id}/resync` | Refresh card data (auth). |
-| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | CMC override (auth). |
-| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | Mana cost override. |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/v3/cards/named?q=&count=` | implemented | Name lookup (implemented). |
+| `GET` | `/v2/cards/named?fuzzy=&set=` | implemented | Fuzzy lookup. |
+| `GET` | `/v2/cards/lookup?name=&set=&cn=&pricingProvider=` | implemented | Exact lookup by set + collector number. |
+| `GET` | `/v2/cards/search?q=` | implemented | Full Scryfall-style card search (`{ hasMore, totalCards, data }`). |
+| `GET` | `/v2/cards/search/collection?q=&page=&searchSessionId=` | pending | Collection search (auth; `401` anonymously). |
+| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | pending | User collection search (auth). |
+| `GET` | `/v2/cards/details/{id}` | implemented | Card detail + editions (`{ card, editions }`). |
+| `GET` | `/v2/cards/{id}/prices?days=` | implemented | Price history (`array(days)`). |
+| `GET` | `/v3/cards/editions/{uniqueCardId}` | implemented | All printings. |
+| `GET` | `/v3/cards/rulings/{uniqueCardId}` | implemented | Rulings. |
+| `GET` | `/v1/cards/{id}` | implemented | Card by internal id. |
+| `GET` | `/v1/cards/{setCode}/{collectorNumber}` | implemented | Card by set + number. |
+| `GET` | `/v1/cards/cheapest-printings?uniqueCardIds=a,b` | implemented | Cheapest printing per card. |
+| `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | implemented | Recent card tags (auth). |
+| `GET` | `/v1/card-scanning/lookup?name=&set=&cn=` | implemented | Scanner lookup (`{ card, match }`). |
+| `POST` | `/cards/{id}/resync` | pending | Refresh card data (auth). |
+| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | pending | CMC override (auth). |
+| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | pending | Mana cost override. |
 
 Sets and tournaments:
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/sets` | Every set (`array(1114)`). |
-| `GET` | `/sets/upcoming` | Upcoming sets (`array(5)`). |
-| `GET` | `/sets/{code}` | Set + cards (`{ set, cards }`, ~800 KB for `lea`). |
-| `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | Paginated tournaments. |
-| `GET` | `/tournaments/{id}` | One tournament. |
-| `POST` | `/sets/{id}` | Resync a set (auth). |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/sets` | pending | Every set (`array(1114)`). |
+| `GET` | `/sets/upcoming` | pending | Upcoming sets (`array(5)`). |
+| `GET` | `/sets/{code}` | pending | Set + cards (`{ set, cards }`, ~800 KB for `lea`). |
+| `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | pending | Paginated tournaments. |
+| `GET` | `/tournaments/{id}` | pending | One tournament. |
+| `POST` | `/sets/{id}` | out of scope | Resync a set (auth). |
 
 Packages (Moxfield's "packages" feature):
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/v1/packages/search-sfw` | Public package search (works anonymously). |
-| `GET` | `/v1/packages/search` | Unfiltered public search. |
-| `GET` | `/v1/packages/search-alt` | Mature-content variant (auth; `401` anonymously). |
-| `GET` | `/v1/packages/liked/search`, `/followed/search`, `/bookmarked/search` | Per-view searches. |
-| `GET` | `/v1/packages/personal/search` | Own packages (auth). |
-| `GET` | `/v1/packages/mod-search` | Moderation search (auth). |
-| `GET` | `/v1/packages` | Package list (auth; `401` anonymously). |
-| `POST` | `/v2/packages` | Create (`{ name, description, mainboard, sideboard, visibility, pricingProvider }`). |
-| `POST` | `/v2/packages/{publicId}/apply-to/{deckPublicId}` | Apply a package to a deck. |
-| `POST`/`DELETE` | `/packages/pins/{id}` | Pin/unpin. |
-| `PUT` | `/packages/pins/order` | Reorder. |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/v1/packages/search-sfw` | pending | Public package search (works anonymously). |
+| `GET` | `/v1/packages/search` | pending | Unfiltered public search. |
+| `GET` | `/v1/packages/search-alt` | out of scope | Mature-content variant (auth; `401` anonymously). |
+| `GET` | `/v1/packages/liked/search`, `/followed/search`, `/bookmarked/search` | pending | Per-view searches. |
+| `GET` | `/v1/packages/personal/search` | pending | Own packages (auth). |
+| `GET` | `/v1/packages/mod-search` | out of scope | Moderation search (auth). |
+| `GET` | `/v1/packages` | pending | Package list (auth; `401` anonymously). |
+| `POST` | `/v2/packages` | pending | Create (`{ name, description, mainboard, sideboard, visibility, pricingProvider }`). |
+| `POST` | `/v2/packages/{publicId}/apply-to/{deckPublicId}` | pending | Apply a package to a deck. |
+| `POST`/`DELETE` | `/packages/pins/{id}` | pending | Pin/unpin. |
+| `PUT` | `/packages/pins/order` | pending | Reorder. |
 
 Curated lists and episodes (P3):
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/v1/curated-decks?pageNumber=&pageSize=` | Curated lists (auth). |
-| `POST` | `/v1/curated-decks` | Create (`{ name, description, notes, visibility, deckId }`). |
-| `GET` | `/v1/curated-decks/{id}` | One list. |
-| `PUT` | `/v1/curated-decks/{id}` | Edit. |
-| `DELETE` | `/v1/curated-decks/{id}` | Delete. |
-| `GET` | `/v1/curated-decks/{id}/decks?pageNumber=&pageSize=` | Decks in the list. |
-| `POST` | `/v1/curated-decks/{id}/decks` | Add a deck (`{ deckId, folder }`). |
-| `DELETE` | `/v1/curated-decks/{id}/decks/{deckId}` | Remove a deck. |
-| `POST` | `/v1/curated-decks/{id}/like` / `unlike` | Like/unlike. |
-| `GET` | `/v1/curated-decks/{id}/viewer` | Viewer state. |
-| `GET` | `/v1/curated-decks/by-user/{userName}/all?…` | Lists by user. |
-| `GET` | `/v1/episodes?pageNumber=&pageSize=` | Episodes (auth). |
-| `GET` | `/v1/episodes/{id}` | One episode. |
-| `POST` | `/v1/episodes` | Create. |
-| `DELETE` | `/v1/episodes/{id}` | Delete. |
-| `GET` | `/v1/episodes/{id}/viewer` | Viewer state. |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/v1/curated-decks?pageNumber=&pageSize=` | pending | Curated lists (auth). |
+| `POST` | `/v1/curated-decks` | pending | Create (`{ name, description, notes, visibility, deckId }`). |
+| `GET` | `/v1/curated-decks/{id}` | pending | One list. |
+| `PUT` | `/v1/curated-decks/{id}` | pending | Edit. |
+| `DELETE` | `/v1/curated-decks/{id}` | pending | Delete. |
+| `GET` | `/v1/curated-decks/{id}/decks?pageNumber=&pageSize=` | pending | Decks in the list. |
+| `POST` | `/v1/curated-decks/{id}/decks` | pending | Add a deck (`{ deckId, folder }`). |
+| `DELETE` | `/v1/curated-decks/{id}/decks/{deckId}` | pending | Remove a deck. |
+| `POST` | `/v1/curated-decks/{id}/like` / `unlike` | pending | Like/unlike. |
+| `GET` | `/v1/curated-decks/{id}/viewer` | pending | Viewer state. |
+| `GET` | `/v1/curated-decks/by-user/{userName}/all?…` | pending | Lists by user. |
+| `GET` | `/v1/episodes?pageNumber=&pageSize=` | pending | Episodes (auth). |
+| `GET` | `/v1/episodes/{id}` | pending | One episode. |
+| `POST` | `/v1/episodes` | pending | Create. |
+| `DELETE` | `/v1/episodes/{id}` | pending | Delete. |
+| `GET` | `/v1/episodes/{id}/viewer` | pending | Viewer state. |
 
 Other public discovery:
 
-| Method | Path | What it does |
-|---|---|---|
-| `GET` | `/v1/hubs` | Hubs (implemented). |
-| `GET` | `/v1/comments/most-recent` | Auth. |
-| `GET` | `/v1/users/{userName}/followers` / `following` | Public follower lists. |
-| `GET` | `/v2/dashboards/user` | Public dashboard. |
-| `GET` | `/v2/search?q=` | Generic search (client helper). |
-| `GET` | `/v1/end-step/{userId}/{runId}`, `/profile`, `/highlights`, … | "End Step" feature (auth). |
-| `GET` | `/moxle`, `POST /moxle/guess`, `/moxle/reset-guesses` | Daily game (auth). |
-| `GET` | `/v1/badges` | Badge catalog (auth). |
-| `GET` | `/v1/affiliates/tcgplayer/articles?format=` | Affiliate articles (public). |
-| `POST` | `/v1/affiliates/card-conduit/estimates`, `/card-trader/wishlist`, `/star-city-games/bulk-purchase` | Affiliate bulk-purchase estimates (public). |
-| `POST` | `/v1/affiliates/playedh/decks/{id}/clone-to-user` | Clone a deck to the user (`{ name, userName, hubs }`). |
-| `POST` | `/v1/affiliates/storage`, `GET /v1/affiliates/storage/{id}` | Affiliate storage payload (public). |
+| Method | Path | Status | What it does |
+|---|---|---|---|
+| `GET` | `/v1/hubs` | implemented | Hubs (implemented). |
+| `GET` | `/v1/comments/most-recent` | pending | Auth. |
+| `GET` | `/v1/users/{userName}/followers` / `following` | pending | Public follower lists. |
+| `GET` | `/v2/dashboards/user` | pending | Public dashboard. |
+| `GET` | `/v2/search?q=` | out of scope | Generic search (client helper). |
+| `GET` | `/v1/end-step/{userId}/{runId}`, `/profile`, `/highlights`, … | out of scope | "End Step" feature (auth). |
+| `GET` | `/moxle`, `POST /moxle/guess`, `/moxle/reset-guesses` | out of scope | Daily game (auth). |
+| `GET` | `/v1/badges` | out of scope | Badge catalog (auth). |
+| `GET` | `/v1/affiliates/tcgplayer/articles?format=` | out of scope | Affiliate articles (public). |
+| `POST` | `/v1/affiliates/card-conduit/estimates`, `/card-trader/wishlist`, `/star-city-games/bulk-purchase` | out of scope | Affiliate bulk-purchase estimates (public). |
+| `POST` | `/v1/affiliates/playedh/decks/{id}/clone-to-user` | out of scope | Clone a deck to the user (`{ name, userName, hubs }`). |
+| `POST` | `/v1/affiliates/storage`, `GET /v1/affiliates/storage/{id}` | out of scope | Affiliate storage payload (public). |
 
 ### Out of scope (sensitive, admin or unrelated)
 
 - Account credentials and lifecycle: `POST /v2/account/register`,
   `/v1/account/forgot-password`, `/reset-password`, `/resend-welcome-email`,
   `/confirm-email`, `/change-password`, `/change-email`, `/change-email/request`,
-  `/change-username`, `/delete/request`, `/delete/confirm`.
+  `/change-username`, `/delete/request`, `/delete/confirm`, and
+  `POST /v1/account/token/download`.
+- Account data writes and support search: `PUT /v1/users/details/{userName}`,
+  `GET /v1/users/details/search`.
+- Devices and web push: `/user-devices`, `/user-devices/{deviceId}`,
+  `POST`/`DELETE /user-browsers`.
 - API keys: `POST`/`DELETE /v1/users/details/{id}/api-key`.
-- Moderation: `/v1/moderation/*`, `/v1/users/{userName}/suspend`,
-  `DELETE /v1/users/{userName}`, `/ip-addresses`, `/fingerprints`.
+- Moderation and administration: `/v1/moderation/*`,
+  `/v1/users/{userName}/suspend`, `DELETE /v1/users/{userName}`,
+  `/ip-addresses`, `/fingerprints`, `/v2/decks/mod-search`,
+  `/v2/decks/{id}/moderate`, `/v2/decks/all/{id}/purge-cache`,
+  `/v1/trade-binders/{id}/moderate`, `/posts/{postId}/moderate`, and
+  `DELETE /decks/deleted/{id}` (restore, closed as won't-fix in #412).
 - Admin catalogs: `POST`/`PUT`/`DELETE` for `/v1/badges`, `/v1/hubs`,
   `/v1/curated-decks`, `/v1/episodes`, `/sets/{id}`.
+- Mature or unfiltered variants: every `-alt` path and `/v2/users/search`.
+- Unverified client helpers: `/v2/decks/all/{publicId}/export/arena` and
+  `/v2/search`.
+- Niche features: `/v1/end-step/*`, `/moxle*`, `/promos/check`,
+  `/v2/collectables/*`, `/v1/connect/patreon*`, `/v1/affiliates/*`.
 - Draft/CMS: `/v1/content/*` and `/v2/cdn/*` are Storyblok, not Moxfield.
 - Debug: `/v1/tests/*`.
-- Niche features: `/v1/end-step/*`, `/moxle*`, `/promos/check`,
-  `/v2/collectables/*`, `/v1/affiliates/*`.
 
 ## Suggested roadmap
 
@@ -435,12 +467,9 @@ Other public discovery:
   client just reuse the flag for "needs the current user"? Live probing with a
   valid session would settle the `auth*` rows and capture the response shapes.
 - `GET /v1/users/details/{userName}` returns private account data (email,
-  preferences). Decide whether the library exposes it at all, and under what
-  name.
+  preferences). The epic keeps the read in H2 and leaves `PUT` out of scope.
 - `POST /v1/startup/authenticated` needs the refresh cookie, not the bearer
-  token. The session type currently stores the refresh token in memory, so this
-  is feasible, but the method must be careful not to rotate the cookie without
-  reporting it through `onRefresh`.
+  token. Implemented as `account.startup()`, which adopts the rotated cookie.
 - Some unversioned paths (`/sets`, `/tournaments`, `/preferred-printings`,
   `/decks/pins`, `/decks/{user}/deleted`, `/card-tags`) are real and do not
   mirror a `/v1` prefix. Do not "normalise" them.
