@@ -3,11 +3,11 @@ import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	AccountWishListType,
-	CardEditionType,
 	PreferredPrintingPageType,
 	PreferredPrintingSetOptions,
 	PreferredPrintingsImportOptions,
 	PreferredPrintingsOptions,
+	PreferredPrintingType,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
@@ -78,13 +78,13 @@ class WishlistApi {
 	/**
 	 * Reads the preferred printing of one card
 	 * (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card
-	 * id, not a printing id, and the answer is the printing the account prefers
-	 * as an edition, the same shape `cards.editions()` returns.
+	 * id, not a printing id, and the answer is the preferred printing entry
+	 * with its printing id, finish, timestamps and full card.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
-	async preferredPrinting(uniqueCardId: string): Promise<CardEditionType> {
+	async preferredPrinting(uniqueCardId: string): Promise<PreferredPrintingType> {
 		this.requireSession('preferredPrinting');
 		const path = Input.path(uniqueCardId, 'uniqueCardId');
 		this.reader.validateInput('wishlistPreferredPrinting', { uniqueCardId });

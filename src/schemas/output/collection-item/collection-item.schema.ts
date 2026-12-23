@@ -5,6 +5,7 @@ import { CollectionConditionSchema } from '../collection-condition';
 import { CollectionGameSchema } from '../collection-game';
 import { CollectionLanguageSchema } from '../collection-language';
 import { FinishSchema } from '../finish';
+import { RaritySchema } from '../rarity';
 
 /**
  * One card of a collection or a trade binder: the card itself plus the copy
@@ -25,12 +26,15 @@ const CollectionItemSchema = z.strictObject({
 	game: CollectionGameSchema,
 	id: z.string(),
 	isAlter: z.boolean(),
+	isFoil: z.boolean(),
+	isPrefPrinting: z.boolean(),
 	isProxy: z.boolean(),
 	language: CollectionLanguageSchema.nullish(),
 	lastUpdatedAtUtc: z.coerce.date().nullish(),
 	notes: z.string().nullish(),
 	purchasePrice: z.number().nullish(),
 	quantity: z.number(),
+	rarity: RaritySchema,
 	tradeBinder: z.record(z.string(), z.unknown()).nullish(),
 });
 

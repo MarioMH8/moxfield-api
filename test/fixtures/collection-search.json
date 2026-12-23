@@ -98,7 +98,10 @@
 			"notes": null,
 			"purchasePrice": null,
 			"quantity": 2,
-			"tradeBinder": null
+			"tradeBinder": null,
+			"isFoil": false,
+			"isPrefPrinting": false,
+			"rarity": "rare"
 		},
 		{
 			"card": {
@@ -257,7 +260,10 @@
 				"id": "binder-1",
 				"name": "Trade binder",
 				"publicId": "binder-1-public"
-			}
+			},
+			"isFoil": true,
+			"isPrefPrinting": false,
+			"rarity": "common"
 		},
 		{
 			"card": {
@@ -390,13 +396,14 @@
 			"notes": null,
 			"purchasePrice": null,
 			"quantity": 4,
-			"tradeBinder": null
+			"tradeBinder": null,
+			"isFoil": false,
+			"isPrefPrinting": false,
+			"rarity": "uncommon"
 		}
 	],
-	"hasMore": true,
 	"pageNumber": 1,
 	"pageSize": 3,
-	"searchSessionId": "search-session-private",
 	"totalCommon": 12,
 	"totalMythic": 1,
 	"totalOverall": 20,
@@ -407,5 +414,14 @@
 	},
 	"totalRare": 5,
 	"totalResults": 6,
-	"totalUncommon": 2
+	"totalUncommon": 2,
+	"areTotalsPartial": false,
+	"isEmpty": false,
+	"totals": {
+		"totalCommon": 12,
+		"totalMythic": 1,
+		"totalOverall": 20,
+		"totalRare": 5,
+		"totalUncommon": 2
+	}
 }

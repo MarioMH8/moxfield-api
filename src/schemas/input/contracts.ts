@@ -80,7 +80,7 @@ const INPUT_CONTRACTS = {
 	collectionBulkMoveToTradeBinder: z.strictObject({ options: CollectionBulkMoveOptionsSchema }),
 	collectionBulkRemove: z.strictObject({ options: CollectionBulkOptionsSchema }),
 	collectionBulkRemoveFromTradeBinder: z.strictObject({ options: CollectionBulkOptionsSchema }),
-	collectionImportDeck: z.strictObject({ deckId: identifier, options: CollectionImportOptionsSchema }),
+	collectionImportDeck: z.strictObject({ options: CollectionImportOptionsSchema, publicDeckId: identifier }),
 	collectionImportFile: z.strictObject({ file: z.instanceof(Blob), options: CollectionImportOptionsSchema }),
 	collectionImportProfile: z.strictObject({ options: CollectionImportOptionsSchema, username: identifier }),
 	collectionRemove: z.strictObject({ id: identifier }),

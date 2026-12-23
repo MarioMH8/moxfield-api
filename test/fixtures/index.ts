@@ -18,6 +18,7 @@ import cardTagRenameResult from './card-tag-rename-result.json';
 import cardTags from './card-tags.json';
 import cardTagsDeleted from './card-tags-deleted.json';
 import cardsNamed from './cards-named.json';
+import collectionDownloadToken from './collection-download-token.json';
 import collectionImport from './collection-import.json';
 import collectionItem from './collection-item.json';
 import collectionSearch from './collection-search.json';
@@ -107,6 +108,7 @@ export {
 	cardTagsDeleted,
 	cardsNamed,
 	collectionDownloadText,
+	collectionDownloadToken,
 	collectionImport,
 	collectionItem,
 	collectionSearch,

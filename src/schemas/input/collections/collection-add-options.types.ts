@@ -8,7 +8,7 @@ export type CollectionAddOptions = {
 	/** Printing id of the card, not its uniqueCardId. */
 	cardId: string;
 	/** Card language id, for example `LD58x` for English. */
-	cardLanguageId?: string | undefined;
+	cardLanguageId: string;
 	/** Condition of the copies; Moxfield defaults to near mint. */
 	condition?: CollectionConditionType | undefined;
 	/** Internal id of the deck the copies belong to. */

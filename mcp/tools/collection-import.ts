@@ -8,14 +8,14 @@ import Base64File from './base64-file';
 import ToolRegistrar from './register';
 
 const importDeckSchema = CollectionImportOptionsSchema.extend({
-	deckId: z.string().trim().min(1).describe('Internal deck id from list_my_decks, never its publicId.'),
+	publicDeckId: z.string().trim().min(1).describe('Public id of the deck (`publicId`), never its internal id.'),
 });
 const importProfileSchema = CollectionImportOptionsSchema.extend({
-	username: z.string().trim().min(1).describe('Moxfield user name whose public collection is imported.'),
+	username: z.string().trim().min(1).describe('TappedOut user name whose public collection is imported.'),
 });
 const importFileSchema = CollectionImportOptionsSchema.extend({
 	contentBase64: z.string().min(1).describe('Base64 content of the collection file.'),
-	filename: z.string().trim().min(1).describe('Filename for the uploaded file, for example collection.txt.'),
+	filename: z.string().trim().min(1).describe('Filename for the uploaded file, for example collection.csv.'),
 });
 
 type ImportDeckInput = z.infer<typeof importDeckSchema>;
@@ -28,9 +28,9 @@ class CollectionImportTools {
 			description: 'Import one deck into the signed-in collection; returns the imported count and errors.',
 			handler: async (input: ImportDeckInput) => {
 				AuthGuard.require(hasAuth, 'import_deck_to_collection');
-				const { deckId, ...options } = input;
+				const { publicDeckId, ...options } = input;
 
-				return await api.collection.importDeck(deckId, options);
+				return await api.collection.importDeck(publicDeckId, options);
 			},
 			inputSchema: importDeckSchema,
 			name: 'import_deck_to_collection',
@@ -53,14 +53,9 @@ class CollectionImportTools {
 			handler: async (input: ImportFileInput) => {
 				AuthGuard.require(hasAuth, 'import_file_to_collection');
 				const file = Base64File.decode(input.contentBase64, input.filename);
-				const { cardLanguageId, condition, pricingProvider, tradeBinderId } = input;
+				const { contentBase64: _content, filename: _filename, ...options } = input;
 
-				return await api.collection.importFile(file, {
-					cardLanguageId,
-					condition,
-					pricingProvider,
-					tradeBinderId,
-				});
+				return await api.collection.importFile(file, options);
 			},
 			inputSchema: importFileSchema,
 			name: 'import_file_to_collection',

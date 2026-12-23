@@ -61,7 +61,7 @@ class WishlistTools {
 			handler: async (input: PreferredPrintingInput) => {
 				AuthGuard.require(hasAuth, 'get_preferred_printing');
 
-				return Projections.projectCardEdition(await api.wishlist.preferredPrinting(input.uniqueCardId), {
+				return Projections.projectPreferredPrinting(await api.wishlist.preferredPrinting(input.uniqueCardId), {
 					detail: input.detail,
 					fields: input.fields,
 				});

@@ -77,6 +77,8 @@ describe('MCP collection read tools', () => {
 					uniqueCardId: 'LK7Nd',
 				})) as Record<string, unknown>;
 				expect(printing['cardId']).toBe('6gveR');
+				expect(printing['finish']).toBe('nonFoil');
+				expect(printing['createdAtUtc']).toBeDefined();
 				expect(printing['prices']).toBeUndefined();
 			},
 			createApi({ auth: TEST_AUTH }),

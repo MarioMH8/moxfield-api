@@ -21,6 +21,7 @@ import Query from '../query';
 const COLLECTION_URL = `${API_BASE_URL}/v1/collections`;
 const COLLECTION_SEARCH_URL = `${COLLECTION_URL}/search`;
 const COLLECTION_DOWNLOAD_URL = 'https://api.moxfield.com/v1/collections/download';
+const COLLECTION_DOWNLOAD_TOKEN_URL = `${API_BASE_URL}/v1/account/token/download`;
 const COLLECTION_DOWNLOAD_TYPES = ['text/plain', 'text/csv', 'application/octet-stream'] as const;
 
 class CollectionApi {
@@ -28,6 +29,21 @@ class CollectionApi {
 		private readonly reader: ResponseReader,
 		private readonly session?: AccountSession
 	) {}
+
+	private static appendImportQuery(
+		parameters: URLSearchParams,
+		options: CollectionImportOptions,
+		mapping: {
+			hasFormat: boolean;
+			hasQuantity: boolean;
+			languageKey: 'defaultCardLanguageId' | 'defaultLanguageId';
+		}
+	): void {
+		const values = this.importValues(options, mapping);
+		for (const [key, value] of Object.entries(values)) {
+			parameters.set(key, String(value));
+		}
+	}
 
 	/**
 	 * Copies the optional collection fields the caller set into the request
@@ -38,7 +54,6 @@ class CollectionApi {
 		options: CollectionAddOptions | CollectionUpdateOptions
 	): void {
 		const fields = [
-			'cardLanguageId',
 			'condition',
 			'deckId',
 			'finish',
@@ -64,14 +79,68 @@ class CollectionApi {
 		return values.map(id => Input.required(id, 'collectionCardIds'));
 	}
 
-	private static importParameters(options: CollectionImportOptions): URLSearchParams {
-		const parameters = new URLSearchParams();
-		Query.optional(parameters, 'condition', options.condition);
-		Query.optional(parameters, 'cardLanguageId', options.cardLanguageId);
-		Query.optional(parameters, 'tradeBinderId', options.tradeBinderId);
-		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+	private static importProfilePayload(username: string, options: CollectionImportOptions): Record<string, unknown> {
+		const values = this.importValues(options, {
+			hasFormat: true,
+			hasQuantity: true,
+			languageKey: 'defaultCardLanguageId',
+		});
 
-		return parameters;
+		return {
+			...values,
+			format: Input.optional(options.format) ?? 'tappedOut',
+			userName: username,
+		};
+	}
+
+	private static importQuantity(value: number | undefined): number | undefined {
+		return value === undefined ? undefined : this.quantity(value, 'quantity');
+	}
+
+	/**
+	 * Maps the shared import options to Moxfield's `default*` names, once for
+	 * both the query endpoints and the JSON-body profile import.
+	 */
+	private static importValues(
+		options: CollectionImportOptions,
+		mapping: {
+			hasFormat: boolean;
+			hasQuantity: boolean;
+			languageKey: 'defaultCardLanguageId' | 'defaultLanguageId';
+		}
+	): Record<string, number | string> {
+		const values: Record<string, number | string> = {};
+		const notes = Input.optional(options.notes);
+		if (notes !== undefined) {
+			values['notes'] = notes;
+		}
+		if (options.game !== undefined) {
+			values['game'] = options.game;
+		}
+		if (options.condition !== undefined) {
+			values['defaultCondition'] = options.condition;
+		}
+		if (options.cardLanguageId !== undefined) {
+			values[mapping.languageKey] = Input.required(options.cardLanguageId, 'cardLanguageId');
+		}
+		if (mapping.hasQuantity) {
+			const quantity = this.importQuantity(options.quantity);
+			if (quantity !== undefined) {
+				values['defaultQuantity'] = quantity;
+			}
+		}
+		if (options.tradeBinderId !== undefined) {
+			values['tradeBinderId'] = Input.required(options.tradeBinderId, 'tradeBinderId');
+		}
+		const pricingProvider = Input.optional(options.pricingProvider);
+		if (pricingProvider !== undefined) {
+			values['pricingProvider'] = pricingProvider;
+		}
+		if (mapping.hasFormat && options.format !== undefined) {
+			values['format'] = options.format;
+		}
+
+		return values;
 	}
 
 	private static quantity(value: number, label: string): number {
@@ -84,11 +153,12 @@ class CollectionApi {
 
 	/**
 	 * Adds copies of one card to the signed-in collection
-	 * (`POST /v1/collections`). `cardId` is the printing id and `quantity` is
-	 * required; the optional fields mirror the collection page's editor.
-	 * `setPrefPrinting` travels in the query and also stores the printing as
-	 * the account's preferred printing. The answer is the new collection item,
-	 * including its `id`, which `update()` and `remove()` take.
+	 * (`POST /v1/collections`). `cardId` is the printing id,
+	 * `cardLanguageId` is the language id and `quantity` is required; the
+	 * optional fields mirror the collection page's editor. `setPrefPrinting`
+	 * travels in the query and also stores the printing as the account's
+	 * preferred printing. The answer is the new collection item, including its
+	 * `id`, which `update()` and `remove()` take.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
@@ -97,6 +167,7 @@ class CollectionApi {
 		this.requireSession('add');
 		const payload: Record<string, unknown> = {
 			cardId: Input.required(options.cardId, 'cardId'),
+			cardLanguageId: Input.required(options.cardLanguageId, 'cardLanguageId'),
 			quantity: CollectionApi.quantity(options.quantity, 'quantity'),
 		};
 		CollectionApi.assignOptional(payload, options);
@@ -196,17 +267,27 @@ class CollectionApi {
 	/**
 	 * Downloads the signed-in collection from the legacy `api.moxfield.com`
 	 * host as text or binary (`GET https://api.moxfield.com/v1/collections/download`).
-	 * The body is returned verbatim; the reader rejects an HTML challenge or
-	 * any other unexpected content type instead of handing it back as data.
+	 * The download endpoint takes a short-lived token from
+	 * `POST /v1/account/token/download` in the `access_token` query parameter
+	 * instead of accepting the session bearer directly. The body is returned
+	 * verbatim; the reader rejects an HTML challenge or any other unexpected
+	 * content type instead of handing it back as data.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
 	async download(): Promise<string> {
 		this.requireSession('download');
+		const token = await this.reader.json('collectionDownloadToken', COLLECTION_DOWNLOAD_TOKEN_URL, {
+			method: 'POST',
+		});
+		const parameters = new URLSearchParams();
+		parameters.set('sortColumn', 'cardName');
+		parameters.set('sortDirection', 'ascending');
+		parameters.set('access_token', token.access_token);
 
 		return this.reader.text(
-			COLLECTION_DOWNLOAD_URL,
+			Query.withParameters(COLLECTION_DOWNLOAD_URL, parameters),
 			{ method: 'GET' },
 			{ contentTypes: COLLECTION_DOWNLOAD_TYPES, host: 'api.moxfield.com' }
 		);
@@ -214,20 +295,31 @@ class CollectionApi {
 
 	/**
 	 * Imports one deck into the signed-in collection
-	 * (`POST /v1/collections/import-deck`). `deckId` is the internal deck id
-	 * from `decks.list()`, and the options travel in the query like the
-	 * collection import dialog sends them. The answer reports the imported
-	 * count and the lines Moxfield could not resolve.
+	 * (`POST /v1/collections/import-deck`). `publicDeckId` is the deck
+	 * `publicId` from `decks.list()`, sent as Moxfield's required
+	 * `publicDeckId` query parameter. The answer reports the imported count and
+	 * the lines Moxfield could not resolve.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
-	async importDeck(deckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
+	async importDeck(publicDeckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importDeck');
-		const parsedDeckId = Input.required(deckId, 'deckId');
-		const parameters = CollectionApi.importParameters(options);
-		parameters.set('deckId', parsedDeckId);
-		this.reader.validateInput('collectionImportDeck', { deckId, options });
+		if (options.format !== undefined) {
+			throw new TypeError('importDeck does not accept format');
+		}
+		if (options.quantity !== undefined) {
+			throw new TypeError('importDeck does not accept quantity');
+		}
+		const parsedDeckId = Input.required(publicDeckId, 'publicDeckId');
+		const parameters = new URLSearchParams();
+		parameters.set('publicDeckId', parsedDeckId);
+		CollectionApi.appendImportQuery(parameters, options, {
+			hasFormat: false,
+			hasQuantity: false,
+			languageKey: 'defaultLanguageId',
+		});
+		this.reader.validateInput('collectionImportDeck', { options, publicDeckId });
 
 		return this.reader.json(
 			'collectionImportDeck',
@@ -250,33 +342,41 @@ class CollectionApi {
 		this.requireSession('importFile');
 		const form = new FormData();
 		form.append('file', file, file instanceof File && file.name !== '' ? file.name : 'collection.txt');
-		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, CollectionApi.importParameters(options));
+		const parameters = new URLSearchParams();
+		CollectionApi.appendImportQuery(parameters, options, {
+			hasFormat: true,
+			hasQuantity: true,
+			languageKey: 'defaultCardLanguageId',
+		});
+		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, parameters);
 		this.reader.validateInput('collectionImportFile', { file, options });
 
 		return this.reader.json('collectionImportFile', url, { body: form, method: 'POST' });
 	}
 
 	/**
-	 * Imports another user's public collection into the signed-in collection
-	 * (`POST /v1/collections/import-profile`). `userName` is the profile whose
-	 * collection is copied, and the options travel in the query. The answer
-	 * reports the imported count and the unresolved lines.
+	 * Imports a public TappedOut profile into the signed-in collection
+	 * (`POST /v1/collections/import-profile`). Moxfield sends the options and
+	 * `userName` in a JSON body and only supports TappedOut profiles; `format`
+	 * defaults to `tappedOut`. The answer reports the imported count and the
+	 * unresolved lines.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
 	async importProfile(username: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importProfile');
+		if (options.format !== undefined && options.format !== 'tappedOut') {
+			throw new TypeError('importProfile only supports the tappedOut format');
+		}
 		const parsedUsername = Input.required(username, 'userName');
-		const parameters = CollectionApi.importParameters(options);
-		parameters.set('userName', parsedUsername);
 		this.reader.validateInput('collectionImportProfile', { options, username });
 
-		return this.reader.json(
-			'collectionImportProfile',
-			Query.withParameters(`${COLLECTION_URL}/import-profile`, parameters),
-			{ method: 'POST' }
-		);
+		return this.reader.json('collectionImportProfile', `${COLLECTION_URL}/import-profile`, {
+			body: JSON.stringify(CollectionApi.importProfilePayload(parsedUsername, options)),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**
@@ -344,14 +444,12 @@ class CollectionApi {
 	async update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType> {
 		this.requireSession('update');
 		const path = Input.path(id, 'id');
-		const payload: Record<string, unknown> = {};
-		if (options.quantity !== undefined) {
-			payload['quantity'] = CollectionApi.quantity(options.quantity, 'quantity');
-		}
+		const payload: Record<string, unknown> = {
+			cardId: Input.required(options.cardId, 'cardId'),
+			cardLanguageId: Input.required(options.cardLanguageId, 'cardLanguageId'),
+			quantity: CollectionApi.quantity(options.quantity, 'quantity'),
+		};
 		CollectionApi.assignOptional(payload, options);
-		if (Object.keys(payload).length === 0) {
-			throw new TypeError('options must contain at least one collection field');
-		}
 		this.reader.validateInput('collectionUpdate', { id, options });
 
 		return this.reader.json('collectionUpdate', `${COLLECTION_URL}/${path}`, {

@@ -133,12 +133,15 @@ class Projections {
 			game: item.game,
 			id: item.id,
 			isAlter: item.isAlter,
+			isFoil: item.isFoil,
+			isPrefPrinting: item.isPrefPrinting,
 			isProxy: item.isProxy,
 			language: item.language,
 			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
 			notes: item.notes,
 			purchasePrice: item.purchasePrice,
 			quantity: item.quantity,
+			rarity: item.rarity,
 			tradeBinder: item.tradeBinder,
 		};
 	}
@@ -492,7 +495,10 @@ class Projections {
 	private static projectPreferredPrintingSummary(printing: PreferredPrintingType): unknown {
 		return {
 			card: this.projectCardSummary(printing.card),
+			cardId: printing.cardId,
+			createdAtUtc: printing.createdAtUtc,
 			finish: printing.finish,
+			lastUpdatedAtUtc: printing.lastUpdatedAtUtc,
 			uniqueCardId: printing.uniqueCardId,
 		};
 	}

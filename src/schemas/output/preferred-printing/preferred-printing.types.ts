@@ -5,6 +5,9 @@ import type { FinishType } from '../finish/finish.types';
 
 export type PreferredPrintingType = {
 	card: CardType;
+	cardId: string;
+	createdAtUtc: Date;
 	finish: FinishType;
+	lastUpdatedAtUtc: Date;
 	uniqueCardId: string;
 };

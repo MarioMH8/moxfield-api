@@ -64,29 +64,41 @@ describe('CollectionApi.add', () => {
 	});
 
 	it('omits undefined fields and the query flag when not set', async () => {
-		await api.add({ cardId: '6gveR', quantity: 1 });
+		await api.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 });
 
 		expect(requestedUrl(0).search).toBe('');
-		expect(await lastRequest().json()).toEqual({ cardId: '6gveR', quantity: 1 });
+		expect(await lastRequest().json()).toEqual({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 });
 	});
 
-	it('rejects a blank id or an out-of-range quantity without a request', async () => {
+	it('rejects a blank id, a blank language or an out-of-range quantity without a request', async () => {
 		const errors = await Promise.all([
-			captureError(() => api.add({ cardId: ' ', quantity: 1 })),
-			captureError(() => api.add({ cardId: '6gveR', quantity: 0 })),
-			captureError(() => api.add({ cardId: '6gveR', quantity: 100 })),
+			captureError(() => api.add({ cardId: ' ', cardLanguageId: 'LD58x', quantity: 1 })),
+			captureError(() => api.add({ cardId: '6gveR', cardLanguageId: ' ', quantity: 1 })),
+			captureError(() => api.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 0 })),
+			captureError(() => api.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 100 })),
 		]);
 
 		expect(errors[0]).toBeInstanceOf(TypeError);
-		expect(errors[1]).toBeInstanceOf(RangeError);
+		expect(errors[1]).toBeInstanceOf(TypeError);
 		expect(errors[2]).toBeInstanceOf(RangeError);
+		expect(errors[3]).toBeInstanceOf(RangeError);
 		expect(requests).toHaveLength(0);
 	});
 
 	it('validates options on the strict entrypoint before sending', async () => {
 		const errors = await Promise.all([
-			captureError(() => strict.add({ cardId: '6gveR', extra: true, quantity: 1 } as never)),
-			captureError(() => strict.add({ cardId: '6gveR', condition: 'mintCondition', quantity: 1 } as never)),
+			captureError(() =>
+				strict.add({ cardId: '6gveR', cardLanguageId: 'LD58x', extra: true, quantity: 1 } as never)
+			),
+			captureError(() =>
+				strict.add({
+					cardId: '6gveR',
+					cardLanguageId: 'LD58x',
+					condition: 'mintCondition',
+					quantity: 1,
+				} as never)
+			),
+			captureError(() => strict.add({ cardId: '6gveR', quantity: 1 } as never)),
 		]);
 
 		expect(errors.every(error => error instanceof Error)).toBe(true);
@@ -94,23 +106,25 @@ describe('CollectionApi.add', () => {
 	});
 
 	it('throws UnauthenticatedMoxfieldError without a session and maps 401', async () => {
-		expect(await captureError(() => anonymous.add({ cardId: '6gveR', quantity: 1 }))).toBeInstanceOf(
-			UnauthenticatedMoxfieldError
-		);
+		expect(
+			await captureError(() => anonymous.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 }))
+		).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(0);
 
 		network.use(http.post(COLLECTION_URL, () => new Response('unauthorized', { status: 401 })));
-		expect(await captureError(() => api.add({ cardId: '6gveR', quantity: 1 }))).toBeInstanceOf(
-			UnauthenticatedMoxfieldError
-		);
+		expect(
+			await captureError(() => api.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 }))
+		).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 });
 
 describe('CollectionApi.update', () => {
-	it('puts the changed fields, keeps nulls and encodes the id', async () => {
+	it('puts the required fields, keeps optional fields and nulls, and encodes the id', async () => {
 		const clearNotes = JSON.parse('{"notes":null}') as { notes: null | string };
 		const updated = await api.update('a/b', {
 			...clearNotes,
+			cardId: '6gveR',
+			cardLanguageId: 'LD58x',
 			condition: 'nearMint',
 			purchasePrice: 4,
 			quantity: 3,
@@ -119,28 +133,36 @@ describe('CollectionApi.update', () => {
 		expect(requestedUrl(0).pathname).toBe('/v1/collections/a%2Fb');
 		expect(lastRequest().method).toBe('PUT');
 		expect(await lastRequest().json()).toEqual(
-			JSON.parse('{"condition":"nearMint","notes":null,"purchasePrice":4,"quantity":3}')
+			JSON.parse(
+				'{"cardId":"6gveR","cardLanguageId":"LD58x","condition":"nearMint","notes":null,"purchasePrice":4,"quantity":3}'
+			)
 		);
 		expect(updated.id).toBe(collectionItem.id);
 	});
 
-	it('rejects an empty update and invalid values before a request', async () => {
+	it('rejects missing required fields and invalid values before a request', async () => {
 		const errors = await Promise.all([
-			captureError(() => api.update('item-1', {})),
-			captureError(() => api.update(' ', { quantity: 1 })),
-			captureError(() => api.update('item-1', { quantity: 0 })),
+			captureError(() => api.update('item-1', {} as never)),
+			captureError(() => api.update(' ', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 })),
+			captureError(() => api.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 0 })),
+			captureError(() => api.update('item-1', { cardId: ' ', cardLanguageId: 'LD58x', quantity: 1 })),
 		]);
 
 		expect(errors[0]).toBeInstanceOf(TypeError);
 		expect(errors[1]).toBeInstanceOf(TypeError);
 		expect(errors[2]).toBeInstanceOf(RangeError);
+		expect(errors[3]).toBeInstanceOf(TypeError);
 		expect(requests).toHaveLength(0);
 	});
 
 	it('validates the update options on the strict entrypoint', async () => {
 		const errors = await Promise.all([
-			captureError(() => strict.update('item-1', { extra: true } as never)),
-			captureError(() => strict.update('item-1', { purchasePrice: -1 })),
+			captureError(() =>
+				strict.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', extra: true, quantity: 1 } as never)
+			),
+			captureError(() =>
+				strict.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', purchasePrice: -1, quantity: 1 })
+			),
 		]);
 
 		expect(errors.every(error => error instanceof Error)).toBe(true);
@@ -148,9 +170,11 @@ describe('CollectionApi.update', () => {
 	});
 
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {
-		expect(await captureError(() => anonymous.update('item-1', { quantity: 1 }))).toBeInstanceOf(
-			UnauthenticatedMoxfieldError
-		);
+		expect(
+			await captureError(() =>
+				anonymous.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 })
+			)
+		).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(0);
 	});
 });

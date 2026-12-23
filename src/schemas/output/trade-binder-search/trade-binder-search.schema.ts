@@ -1,26 +1,30 @@
 import { z } from 'zod';
 
 import { CollectionItemSchema } from '../collection-item';
+import { CollectionTotalsSchema } from '../collection-totals';
 import { TradeBinderSchema } from '../trade-binder';
 
 /**
- * One page of a trade binder (`GET /v1/trade-binders/{publicId}/search`): the
- * binder itself plus its cards, with the same pagination and `searchSessionId`
- * as the collection search. The cards are collection items, so a binder entry
- * and a collection entry are the same shape.
- *
- * The shape is inferred from the web client, like the collection search: the
- * fixture is synthetic and `/strict` reports a drift here as a change in
- * Moxfield's payload.
+ * One page of a trade binder (`GET /v1/trade-binders/{publicId}/search`):
+ * the binder itself plus its cards, with the same totals as the collection
+ * search but without `areTotalsPartial`.
  */
 const TradeBinderSearchSchema = z.strictObject({
 	data: z.array(CollectionItemSchema),
-	hasMore: z.boolean(),
+	hasMore: z.boolean().optional(),
+	isEmpty: z.boolean(),
 	pageNumber: z.number(),
 	pageSize: z.number(),
-	searchSessionId: z.string(),
+	searchSessionId: z.string().optional(),
+	totalCommon: z.number(),
+	totalMythic: z.number(),
+	totalOverall: z.number(),
 	totalPages: z.number(),
+	totalPrices: z.record(z.string(), z.number()).optional(),
+	totalRare: z.number(),
 	totalResults: z.number(),
+	totalUncommon: z.number(),
+	totals: CollectionTotalsSchema.optional(),
 	tradeBinder: TradeBinderSchema,
 });
 
