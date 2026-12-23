@@ -1,0 +1,104 @@
+import type { AccountSession } from '../../auth/auth.type';
+import { UnauthenticatedMoxfieldError } from '../../error';
+import type { ResponseReader } from '../../reader/response-reader.type';
+import type { CollectionSearchOptions, TradeBinderSearchType, TradeBinderType } from '../../schemas/types';
+import API_BASE_URL from '../base-url';
+import Input from '../input';
+import Pagination from '../pagination';
+import Query from '../query';
+
+const TRADE_BINDERS_URL = `${API_BASE_URL}/v1/trade-binders`;
+
+class TradeBindersApi {
+	constructor(
+		private readonly reader: ResponseReader,
+		private readonly session?: AccountSession
+	) {}
+
+	/**
+	 * Searches one trade binder
+	 * (`GET /v1/trade-binders/{publicId}/search`), one page at a time, with the
+	 * filters of the binder page. `publicId` is the binder's public id, not its
+	 * internal one; the answer carries the binder itself plus its cards as
+	 * collection items.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async get(publicId: string, options: CollectionSearchOptions = {}): Promise<TradeBinderSearchType> {
+		this.requireSession('get');
+		const path = Input.path(publicId, 'publicId');
+		this.reader.validateInput('tradeBindersGet', { options, publicId });
+
+		return this.reader.json(
+			'tradeBindersGet',
+			Query.withParameters(`${TRADE_BINDERS_URL}/${path}/search`, this.parameters(options)),
+			{ method: 'GET' }
+		);
+	}
+
+	/**
+	 * Lists the trade binders of the signed-in account
+	 * (`GET /v1/trade-binders`). The answer is the whole list, not a page: each
+	 * binder carries its `publicId` (the one the binder page and `get()` take)
+	 * and its `id` (the one the write methods take).
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async list(): Promise<TradeBinderType[]> {
+		this.requireSession('list');
+
+		return this.reader.json('tradeBindersList', TRADE_BINDERS_URL, { method: 'GET' });
+	}
+
+	/**
+	 * Builds the query string of a binder search. It takes the same filters as
+	 * the collection search, so a blank text value is left out and a boolean is
+	 * only sent when the caller set it.
+	 */
+	private parameters(options: CollectionSearchOptions): URLSearchParams {
+		const parameters = new URLSearchParams();
+		Query.optional(parameters, 'q', options.q);
+		Query.optional(parameters, 'searchSessionId', options.searchSessionId);
+		Query.optional(parameters, 'setId', options.setId);
+		Query.optional(parameters, 'deckId', options.deckId);
+		Query.optional(parameters, 'rarity', options.rarity);
+		Query.optional(parameters, 'condition', options.condition);
+		Query.optional(parameters, 'game', options.game);
+		Query.optional(parameters, 'cardLanguageId', options.cardLanguageId);
+		Query.optional(parameters, 'finish', options.finish);
+		Query.optional(parameters, 'notes', options.notes);
+		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+		Query.optional(parameters, 'sortColumn', options.sortColumn);
+		Query.optional(parameters, 'sortDirection', options.sortDirection);
+		if (options.isAlter !== undefined) {
+			parameters.set('isAlter', String(options.isAlter));
+		}
+		if (options.isProxy !== undefined) {
+			parameters.set('isProxy', String(options.isProxy));
+		}
+		if (options.priceMinimum !== undefined) {
+			parameters.set('priceMinimum', String(options.priceMinimum));
+		}
+		if (options.priceMaximum !== undefined) {
+			parameters.set('priceMaximum', String(options.priceMaximum));
+		}
+		Pagination.append(parameters, options);
+
+		return parameters;
+	}
+
+	/**
+	 * The session every trade binder read needs. A missing one fails here,
+	 * before any request, instead of turning into an anonymous call that
+	 * Moxfield answers with `401`.
+	 */
+	private requireSession(method: string): void {
+		if (this.session === undefined) {
+			throw new UnauthenticatedMoxfieldError(`tradeBinders.${method}() needs a session`);
+		}
+	}
+}
+
+export default TradeBindersApi;
