@@ -1,6 +1,7 @@
 import type { BoardCardType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
 import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
+import NotificationPreferencesSchema from '@lib/schemas/output/notification-preferences/notification-preferences.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -160,6 +161,30 @@ class AuthReadTools {
 			},
 			inputSchema: z.object({ id: z.string().trim().min(1) }),
 			name: 'unblock_user',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Mark every notification of the signed-in account as read.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'mark_all_notifications_read');
+				await api.notifications.markAllRead();
+			},
+			inputSchema: z.object({}),
+			name: 'mark_all_notifications_read',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Replace the signed-in account notification delivery preferences.',
+			handler: async (input: { preferences: Parameters<typeof api.notifications.setPreferences>[0] }) => {
+				AuthGuard.require(hasAuth, 'set_notification_preferences');
+				await api.notifications.setPreferences(input.preferences);
+			},
+			inputSchema: z.object({
+				preferences: NotificationPreferencesSchema,
+			}),
+			name: 'set_notification_preferences',
 		});
 
 		ToolRegistrar.register(server, {
