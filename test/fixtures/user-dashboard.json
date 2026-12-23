@@ -1,0 +1,80 @@
+{
+  "followingDecks": {
+    "pageNumber": 1,
+    "pageSize": 1,
+    "totalResults": 41,
+    "totalPages": 41,
+    "data": [
+      {
+        "id": "egpOGQ",
+        "name": "Martial Dorkist [cEDH]",
+        "hasPrimer": false,
+        "format": "commander",
+        "areCommentsEnabled": true,
+        "visibility": "public",
+        "publicUrl": "https://moxfield.com/decks/BPYD6yyJqUas9bId3FQpHw",
+        "publicId": "BPYD6yyJqUas9bId3FQpHw",
+        "likeCount": 0,
+        "viewCount": 15,
+        "commentCount": 0,
+        "sfwCommentCount": 0,
+        "bookmarkCount": 0,
+        "isLegal": true,
+        "authorsCanEdit": false,
+        "isShared": false,
+        "mainCardId": "WaNaD",
+        "mainCardIdIsCardFace": false,
+        "mainCardIdIsBackFace": false,
+        "createdByUser": {
+          "userName": "Au57inC",
+          "displayName": "Au57inC",
+          "profileImageUrl": "https://assets.moxfield.net/profile/profile-126536-211ddf95-f6c7-4e34-bda5-d9a00e07194d",
+          "badges": [
+            "level-1"
+          ]
+        },
+        "authors": [
+          {
+            "userName": "Au57inC",
+            "displayName": "Au57inC",
+            "profileImageUrl": "https://assets.moxfield.net/profile/profile-126536-211ddf95-f6c7-4e34-bda5-d9a00e07194d",
+            "badges": [
+              "level-1"
+            ]
+          }
+        ],
+        "createdAtUtc": "2026-12-19T18:14:46.847Z",
+        "lastUpdatedAtUtc": "2026-12-20T04:00:47.077Z",
+        "mainboardCount": 100,
+        "sideboardCount": 0,
+        "maybeboardCount": 0,
+        "hubNames": [],
+        "colors": [
+          "G"
+        ],
+        "colorPercentages": {
+          "white": 0,
+          "blue": 0,
+          "black": 0,
+          "red": 0,
+          "green": 1
+        },
+        "colorIdentity": [
+          "G"
+        ],
+        "colorIdentityPercentages": {
+          "white": 0,
+          "blue": 0,
+          "black": 0,
+          "red": 0,
+          "green": 1
+        },
+        "commanders": [],
+        "signatureSpells": [],
+        "bracket": 5,
+        "autoBracket": 5,
+        "ignoreBrackets": false
+      }
+    ]
+  }
+}

@@ -2,10 +2,14 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	PaginationOptions,
 	UserBlockedEntryType,
+	UserDashboardOptions,
+	UserDashboardType,
 	UserFollowsMapType,
 	UserMutedEntryType,
 	UserProfileType,
+	UserRelationPageType,
 	UserSearchOptions,
 	UserSearchType,
 	UserTopType,
@@ -13,6 +17,7 @@ import type {
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
+import Query from '../query';
 
 class UsersApi {
 	constructor(
@@ -33,6 +38,26 @@ class UsersApi {
 	}
 
 	/**
+	 * Reads the dashboard feed of the signed-in account (`GET /v2/dashboards/user`).
+	 */
+	async dashboard(options: UserDashboardOptions = {}): Promise<UserDashboardType> {
+		const parameters = new URLSearchParams();
+		if (options.allPageSize !== undefined) {
+			parameters.set('allPageSize', String(Pagination.pageSize(options.allPageSize)));
+		}
+		if (options.followingPageSize !== undefined) {
+			parameters.set('followingPageSize', String(Pagination.pageSize(options.followingPageSize)));
+		}
+		this.reader.validateInput('usersDashboard', { options });
+
+		return this.reader.json(
+			'usersDashboard',
+			Query.withParameters(`${API_BASE_URL}/v2/dashboards/user`, parameters),
+			{ method: 'GET' }
+		);
+	}
+
+	/**
 	 * Fetches a public user profile by its Moxfield user name.
 	 *
 	 * @param username Exact user name, for example `Au57inC`.
@@ -46,6 +71,38 @@ class UsersApi {
 		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Lists one page of a user's followers (`GET /v1/users/{userName}/followers`).
+	 */
+	async followers(username: string, options: PaginationOptions = {}): Promise<UserRelationPageType> {
+		const path = Input.path(username, 'username');
+		const parameters = new URLSearchParams();
+		Pagination.append(parameters, options);
+		this.reader.validateInput('usersFollowers', { options, username });
+
+		return this.reader.json(
+			'usersFollowers',
+			Query.withParameters(`${API_BASE_URL}/v1/users/${path}/followers`, parameters),
+			{ method: 'GET' }
+		);
+	}
+
+	/**
+	 * Lists one page of the users a user follows (`GET /v1/users/{userName}/following`).
+	 */
+	async following(username: string, options: PaginationOptions = {}): Promise<UserRelationPageType> {
+		const path = Input.path(username, 'username');
+		const parameters = new URLSearchParams();
+		Pagination.append(parameters, options);
+		this.reader.validateInput('usersFollowing', { options, username });
+
+		return this.reader.json(
+			'usersFollowing',
+			Query.withParameters(`${API_BASE_URL}/v1/users/${path}/following`, parameters),
+			{ method: 'GET' }
+		);
 	}
 
 	/**

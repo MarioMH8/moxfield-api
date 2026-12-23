@@ -1,4 +1,14 @@
-import { userBlocked, userFollows, userMuted, userProfile, userSearch, userTop } from '@test/fixtures';
+import {
+	userBlocked,
+	userDashboard,
+	userFollowers,
+	userFollowing,
+	userFollows,
+	userMuted,
+	userProfile,
+	userSearch,
+	userTop,
+} from '@test/fixtures';
 import {
 	BASE,
 	captureError,
@@ -15,9 +25,11 @@ import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '..
 import {
 	BadgeSchema,
 	UserBlockedEntrySchema,
+	UserDashboardSchema,
 	UserFollowsMapSchema,
 	UserMutedEntrySchema,
 	UserProfileSchema,
+	UserRelationPageSchema,
 	UserSearchSchema,
 	UserSummarySchema,
 	UserTopSchema,
@@ -123,6 +135,28 @@ describe('UsersApi relations', () => {
 		expect(requestedUrl(1).pathname).toBe('/v1/users/muted');
 		expect(UserBlockedEntrySchema.safeParse(userBlocked[0]).success).toBe(true);
 		expect(UserMutedEntrySchema.safeParse(userMuted[0]).success).toBe(true);
+	});
+
+	it('reads followers and following pages without a session', async () => {
+		const users = createApi().users;
+
+		const followers = await users.followers('MarioMH', { pageNumber: 1, pageSize: 2 });
+		const following = await users.following('MarioMH', { pageNumber: 1, pageSize: 2 });
+
+		expect(followers).toEqual(userFollowers);
+		expect(following).toEqual(userFollowing);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/users/MarioMH/followers?pageNumber=1&pageSize=2`);
+		expect(requestedUrl(1).href).toBe(`${BASE}/v1/users/MarioMH/following?pageNumber=1&pageSize=2`);
+		expect(UserRelationPageSchema.safeParse(userFollowers).success).toBe(true);
+	});
+
+	it('reads the dashboard with page sizes', async () => {
+		const dashboard = await createApi().users.dashboard({ allPageSize: 1, followingPageSize: 1 });
+
+		expect(dashboard.followingDecks.totalResults).toBe(userDashboard.followingDecks.totalResults);
+		expect(dashboard.followingDecks.data[0]?.id).toBe(userDashboard.followingDecks.data[0]?.id);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/dashboards/user?allPageSize=1&followingPageSize=1`);
+		expect(UserDashboardSchema.safeParse(userDashboard).success).toBe(true);
 	});
 
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {

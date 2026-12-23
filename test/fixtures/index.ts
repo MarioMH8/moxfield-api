@@ -75,6 +75,9 @@ import setsUpcoming from './sets-upcoming.json';
 import tradeBinderSearch from './trade-binder-search.json';
 import tradeBinders from './trade-binders.json';
 import userBlocked from './user-blocked.json';
+import userDashboard from './user-dashboard.json';
+import userFollowers from './user-followers.json';
+import userFollowing from './user-following.json';
 import userFollows from './user-follows.json';
 import userMuted from './user-muted.json';
 import userProfile from './user-profile.json';
@@ -176,6 +179,9 @@ export {
 	tradeBinderSearch,
 	tradeBinders,
 	userBlocked,
+	userDashboard,
+	userFollowers,
+	userFollowing,
 	userFollows,
 	userMuted,
 	userProfile,

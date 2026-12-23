@@ -117,8 +117,8 @@ sensitive, admin or niche.
 | `GET` | `/v2/users/search`, `/search-alt` | out of scope | public / auth | Unfiltered and mature variants; the library exposes only the SFW search and `-alt` is excluded. |
 | `GET` | `/v2/users/top` | implemented | public | Top/spotlight users (`users.top()`). |
 | `GET` | `/v2/users/top-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
-| `GET` | `/v1/users/{userName}/followers` | pending | public | Followers page. |
-| `GET` | `/v1/users/{userName}/following` | pending | public | Following page. |
+| `GET` | `/v1/users/{userName}/followers` | implemented | public | Followers page (`users.followers()`). |
+| `GET` | `/v1/users/{userName}/following` | implemented | public | Following page (`users.following()`). |
 | `GET` | `/v1/users/follows` | implemented | auth | Every follow of the signed-in user (`users.follows()`). |
 | `POST` | `/v1/users/follow/{userName}` | pending | auth | Follow. |
 | `POST` | `/v1/users/unfollow/{userName}` | pending | auth | Unfollow. |
@@ -134,7 +134,7 @@ sensitive, admin or niche.
 | `PUT` | `/v1/users/profile` | pending | auth | Update the public profile (multipart form). |
 | `POST`/`DELETE` | `/v1/users/profile/image` | pending | auth | Upload/remove avatar. |
 | `POST`/`DELETE` | `/v1/users/profile/background-image` | pending | auth | Upload/remove banner. |
-| `GET` | `/v2/dashboards/user` | pending | public* | Dashboard feed (`followingPageSize`, `following_fmt`, `allPageSize`, `all_fmt`); anonymous `GET` works. |
+| `GET` | `/v2/dashboards/user` | implemented | public* | Dashboard feed (`users.dashboard()`). |
 | `GET` | `/v2/dashboards/user-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
 
 Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
