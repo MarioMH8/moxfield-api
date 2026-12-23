@@ -275,7 +275,7 @@ Deck folders:
 | `POST` | `/v1/collections/import-profile` | implemented | Import another user's collection (`collection.importProfile()`). Query: `userName`, condition, language, binder, pricing. *Shape inferred.* |
 | `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
 | `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |
-| `GET` | `https://api.moxfield.com/v1/collections/download` | pending | Download the collection (different host). |
+| `GET` | `https://api.moxfield.com/v1/collections/download` | implemented | Download the collection (`collection.download()`). Different host; validates host and text content type. *Shape inferred.* |
 | `GET` | `/v3/wishlist` | implemented | Wishlist deck. `wishlist.get()`. |
 | `GET` | `/preferred-printings` | implemented | Preferred printings, paginated. `wishlist.preferredPrintings()`. |
 | `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |

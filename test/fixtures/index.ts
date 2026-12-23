@@ -80,6 +80,8 @@ const deckComment = deckComments.data[0] as (typeof deckComments.data)[number];
 const deckAuthorRequests = [{ deck: deckList, user: author }];
 /** Plaintext body Moxfield returns for a deck export. */
 const deckExportText = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
+/** Plaintext body returned by the collection download endpoint. */
+const collectionDownloadText = '1 Sol Ring (ecc) 57\n';
 
 export {
 	accountContext,
@@ -102,6 +104,7 @@ export {
 	cardTags,
 	cardTagsDeleted,
 	cardsNamed,
+	collectionDownloadText,
 	collectionImport,
 	collectionItem,
 	collectionSearch,
