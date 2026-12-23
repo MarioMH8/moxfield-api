@@ -6,6 +6,7 @@ import type {
 	CardEditionType,
 	PreferredPrintingPageType,
 	PreferredPrintingSetOptions,
+	PreferredPrintingsImportOptions,
 	PreferredPrintingsOptions,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
@@ -23,6 +24,20 @@ class WishlistApi {
 	) {}
 
 	/**
+	 * Clears every preferred printing of the account
+	 * (`DELETE /preferred-printings`). Moxfield answers without a body; read
+	 * `preferredPrintings()` again to see the empty list.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async clearPreferredPrintings(): Promise<void> {
+		this.requireSession('clearPreferredPrintings');
+
+		await this.reader.empty('wishlistClearPreferredPrintings', PREFERRED_PRINTINGS_URL, { method: 'DELETE' });
+	}
+
+	/**
 	 * Reads the account's wish list (`GET /v3/wishlist`): the deck Moxfield
 	 * keeps for every user plus the signed-in viewer's state for it, which is
 	 * the same pair `account.startup()` returns as `wishList`.
@@ -34,6 +49,30 @@ class WishlistApi {
 		this.requireSession('get');
 
 		return this.reader.json('wishlistGet', WISHLIST_URL, { method: 'GET' });
+	}
+
+	/**
+	 * Derives the account's preferred printings from the cards already in its
+	 * collection (`POST /preferred-printings/import-from-collection`). When
+	 * `clearExisting` is true the current preferred printings are replaced.
+	 * Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async importFromCollection(options: PreferredPrintingsImportOptions = {}): Promise<void> {
+		this.requireSession('importFromCollection');
+		const parameters = new URLSearchParams();
+		if (options.clearExisting !== undefined) {
+			parameters.set('clearExisting', String(options.clearExisting));
+		}
+		this.reader.validateInput('wishlistImportFromCollection', { options });
+
+		await this.reader.empty(
+			'wishlistImportFromCollection',
+			Query.withParameters(`${PREFERRED_PRINTINGS_URL}/import-from-collection`, parameters),
+			{ method: 'POST' }
+		);
 	}
 
 	/**

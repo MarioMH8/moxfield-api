@@ -281,8 +281,8 @@ Deck folders:
 | `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |
 | `PUT` | `/preferred-printings/{uniqueCardId}` | implemented | Set it (`{ cardId, finish }`, `wishlist.setPreferredPrinting()`). *Empty answer inferred.* |
 | `DELETE` | `/preferred-printings/{uniqueCardId}` | implemented | Remove it (`wishlist.removePreferredPrinting()`). |
-| `DELETE` | `/preferred-printings` | pending | Clear all. |
-| `POST` | `/preferred-printings/import-from-collection?clearExisting=` | pending | Import from the collection. |
+| `DELETE` | `/preferred-printings` | implemented | Clear all (`wishlist.clearPreferredPrintings()`). *Empty answer inferred.* |
+| `POST` | `/preferred-printings/import-from-collection?clearExisting=` | implemented | Import from the collection (`wishlist.importFromCollection()`). *Empty answer inferred.* |
 
 Trade binders:
 
