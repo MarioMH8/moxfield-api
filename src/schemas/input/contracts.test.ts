@@ -119,8 +119,11 @@ describe('input contracts', () => {
 			'tradeBindersGet',
 			'usersFindById',
 			'usersSearch',
+			'wishlistImportFromCollection',
 			'wishlistPreferredPrinting',
 			'wishlistPreferredPrintings',
+			'wishlistRemovePreferredPrinting',
+			'wishlistSetPreferredPrinting',
 		];
 		expect(Object.keys(INPUT_CONTRACTS).toSorted((left, right) => left.localeCompare(right))).toEqual(
 			expected.toSorted((left, right) => left.localeCompare(right))

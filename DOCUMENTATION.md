@@ -1719,6 +1719,22 @@ console.log(deck.name, viewerInfo.isOwner);
 
 Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, not a printing id; a blank id is rejected before sending and the value is encoded once. The answer is the preferred printing as an edition, the same shape `cards.editions()` returns.
 
+### `removePreferredPrinting(uniqueCardId: string): Promise<void>`
+
+Removes the preferred printing of one card (`DELETE /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id; a blank id is rejected before sending and Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+### `setPreferredPrinting(uniqueCardId: string, options: PreferredPrintingSetOptions): Promise<void>`
+
+Sets the preferred printing of one card (`PUT /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, `options.cardId` is the printing id and `options.finish` is `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'`. Moxfield answers without a body; read `preferredPrinting()` again to verify the change.
+
+- **Auth**: required
+
+```typescript
+await moxfield.wishlist.setPreferredPrinting('LK7Nd', { cardId: '6gveR', finish: 'foil' });
+```
+
 ### `preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`
 
 Lists the account's preferred printings (`GET /preferred-printings`), one page at a time. Each entry is the card, the finish the account prefers for it and the `uniqueCardId` the write methods take.

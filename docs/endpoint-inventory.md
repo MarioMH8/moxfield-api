@@ -279,8 +279,8 @@ Deck folders:
 | `GET` | `/v3/wishlist` | implemented | Wishlist deck. `wishlist.get()`. |
 | `GET` | `/preferred-printings` | implemented | Preferred printings, paginated. `wishlist.preferredPrintings()`. |
 | `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |
-| `PUT` | `/preferred-printings/{uniqueCardId}` | pending | Set it (`{ cardId, finish }`). |
-| `DELETE` | `/preferred-printings/{uniqueCardId}` | pending | Remove it. |
+| `PUT` | `/preferred-printings/{uniqueCardId}` | implemented | Set it (`{ cardId, finish }`, `wishlist.setPreferredPrinting()`). *Empty answer inferred.* |
+| `DELETE` | `/preferred-printings/{uniqueCardId}` | implemented | Remove it (`wishlist.removePreferredPrinting()`). |
 | `DELETE` | `/preferred-printings` | pending | Clear all. |
 | `POST` | `/preferred-printings/import-from-collection?clearExisting=` | pending | Import from the collection. |
 

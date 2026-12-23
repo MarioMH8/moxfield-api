@@ -5,6 +5,7 @@ import type {
 	AccountWishListType,
 	CardEditionType,
 	PreferredPrintingPageType,
+	PreferredPrintingSetOptions,
 	PreferredPrintingsOptions,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
@@ -75,9 +76,52 @@ class WishlistApi {
 	}
 
 	/**
-	 * The session every wish list and preferred-printing read needs. A missing
-	 * one fails here, before any request, instead of turning into an anonymous
-	 * call that Moxfield answers with `401`.
+	 * Removes the preferred printing of one card
+	 * (`DELETE /preferred-printings/{uniqueCardId}`). Moxfield answers without
+	 * a body; read `preferredPrintings()` again to see the list without it.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async removePreferredPrinting(uniqueCardId: string): Promise<void> {
+		this.requireSession('removePreferredPrinting');
+		const path = Input.path(uniqueCardId, 'uniqueCardId');
+		this.reader.validateInput('wishlistRemovePreferredPrinting', { uniqueCardId });
+
+		await this.reader.empty('wishlistRemovePreferredPrinting', `${PREFERRED_PRINTINGS_URL}/${path}`, {
+			method: 'DELETE',
+		});
+	}
+
+	/**
+	 * Sets the preferred printing of one card
+	 * (`PUT /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card
+	 * id in the path, while `options.cardId` is the printing id and
+	 * `options.finish` the preferred finish. Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async setPreferredPrinting(uniqueCardId: string, options: PreferredPrintingSetOptions): Promise<void> {
+		this.requireSession('setPreferredPrinting');
+		const path = Input.path(uniqueCardId, 'uniqueCardId');
+		const payload = {
+			cardId: Input.required(options.cardId, 'cardId'),
+			finish: options.finish,
+		};
+		this.reader.validateInput('wishlistSetPreferredPrinting', { options, uniqueCardId });
+
+		await this.reader.empty('wishlistSetPreferredPrinting', `${PREFERRED_PRINTINGS_URL}/${path}`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * The session every wish list and preferred-printing method needs. A
+	 * missing one fails here, before any request, instead of turning into an
+	 * anonymous call that Moxfield answers with `401`.
 	 */
 	private requireSession(method: string): void {
 		if (this.session === undefined) {
