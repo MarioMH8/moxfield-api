@@ -97,6 +97,7 @@ export * from './print-card';
 export * from './public-collection-search';
 export * from './rarity';
 export * from './recent-tags';
+export * from './set';
 export * from './set-type';
 export * from './token-mappings';
 export * from './tokens-to-cards';

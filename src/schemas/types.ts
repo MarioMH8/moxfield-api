@@ -155,6 +155,7 @@ export type * from './output/public-collection-search/public-collection-search.t
 export type * from './output/rarity/rarity.types';
 export type * from './output/recent-tags/recent-tags.types';
 export type * from './output/set-type/set-type.types';
+export type * from './output/set/set.types';
 export type * from './output/token-mappings/token-mappings.types';
 export type * from './output/tokens-to-cards/tokens-to-cards.types';
 export type * from './output/trade-binder-search/trade-binder-search.types';
