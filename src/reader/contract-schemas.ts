@@ -191,9 +191,13 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	usersFindById: UserProfileSchema,
 	usersSearch: UserSearchSchema,
 	usersTop: UserTopSchema,
+	wishlistClearPreferredPrintings: z.undefined(),
 	wishlistGet: AccountWishListSchema,
+	wishlistImportFromCollection: z.undefined(),
 	wishlistPreferredPrinting: CardEditionSchema,
 	wishlistPreferredPrintings: PreferredPrintingPageSchema,
+	wishlistRemovePreferredPrinting: z.undefined(),
+	wishlistSetPreferredPrinting: z.undefined(),
 };
 
 export default CONTRACT_SCHEMAS;

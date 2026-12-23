@@ -189,9 +189,13 @@ interface ContractMap {
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
+	wishlistClearPreferredPrintings: undefined;
 	wishlistGet: AccountWishListType;
+	wishlistImportFromCollection: undefined;
 	wishlistPreferredPrinting: CardEditionType;
 	wishlistPreferredPrintings: PreferredPrintingPageType;
+	wishlistRemovePreferredPrinting: undefined;
+	wishlistSetPreferredPrinting: undefined;
 }
 
 type ContractKey = keyof ContractMap;
