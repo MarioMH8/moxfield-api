@@ -78,6 +78,7 @@ import userBlocked from './user-blocked.json';
 import userDashboard from './user-dashboard.json';
 import userFollowers from './user-followers.json';
 import userFollowing from './user-following.json';
+import userFollow from './user-follow.json';
 import userFollows from './user-follows.json';
 import userMuted from './user-muted.json';
 import userProfile from './user-profile.json';
@@ -182,6 +183,7 @@ export {
 	userDashboard,
 	userFollowers,
 	userFollowing,
+	userFollow,
 	userFollows,
 	userMuted,
 	userProfile,

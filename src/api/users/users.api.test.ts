@@ -1,6 +1,7 @@
 import {
 	userBlocked,
 	userDashboard,
+	userFollow,
 	userFollowers,
 	userFollowing,
 	userFollows,
@@ -164,6 +165,42 @@ describe('UsersApi relations', () => {
 		expect(await captureError(() => anonymous.follows())).toBeInstanceOf(Error);
 		expect(await captureError(() => anonymous.blocked())).toBeInstanceOf(Error);
 		expect(await captureError(() => anonymous.muted())).toBeInstanceOf(Error);
+	});
+});
+
+describe('UsersApi relation writes', () => {
+	it('follows, unfollows, blocks, unblocks, mutes and unmutes', async () => {
+		const users = createApi({ auth: TEST_AUTH }).users;
+
+		const followed = await users.follow('MarioMH');
+		expect(followed).toEqual(userFollow);
+		await users.unfollow('MarioMH');
+		await users.block('MarioMH');
+		await users.unblock('kylx0');
+		await users.mute('MarioMH');
+		await users.unmute('MarioMH');
+
+		expect(requests.at(0)?.url).toBe(`${BASE}/v1/users/follow/MarioMH`);
+		expect(requests.at(-1)?.url).toBe(`${BASE}/v1/users/muted/MarioMH`);
+		expect(requests.at(1)?.url).toBe(`${BASE}/v1/users/unfollow/MarioMH`);
+		expect(requests.at(2)?.url).toBe(`${BASE}/v1/users/MarioMH/block`);
+		expect(requests.at(3)?.url).toBe(`${BASE}/v1/users/blocked/kylx0`);
+		expect(requests.at(4)?.url).toBe(`${BASE}/v1/users/MarioMH/mute`);
+	});
+
+	it('requires a session and rejects blank names', async () => {
+		const anonymous = createApi().users;
+
+		const errors = await Promise.all([
+			captureError(() => anonymous.follow('MarioMH')),
+			captureError(() => anonymous.unfollow('MarioMH')),
+			captureError(() => anonymous.block('MarioMH')),
+			captureError(() => anonymous.unblock('kylx0')),
+			captureError(() => anonymous.mute('MarioMH')),
+			captureError(() => anonymous.unmute('MarioMH')),
+		]);
+		expect(errors.every(error => error instanceof Error)).toBe(true);
+		expect(await captureError(() => anonymous.follow(' '))).toBeInstanceOf(Error);
 	});
 });
 

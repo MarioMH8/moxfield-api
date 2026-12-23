@@ -12,6 +12,7 @@ import type {
 	UserRelationPageType,
 	UserSearchOptions,
 	UserSearchType,
+	UserSummaryType,
 	UserTopType,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
@@ -24,6 +25,16 @@ class UsersApi {
 		private readonly reader: ResponseReader,
 		private readonly session?: RequestAuthenticator
 	) {}
+
+	/**
+	 *Blocks one user (`POST /v1/users/{userName}/block`); requires `auth`.
+	 */
+	async block(username: string): Promise<void> {
+		this.requireSession('block');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersBlock', { username });
+		await this.reader.empty('usersBlock', `${API_BASE_URL}/v1/users/${path}/block`, { method: 'POST' });
+	}
 
 	/**
 	 * Lists the users blocked by the signed-in account (`GET /v1/users/blocked`).
@@ -74,6 +85,17 @@ class UsersApi {
 	}
 
 	/**
+	 *Follows one user (`POST /v1/users/follow/{userName}`); requires `auth`.
+	 */
+	async follow(username: string): Promise<UserSummaryType> {
+		this.requireSession('follow');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersFollow', { username });
+
+		return this.reader.json('usersFollow', `${API_BASE_URL}/v1/users/follow/${path}`, { method: 'POST' });
+	}
+
+	/**
 	 *Lists one page of a user's followers (`GET /v1/users/{userName}/followers`).
 	 */
 	async followers(username: string, options: PaginationOptions = {}): Promise<UserRelationPageType> {
@@ -115,6 +137,16 @@ class UsersApi {
 		this.reader.validateInput('usersFollows', {});
 
 		return this.reader.json('usersFollows', `${API_BASE_URL}/v1/users/follows`, { method: 'GET' });
+	}
+
+	/**
+	 *Mutes one user (`POST /v1/users/{userName}/mute`); requires `auth`.
+	 */
+	async mute(username: string): Promise<void> {
+		this.requireSession('mute');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersMute', { username });
+		await this.reader.empty('usersMute', `${API_BASE_URL}/v1/users/${path}/mute`, { method: 'POST' });
 	}
 
 	/**
@@ -160,6 +192,36 @@ class UsersApi {
 	 */
 	async top(): Promise<UserTopType> {
 		return this.reader.json('usersTop', `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
+	}
+
+	/**
+	 *Removes one block by its entry id (`DELETE /v1/users/blocked/{id}`); requires `auth`.
+	 */
+	async unblock(id: string): Promise<void> {
+		this.requireSession('unblock');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('usersUnblock', { id });
+		await this.reader.empty('usersUnblock', `${API_BASE_URL}/v1/users/blocked/${path}`, { method: 'DELETE' });
+	}
+
+	/**
+	 *Unfollows one user (`POST /v1/users/unfollow/{userName}`); requires `auth`.
+	 */
+	async unfollow(username: string): Promise<void> {
+		this.requireSession('unfollow');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersUnfollow', { username });
+		await this.reader.empty('usersUnfollow', `${API_BASE_URL}/v1/users/unfollow/${path}`, { method: 'POST' });
+	}
+
+	/**
+	 *Removes one mute (`DELETE /v1/users/muted/{userName}`); requires `auth`.
+	 */
+	async unmute(username: string): Promise<void> {
+		this.requireSession('unmute');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersUnmute', { username });
+		await this.reader.empty('usersUnmute', `${API_BASE_URL}/v1/users/muted/${path}`, { method: 'DELETE' });
 	}
 
 	private requireSession(method: string): void {
