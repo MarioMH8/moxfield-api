@@ -263,9 +263,9 @@ Deck folders:
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `POST` | `/v1/collections` | pending | Add a card. Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
-| `PUT` | `/v1/collections/{id}` | pending | Edit a collection item (same fields). |
-| `DELETE` | `/v1/collections/{id}` | pending | Remove one item. |
+| `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. *Mutation shape inferred from the web client.* |
+| `PUT` | `/v1/collections/{id}` | implemented | Edit a collection item (`collection.update()`). *Same fields; null clears optional values.* |
+| `DELETE` | `/v1/collections/{id}` | implemented | Remove one item (`collection.remove()`). |
 | `DELETE` | `/v1/collections` | pending | Clear the collection. |
 | `POST` | `/v1/collections/bulk/remove` | pending | Remove many (`{ collectionCardIds }`). |
 | `POST` | `/v1/collections/bulk/move-to-trade-binder` | pending | Move to a binder (`{ collectionCardIds, tradeBinderId }`). |

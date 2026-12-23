@@ -1,19 +1,109 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CollectionSearchOptions, CollectionSearchType, PublicCollectionSearchType } from '../../schemas/types';
+import type {
+	CollectionAddOptions,
+	CollectionItemType,
+	CollectionSearchOptions,
+	CollectionSearchType,
+	CollectionUpdateOptions,
+	PublicCollectionSearchType,
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 import Query from '../query';
 
-const COLLECTION_SEARCH_URL = `${API_BASE_URL}/v1/collections/search`;
+const COLLECTION_URL = `${API_BASE_URL}/v1/collections`;
+const COLLECTION_SEARCH_URL = `${COLLECTION_URL}/search`;
 
 class CollectionApi {
 	constructor(
 		private readonly reader: ResponseReader,
 		private readonly session?: AccountSession
 	) {}
+
+	/**
+	 * Copies the optional collection fields the caller set into the request
+	 * body, keeping explicit `null` values so Moxfield clears those fields.
+	 */
+	private static assignOptional(
+		payload: Record<string, unknown>,
+		options: CollectionAddOptions | CollectionUpdateOptions
+	): void {
+		const fields = [
+			'cardLanguageId',
+			'condition',
+			'deckId',
+			'finish',
+			'game',
+			'isAlter',
+			'isProxy',
+			'notes',
+			'purchasePrice',
+			'tradeBinderId',
+		] as const;
+		for (const field of fields) {
+			if (options[field] !== undefined) {
+				payload[field] = options[field];
+			}
+		}
+	}
+
+	private static quantity(value: number, label: string): number {
+		if (!Number.isSafeInteger(value) || value < 1 || value > 99) {
+			throw new RangeError(`${label} must be an integer between 1 and 99`);
+		}
+
+		return value;
+	}
+
+	/**
+	 * Adds copies of one card to the signed-in collection
+	 * (`POST /v1/collections`). `cardId` is the printing id and `quantity` is
+	 * required; the optional fields mirror the collection page's editor.
+	 * `setPrefPrinting` travels in the query and also stores the printing as
+	 * the account's preferred printing. The answer is the new collection item,
+	 * including its `id`, which `update()` and `remove()` take.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async add(options: CollectionAddOptions): Promise<CollectionItemType> {
+		this.requireSession('add');
+		const payload: Record<string, unknown> = {
+			cardId: Input.required(options.cardId, 'cardId'),
+			quantity: CollectionApi.quantity(options.quantity, 'quantity'),
+		};
+		CollectionApi.assignOptional(payload, options);
+		const parameters = new URLSearchParams();
+		if (options.setPrefPrinting !== undefined) {
+			parameters.set('setPrefPrinting', String(options.setPrefPrinting));
+		}
+		this.reader.validateInput('collectionAdd', { options });
+
+		return this.reader.json('collectionAdd', Query.withParameters(COLLECTION_URL, parameters), {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
+	 * Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the
+	 * collection card id from `collection.search()`, not the card or printing
+	 * id. Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async remove(id: string): Promise<void> {
+		this.requireSession('remove');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('collectionRemove', { id });
+
+		await this.reader.empty('collectionRemove', `${COLLECTION_URL}/${path}`, { method: 'DELETE' });
+	}
 
 	/**
 	 * Searches the signed-in account's collection
@@ -52,7 +142,37 @@ class CollectionApi {
 	}
 
 	/**
-	 * The session every authenticated collection read needs. A missing one
+	 * Edits one collection item (`PUT /v1/collections/{id}`). At least one
+	 * mutable field is required so a call cannot send an empty edit; `null`
+	 * clears the optional strengths and links (`deckId`, `tradeBinderId`,
+	 * `cardLanguageId`, `notes`, `purchasePrice`) while omitting a field keeps
+	 * the current value. The answer is the updated collection item.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType> {
+		this.requireSession('update');
+		const path = Input.path(id, 'id');
+		const payload: Record<string, unknown> = {};
+		if (options.quantity !== undefined) {
+			payload['quantity'] = CollectionApi.quantity(options.quantity, 'quantity');
+		}
+		CollectionApi.assignOptional(payload, options);
+		if (Object.keys(payload).length === 0) {
+			throw new TypeError('options must contain at least one collection field');
+		}
+		this.reader.validateInput('collectionUpdate', { id, options });
+
+		return this.reader.json('collectionUpdate', `${COLLECTION_URL}/${path}`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * The session every authenticated collection method needs. A missing one
 	 * fails here, before any request, instead of turning into an anonymous call
 	 * that Moxfield answers with `401`.
 	 */

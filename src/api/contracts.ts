@@ -15,6 +15,7 @@ import type {
 	CardTagRenameResultType,
 	CardType,
 	CheapestPrintingsType,
+	CollectionItemType,
 	CollectionSearchType,
 	CommanderCardsType,
 	DeckAuthorRequestsType,
@@ -79,8 +80,11 @@ interface ContractMap {
 	cardsRulings: CardRulingType[];
 	cardsScan: CardScanType;
 	cardsSearch: CardSearchResultType;
+	collectionAdd: CollectionItemType;
+	collectionRemove: undefined;
 	collectionSearch: CollectionSearchType;
 	collectionSearchPublic: PublicCollectionSearchType;
+	collectionUpdate: CollectionItemType;
 	commanderCards: CommanderCardsType;
 	commentsDelete: undefined;
 	commentsEdit: undefined;

@@ -11,7 +11,9 @@ import CardLookupOptionsSchema from './cards/card-lookup-options.schema';
 import CardNamedOptionsSchema from './cards/card-named-options.schema';
 import CardScanOptionsSchema from './cards/card-scan-options.schema';
 import CardSearchOptionsSchema from './cards/card-search-options.schema';
+import CollectionAddOptionsSchema from './collections/collection-add-options.schema';
 import CollectionSearchOptionsSchema from './collections/collection-search-options.schema';
+import CollectionUpdateOptionsSchema from './collections/collection-update-options.schema';
 import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
 import type { InputContractKey } from './contract-names';
 import DeckCommentRepliesOptionsSchema from './deck-list/deck-comment-replies-options.schema';
@@ -66,11 +68,14 @@ const INPUT_CONTRACTS = {
 	cardsRulings: z.strictObject({ uniqueCardId: identifier }),
 	cardsScan: z.strictObject({ name: identifier, options: CardScanOptionsSchema }),
 	cardsSearch: z.strictObject({ options: CardSearchOptionsSchema, query: identifier }),
+	collectionAdd: z.strictObject({ options: CollectionAddOptionsSchema }),
+	collectionRemove: z.strictObject({ id: identifier }),
 	collectionSearch: z.strictObject({ options: CollectionSearchOptionsSchema }),
 	collectionSearchPublic: z.strictObject({
 		options: CollectionSearchOptionsSchema,
 		publicId: identifier,
 	}),
+	collectionUpdate: z.strictObject({ id: identifier, options: CollectionUpdateOptionsSchema }),
 	commentsDelete: z.strictObject({ commentId: identifier, options: CommentDeleteOptionsSchema }),
 	commentsEdit: z.strictObject({ commentId: identifier, text: identifier }),
 	commentsLike: z.strictObject({ commentId: identifier }),

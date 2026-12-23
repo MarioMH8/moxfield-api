@@ -1545,6 +1545,31 @@ console.log(suggestions.data);
 
 Methods on `moxfield.collection`.
 
+### `add(options: CollectionAddOptions): Promise<CollectionItemType>`
+
+Adds copies of one card to the signed-in collection (`POST /v1/collections`). `cardId` is the printing id, not the `uniqueCardId`, and `quantity` is an integer from 1 to 99. The optional fields mirror the collection page's editor: `condition`, `finish`, `game`, `cardLanguageId`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` and `notes`. `setPrefPrinting` travels as a query flag and also stores the printing as the account's preferred printing.
+
+The answer is the new collection item, including its `id`, which `update()` and `remove()` take. A blank `cardId` or an out-of-range `quantity` throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
+
+- **Endpoint**: `POST /v1/collections`
+- **Auth**: required
+
+```typescript
+const item = await moxfield.collection.add({
+  cardId: '6gveR',
+  condition: 'nearMint',
+  finish: 'foil',
+  quantity: 2,
+  setPrefPrinting: true,
+});
+```
+
+### `remove(id: string): Promise<void>`
+
+Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the collection card id from `collection.search()`, not the card or printing id; a blank id is rejected before sending and the value is encoded once. Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
 ### `search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`
 
 Searches the signed-in account's collection (`GET /v1/collections/search`), one page at a time. `q` is Scryfall syntax and the rest of the options narrow the same query the collection page's filter panel builds.
@@ -1601,6 +1626,22 @@ The public answer carries the same items and the owner the public collection pag
 const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { pageSize: 25 });
 
 console.log(page.user.userName, page.data.length, page.hasMore);
+```
+
+### `update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType>`
+
+Edits one collection item (`PUT /v1/collections/{id}`). At least one field is required: `quantity` (1–99), `condition`, `finish`, `game`, `cardLanguageId`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` or `notes`. Omitting a field keeps the current value; passing `null` for `deckId`, `tradeBinderId`, `cardLanguageId`, `notes` or `purchasePrice` clears it.
+
+The answer is the updated collection item. A blank id, an empty options object or an out-of-range quantity throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
+
+- **Endpoint**: `PUT /v1/collections/{id}`
+- **Auth**: required
+
+```typescript
+const updated = await moxfield.collection.update(item.id, {
+  condition: 'slightlyPlayed',
+  quantity: 1,
+});
 ```
 
 ## My Wishlist
