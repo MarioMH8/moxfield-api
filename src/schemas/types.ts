@@ -46,6 +46,8 @@ export type * from './input/decks/library-search-options.types';
 export type * from './input/hubs/hub-list-options.types';
 export type * from './input/pagination/pagination-options.types';
 export type * from './input/users/user-search-options.types';
+export type * from './input/wishlist/preferred-printing-set-options.types';
+export type * from './input/wishlist/preferred-printings-import-options.types';
 export type * from './input/wishlist/preferred-printings-options.types';
 export type * from './output/account-context/account-context.types';
 export type * from './output/account-follows/account-follows.types';

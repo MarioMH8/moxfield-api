@@ -116,8 +116,11 @@ type InputContractKey =
 	| 'tradeBindersGet'
 	| 'usersFindById'
 	| 'usersSearch'
+	| 'wishlistImportFromCollection'
 	| 'wishlistPreferredPrinting'
-	| 'wishlistPreferredPrintings';
+	| 'wishlistPreferredPrintings'
+	| 'wishlistRemovePreferredPrinting'
+	| 'wishlistSetPreferredPrinting';
 
 // eslint-disable-next-line import/prefer-default-export -- type-only union keeps the default entrypoint free of zod imports
 export type { InputContractKey };

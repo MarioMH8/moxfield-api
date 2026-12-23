@@ -47,6 +47,8 @@ import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import UserSearchOptionsSchema from './users/user-search-options.schema';
+import PreferredPrintingSetOptionsSchema from './wishlist/preferred-printing-set-options.schema';
+import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printings-import-options.schema';
 import PreferredPrintingsOptionsSchema from './wishlist/preferred-printings-options.schema';
 
 const identifier = nonEmptyString;
@@ -234,8 +236,14 @@ const INPUT_CONTRACTS = {
 	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
+	wishlistImportFromCollection: z.strictObject({ options: PreferredPrintingsImportOptionsSchema }),
 	wishlistPreferredPrinting: z.strictObject({ uniqueCardId: identifier }),
 	wishlistPreferredPrintings: z.strictObject({ options: PreferredPrintingsOptionsSchema }),
+	wishlistRemovePreferredPrinting: z.strictObject({ uniqueCardId: identifier }),
+	wishlistSetPreferredPrinting: z.strictObject({
+		options: PreferredPrintingSetOptionsSchema,
+		uniqueCardId: identifier,
+	}),
 } satisfies Record<InputContractKey, { parse: (value: unknown) => unknown }>;
 
 export default INPUT_CONTRACTS;
