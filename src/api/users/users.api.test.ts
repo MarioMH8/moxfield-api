@@ -1,11 +1,35 @@
-import { userProfile, userSearch, userTop } from '@test/fixtures';
-import { BASE, captureError, createApi, requestedUrl, requests, without } from '@test/support';
+import {
+	userBlocked,
+	userDashboard,
+	userFollowers,
+	userFollowing,
+	userFollows,
+	userMuted,
+	userProfile,
+	userSearch,
+	userTop,
+} from '@test/fixtures';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schemas/output';
 import {
 	BadgeSchema,
+	UserBlockedEntrySchema,
+	UserDashboardSchema,
+	UserFollowsMapSchema,
+	UserMutedEntrySchema,
 	UserProfileSchema,
+	UserRelationPageSchema,
 	UserSearchSchema,
 	UserSummarySchema,
 	UserTopSchema,
@@ -83,6 +107,63 @@ describe('UsersApi', () => {
 		expect(top.topFollowedUsers[0]?.badges).toEqual(['creator', 'pro']);
 		expect(top.spotlightUser.userName).toBe('WizardsOfTheCoast');
 		expect(top.spotlightUser.badges[0]?.createdAtUtc).toBeInstanceOf(Date);
+	});
+});
+
+describe('UsersApi relations', () => {
+	it('reads follows, blocked and muted lists with a session', async () => {
+		const users = createApi({ auth: TEST_AUTH }).users;
+
+		expect(await users.follows()).toEqual(userFollows);
+		const blocked = await users.blocked();
+		const muted = await users.muted();
+		expect(blocked.map(entry => entry.id)).toEqual(userBlocked.map(entry => entry.id));
+		expect(blocked[0]?.blockedAtUtc).toBeInstanceOf(Date);
+		expect(muted.map(entry => entry.id)).toEqual(userMuted.map(entry => entry.id));
+		expect(muted[0]?.mutedAtUtc).toBeInstanceOf(Date);
+
+		expect(requestedUrl(0).pathname).toBe('/v1/users/follows');
+		expect(requestedUrl(1).pathname).toBe('/v1/users/blocked');
+		expect(requestedUrl(2).pathname).toBe('/v1/users/muted');
+		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('reads followers and following pages without a session', async () => {
+		const users = createApi().users;
+
+		const followers = await users.followers('MarioMH', { pageNumber: 1, pageSize: 2 });
+		const following = await users.following('MarioMH', { pageNumber: 1, pageSize: 2 });
+
+		expect(followers).toEqual(userFollowers);
+		expect(following).toEqual(userFollowing);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/users/MarioMH/followers?pageNumber=1&pageSize=2`);
+		expect(requestedUrl(1).href).toBe(`${BASE}/v1/users/MarioMH/following?pageNumber=1&pageSize=2`);
+	});
+
+	it('reads the dashboard with page sizes', async () => {
+		const users = createApi().users;
+
+		const dashboard = await users.dashboard({ allPageSize: 1, followingPageSize: 1 });
+
+		expect(dashboard.followingDecks.totalResults).toBe(userDashboard.followingDecks.totalResults);
+		expect(dashboard.followingDecks.data[0]?.id).toBe(userDashboard.followingDecks.data[0]?.id);
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/dashboards/user?allPageSize=1&followingPageSize=1`);
+	});
+
+	it('validates the strict entrypoint and rejects authenticated reads without a session', async () => {
+		const users = createStrictApi({ auth: TEST_AUTH }).users;
+		const follows = await users.follows();
+		expect(follows.following).toEqual(userFollows.following);
+		expect(UserFollowsMapSchema.safeParse(await users.follows()).success).toBe(true);
+		expect(UserBlockedEntrySchema.safeParse(userBlocked[0]).success).toBe(true);
+		expect(UserMutedEntrySchema.safeParse(userMuted[0]).success).toBe(true);
+		expect(UserRelationPageSchema.safeParse(userFollowers).success).toBe(true);
+		expect(UserDashboardSchema.safeParse(userDashboard).success).toBe(true);
+
+		const anonymous = createApi().users;
+		expect(await captureError(() => anonymous.follows())).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.blocked())).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.muted())).toBeInstanceOf(Error);
 	});
 });
 

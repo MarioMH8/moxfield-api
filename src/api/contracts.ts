@@ -59,7 +59,12 @@ import type {
 	SetType,
 	TradeBinderSearchType,
 	TradeBinderType,
+	UserBlockedEntryType,
+	UserDashboardType,
+	UserFollowsMapType,
+	UserMutedEntryType,
 	UserProfileType,
+	UserRelationPageType,
 	UserSearchType,
 	UserTopType,
 } from '../schemas/types';
@@ -198,7 +203,13 @@ interface ContractMap {
 	tradeBindersGet: TradeBinderSearchType;
 	tradeBindersList: TradeBinderType[];
 	tradeBindersUpdate: TradeBinderType;
+	usersBlocked: UserBlockedEntryType[];
+	usersDashboard: UserDashboardType;
 	usersFindById: UserProfileType;
+	usersFollowers: UserRelationPageType;
+	usersFollowing: UserRelationPageType;
+	usersFollows: UserFollowsMapType;
+	usersMuted: UserMutedEntryType[];
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
 	wishlistClearPreferredPrintings: undefined;
