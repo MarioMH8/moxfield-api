@@ -55,6 +55,7 @@ import type {
 	PreferredPrintingType,
 	PublicCollectionSearchType,
 	RecentTagsType,
+	SetType,
 	TradeBinderSearchType,
 	TradeBinderType,
 	UserProfileType,
@@ -178,6 +179,7 @@ interface ContractMap {
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	setsList: SetType[];
 	tagsDelete: CardTagPageType;
 	tagsDeleteAll: undefined;
 	tagsDeleteDeck: undefined;

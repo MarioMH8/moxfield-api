@@ -150,6 +150,7 @@ import ProviderPricesTypeSchema from './output/provider-prices/provider-prices.s
 import PublicCollectionSearchTypeSchema from './output/public-collection-search/public-collection-search.schema';
 import RarityTypeSchema from './output/rarity/rarity.schema';
 import RecentTagsTypeSchema from './output/recent-tags/recent-tags.schema';
+import SetTypeSchema from './output/set/set.schema';
 import SetTypeTypeSchema from './output/set-type/set-type.schema';
 import TokenMappingsTypeSchema from './output/token-mappings/token-mappings.schema';
 import TokensToCardsTypeSchema from './output/tokens-to-cards/tokens-to-cards.schema';
@@ -316,6 +317,7 @@ import type { ProviderPricesType } from './output/provider-prices/provider-price
 import type { PublicCollectionSearchType } from './output/public-collection-search/public-collection-search.types';
 import type { RarityType } from './output/rarity/rarity.types';
 import type { RecentTagsType } from './output/recent-tags/recent-tags.types';
+import type { SetType } from './output/set/set.types';
 import type { SetTypeType } from './output/set-type/set-type.types';
 import type { TokenMappingsType } from './output/token-mappings/token-mappings.types';
 import type { TokensToCardsType } from './output/tokens-to-cards/tokens-to-cards.types';
@@ -485,6 +487,7 @@ export type ProviderPricesTypeParity = Assert<Equal<ReturnType<typeof ProviderPr
 export type PublicCollectionSearchTypeParity = Assert<Equal<ReturnType<typeof PublicCollectionSearchTypeSchema.parse>, PublicCollectionSearchType>>;
 export type RarityTypeParity = Assert<Equal<ReturnType<typeof RarityTypeSchema.parse>, RarityType>>;
 export type RecentTagsTypeParity = Assert<Equal<ReturnType<typeof RecentTagsTypeSchema.parse>, RecentTagsType>>;
+export type SetTypeParity = Assert<Equal<ReturnType<typeof SetTypeSchema.parse>, SetType>>;
 export type SetTypeTypeParity = Assert<Equal<ReturnType<typeof SetTypeTypeSchema.parse>, SetTypeType>>;
 export type TokenMappingsTypeParity = Assert<Equal<ReturnType<typeof TokenMappingsTypeSchema.parse>, TokenMappingsType>>;
 export type TokensToCardsTypeParity = Assert<Equal<ReturnType<typeof TokensToCardsTypeSchema.parse>, TokensToCardsType>>;

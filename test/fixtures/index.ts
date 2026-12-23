@@ -68,6 +68,7 @@ import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
 import recentTagsCards from './recent-tags-cards.json';
 import recentTagsDeck from './recent-tags-deck.json';
+import sets from './sets.json';
 import tradeBinderSearch from './trade-binder-search.json';
 import tradeBinders from './trade-binders.json';
 import userProfile from './user-profile.json';
@@ -161,6 +162,7 @@ export {
 	preferredPrintings,
 	recentTagsCards,
 	recentTagsDeck,
+	sets,
 	tradeBinder,
 	tradeBinderSearch,
 	tradeBinders,

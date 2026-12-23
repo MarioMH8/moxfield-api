@@ -1,0 +1,74 @@
+[
+	{
+		"id": "kqd6r",
+		"name": "Alchemy: Lorwyn Eclipsed",
+		"abbreviation": "yecl",
+		"setType": "alchemy",
+		"cardCount": 33,
+		"isDigital": true,
+		"isFoilOnly": false,
+		"releasedAt": "2026-02-03",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337072342
+	},
+	{
+		"id": "E0rmJ",
+		"name": "Dominaria United",
+		"abbreviation": "dmu",
+		"setType": "expansion",
+		"cardCount": 436,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2022-09-09",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337078276
+	},
+	{
+		"id": "YMrpK",
+		"name": "Modern Horizons",
+		"abbreviation": "mh1",
+		"setType": "draft_innovation",
+		"cardCount": 255,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2019-06-14",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337078409
+	},
+	{
+		"id": "k9wGd",
+		"name": "Lorwyn Eclipsed Commander",
+		"abbreviation": "ecc",
+		"setType": "commander",
+		"cardCount": 176,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2026-01-23",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337078245
+	},
+	{
+		"id": "E53qM",
+		"name": "Limited Edition Alpha",
+		"abbreviation": "lea",
+		"setType": "core",
+		"cardCount": 295,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "1993-08-05",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337078378
+	},
+	{
+		"id": "E0r62",
+		"name": "Zendikar Rising",
+		"abbreviation": "znr",
+		"setType": "expansion",
+		"cardCount": 392,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2020-09-25",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337078294
+	}
+]

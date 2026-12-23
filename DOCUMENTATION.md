@@ -119,6 +119,8 @@
     - [`top(): Promise<UserTopType>`](#top-promiseusertoptype)
 - [Hubs](#hubs)
     - [`list(options?: HubListOptions): Promise<HubSearchType>`](#listoptions-hublistoptions-promisehubsearchtype)
+- [Sets](#sets)
+    - [`list(): Promise<SetType[]>`](#list-promisesettype)
 - [Commander](#commander)
     - [`gameChangers(): Promise<CardType[]>`](#gamechangers-promisecardtype)
     - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
@@ -2285,6 +2287,25 @@ const decks = await moxfield.deckSearch.searchTop({ hubName: cedh?.name, limit: 
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Hubs per page, 1–100 |
 | `filter` | `string` | Case-insensitive substring match on the hub name (empty = no filter) |
+
+## Sets
+
+Methods on `moxfield.sets`. All three set reads are public and need no session.
+
+### `list(): Promise<SetType[]>`
+
+Lists every set Moxfield knows (`GET /sets`). The answer is the whole array, not a page; each `SetType` carries its `id`, `name`, `abbreviation` (the set code), `setType`, `cardCount`, `isDigital`, `isFoilOnly`, `releasedAt`, `lastUpdatedAtUtc` and `imageSequence`. `releasedAt` and `lastUpdatedAtUtc` are `Date` values.
+
+- **Endpoint**: `GET /sets`
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi();
+
+const sets = await moxfield.sets.list();
+const alpha = sets.find(set => set.abbreviation === 'lea');
+```
 
 ## Commander
 
