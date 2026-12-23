@@ -109,6 +109,7 @@ describe('input contracts', () => {
 			'decksUsePreferred',
 			'decksViewer',
 			'hubsList',
+			'setsGet',
 			'tagsDelete',
 			'tagsDeleteDeck',
 			'tagsList',
@@ -135,6 +136,7 @@ describe('input contracts', () => {
 
 	it('rejects unknown fields, invalid enums and invalid file values', () => {
 		expect(() => INPUT_CONTRACTS.hubsList.parse({ options: { extra: true } })).toThrow(ZodError);
+		expect(() => INPUT_CONTRACTS.setsGet.parse({ code: ' ' })).toThrow(ZodError);
 		expect(() =>
 			INPUT_CONTRACTS.decksSetFinish.parse({
 				cardId: 'card',

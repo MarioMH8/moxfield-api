@@ -526,6 +526,11 @@ const invalidCalls: InvalidCall[] = [
 		label: 'hubs.list preserves pageNumber TypeError',
 	},
 	{
+		call: api => api.sets.get(' '),
+		error: TypeError,
+		label: 'sets.get preserves blank code TypeError',
+	},
+	{
 		// eslint-disable-next-line unicorn/no-null -- optional fields reject explicit null in strict schemas
 		call: api => api.cards.lookup({ name: 'Sol Ring', set: null } as never),
 		error: ZodError,
