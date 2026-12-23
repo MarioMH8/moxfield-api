@@ -8,6 +8,7 @@ import AuthReadTools from './auth-read';
 import AuthSocialTools from './auth-social';
 import CardTools from './cards';
 import CollectionTools from './collection';
+import CollectionImportTools from './collection-import';
 import CollectionWriteTools from './collection-write';
 import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
@@ -36,6 +37,7 @@ class McpTools {
 		AuthSocialTools,
 		CardTools,
 		CollectionTools,
+		CollectionImportTools,
 		CollectionWriteTools,
 		WishlistTools,
 		TradeBindersTools,
