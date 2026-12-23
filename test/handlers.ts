@@ -196,6 +196,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/notifications/unread-count`, unreadCount),
 	serve(`${SOCIAL_BASE_URL}/feeds/timeline`, feedPage),
 	serve(`${SOCIAL_BASE_URL}/feeds/context/decks/:publicId`, feedPage),
+	serveEmpty(`${BASE_URL}/notifications/mark-as-read/all`),
 	serve(`${BASE_URL}/card-tags`, cardTags),
 	servePut(`${BASE_URL}/card-tags/rename`, cardTagRenameResult),
 	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),

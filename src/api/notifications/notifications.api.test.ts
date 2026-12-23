@@ -58,3 +58,20 @@ describe('FeedApi', () => {
 		expect(publicFeed.feed.length).toBe(1);
 	});
 });
+
+describe('NotificationsApi writes', () => {
+	it('marks all notifications read with a session', async () => {
+		const notifications = createApi({ auth: TEST_AUTH }).notifications;
+
+		expect(await notifications.markAllRead()).toBeUndefined();
+		expect(requests.at(0)?.url).toBe(`${API}/notifications/mark-as-read/all`);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('requires a session', async () => {
+		expect(await captureError(() => createApi().notifications.markAllRead())).toBeInstanceOf(
+			UnauthenticatedMoxfieldError
+		);
+	});
+});

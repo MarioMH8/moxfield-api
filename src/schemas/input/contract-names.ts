@@ -110,6 +110,7 @@ type InputContractKey =
 	| 'feedTimeline'
 	| 'hubsList'
 	| 'notificationsList'
+	| 'notificationsMarkAllRead'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'

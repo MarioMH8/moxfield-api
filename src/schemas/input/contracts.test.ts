@@ -113,6 +113,7 @@ describe('input contracts', () => {
 			'feedTimeline',
 			'hubsList',
 			'notificationsList',
+			'notificationsMarkAllRead',
 			'setsGet',
 			'tagsDelete',
 			'tagsDeleteDeck',

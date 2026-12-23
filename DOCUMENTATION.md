@@ -1922,6 +1922,10 @@ Reads one page of the signed-in account notifications with optional `limit`, `ac
 
 - **Endpoint**: `GET /notifications?limit=&action=&timestamp=`
 
+### `markAllRead(): Promise<void>`
+
+Marks every notification of the signed-in account as read (`POST /notifications/mark-as-read/all`). Needs `auth` and resolves with nothing.
+
 ### `unreadCount(): Promise<UnreadNotificationCountType>`
 
 Reads the unread notification badge count. Needs `auth`.
