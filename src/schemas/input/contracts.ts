@@ -47,6 +47,8 @@ import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
+import TradeBinderDeleteOptionsSchema from './trade-binders/trade-binder-delete-options.schema';
+import TradeBinderUpdateOptionsSchema from './trade-binders/trade-binder-update-options.schema';
 import UserSearchOptionsSchema from './users/user-search-options.schema';
 import PreferredPrintingSetOptionsSchema from './wishlist/preferred-printing-set-options.schema';
 import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printings-import-options.schema';
@@ -235,7 +237,9 @@ const INPUT_CONTRACTS = {
 	tagsRename: z.strictObject({ newName: identifier, oldName: identifier }),
 	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
 	tradeBindersCreate: z.strictObject({ options: TradeBinderCreateOptionsSchema }),
+	tradeBindersDelete: z.strictObject({ id: identifier, options: TradeBinderDeleteOptionsSchema }),
 	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
+	tradeBindersUpdate: z.strictObject({ id: identifier, options: TradeBinderUpdateOptionsSchema }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
 	wishlistImportFromCollection: z.strictObject({ options: PreferredPrintingsImportOptionsSchema }),

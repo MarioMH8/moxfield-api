@@ -1783,6 +1783,18 @@ const binder = await moxfield.tradeBinders.create({
 });
 ```
 
+### `update(id: string, options: TradeBinderUpdateOptions): Promise<TradeBinderType>`
+
+Edits one trade binder (`PUT /v1/trade-binders/{id}`). `id` is the internal binder id from `list()`, not its `publicId`. At least one of `name`, `description` or `visibility` is required; `description: null` clears it and omitting a field keeps the current value. The answer is the updated binder.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+### `delete(id: string, options?: TradeBinderDeleteOptions): Promise<void>`
+
+Deletes one trade binder (`DELETE /v1/trade-binders/{id}`). Pass `deleteCards: true` to delete the cards stored in the binder too; otherwise they stay in the collection. A blank id throws before sending and Moxfield answers without a body.
+
+- **Auth**: required
+
 ### `list(): Promise<TradeBinderType[]>`
 
 Lists every trade binder of the signed-in account (`GET /v1/trade-binders`). The answer is the whole list, not a page. Each binder carries its `publicId` — the one `get()` and the binder page take — and its `id`, the one the write methods take, plus `name`, `description` and `visibility` (`public`, `unlisted`, `private`, `deleted`). `createdBy` is passed through untyped.

@@ -293,6 +293,8 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
 	serve(`${BASE_URL}/v2/users/top`, userTop),
 	servePost(`${BASE_URL}/v1/trade-binders`, tradeBinder),
+	servePut(`${BASE_URL}/v1/trade-binders/:id`, tradeBinder),
+	serveEmptyDelete(`${BASE_URL}/v1/trade-binders/:id`),
 	serve(`${BASE_URL}/v1/trade-binders`, tradeBinders),
 	serve(`${BASE_URL}/v1/trade-binders/:publicId/search`, tradeBinderSearch),
 	serve(`${BASE_URL}/v3/wishlist`, wishlist),
