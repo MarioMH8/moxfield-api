@@ -1882,6 +1882,10 @@ const emailTypes = preferences
 
 Uploads or removes the avatar (`/v1/users/profile/image`) and the banner (`/v1/users/profile/background-image`). Uploads send multipart form data with a `file` field preserving the boundary; deletes resolve with nothing. All four require `auth`.
 
+### `setDateOfBirth(dateOfBirth: string)` / `setCollectionVisibility(visibility)` / `setContentPreferences(matureContentPref: string)` / `setViewSettings(settings)` / `setUserPreferences(preferences)`
+
+Writes account preferences: birth date (`POST /v1/users/date-of-birth` with `{ dateOfBirth }`), collection visibility (`PUT /v1/users/collection-visibility` with `{ visibility }`), mature-content pref (`PUT /v1/users/content-preferences` with `{ matureContentPreference }`), deck view settings (`PUT /v1/users/view-settings`) and per-user preferences (`PUT /v1/user-preferences`). All need `auth`, validate inputs on `/strict` and resolve with nothing.
+
 ### `updateProfile(options: ProfileUpdateOptions): Promise<void>`
 
 Updates the public profile (`displayName`, `location`, `preferredPronouns`, `profile`) with a JSON body. Needs `auth` and resolves with nothing.

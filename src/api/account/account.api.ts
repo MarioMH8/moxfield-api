@@ -1,8 +1,15 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { AccountContextType, NotificationPreferenceType, ProfileUpdateOptions } from '../../schemas/types';
+import type {
+	AccountContextType,
+	AccountViewSettingsType,
+	NotificationPreferenceType,
+	ProfileUpdateOptions,
+	VisibilityType,
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
+import Input from '../input';
 
 const NOTIFICATION_PREFERENCES_URL = `${API_BASE_URL}/v1/notifications/preferences`;
 const LOGOUT_URL = `${API_BASE_URL}/v2/account/logout`;
@@ -112,6 +119,49 @@ class AccountApi {
 	}
 
 	/**
+	 * Sets the collection visibility (`PUT /v1/users/collection-visibility`).
+	 * Requires `auth`.
+	 */
+	async setCollectionVisibility(collectionVisibility: VisibilityType): Promise<void> {
+		this.requireSession('setCollectionVisibility');
+		this.reader.validateInput('accountSetCollectionVisibility', { collectionVisibility });
+		await this.reader.empty('accountSetCollectionVisibility', `${API_BASE_URL}/v1/users/collection-visibility`, {
+			body: JSON.stringify({ visibility: collectionVisibility }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * Saves the mature-content preference (`PUT /v1/users/content-preferences`).
+	 * Requires `auth`.
+	 */
+	async setContentPreferences(matureContentPref: string): Promise<void> {
+		this.requireSession('setContentPreferences');
+		const value = Input.required(matureContentPref, 'matureContentPref');
+		this.reader.validateInput('accountSetContentPreferences', { matureContentPref });
+		await this.reader.empty('accountSetContentPreferences', `${API_BASE_URL}/v1/users/content-preferences`, {
+			body: JSON.stringify({ matureContentPreference: value }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * Sets the date of birth (`POST /v1/users/date-of-birth`). Requires `auth`.
+	 */
+	async setDateOfBirth(dateOfBirth: string): Promise<void> {
+		this.requireSession('setDateOfBirth');
+		const value = Input.required(dateOfBirth, 'dateOfBirth');
+		this.reader.validateInput('accountSetDateOfBirth', { dateOfBirth });
+		await this.reader.empty('accountSetDateOfBirth', `${API_BASE_URL}/v1/users/date-of-birth`, {
+			body: JSON.stringify({ dateOfBirth: value }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Uploads the profile avatar (`POST /v1/users/profile/image`) as multipart.
 	 * Requires `auth`.
 	 */
@@ -124,6 +174,36 @@ class AccountApi {
 		await this.reader.empty('accountSetProfileImage', `${API_BASE_URL}/v1/users/profile/image`, {
 			body: form,
 			method: 'POST',
+		});
+	}
+
+	/**
+	 * Saves one or more per-user preferences (`PUT /v1/user-preferences`).
+	 * Requires `auth`.
+	 */
+	async setUserPreferences(preferences: Record<string, boolean | number | string>): Promise<void> {
+		this.requireSession('setUserPreferences');
+		if (Object.keys(preferences).length === 0) {
+			throw new TypeError('preferences must have at least one entry');
+		}
+		this.reader.validateInput('accountSetUserPreferences', { preferences });
+		await this.reader.empty('accountSetUserPreferences', `${API_BASE_URL}/v1/user-preferences`, {
+			body: JSON.stringify(preferences),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
+	}
+
+	/**
+	 * Saves the deck view settings (`PUT /v1/users/view-settings`). Requires `auth`.
+	 */
+	async setViewSettings(settings: AccountViewSettingsType): Promise<void> {
+		this.requireSession('setViewSettings');
+		this.reader.validateInput('accountSetViewSettings', { settings });
+		await this.reader.empty('accountSetViewSettings', `${API_BASE_URL}/v1/users/view-settings`, {
+			body: JSON.stringify(settings),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
 		});
 	}
 

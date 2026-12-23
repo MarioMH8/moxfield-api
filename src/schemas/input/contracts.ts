@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import AccountViewSettingsSchema from '../output/account-view-settings/account-view-settings.schema';
 import BoardTypeSchema from '../output/board-type/board-type.schema';
 import ColorIdentitySchema from '../output/color-identity/color-identity.schema';
 import FinishSchema from '../output/finish/finish.schema';
@@ -59,6 +60,7 @@ import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printing
 import PreferredPrintingsOptionsSchema from './wishlist/preferred-printings-options.schema';
 
 const identifier = nonEmptyString;
+const preferenceValue = z.union([z.string(), z.number(), z.boolean()]);
 const positiveCount = z.number().int().min(1).max(100);
 const idOrUrl = nonEmptyString.describe('Public deck id or full Moxfield deck URL.');
 const userSearchFilter = z
@@ -72,7 +74,16 @@ const INPUT_CONTRACTS = {
 	accountDeleteProfileImage: z.strictObject({}),
 	accountNotificationPreferences: z.strictObject({}),
 	accountSetBanner: z.strictObject({ file: z.instanceof(Blob) }),
+	accountSetCollectionVisibility: z.strictObject({ collectionVisibility: VisibilitySchema }),
+	accountSetContentPreferences: z.strictObject({ matureContentPref: identifier }),
+	accountSetDateOfBirth: z.strictObject({ dateOfBirth: identifier }),
 	accountSetProfileImage: z.strictObject({ file: z.instanceof(Blob) }),
+	accountSetUserPreferences: z.strictObject({
+		preferences: z.record(z.string(), preferenceValue).refine(value => Object.keys(value).length > 0, {
+			message: 'must have at least one preference',
+		}),
+	}),
+	accountSetViewSettings: z.strictObject({ settings: AccountViewSettingsSchema }),
 	accountUpdateProfile: z.strictObject({ options: ProfileUpdateOptionsSchema }),
 	cardsById: z.strictObject({ id: identifier }),
 	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
