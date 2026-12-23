@@ -50,6 +50,7 @@ import type {
 	DeckViewerType,
 	HubSearchType,
 	LikeCountType,
+	NotificationPage,
 	NotificationPreferenceType,
 	PersonalDeckSearchType,
 	PreferredPrintingPageType,
@@ -59,6 +60,7 @@ import type {
 	SetType,
 	TradeBinderSearchType,
 	TradeBinderType,
+	UnreadNotificationCountType,
 	UserBlockedEntryType,
 	UserDashboardType,
 	UserFollowsMapType,
@@ -186,6 +188,8 @@ interface ContractMap {
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	notificationsList: NotificationPage;
+	notificationsUnreadCount: UnreadNotificationCountType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];
