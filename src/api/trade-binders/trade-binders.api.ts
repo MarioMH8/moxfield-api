@@ -1,7 +1,12 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { CollectionSearchOptions, TradeBinderSearchType, TradeBinderType } from '../../schemas/types';
+import type {
+	CollectionSearchOptions,
+	TradeBinderCreateOptions,
+	TradeBinderSearchType,
+	TradeBinderType,
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
@@ -14,6 +19,33 @@ class TradeBindersApi {
 		private readonly reader: ResponseReader,
 		private readonly session?: AccountSession
 	) {}
+
+	/**
+	 * Creates a trade binder in the signed-in account
+	 * (`POST /v1/trade-binders`). `name` and `visibility` are required; the
+	 * optional `description` is sent only when set. The answer is the new
+	 * binder with its internal `id` and public `publicId`.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async create(options: TradeBinderCreateOptions): Promise<TradeBinderType> {
+		this.requireSession('create');
+		const payload: Record<string, unknown> = {
+			name: Input.required(options.name, 'name'),
+			visibility: options.visibility,
+		};
+		if (options.description !== undefined) {
+			payload['description'] = options.description;
+		}
+		this.reader.validateInput('tradeBindersCreate', { options });
+
+		return this.reader.json('tradeBindersCreate', TRADE_BINDERS_URL, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
 
 	/**
 	 * Searches one trade binder

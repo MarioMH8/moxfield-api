@@ -1769,6 +1769,20 @@ for (const entry of page.data) {
 
 Methods on `moxfield.tradeBinders`.
 
+### `create(options: TradeBinderCreateOptions): Promise<TradeBinderType>`
+
+Creates a trade binder (`POST /v1/trade-binders`). `name` is required and trimmed; `visibility` is `'public' | 'unlisted' | 'private' | 'deleted'`; `description` is optional and may be `null` for an empty description. The answer is the new binder with its internal `id` and public `publicId`.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+```typescript
+const binder = await moxfield.tradeBinders.create({
+  description: 'Commander staples',
+  name: 'Trade binder',
+  visibility: 'public',
+});
+```
+
 ### `list(): Promise<TradeBinderType[]>`
 
 Lists every trade binder of the signed-in account (`GET /v1/trade-binders`). The answer is the whole list, not a page. Each binder carries its `publicId` — the one `get()` and the binder page take — and its `id`, the one the write methods take, plus `name`, `description` and `visibility` (`public`, `unlisted`, `private`, `deleted`). `createdBy` is passed through untyped.

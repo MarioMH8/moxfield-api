@@ -113,6 +113,7 @@ type InputContractKey =
 	| 'tagsRecentDeck'
 	| 'tagsRename'
 	| 'tagsUpdate'
+	| 'tradeBindersCreate'
 	| 'tradeBindersGet'
 	| 'usersFindById'
 	| 'usersSearch'

@@ -45,6 +45,7 @@ export type * from './input/decks/deck-view-settings-options.types';
 export type * from './input/decks/library-search-options.types';
 export type * from './input/hubs/hub-list-options.types';
 export type * from './input/pagination/pagination-options.types';
+export type * from './input/trade-binders/trade-binder-create-options.types';
 export type * from './input/users/user-search-options.types';
 export type * from './input/wishlist/preferred-printing-set-options.types';
 export type * from './input/wishlist/preferred-printings-import-options.types';

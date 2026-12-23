@@ -46,6 +46,7 @@ import LibrarySearchOptionsSchema from './decks/library-search-options.schema';
 import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
+import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
 import UserSearchOptionsSchema from './users/user-search-options.schema';
 import PreferredPrintingSetOptionsSchema from './wishlist/preferred-printing-set-options.schema';
 import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printings-import-options.schema';
@@ -233,6 +234,7 @@ const INPUT_CONTRACTS = {
 	tagsRecentDeck: z.strictObject({ internalId: identifier, options: PaginationOptionsSchema }),
 	tagsRename: z.strictObject({ newName: identifier, oldName: identifier }),
 	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
+	tradeBindersCreate: z.strictObject({ options: TradeBinderCreateOptionsSchema }),
 	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),

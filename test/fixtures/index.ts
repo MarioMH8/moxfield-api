@@ -82,6 +82,8 @@ const deckAuthorRequests = [{ deck: deckList, user: author }];
 const deckExportText = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
 /** Plaintext body returned by the collection download endpoint. */
 const collectionDownloadText = '1 Sol Ring (ecc) 57\n';
+/** One trade binder, built on the first recorded binder of the list. */
+const tradeBinder = tradeBinders[0] as (typeof tradeBinders)[number];
 
 export {
 	accountContext,
@@ -157,6 +159,7 @@ export {
 	preferredPrintings,
 	recentTagsCards,
 	recentTagsDeck,
+	tradeBinder,
 	tradeBinderSearch,
 	tradeBinders,
 	userProfile,
