@@ -164,7 +164,7 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `GET` | `/v1/decks/{internalId}/primer` | implemented | public | Primer (implemented). |
 | `GET` | `/v1/decks/all/{publicId}/comments` | implemented | public | Comments (implemented). |
 | `GET` | `/v1/comments/{commentId}/replies` | implemented | public | Replies (implemented). |
-| `GET` | `/v1/comments/most-recent` | pending | auth | Recent comments; supports `userName`, `fmt`, pagination. |
+| `GET` | `/v1/comments/most-recent` | out of scope | auth | Moderator-only: normal sessions get `401`; not exposed. |
 | `GET` | `/v2/decks/all/{publicId}/history` | implemented | public | History (implemented). |
 | `GET` | `/v2/decks/all/{publicId}/filter?q=` | implemented | public | Scryfall filter (implemented). |
 | `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | implemented | public | Text export (implemented). |
@@ -242,7 +242,7 @@ Deck folders:
 | `DELETE` | `/v1/comments/{commentId}?remove=` | implemented | Delete a comment. |
 | `POST` | `/v1/comments/{commentId}/replies` | implemented | Reply (`{ text }`). |
 | `POST` | `/v1/comments/{commentId}/like` / `unlike` | implemented | React to a comment. |
-| `GET` | `/v1/comments/most-recent` | pending | Recent comments (auth). |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator-only: normal sessions get `401`; not exposed. |
 
 ### Card and deck tags (P3)
 
@@ -304,8 +304,8 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `GET` | `/notifications?limit=&action=&timestamp=` | implemented | auth | Notification feed (`notifications.list()`). |
 | `GET` | `/notifications/unread-count` | implemented | auth | Unread badge count (`notifications.unreadCount()`). |
 | `POST` | `/notifications/mark-as-read/all` | pending | auth | Mark everything read. |
-| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | pending | auth | Home timeline. |
-| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | pending | public | Deck comment/post feed. |
+| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | implemented | auth | Home timeline (`feed.timeline()`). |
+| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | implemented | public | Deck comment/post feed (`feed.deck()`). |
 | `GET` | `/posts/{postId}?limit=` | pending | public | One post. |
 | `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | pending | public | Replies. |
 | `POST` | `/posts` | pending | auth | Create a post (multipart: text, mentions, parentPostId, attachmentKeys, context, contextId). |
@@ -399,7 +399,7 @@ Other public discovery:
 | Method | Path | Status | What it does |
 |---|---|---|---|
 | `GET` | `/v1/hubs` | implemented | Hubs (implemented). |
-| `GET` | `/v1/comments/most-recent` | pending | Auth. |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator-only: normal sessions get `401`; not exposed. |
 | `GET` | `/v1/users/{userName}/followers` / `following` | pending | Public follower lists. |
 | `GET` | `/v2/dashboards/user` | pending | Public dashboard. |
 | `GET` | `/v2/search?q=` | out of scope | Generic search (client helper). |

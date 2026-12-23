@@ -48,6 +48,7 @@ import type {
 	DeckSearchType,
 	DeckUpdateResultType,
 	DeckViewerType,
+	FeedPage,
 	HubSearchType,
 	LikeCountType,
 	NotificationPage,
@@ -187,6 +188,8 @@ interface ContractMap {
 	decksUseCheapestCard: CardType;
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
+	feedDeck: FeedPage;
+	feedTimeline: FeedPage;
 	hubsList: HubSearchType;
 	notificationsList: NotificationPage;
 	notificationsUnreadCount: UnreadNotificationCountType;

@@ -106,6 +106,8 @@ type InputContractKey =
 	| 'decksUseCheapestCard'
 	| 'decksUsePreferred'
 	| 'decksViewer'
+	| 'feedDeck'
+	| 'feedTimeline'
 	| 'hubsList'
 	| 'notificationsList'
 	| 'setsGet'

@@ -231,6 +231,8 @@ const INPUT_CONTRACTS = {
 	}),
 	decksUsePreferred: z.strictObject({ deck: DeckReferenceSchema }),
 	decksViewer: z.strictObject({ publicId: identifier }),
+	feedDeck: z.strictObject({ options: NotificationFeedOptionsSchema, publicId: identifier }),
+	feedTimeline: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	hubsList: z.strictObject({ options: HubListOptionsSchema }),
 	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	setsGet: z.strictObject({ code: identifier }),

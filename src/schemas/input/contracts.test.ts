@@ -109,6 +109,8 @@ describe('input contracts', () => {
 			'decksUseCheapestCard',
 			'decksUsePreferred',
 			'decksViewer',
+			'feedDeck',
+			'feedTimeline',
 			'hubsList',
 			'notificationsList',
 			'setsGet',

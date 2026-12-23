@@ -82,6 +82,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `users.follows()` / `blocked()` / `muted()` / `followers` / `following` / `dashboard` | Reads the signed-in account relations or public follower pages and the dashboard feed; authenticated calls need `auth` |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `notifications.list(options)` / `unreadCount()`               | Reads the signed-in notifications from `api2.moxfield.com`; needs `auth` |
+| `feed.timeline(options)` / `feed.deck(publicId, options)`     | Reads the home timeline (auth) and a public deck post feed from `social-api.moxfield.com` |
 | `sets.list()`                                                 | Lists every set (`GET /sets`) with its code, name, type, card count and release date |
 | `sets.upcoming()`                                             | Lists the announced sets (`GET /sets/upcoming`) with the same set shape |
 | `sets.get(code)`                                              | Reads one set and its cards (`GET /sets/{code}`); rejects a blank code before sending |

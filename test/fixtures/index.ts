@@ -57,6 +57,7 @@ import deckSearchPage1 from './deck-search-page-1.json';
 import deckSearchPage2 from './deck-search-page-2.json';
 import deckUpdateResult from './deck-update-result.json';
 import deckViewer from './deck-viewer.json';
+import feedPage from './feed-page.json';
 import deckOverview from './decks.json';
 import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
@@ -163,6 +164,7 @@ export {
 	deckSearchPage2,
 	deckUpdateResult,
 	deckViewer,
+	feedPage,
 	hubs,
 	hubsFilteredByCommander,
 	hubsUnfiltered,

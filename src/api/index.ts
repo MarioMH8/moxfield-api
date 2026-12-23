@@ -14,6 +14,7 @@ import CommentsApi from './comments';
 import DeckListApi from './deck-list';
 import DeckSearchApi from './deck-search';
 import DecksApi from './decks';
+import FeedApi from './feed';
 import HubsApi from './hubs';
 import NotificationsApi from './notifications';
 import SetsApi from './sets';
@@ -31,6 +32,7 @@ class MoxfieldApi {
 	readonly deckList: DeckListApi;
 	readonly deckSearch: DeckSearchApi;
 	readonly decks: DecksApi;
+	readonly feed: FeedApi;
 	readonly hubs: HubsApi;
 	readonly notifications: NotificationsApi;
 	readonly sets: SetsApi;
@@ -54,6 +56,7 @@ class MoxfieldApi {
 		this.deckList = new DeckListApi(reader);
 		this.deckSearch = new DeckSearchApi(reader);
 		this.decks = new DecksApi(reader, authenticator);
+		this.feed = new FeedApi(reader, authenticator);
 		this.hubs = new HubsApi(reader);
 		this.notifications = new NotificationsApi(reader, authenticator);
 		this.sets = new SetsApi(reader);

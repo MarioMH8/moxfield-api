@@ -1,10 +1,11 @@
-import { notificationPage, unreadCount } from '@test/fixtures';
+import { feedPage, notificationPage, unreadCount } from '@test/fixtures';
 import { captureError, createApi, createStrictApi, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
 
-const SOCIAL = 'https://api2.moxfield.com';
+const API = 'https://api2.moxfield.com';
+const SOCIAL = 'https://social-api.moxfield.com';
 
 describe('NotificationsApi', () => {
 	it('lists notifications and reads the unread count with a session', async () => {
@@ -19,8 +20,8 @@ describe('NotificationsApi', () => {
 		expect(page.data[0]?.isRead).toBe(true);
 		expect(page.unreadCount).toBe(notificationPage.unreadCount);
 		expect(unread).toEqual(unreadCount);
-		expect(requests.at(0)?.url).toBe(`${SOCIAL}/notifications?limit=10&action=render&timestamp=2026-12-20`);
-		expect(requests.at(1)?.url).toBe(`${SOCIAL}/notifications/unread-count`);
+		expect(requests.at(0)?.url).toBe(`${API}/notifications?limit=10&action=render&timestamp=2026-12-20`);
+		expect(requests.at(1)?.url).toBe(`${API}/notifications/unread-count`);
 		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
 	});
 
@@ -33,5 +34,27 @@ describe('NotificationsApi', () => {
 		expect(await captureError(() => anonymous.list())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(await captureError(() => anonymous.unreadCount())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(1);
+	});
+});
+
+describe('FeedApi', () => {
+	it('reads the timeline and a deck feed', async () => {
+		const api = createApi({ auth: TEST_AUTH });
+
+		const timeline = await api.feed.timeline({ limit: 5 });
+		const deck = await api.feed.deck('oEWXWHM5eEGMmopExLWRCA', { limit: 5, timestamp: 'now' });
+
+		expect(timeline.feed.map(item => item.id)).toEqual(feedPage.feed.map(item => item.id));
+		expect(deck.feed.map(item => item.id)).toEqual(feedPage.feed.map(item => item.id));
+		expect(requests.at(0)?.url).toBe(`${SOCIAL}/feeds/timeline?limit=5`);
+		expect(requests.at(1)?.url).toBe(`${SOCIAL}/feeds/context/decks/oEWXWHM5eEGMmopExLWRCA?limit=5&timestamp=now`);
+	});
+
+	it('throws without a session only for the timeline', async () => {
+		const anonymous = createApi();
+
+		expect(await captureError(() => anonymous.feed.timeline())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		const publicFeed = await anonymous.feed.deck('oEWXWHM5eEGMmopExLWRCA');
+		expect(publicFeed.feed.length).toBe(1);
 	});
 });

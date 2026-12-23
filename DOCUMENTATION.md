@@ -1933,6 +1933,18 @@ const { data, unreadCount } = await moxfield.notifications.list();
 const badge = await moxfield.notifications.unreadCount();
 ```
 
+### Feed
+
+Methods on `moxfield.feed` (served by `social-api.moxfield.com`).
+
+#### `timeline(options?: NotificationFeedOptions): Promise<FeedPage>`
+
+Reads the signed-in home timeline (`GET /feeds/timeline`) with optional `limit`, `action` and `timestamp` cursors. Needs `auth`.
+
+#### `deck(publicId: string, options?: NotificationFeedOptions): Promise<FeedPage>`
+
+Reads the post feed of one public deck (`GET /feeds/context/decks/{publicId}`) without a session.
+
 ## Cards
 
 Methods on `moxfield.cards`.
