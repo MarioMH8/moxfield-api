@@ -254,3 +254,7 @@ Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, a
 ## User relations coverage
 
 The relation reads (`users.follows()`, `blocked()`, `muted()`, `followers()`, `following()` and `dashboard()`) run against their fixtures on `moxfield-api/strict` in `users.relations.coverage.test.ts`: authenticated reads throw `UnauthenticatedMoxfieldError` without a session and invalid pagination stops before any request.
+
+## Social and feed coverage
+
+The notifications and feed reads run on `moxfield-api/strict` in `src/api/notifications/social.coverage.test.ts`. The coverage asserts that `/notifications*` stays on `api2.moxfield.com` while `/feeds/*` uses the shared `SOCIAL_API_BASE_URL` (`https://social-api.moxfield.com`), and that authenticated reads fail without a session.
