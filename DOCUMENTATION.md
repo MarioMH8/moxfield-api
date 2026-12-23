@@ -2657,3 +2657,8 @@ const moxfield = new MoxfieldApi({
 ## MCP Phase 5 tools
 
 Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`); the moderator-only `account.details()` endpoint is not exposed.
+
+### MCP user relation tools
+
+- `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
+- Follower and following tools are public; the account relation tools require the MCP auth file.
