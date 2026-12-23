@@ -179,6 +179,7 @@ interface ContractMap {
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
+	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];
 	tagsDelete: CardTagPageType;

@@ -1,9 +1,29 @@
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { SetType } from '../../schemas/types';
+import type { CardType, SetType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
+import Input from '../input';
 
 class SetsApi {
 	constructor(private readonly reader: ResponseReader) {}
+
+	/**
+	 * Reads one set and the cards it contains (`GET /sets/{code}`). `code` is the
+	 * set code (`abbreviation`), for example `lea`; a blank code is rejected before
+	 * sending and the value is encoded once.
+	 *
+	 * The answer keeps the set metadata in `set` and its cards in `cards`. The
+	 * cards are full card payloads, the same shape `cards.byId()` returns.
+	 *
+	 * @param code Set code (`abbreviation`), for example `lea`.
+	 * @throws {TypeError} When the set code is blank.
+	 * @throws {MoxfieldError} `404` for an unknown set code.
+	 */
+	async get(code: string): Promise<{ cards: CardType[]; set: SetType }> {
+		const path = Input.path(code, 'code');
+		this.reader.validateInput('setsGet', { code });
+
+		return this.reader.json('setsGet', `${API_BASE_URL}/sets/${path}`, { method: 'GET' });
+	}
 
 	/**
 	 * Lists every set Moxfield knows (`GET /sets`), newest catalogue included.

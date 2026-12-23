@@ -229,6 +229,7 @@ const INPUT_CONTRACTS = {
 	decksUsePreferred: z.strictObject({ deck: DeckReferenceSchema }),
 	decksViewer: z.strictObject({ publicId: identifier }),
 	hubsList: z.strictObject({ options: HubListOptionsSchema }),
+	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),
 	tagsList: z.strictObject({ options: CardTagsOptionsSchema }),

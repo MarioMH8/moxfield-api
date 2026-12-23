@@ -81,6 +81,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `sets.list()`                                                 | Lists every set (`GET /sets`) with its code, name, type, card count and release date |
 | `sets.upcoming()`                                             | Lists the announced sets (`GET /sets/upcoming`) with the same set shape |
+| `sets.get(code)`                                              | Reads one set and its cards (`GET /sets/{code}`); rejects a blank code before sending |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
 | `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |

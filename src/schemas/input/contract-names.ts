@@ -106,6 +106,7 @@ type InputContractKey =
 	| 'decksUsePreferred'
 	| 'decksViewer'
 	| 'hubsList'
+	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'
 	| 'tagsList'

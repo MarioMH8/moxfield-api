@@ -181,6 +181,7 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	decksUsePreferred: z.undefined(),
 	decksViewer: DeckViewerSchema,
 	hubsList: HubSearchSchema,
+	setsGet: z.strictObject({ cards: z.array(CardSchema), set: SetSchema }),
 	setsList: z.array(SetSchema),
 	setsUpcoming: z.array(SetSchema),
 	tagsDelete: CardTagPageSchema,

@@ -120,6 +120,7 @@
 - [Hubs](#hubs)
     - [`list(options?: HubListOptions): Promise<HubSearchType>`](#listoptions-hublistoptions-promisehubsearchtype)
 - [Sets](#sets)
+    - [`get(code: string): Promise<{ set: SetType; cards: CardType[] }>`](#getcode-string-promise-set-settype-cards-cardtype)
     - [`list(): Promise<SetType[]>`](#list-promisesettype)
     - [`upcoming(): Promise<SetType[]>`](#upcoming-promisesettype)
 - [Commander](#commander)
@@ -2292,6 +2293,18 @@ const decks = await moxfield.deckSearch.searchTop({ hubName: cedh?.name, limit: 
 ## Sets
 
 Methods on `moxfield.sets`. All three set reads are public and need no session.
+
+### `get(code: string): Promise<{ set: SetType; cards: CardType[] }>`
+
+Reads one set and the cards it contains (`GET /sets/{code}`). `code` is the set code (`abbreviation`), for example `lea`; a blank code is rejected with a `TypeError` before sending and the value is encoded once. An unknown code throws a `MoxfieldError` with status `404`. `set` has the same `SetType` shape as `list()` and `cards` carries full card payloads, the same `CardType` shape `cards.byId()` returns.
+
+- **Endpoint**: `GET /sets/{code}`
+
+```typescript
+const { cards, set } = await moxfield.sets.get('lea');
+
+console.log(set.name, cards.length);
+```
 
 ### `list(): Promise<SetType[]>`
 

@@ -352,7 +352,7 @@ Sets and tournaments:
 |---|---|---|---|
 | `GET` | `/sets` | implemented | Every set (`array(1114)`). `sets.list()`. |
 | `GET` | `/sets/upcoming` | implemented | Upcoming sets (`array(5)`). `sets.upcoming()`. |
-| `GET` | `/sets/{code}` | pending | Set + cards (`{ set, cards }`, ~800 KB for `lea`). |
+| `GET` | `/sets/{code}` | implemented | Set + cards (`{ set, cards }`, ~800 KB for `lea`). `sets.get()`. |
 | `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | pending | Paginated tournaments. |
 | `GET` | `/tournaments/{id}` | pending | One tournament. |
 | `POST` | `/sets/{id}` | out of scope | Resync a set (auth). |
