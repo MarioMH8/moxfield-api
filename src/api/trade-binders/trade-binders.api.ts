@@ -4,8 +4,10 @@ import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	CollectionSearchOptions,
 	TradeBinderCreateOptions,
+	TradeBinderDeleteOptions,
 	TradeBinderSearchType,
 	TradeBinderType,
+	TradeBinderUpdateOptions,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
@@ -48,6 +50,32 @@ class TradeBindersApi {
 	}
 
 	/**
+	 * Deletes one trade binder (`DELETE /v1/trade-binders/{id}`). `id` is the
+	 * internal binder id from `tradeBinders.list()`, not its `publicId`. When
+	 * `options.deleteCards` is true the cards stored in the binder are deleted
+	 * too; otherwise they stay in the collection. Moxfield answers without a
+	 * body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async delete(id: string, options: TradeBinderDeleteOptions = {}): Promise<void> {
+		this.requireSession('delete');
+		const path = Input.path(id, 'id');
+		const parameters = new URLSearchParams();
+		if (options.deleteCards !== undefined) {
+			parameters.set('deleteCards', String(options.deleteCards));
+		}
+		this.reader.validateInput('tradeBindersDelete', { id, options });
+
+		await this.reader.empty(
+			'tradeBindersDelete',
+			Query.withParameters(`${TRADE_BINDERS_URL}/${path}`, parameters),
+			{ method: 'DELETE' }
+		);
+	}
+
+	/**
 	 * Searches one trade binder
 	 * (`GET /v1/trade-binders/{publicId}/search`), one page at a time, with the
 	 * filters of the binder page. `publicId` is the binder's public id, not its
@@ -82,6 +110,39 @@ class TradeBindersApi {
 		this.requireSession('list');
 
 		return this.reader.json('tradeBindersList', TRADE_BINDERS_URL, { method: 'GET' });
+	}
+
+	/**
+	 * Edits one trade binder (`PUT /v1/trade-binders/{id}`). At least one of
+	 * `name`, `description` or `visibility` is required; `null` clears the
+	 * description. The answer is the updated binder.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async update(id: string, options: TradeBinderUpdateOptions): Promise<TradeBinderType> {
+		this.requireSession('update');
+		const path = Input.path(id, 'id');
+		const payload: Record<string, unknown> = {};
+		if (options.description !== undefined) {
+			payload['description'] = options.description;
+		}
+		if (options.name !== undefined) {
+			payload['name'] = Input.required(options.name, 'name');
+		}
+		if (options.visibility !== undefined) {
+			payload['visibility'] = options.visibility;
+		}
+		if (Object.keys(payload).length === 0) {
+			throw new TypeError('options must contain at least one trade binder field');
+		}
+		this.reader.validateInput('tradeBindersUpdate', { id, options });
+
+		return this.reader.json('tradeBindersUpdate', `${TRADE_BINDERS_URL}/${path}`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**

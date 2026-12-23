@@ -291,8 +291,8 @@ Trade binders:
 | `GET` | `/v1/trade-binders` | implemented | `tradeBinders.list()`. |
 | `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | implemented | `tradeBinders.create()`. *Shape inferred.* |
 | `GET` | `/v1/trade-binders/{publicId}/search` | implemented | `tradeBinders.get()`. |
-| `PUT` | `/v1/trade-binders/{id}` | pending |
-| `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | pending |
+| `PUT` | `/v1/trade-binders/{id}` | implemented | `tradeBinders.update()`. *Shape inferred.* |
+| `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | implemented | `tradeBinders.delete()`. *Shape inferred.* |
 | `POST` | `/v1/trade-binders/{id}/moderate` | out of scope |
 
 ### Notifications and feed (social-api, P1/P3)
