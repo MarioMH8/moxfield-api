@@ -116,6 +116,7 @@ describe('input contracts', () => {
 			'tagsRecentDeck',
 			'tagsRename',
 			'tagsUpdate',
+			'tradeBindersCreate',
 			'tradeBindersGet',
 			'usersFindById',
 			'usersSearch',

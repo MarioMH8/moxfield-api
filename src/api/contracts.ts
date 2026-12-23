@@ -184,6 +184,7 @@ interface ContractMap {
 	tagsRecentDeck: RecentTagsType;
 	tagsRename: CardTagRenameResultType;
 	tagsUpdate: undefined;
+	tradeBindersCreate: TradeBinderType;
 	tradeBindersGet: TradeBinderSearchType;
 	tradeBindersList: TradeBinderType[];
 	usersFindById: UserProfileType;

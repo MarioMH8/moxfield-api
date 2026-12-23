@@ -289,7 +289,7 @@ Trade binders:
 | Method | Path | Status |
 |---|---|---|
 | `GET` | `/v1/trade-binders` | implemented | `tradeBinders.list()`. |
-| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | pending | |
+| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | implemented | `tradeBinders.create()`. *Shape inferred.* |
 | `GET` | `/v1/trade-binders/{publicId}/search` | implemented | `tradeBinders.get()`. |
 | `PUT` | `/v1/trade-binders/{id}` | pending |
 | `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | pending |

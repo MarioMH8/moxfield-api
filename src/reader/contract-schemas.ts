@@ -186,6 +186,7 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	tagsRecentDeck: RecentTagsSchema,
 	tagsRename: CardTagRenameResultSchema,
 	tagsUpdate: z.undefined(),
+	tradeBindersCreate: TradeBinderSchema,
 	tradeBindersGet: TradeBinderSearchSchema,
 	tradeBindersList: z.array(TradeBinderSchema),
 	usersFindById: UserProfileSchema,

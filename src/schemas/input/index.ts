@@ -8,5 +8,6 @@ export * from './deck-search';
 export * from './decks';
 export * from './hubs';
 export * from './pagination';
+export * from './trade-binders';
 export * from './users';
 export * from './wishlist';
