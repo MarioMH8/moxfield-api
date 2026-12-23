@@ -91,6 +91,9 @@
     - [`get(): Promise<AccountWishListType>`](#get-promiseaccountwishlisttype)
     - [`preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`](#preferredprintinguniquecardid-string-promisecardeditiontype)
     - [`preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`](#preferredprintingsoptions-preferredprintingsoptions-promisepreferredprintingpagetype)
+- [My Trade Binders](#my-trade-binders)
+    - [`list(): Promise<TradeBinderType[]>`](#list-promisetradebindertype)
+    - [`get(publicId: string, options?: CollectionSearchOptions): Promise<TradeBinderSearchType>`](#getpublicid-string-options-collectionsearchoptions-promisetradebindersearchtype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -1638,6 +1641,37 @@ for (const entry of page.data) {
 | `filter` | `string` | Case-insensitive substring match on the card name |
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Entries per page, 1–100 |
+
+## My Trade Binders
+
+Methods on `moxfield.tradeBinders`.
+
+### `list(): Promise<TradeBinderType[]>`
+
+Lists every trade binder of the signed-in account (`GET /v1/trade-binders`). The answer is the whole list, not a page. Each binder carries its `publicId` — the one `get()` and the binder page take — and its `id`, the one the write methods take, plus `name`, `description` and `visibility` (`public`, `unlisted`, `private`, `deleted`). `createdBy` is passed through untyped.
+
+- **Endpoint**: `GET /v1/trade-binders`
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+```typescript
+const binders = await moxfield.tradeBinders.list();
+
+const binder = binders.find(candidate => candidate.name === 'Trade binder');
+```
+
+### `get(publicId: string, options?: CollectionSearchOptions): Promise<TradeBinderSearchType>`
+
+Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`), one page at a time, with the same filters as `collection.search()`. `publicId` is the binder's public id, not its internal one; a blank id is rejected before sending and the value is encoded once.
+
+The answer carries the binder itself in `tradeBinder` and its cards in `data`, as collection items: the same shape `collection.search()` returns, so a binder entry and a collection entry are interchangeable.
+
+```typescript
+const page = await moxfield.tradeBinders.get('oEWXWHM5eEGMmopExLWRCA', { pageSize: 50 });
+
+for (const item of page.data) {
+  console.log(item.quantity, item.card.name);
+}
+```
 
 ## My Account
 

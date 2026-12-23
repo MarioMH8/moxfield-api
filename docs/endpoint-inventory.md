@@ -14,7 +14,7 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **106 implemented, 96 pending
+The 329 raw descriptors collapse into 239 rows: **108 implemented, 94 pending
 and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
@@ -288,9 +288,9 @@ Trade binders:
 
 | Method | Path | Status |
 |---|---|---|
-| `GET` | `/v1/trade-binders` | pending |
-| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | pending |
-| `GET` | `/v1/trade-binders/{publicId}/search` | pending |
+| `GET` | `/v1/trade-binders` | implemented | `tradeBinders.list()`. |
+| `POST` | `/v1/trade-binders` (`{ name, description, visibility }`) | pending | |
+| `GET` | `/v1/trade-binders/{publicId}/search` | implemented | `tradeBinders.get()`. |
 | `PUT` | `/v1/trade-binders/{id}` | pending |
 | `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | pending |
 | `POST` | `/v1/trade-binders/{id}/moderate` | out of scope |

@@ -176,6 +176,11 @@ schema. The preferred printings fixtures are synthetic for the same reason as th
 collection ones: `preferred-printings.json` is a page built on recorded cards and
 `preferred-printing.json` is a recorded card edition.
 
+The trade binder read (`tradeBinders.list()` and `tradeBinders.get()`) has the
+same split: the list is modelled from the binders table's own field usage and the
+search page is a collection page plus the binder, so both fixtures are synthetic
+and a `/strict` failure means the inference needs re-recording against a session.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,

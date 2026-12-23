@@ -97,6 +97,8 @@ export * from './recent-tags';
 export * from './set-type';
 export * from './token-mappings';
 export * from './tokens-to-cards';
+export * from './trade-binder';
+export * from './trade-binder-search';
 export * from './user-profile';
 export * from './user-search';
 export * from './user-summary';

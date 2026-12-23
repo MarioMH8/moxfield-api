@@ -143,6 +143,8 @@ export type * from './output/recent-tags/recent-tags.types';
 export type * from './output/set-type/set-type.types';
 export type * from './output/token-mappings/token-mappings.types';
 export type * from './output/tokens-to-cards/tokens-to-cards.types';
+export type * from './output/trade-binder-search/trade-binder-search.types';
+export type * from './output/trade-binder/trade-binder.types';
 export type * from './output/user-profile/user-profile.types';
 export type * from './output/user-search/user-search.types';
 export type * from './output/user-summary/user-summary.types';
