@@ -2728,3 +2728,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
 - Follower and following tools are public; the account relation tools require the MCP auth file.
+
+### MCP user relation write tools
+
+- `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
+- All require the MCP auth file, validate non-empty inputs and report their destructive effect.
