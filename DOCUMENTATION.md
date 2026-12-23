@@ -2712,3 +2712,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `list_notifications`, `get_unread_notification_count`, `get_timeline` and `get_deck_feed`.
 - Notifications and the timeline require the MCP auth file; the public deck feed does not. `GET /v1/comments/most-recent` is moderator-only and not exposed.
+
+### MCP user relation write tools
+
+- `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
+- All require the MCP auth file, validate non-empty inputs and report their destructive effect.

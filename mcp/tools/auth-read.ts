@@ -201,6 +201,41 @@ class AuthReadTools {
 			name: 'get_deck_feed',
 		});
 
+		const usernameSchema = z.object({ username: z.string().trim().min(1) });
+		const userWrite = (
+			name: string,
+			description: string,
+			guard: string,
+			run: (username: string) => Promise<unknown>
+		) =>
+			ToolRegistrar.register(server, {
+				annotations: { destructiveHint: true },
+				description,
+				handler: async (input: { username: string }) => {
+					AuthGuard.require(hasAuth, guard);
+					await run(input.username);
+				},
+				inputSchema: usernameSchema,
+				name,
+			});
+		userWrite('follow_user', 'Follow a Moxfield user.', 'follow_user', username => api.users.follow(username));
+		userWrite('unfollow_user', 'Unfollow a Moxfield user.', 'unfollow_user', username =>
+			api.users.unfollow(username)
+		);
+		userWrite('block_user', 'Block a Moxfield user.', 'block_user', username => api.users.block(username));
+		userWrite('mute_user', 'Mute a Moxfield user.', 'mute_user', username => api.users.mute(username));
+		userWrite('unmute_user', 'Unmute a Moxfield user.', 'unmute_user', username => api.users.unmute(username));
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Remove a block by its blocked entry id.',
+			handler: async (input: { id: string }) => {
+				AuthGuard.require(hasAuth, 'unblock_user');
+				await api.users.unblock(input.id);
+			},
+			inputSchema: z.object({ id: z.string().trim().min(1) }),
+			name: 'unblock_user',
+		});
+
 		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
