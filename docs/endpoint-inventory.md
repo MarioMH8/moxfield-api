@@ -47,7 +47,7 @@ idea; the status column is what counts.
 | Access token | 15 minutes. |
 | Refresh | `POST /v1/account/token/refresh` with the `refresh_token_<userId>` cookie and `{ userId, isAppLogin }`. Rotates the cookie. **Implemented.** |
 | Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. **Implemented** (`account.startup()`). |
-| Social host | `/posts`, `/feeds/*` and `/notifications*` live on `https://social-api.moxfield.com`, not `api2`. Same bearer headers. |
+| Social host | `/posts` and `/feeds/*` live on `https://social-api.moxfield.com`; `/notifications*` is also served by `https://api2.moxfield.com` (verified live). Same bearer headers. |
 | Deck writes | Several mutations also require `X-Public-Deck-ID` and `X-Deck-Version` (the `version` field of the deck). |
 | Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library now sends it by default alongside browser headers (`Origin`, `Referer`, `Accept`, `Accept-Language`, `Sec-Fetch-*`, `sec-ch-ua`). |
 | `-sfw` vs `-alt` | `-sfw` is the public safe-for-work variant. `-alt` is the mature-content variant and answers `401` anonymously (`/v2/decks/search-alt`, `/v2/users/search-alt`, `/v3/decks/all/alt/…`, `/v2/decks/all/{id}/history-alt`, `/v1/packages/search-alt`). |
@@ -295,14 +295,14 @@ Trade binders:
 | `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | implemented | `tradeBinders.delete()`. *Shape inferred.* |
 | `POST` | `/v1/trade-binders/{id}/moderate` | out of scope |
 
-### Notifications and feed (social-api, P1/P3)
+### Notifications and feed (api2 / social-api, P1/P3)
 
-Base URL: `https://social-api.moxfield.com`.
+Notifications are served by `https://api2.moxfield.com`; feeds and posts use `https://social-api.moxfield.com`.
 
 | Method | Path | Status | Auth | What it does |
 |---|---|---|---|---|
-| `GET` | `/notifications?limit=&action=&timestamp=` | pending | auth | Notification feed. |
-| `GET` | `/notifications/unread-count` | pending | auth | Unread badge count. |
+| `GET` | `/notifications?limit=&action=&timestamp=` | implemented | auth | Notification feed (`notifications.list()`). |
+| `GET` | `/notifications/unread-count` | implemented | auth | Unread badge count (`notifications.unreadCount()`). |
 | `POST` | `/notifications/mark-as-read/all` | pending | auth | Mark everything read. |
 | `GET` | `/feeds/timeline?limit=&timestamp=&action=` | pending | auth | Home timeline. |
 | `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | pending | public | Deck comment/post feed. |

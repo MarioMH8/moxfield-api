@@ -7,6 +7,7 @@ export * from './deck-reference';
 export * from './deck-search';
 export * from './decks';
 export * from './hubs';
+export * from './notifications';
 export * from './pagination';
 export * from './trade-binders';
 export * from './users';
