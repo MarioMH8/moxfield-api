@@ -182,6 +182,7 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	decksViewer: DeckViewerSchema,
 	hubsList: HubSearchSchema,
 	setsList: z.array(SetSchema),
+	setsUpcoming: z.array(SetSchema),
 	tagsDelete: CardTagPageSchema,
 	tagsDeleteAll: z.undefined(),
 	tagsDeleteDeck: z.undefined(),

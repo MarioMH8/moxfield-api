@@ -14,6 +14,15 @@ class SetsApi {
 	async list(): Promise<SetType[]> {
 		return this.reader.json('setsList', `${API_BASE_URL}/sets`, { method: 'GET' });
 	}
+
+	/**
+	 * Lists the sets Moxfield has scheduled but not released yet
+	 * (`GET /sets/upcoming`). Each entry has the same `SetType` shape as
+	 * `list()`, with `releasedAt` carrying the announced date.
+	 */
+	async upcoming(): Promise<SetType[]> {
+		return this.reader.json('setsUpcoming', `${API_BASE_URL}/sets/upcoming`, { method: 'GET' });
+	}
 }
 
 export default SetsApi;

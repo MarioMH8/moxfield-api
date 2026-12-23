@@ -1,0 +1,62 @@
+[
+	{
+		"id": "EPgm9",
+		"name": "MagicFest 2027",
+		"abbreviation": "pf27",
+		"setType": "promo",
+		"cardCount": 2,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2027-01-01",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337076020
+	},
+	{
+		"id": "L3j4J",
+		"name": "Wizards Play Network 2027",
+		"abbreviation": "pw27",
+		"setType": "promo",
+		"cardCount": 4,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2027-01-01",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337076021
+	},
+	{
+		"id": "YlDpe",
+		"name": "Nauctis: The Sunken Realm",
+		"abbreviation": "nau",
+		"setType": "expansion",
+		"cardCount": 24,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2027-02-05",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337072170
+	},
+	{
+		"id": "YBQpM",
+		"name": "Nauctis: The Sunken Realm Commander",
+		"abbreviation": "nac",
+		"setType": "commander",
+		"cardCount": 4,
+		"isDigital": false,
+		"isFoilOnly": false,
+		"releasedAt": "2027-02-05",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337069866
+	},
+	{
+		"id": "LVD5l",
+		"name": "Nauctis: The Sunken Realm Tokens",
+		"abbreviation": "tnau",
+		"setType": "token",
+		"cardCount": 1,
+		"isDigital": false,
+		"isFoilOnly": true,
+		"releasedAt": "2027-02-05",
+		"lastUpdatedAtUtc": "2026-12-22T10:50:23.103Z",
+		"imageSequence": 337072195
+	}
+]
