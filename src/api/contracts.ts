@@ -15,6 +15,7 @@ import type {
 	CardTagRenameResultType,
 	CardType,
 	CheapestPrintingsType,
+	CollectionImportType,
 	CollectionItemType,
 	CollectionSearchType,
 	CommanderCardsType,
@@ -85,6 +86,9 @@ interface ContractMap {
 	collectionBulkRemove: undefined;
 	collectionBulkRemoveFromTradeBinder: undefined;
 	collectionClear: undefined;
+	collectionImportDeck: CollectionImportType;
+	collectionImportFile: CollectionImportType;
+	collectionImportProfile: CollectionImportType;
 	collectionRemove: undefined;
 	collectionSearch: CollectionSearchType;
 	collectionSearchPublic: PublicCollectionSearchType;

@@ -1582,6 +1582,25 @@ Clears the whole signed-in collection (`DELETE /v1/collections`). This is a dest
 
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
+### `importDeck(deckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
+
+Imports one deck into the signed-in collection (`POST /v1/collections/import-deck`). `deckId` is the internal deck id from `decks.list()`. The shared import options travel in the query: `condition`, `cardLanguageId`, `tradeBinderId` (the internal binder id) and `pricingProvider`. The answer reports `totalImportedCount` and the `errors` Moxfield could not resolve. A blank id throws before sending; without a session it throws `UnauthenticatedMoxfieldError`.
+
+- **Auth**: required
+
+```typescript
+const result = await moxfield.collection.importDeck('deck-01', {
+  condition: 'nearMint',
+  tradeBinderId: 'binder-1',
+});
+```
+
+### `importProfile(userName: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
+
+Imports another user's public collection into the signed-in collection (`POST /v1/collections/import-profile`). `userName` is the profile whose collection is copied and travels in the query with the same shared import options as `importDeck()`.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
 ### `remove(id: string): Promise<void>`
 
 Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the collection card id from `collection.search()`, not the card or printing id; a blank id is rejected before sending and the value is encoded once. Moxfield answers without a body.

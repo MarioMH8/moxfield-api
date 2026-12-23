@@ -5,6 +5,8 @@ import type {
 	CollectionAddOptions,
 	CollectionBulkMoveOptions,
 	CollectionBulkOptions,
+	CollectionImportOptions,
+	CollectionImportType,
 	CollectionItemType,
 	CollectionSearchOptions,
 	CollectionSearchType,
@@ -58,6 +60,16 @@ class CollectionApi {
 		}
 
 		return values.map(id => Input.required(id, 'collectionCardIds'));
+	}
+
+	private static importParameters(options: CollectionImportOptions): URLSearchParams {
+		const parameters = new URLSearchParams();
+		Query.optional(parameters, 'condition', options.condition);
+		Query.optional(parameters, 'cardLanguageId', options.cardLanguageId);
+		Query.optional(parameters, 'tradeBinderId', options.tradeBinderId);
+		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+
+		return parameters;
 	}
 
 	private static quantity(value: number, label: string): number {
@@ -177,6 +189,53 @@ class CollectionApi {
 		this.requireSession('clear');
 
 		await this.reader.empty('collectionClear', COLLECTION_URL, { method: 'DELETE' });
+	}
+
+	/**
+	 * Imports one deck into the signed-in collection
+	 * (`POST /v1/collections/import-deck`). `deckId` is the internal deck id
+	 * from `decks.list()`, and the options travel in the query like the
+	 * collection import dialog sends them. The answer reports the imported
+	 * count and the lines Moxfield could not resolve.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async importDeck(deckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
+		this.requireSession('importDeck');
+		const parsedDeckId = Input.required(deckId, 'deckId');
+		const parameters = CollectionApi.importParameters(options);
+		parameters.set('deckId', parsedDeckId);
+		this.reader.validateInput('collectionImportDeck', { deckId, options });
+
+		return this.reader.json(
+			'collectionImportDeck',
+			Query.withParameters(`${COLLECTION_URL}/import-deck`, parameters),
+			{ method: 'POST' }
+		);
+	}
+
+	/**
+	 * Imports another user's public collection into the signed-in collection
+	 * (`POST /v1/collections/import-profile`). `userName` is the profile whose
+	 * collection is copied, and the options travel in the query. The answer
+	 * reports the imported count and the unresolved lines.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async importProfile(username: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
+		this.requireSession('importProfile');
+		const parsedUsername = Input.required(username, 'userName');
+		const parameters = CollectionApi.importParameters(options);
+		parameters.set('userName', parsedUsername);
+		this.reader.validateInput('collectionImportProfile', { options, username });
+
+		return this.reader.json(
+			'collectionImportProfile',
+			Query.withParameters(`${COLLECTION_URL}/import-profile`, parameters),
+			{ method: 'POST' }
+		);
 	}
 
 	/**

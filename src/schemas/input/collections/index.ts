@@ -4,6 +4,8 @@ export { default as CollectionBulkMoveOptionsSchema } from './collection-bulk-mo
 export type * from './collection-bulk-move-options.types';
 export { default as CollectionBulkOptionsSchema } from './collection-bulk-options.schema';
 export type * from './collection-bulk-options.types';
+export { default as CollectionImportOptionsSchema } from './collection-import-options.schema';
+export type * from './collection-import-options.types';
 export { default as CollectionSearchOptionsSchema } from './collection-search-options.schema';
 export type * from './collection-search-options.types';
 export { default as CollectionUpdateOptionsSchema } from './collection-update-options.schema';
