@@ -60,9 +60,11 @@ import type {
 	TradeBinderSearchType,
 	TradeBinderType,
 	UserBlockedEntryType,
+	UserDashboardType,
 	UserFollowsMapType,
 	UserMutedEntryType,
 	UserProfileType,
+	UserRelationPageType,
 	UserSearchType,
 	UserTopType,
 } from '../schemas/types';
@@ -202,7 +204,10 @@ interface ContractMap {
 	tradeBindersList: TradeBinderType[];
 	tradeBindersUpdate: TradeBinderType;
 	usersBlocked: UserBlockedEntryType[];
+	usersDashboard: UserDashboardType;
 	usersFindById: UserProfileType;
+	usersFollowers: UserRelationPageType;
+	usersFollowing: UserRelationPageType;
 	usersFollows: UserFollowsMapType;
 	usersMuted: UserMutedEntryType[];
 	usersSearch: UserSearchType;

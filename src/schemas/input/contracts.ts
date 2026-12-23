@@ -49,6 +49,7 @@ import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
 import TradeBinderDeleteOptionsSchema from './trade-binders/trade-binder-delete-options.schema';
 import TradeBinderUpdateOptionsSchema from './trade-binders/trade-binder-update-options.schema';
+import UserDashboardOptionsSchema from './users/user-dashboard-options.schema';
 import UserSearchOptionsSchema from './users/user-search-options.schema';
 import PreferredPrintingSetOptionsSchema from './wishlist/preferred-printing-set-options.schema';
 import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printings-import-options.schema';
@@ -243,7 +244,10 @@ const INPUT_CONTRACTS = {
 	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
 	tradeBindersUpdate: z.strictObject({ id: identifier, options: TradeBinderUpdateOptionsSchema }),
 	usersBlocked: z.strictObject({}),
+	usersDashboard: z.strictObject({ options: UserDashboardOptionsSchema }),
 	usersFindById: z.strictObject({ username: identifier }),
+	usersFollowers: z.strictObject({ options: PaginationOptionsSchema, username: identifier }),
+	usersFollowing: z.strictObject({ options: PaginationOptionsSchema, username: identifier }),
 	usersFollows: z.strictObject({}),
 	usersMuted: z.strictObject({}),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
