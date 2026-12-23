@@ -22,6 +22,15 @@ class TradeBindersApi {
 		private readonly session?: AccountSession
 	) {}
 
+	private static options(options: CollectionSearchOptions): CollectionSearchOptions {
+		const raw: unknown = options;
+		if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+			throw new TypeError('options must be an object');
+		}
+
+		return options;
+	}
+
 	/**
 	 * Creates a trade binder in the signed-in account
 	 * (`POST /v1/trade-binders`). `name` and `visibility` are required; the
@@ -88,11 +97,12 @@ class TradeBindersApi {
 	async get(publicId: string, options: CollectionSearchOptions = {}): Promise<TradeBinderSearchType> {
 		this.requireSession('get');
 		const path = Input.path(publicId, 'publicId');
+		const parsedOptions = TradeBindersApi.options(options);
 		this.reader.validateInput('tradeBindersGet', { options, publicId });
 
 		return this.reader.json(
 			'tradeBindersGet',
-			Query.withParameters(`${TRADE_BINDERS_URL}/${path}/search`, this.parameters(options)),
+			Query.withParameters(`${TRADE_BINDERS_URL}/${path}/search`, this.parameters(parsedOptions)),
 			{ method: 'GET' }
 		);
 	}

@@ -67,7 +67,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `wishlist.setPreferredPrinting(uniqueCardId, options)` / `removePreferredPrinting(uniqueCardId)` | Sets or removes the preferred printing of one card (`PUT`/`DELETE /preferred-printings/{uniqueCardId}`); both need `auth` |
 | `wishlist.clearPreferredPrintings()` / `importFromCollection(options)` | Clears every preferred printing (`DELETE /preferred-printings`) or derives them from the collection (`POST /preferred-printings/import-from-collection?clearExisting=`); both need `auth` |
 | `tradeBinders.list()`                                         | Lists every trade binder of the account (`GET /v1/trade-binders`); needs `auth` |
-| `tradeBinders.get(publicId, options)`                         | Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`) with the collection filters and returns the binder plus its cards; needs `auth` |
+| `tradeBinders.get(publicId, options)`                         | Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`) with the collection filters and returns the binder plus its cards; validates a non-object options value and a blank id before sending; needs `auth` |
 | `tradeBinders.create(options)`                                | Creates a trade binder (`POST /v1/trade-binders`) and returns it; needs `auth` |
 | `tradeBinders.update(id, options)` / `delete(id, options)`   | Edits or deletes one trade binder (`PUT`/`DELETE /v1/trade-binders/{id}`, with the optional `deleteCards` query flag); both need `auth` |
 | `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
