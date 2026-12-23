@@ -250,3 +250,7 @@ against the committed fixture before touching the schema.
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
+
+## User relations coverage
+
+The relation reads (`users.follows()`, `blocked()`, `muted()`, `followers()`, `following()` and `dashboard()`) run against their fixtures on `moxfield-api/strict` in `users.relations.coverage.test.ts`: authenticated reads throw `UnauthenticatedMoxfieldError` without a session and invalid pagination stops before any request.
