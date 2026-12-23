@@ -1,7 +1,8 @@
 import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { NotificationFeedOptions, NotificationPage } from '../../schemas/types';
+import type { NotificationFeedOptions, NotificationPage, NotificationPreferenceType } from '../../schemas/types';
+import API_BASE_URL from '../base-url';
 import Query from '../query';
 import SOCIAL_API_BASE_URL from '../social-base-url';
 
@@ -29,6 +30,31 @@ class NotificationsApi {
 			Query.withParameters(`${SOCIAL_API_BASE_URL}/notifications`, parameters),
 			{ method: 'GET' }
 		);
+	}
+
+	/**
+	 *Marks every notification as read (`POST /notifications/mark-as-read/all`). Requires `auth`.
+	 */
+	async markAllRead(): Promise<void> {
+		this.requireSession('markAllRead');
+
+		await this.reader.empty('notificationsMarkAllRead', `${SOCIAL_API_BASE_URL}/notifications/mark-as-read/all`, {
+			method: 'POST',
+		});
+	}
+
+	/**
+	 *Saves the account notification preferences (`PUT /v1/notifications/preferences`). Requires `auth`.
+	 */
+	async setPreferences(preferences: NotificationPreferenceType): Promise<void> {
+		this.requireSession('setPreferences');
+		this.reader.validateInput('notificationsSetPreferences', { preferences });
+
+		await this.reader.empty('notificationsSetPreferences', `${API_BASE_URL}/v1/notifications/preferences`, {
+			body: JSON.stringify(preferences),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**

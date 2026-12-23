@@ -1,5 +1,5 @@
-import { feedPage, notificationPage, unreadCount } from '@test/fixtures';
-import { captureError, createApi, createStrictApi, lastRequest, requests, TEST_AUTH } from '@test/support';
+import { feedPage, notificationPage, notificationPreferences, unreadCount } from '@test/fixtures';
+import { BASE, captureError, createApi, createStrictApi, lastRequest, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 const SOCIAL = 'https://social-api.moxfield.com';
@@ -28,6 +28,28 @@ describe('NotificationsApi', () => {
 		expect(await captureError(() => anonymous.list())).toBeInstanceOf(Error);
 		expect(await captureError(() => anonymous.unreadCount())).toBeInstanceOf(Error);
 		expect(requests).toHaveLength(1);
+	});
+});
+
+describe('NotificationsApi writes', () => {
+	it('marks all notifications read and saves preferences', async () => {
+		const notifications = createApi({ auth: TEST_AUTH }).notifications;
+
+		await notifications.markAllRead();
+		await notifications.setPreferences(notificationPreferences);
+
+		expect(requests.at(0)?.url).toBe(`${SOCIAL}/notifications/mark-as-read/all`);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requests.at(1)?.url).toBe(`${BASE}/v1/notifications/preferences`);
+		expect(requests.at(1)?.method).toBe('PUT');
+		expect(await requests.at(1)?.json()).toEqual(notificationPreferences);
+	});
+
+	it('requires a session', async () => {
+		const anonymous = createApi().notifications;
+
+		expect(await captureError(() => anonymous.markAllRead())).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.setPreferences(notificationPreferences))).toBeInstanceOf(Error);
 	});
 });
 

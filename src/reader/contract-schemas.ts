@@ -194,6 +194,8 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	feedTimeline: FeedPageSchema,
 	hubsList: HubSearchSchema,
 	notificationsList: NotificationPageSchema,
+	notificationsMarkAllRead: z.undefined(),
+	notificationsSetPreferences: z.undefined(),
 	notificationsUnreadCount: z.number(),
 	setsGet: z.strictObject({ cards: z.array(CardSchema), set: SetSchema }),
 	setsList: z.array(SetSchema),

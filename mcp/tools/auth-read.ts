@@ -12,6 +12,14 @@ import { internalIdField, projectionFields, publicIdField } from './schemas';
 const librarySearchSchema = LibrarySearchOptionsSchema.extend(projectionFields);
 const foldersSchema = DeckFoldersOptionsSchema.extend(projectionFields);
 
+const notificationPreferenceSchema = z.object({
+	notificationType: z.string(),
+	sendBrowserPush: z.boolean(),
+	sendDevicePush: z.boolean(),
+	sendEmail: z.boolean(),
+	subscriptionType: z.string(),
+});
+
 class AuthReadTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
 		ToolRegistrar.register(server, {
@@ -234,6 +242,30 @@ class AuthReadTools {
 				timestamp: z.string().optional(),
 			}),
 			name: 'get_deck_feed',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Mark every notification of the signed-in account as read.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'mark_all_notifications_read');
+				await api.notifications.markAllRead();
+			},
+			inputSchema: z.object({}),
+			name: 'mark_all_notifications_read',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Replace the signed-in account notification delivery preferences.',
+			handler: async (input: { preferences: Parameters<typeof api.notifications.setPreferences>[0] }) => {
+				AuthGuard.require(hasAuth, 'set_notification_preferences');
+				await api.notifications.setPreferences(input.preferences);
+			},
+			inputSchema: z.object({
+				preferences: z.array(notificationPreferenceSchema),
+			}),
+			name: 'set_notification_preferences',
 		});
 
 		ToolRegistrar.register(server, {
