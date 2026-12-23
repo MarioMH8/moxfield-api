@@ -1926,6 +1926,10 @@ Reads one page of the signed-in account notifications with optional `limit`, `ac
 
 Marks every notification of the signed-in account as read (`POST /notifications/mark-as-read/all`). Needs `auth` and resolves with nothing.
 
+### `setPreferences(preferences: NotificationPreferenceType): Promise<void>`
+
+Replaces the account notification delivery preferences (`PUT /v1/notifications/preferences`). On `moxfield-api/strict` each entry is validated against the shared preference schema before sending. Needs `auth` and resolves with nothing.
+
 ### `unreadCount(): Promise<UnreadNotificationCountType>`
 
 Reads the unread notification badge count. Needs `auth`.

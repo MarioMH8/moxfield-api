@@ -218,6 +218,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/cards/search`, cardSearch),
 	serve(`${BASE_URL}/v3/cards/named`, cardsNamed),
 	serve(`${BASE_URL}/v1/notifications/preferences`, notificationPreferences),
+	serveEmptyPut(`${BASE_URL}/v1/notifications/preferences`),
 	serve(`${BASE_URL}/v1/commander/extra-turns`, commanderExtraTurns),
 	serve(`${BASE_URL}/v1/commander/game-changers`, commanderGameChangers),
 	serve(`${BASE_URL}/v1/commander/mass-land-denial`, commanderMassLandDenial),

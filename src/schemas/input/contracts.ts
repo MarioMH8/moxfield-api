@@ -3,6 +3,7 @@ import { z } from 'zod';
 import BoardTypeSchema from '../output/board-type/board-type.schema';
 import ColorIdentitySchema from '../output/color-identity/color-identity.schema';
 import FinishSchema from '../output/finish/finish.schema';
+import NotificationPreferencesSchema from '../output/notification-preferences/notification-preferences.schema';
 import VisibilitySchema from '../output/visibility/visibility.schema';
 import CardTagDeleteOptionsSchema from './card-tags/card-tag-delete-options.schema';
 import CardTagUpdateOptionsSchema from './card-tags/card-tag-update-options.schema';
@@ -236,6 +237,7 @@ const INPUT_CONTRACTS = {
 	hubsList: z.strictObject({ options: HubListOptionsSchema }),
 	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	notificationsMarkAllRead: z.strictObject({}),
+	notificationsSetPreferences: z.strictObject({ preferences: NotificationPreferencesSchema }),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

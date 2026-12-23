@@ -1,5 +1,5 @@
-import { feedPage, notificationPage, unreadCount } from '@test/fixtures';
-import { captureError, createApi, createStrictApi, requests, TEST_AUTH } from '@test/support';
+import { feedPage, notificationPage, notificationPreferences, unreadCount } from '@test/fixtures';
+import { BASE, captureError, createApi, createStrictApi, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
@@ -69,9 +69,31 @@ describe('NotificationsApi writes', () => {
 		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
 	});
 
+	it('saves notification preferences with the shared shape', async () => {
+		const notifications = createApi({ auth: TEST_AUTH }).notifications;
+
+		expect(await notifications.setPreferences(notificationPreferences)).toBeUndefined();
+		expect(requests.at(0)?.url).toBe(`${BASE}/v1/notifications/preferences`);
+		expect(requests.at(0)?.method).toBe('PUT');
+		expect(requests.at(0)?.headers.get('content-type')).toBe('application/json');
+		expect(await requests.at(0)?.json()).toEqual(notificationPreferences);
+	});
+
+	it('rejects invalid preferences on strict before sending', async () => {
+		const strict = createStrictApi({ auth: TEST_AUTH }).notifications;
+
+		expect(await captureError(() => strict.setPreferences([{ notificationType: 'x' }] as never))).toBeInstanceOf(
+			Error
+		);
+		expect(requests).toHaveLength(0);
+	});
+
 	it('requires a session', async () => {
 		expect(await captureError(() => createApi().notifications.markAllRead())).toBeInstanceOf(
 			UnauthenticatedMoxfieldError
 		);
+		expect(
+			await captureError(() => createApi().notifications.setPreferences(notificationPreferences))
+		).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 });
