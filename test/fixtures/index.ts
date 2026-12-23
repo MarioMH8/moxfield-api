@@ -77,6 +77,7 @@ import tradeBinderSearch from './trade-binder-search.json';
 import tradeBinders from './trade-binders.json';
 import userBlocked from './user-blocked.json';
 import userDashboard from './user-dashboard.json';
+import userFollow from './user-follow.json';
 import userFollowers from './user-followers.json';
 import userFollowing from './user-following.json';
 import userFollows from './user-follows.json';
@@ -183,6 +184,7 @@ export {
 	tradeBinders,
 	userBlocked,
 	userDashboard,
+	userFollow,
 	userFollowers,
 	userFollowing,
 	userFollows,

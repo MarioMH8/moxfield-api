@@ -1,6 +1,7 @@
 import {
 	userBlocked,
 	userDashboard,
+	userFollow,
 	userFollowers,
 	userFollowing,
 	userFollows,
@@ -166,6 +167,29 @@ describe('UsersApi relations', () => {
 		expect(await captureError(() => anonymous.blocked())).toBeInstanceOf(Error);
 		expect(await captureError(() => anonymous.muted())).toBeInstanceOf(Error);
 		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('UsersApi relation writes', () => {
+	it('follows and unfollows a user', async () => {
+		const users = createApi({ auth: TEST_AUTH }).users;
+
+		const followed = await users.follow('MarioMH');
+		await users.unfollow('MarioMH');
+
+		expect(followed).toEqual(userFollow);
+		expect(requests.at(0)?.url).toBe(`${BASE}/v1/users/follow/MarioMH`);
+		expect(requests.at(1)?.url).toBe(`${BASE}/v1/users/unfollow/MarioMH`);
+		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('requires a session and rejects blank names', async () => {
+		const anonymous = createApi().users;
+
+		expect(await captureError(() => anonymous.follow('MarioMH'))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.unfollow('MarioMH'))).toBeInstanceOf(Error);
+		const authenticated = createApi({ auth: TEST_AUTH }).users;
+		expect(await captureError(() => authenticated.follow(' '))).toBeInstanceOf(TypeError);
 	});
 });
 

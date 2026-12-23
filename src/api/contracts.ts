@@ -68,6 +68,7 @@ import type {
 	UserProfileType,
 	UserRelationPageType,
 	UserSearchType,
+	UserSummaryType,
 	UserTopType,
 } from '../schemas/types';
 
@@ -210,12 +211,14 @@ interface ContractMap {
 	usersBlocked: UserBlockedEntryType[];
 	usersDashboard: UserDashboardType;
 	usersFindById: UserProfileType;
+	usersFollow: UserSummaryType;
 	usersFollowers: UserRelationPageType;
 	usersFollowing: UserRelationPageType;
 	usersFollows: UserFollowsMapType;
 	usersMuted: UserMutedEntryType[];
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
+	usersUnfollow: undefined;
 	wishlistClearPreferredPrintings: undefined;
 	wishlistGet: AccountWishListType;
 	wishlistImportFromCollection: undefined;

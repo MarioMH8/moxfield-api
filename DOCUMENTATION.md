@@ -2236,6 +2236,12 @@ Lists the users blocked or muted by the signed-in account, with the timestamp an
 
 - **Endpoints**: `GET /v1/users/blocked`, `GET /v1/users/muted`
 
+### `follow(username: string): Promise<UserSummaryType>` / `unfollow(username: string): Promise<void>`
+
+Follows or unfollows one Moxfield user. Follow returns the followed user summary; unfollow answers without a body. Both need `auth` and reject a blank user name before sending.
+
+- **Endpoints**: `POST /v1/users/follow/{userName}`, `POST /v1/users/unfollow/{userName}`
+
 ### `followers(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>` / `following(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`
 
 Reads one page of a user's public followers or following list. No session is needed; the user name is encoded in the path and pagination follows the shared options.

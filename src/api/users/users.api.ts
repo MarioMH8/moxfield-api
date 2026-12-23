@@ -12,6 +12,7 @@ import type {
 	UserRelationPageType,
 	UserSearchOptions,
 	UserSearchType,
+	UserSummaryType,
 	UserTopType,
 } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
@@ -71,6 +72,17 @@ class UsersApi {
 		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Follows one user (`POST /v1/users/follow/{userName}`); requires `auth`.
+	 */
+	async follow(username: string): Promise<UserSummaryType> {
+		this.requireSession('follow');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersFollow', { username });
+
+		return this.reader.json('usersFollow', `${API_BASE_URL}/v1/users/follow/${path}`, { method: 'POST' });
 	}
 
 	/**
@@ -160,6 +172,16 @@ class UsersApi {
 	 */
 	async top(): Promise<UserTopType> {
 		return this.reader.json('usersTop', `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
+	}
+
+	/**
+	 * Unfollows one user (`POST /v1/users/unfollow/{userName}`); requires `auth`.
+	 */
+	async unfollow(username: string): Promise<void> {
+		this.requireSession('unfollow');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersUnfollow', { username });
+		await this.reader.empty('usersUnfollow', `${API_BASE_URL}/v1/users/unfollow/${path}`, { method: 'POST' });
 	}
 
 	private requireSession(method: string): void {

@@ -120,8 +120,8 @@ sensitive, admin or niche.
 | `GET` | `/v1/users/{userName}/followers` | implemented | public | Followers page (`users.followers()`). |
 | `GET` | `/v1/users/{userName}/following` | implemented | public | Following page (`users.following()`). |
 | `GET` | `/v1/users/follows` | implemented | auth | Every follow of the signed-in user (`users.follows()`). |
-| `POST` | `/v1/users/follow/{userName}` | pending | auth | Follow. |
-| `POST` | `/v1/users/unfollow/{userName}` | pending | auth | Unfollow. |
+| `POST` | `/v1/users/follow/{userName}` | implemented | auth | Follow (`users.follow()`). |
+| `POST` | `/v1/users/unfollow/{userName}` | implemented | auth | Unfollow (`users.unfollow()`). |
 | `GET` | `/v1/users/blocked` | implemented | auth | Blocked users (`users.blocked()`). |
 | `POST` | `/v1/users/{userName}/block` | pending | auth | Block. |
 | `DELETE` | `/v1/users/blocked/{id}` | pending | auth | Unblock. |

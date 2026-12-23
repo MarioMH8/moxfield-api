@@ -71,6 +71,7 @@ import {
 	UserProfileSchema,
 	UserRelationPageSchema,
 	UserSearchSchema,
+	UserSummarySchema,
 	UserTopSchema,
 } from '../schemas/output';
 
@@ -212,12 +213,14 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	usersBlocked: z.array(UserBlockedEntrySchema),
 	usersDashboard: UserDashboardSchema,
 	usersFindById: UserProfileSchema,
+	usersFollow: UserSummarySchema,
 	usersFollowers: UserRelationPageSchema,
 	usersFollowing: UserRelationPageSchema,
 	usersFollows: UserFollowsMapSchema,
 	usersMuted: z.array(UserMutedEntrySchema),
 	usersSearch: UserSearchSchema,
 	usersTop: UserTopSchema,
+	usersUnfollow: z.undefined(),
 	wishlistClearPreferredPrintings: z.undefined(),
 	wishlistGet: AccountWishListSchema,
 	wishlistImportFromCollection: z.undefined(),
