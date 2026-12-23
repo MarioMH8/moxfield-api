@@ -14,7 +14,7 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **101 implemented, 101 pending
+The 329 raw descriptors collapse into 239 rows: **103 implemented, 99 pending
 and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
@@ -273,8 +273,8 @@ Deck folders:
 | `POST` | `/v1/collections/import-deck` | pending | Import a deck (query: deck ids, condition, language, binder, pricing). |
 | `POST` | `/v1/collections/import-file` | pending | Import a file (multipart). |
 | `POST` | `/v1/collections/import-profile` | pending | Import another user's collection. |
-| `GET` | `/v1/collections/search` | pending | Private collection search (Scryfall syntax + filters + pagination). |
-| `GET` | `/v1/collections/search/{publicId}` | pending | Public collection search. |
+| `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
+| `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |
 | `GET` | `https://api.moxfield.com/v1/collections/download` | pending | Download the collection (different host). |
 | `GET` | `/v3/wishlist` | pending | Wishlist deck. |
 | `GET` | `/preferred-printings` | pending | Preferred printings, paginated. |

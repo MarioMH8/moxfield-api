@@ -156,6 +156,19 @@ its replies and comments again). The like and reaction calls answer with
 `{ likeCount }`; the edit and delete calls answer without a body. Comment
 authors may omit `displayName`.
 
+## Collection read coverage
+
+The collection read surface (`collection.search()` and
+`collection.searchPublic()`) runs against its fixtures in
+`collection.api.test.ts`. The fixtures are **synthetic**, not recorded: the
+collection search needs a live session and the account's refresh token could not
+be captured when the story was delivered, so the payload was rebuilt from the
+web client's own field usage (`moxfield-web-2026.12.11.2`). A `/strict` failure
+on those fixtures therefore means either Moxfield changed the payload or the
+inference was wrong; re-record the endpoint with a real session and diff it
+before touching the schema. `deck` and `tradeBinder` of an item are passed
+through untyped on purpose, because Moxfield sends its own summary object there.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,

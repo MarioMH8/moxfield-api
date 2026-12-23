@@ -8,6 +8,7 @@ import AccountApi from './account';
 import CardTagsApi from './card-tags';
 import CardsApi from './cards';
 import CardsNamedApi from './cards-named';
+import CollectionApi from './collection';
 import CommanderApi from './commander';
 import CommentsApi from './comments';
 import DeckListApi from './deck-list';
@@ -20,6 +21,7 @@ class MoxfieldApi {
 	readonly account: AccountApi;
 	readonly cards: CardsApi;
 	readonly cardsNamed: CardsNamedApi;
+	readonly collection: CollectionApi;
 	readonly commander: CommanderApi;
 	readonly comments: CommentsApi;
 	readonly deckList: DeckListApi;
@@ -37,6 +39,7 @@ class MoxfieldApi {
 		this.account = new AccountApi(reader, authenticator);
 		this.cards = new CardsApi(reader);
 		this.cardsNamed = new CardsNamedApi(reader);
+		this.collection = new CollectionApi(reader, authenticator);
 		this.tags = new CardTagsApi(reader, authenticator);
 		this.commander = new CommanderApi(reader);
 		this.comments = new CommentsApi(reader, authenticator);
