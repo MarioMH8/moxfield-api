@@ -121,6 +121,7 @@
     - [`list(options?: HubListOptions): Promise<HubSearchType>`](#listoptions-hublistoptions-promisehubsearchtype)
 - [Sets](#sets)
     - [`list(): Promise<SetType[]>`](#list-promisesettype)
+    - [`upcoming(): Promise<SetType[]>`](#upcoming-promisesettype)
 - [Commander](#commander)
     - [`gameChangers(): Promise<CardType[]>`](#gamechangers-promisecardtype)
     - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
@@ -2305,6 +2306,20 @@ const moxfield = new MoxfieldApi();
 
 const sets = await moxfield.sets.list();
 const alpha = sets.find(set => set.abbreviation === 'lea');
+```
+
+### `upcoming(): Promise<SetType[]>`
+
+Lists the sets Moxfield has announced but not released yet (`GET /sets/upcoming`). Each entry has the same `SetType` shape as `list()`, with `releasedAt` carrying the announced date.
+
+- **Endpoint**: `GET /sets/upcoming`
+
+```typescript
+const upcoming = await moxfield.sets.upcoming();
+
+for (const set of upcoming) {
+  console.log(set.abbreviation, set.name, set.releasedAt.toISOString().slice(0, 10));
+}
 ```
 
 ## Commander

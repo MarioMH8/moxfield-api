@@ -180,6 +180,7 @@ interface ContractMap {
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	setsList: SetType[];
+	setsUpcoming: SetType[];
 	tagsDelete: CardTagPageType;
 	tagsDeleteAll: undefined;
 	tagsDeleteDeck: undefined;

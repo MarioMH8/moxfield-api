@@ -351,7 +351,7 @@ Sets and tournaments:
 | Method | Path | Status | What it does |
 |---|---|---|---|
 | `GET` | `/sets` | implemented | Every set (`array(1114)`). `sets.list()`. |
-| `GET` | `/sets/upcoming` | pending | Upcoming sets (`array(5)`). |
+| `GET` | `/sets/upcoming` | implemented | Upcoming sets (`array(5)`). `sets.upcoming()`. |
 | `GET` | `/sets/{code}` | pending | Set + cards (`{ set, cards }`, ~800 KB for `lea`). |
 | `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | pending | Paginated tournaments. |
 | `GET` | `/tournaments/{id}` | pending | One tournament. |
