@@ -191,6 +191,7 @@ interface ContractMap {
 	hubsList: HubSearchType;
 	notificationsList: NotificationPage;
 	notificationsMarkAllRead: undefined;
+	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
