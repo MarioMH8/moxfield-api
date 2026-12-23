@@ -262,3 +262,7 @@ The notifications and feed reads run on `moxfield-api/strict` in `src/api/notifi
 ## User relation write coverage
 
 The relation mutations (`users.follow()`, `unfollow()`, `block()`, `unblock()`, `mute()` and `unmute()`) run on `moxfield-api/strict` in `users.relation-writes.coverage.test.ts`: they assert method, URL, empty answers, the authenticated error without a session and blank-id rejection before any request.
+
+## Posts coverage
+
+The whole post surface (`create()`, `get()`, `replies()`, `like()`, `unlike()`, `repost()`, `unrepost()`, `delete()` and `metadata()`) runs on `moxfield-api/strict` in `src/api/posts/posts.coverage.test.ts`, including the multipart create request, input validation, error mapping and the session requirement for every mutation.
