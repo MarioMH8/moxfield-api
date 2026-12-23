@@ -84,7 +84,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `notifications.list(options)` / `unreadCount()` / `markAllRead()` / `setPreferences(preferences)` | Reads the signed-in notifications and writes them on `api2.moxfield.com`; need `auth` |
 | `feed.timeline(options)` / `feed.deck(publicId, options)`     | Reads the home timeline (auth) and a public deck post feed from `social-api.moxfield.com` |
-| `posts.create(options)`                                       | Creates a social post as multipart form data; needs `auth` |
+| `posts.create(options)` / `get(id)` / `replies(id, options)`   | Creates a social post as multipart form data (auth) and reads a post and its replies |
 | Social host                                                   | `/feeds/*` and `/posts` share `src/api/social-base-url.ts` (`https://social-api.moxfield.com`); notifications and the rest stay on `api2.moxfield.com` |
 | `sets.list()`                                                 | Lists every set (`GET /sets`) with its code, name, type, card count and release date |
 | `sets.upcoming()`                                             | Lists the announced sets (`GET /sets/upcoming`) with the same set shape |

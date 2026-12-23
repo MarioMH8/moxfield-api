@@ -200,6 +200,8 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	notificationsSetPreferences: z.undefined(),
 	notificationsUnreadCount: UnreadNotificationCountSchema,
 	postsCreate: SocialPostSchema,
+	postsGet: SocialPostSchema,
+	postsReplies: FeedPageSchema,
 	setsGet: z.strictObject({ cards: z.array(CardSchema), set: SetSchema }),
 	setsList: z.array(SetSchema),
 	setsUpcoming: z.array(SetSchema),

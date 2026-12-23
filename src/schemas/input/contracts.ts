@@ -240,6 +240,8 @@ const INPUT_CONTRACTS = {
 	notificationsMarkAllRead: z.strictObject({}),
 	notificationsSetPreferences: z.strictObject({ preferences: NotificationPreferencesSchema }),
 	postsCreate: z.strictObject({ options: PostCreateOptionsSchema }),
+	postsGet: z.strictObject({ id: identifier }),
+	postsReplies: z.strictObject({ id: identifier, options: NotificationFeedOptionsSchema }),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

@@ -113,6 +113,8 @@ type InputContractKey =
 	| 'notificationsMarkAllRead'
 	| 'notificationsSetPreferences'
 	| 'postsCreate'
+	| 'postsGet'
+	| 'postsReplies'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'

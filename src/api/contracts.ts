@@ -198,6 +198,8 @@ interface ContractMap {
 	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
 	postsCreate: SocialPost;
+	postsGet: SocialPost;
+	postsReplies: FeedPage;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];

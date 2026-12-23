@@ -1963,6 +1963,12 @@ Creates a post as `multipart/form-data` with `text`, optional `mentions`, `attac
 
 - **Endpoint**: `POST /posts`
 
+### `get(id: string): Promise<SocialPost>` / `replies(id: string, options?: NotificationFeedOptions): Promise<FeedPage>`
+
+Reads one public post and its paginated reply feed. Both reject a blank id before sending and need no session.
+
+- **Endpoints**: `GET /posts/{id}`, `GET /posts/{id}/replies?limit=&action=&timestamp=`
+
 ## Cards
 
 Methods on `moxfield.cards`.

@@ -1,4 +1,4 @@
-import { post } from '@test/fixtures';
+import { feedPage, post } from '@test/fixtures';
 import { captureError, createApi, createStrictApi, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
@@ -45,5 +45,29 @@ describe('PostsApi.create', () => {
 		expect(await captureError(() => createApi().posts.create({ text: 'x' }))).toBeInstanceOf(
 			UnauthenticatedMoxfieldError
 		);
+	});
+});
+
+describe('PostsApi reads', () => {
+	it('reads one post and its replies without a session', async () => {
+		const api = createApi().posts;
+
+		const single = await api.get('post-1');
+		const replies = await api.replies('post-1', { action: 'after', limit: 2, timestamp: 'now' });
+
+		expect(single.id).toBe(post.id);
+		expect(replies.feed.map(item => item.id)).toEqual(feedPage.feed.map(item => item.id));
+		expect(requests.at(0)?.url).toBe(`${SOCIAL}/posts/post-1`);
+		expect(requests.at(1)?.url).toBe(`${SOCIAL}/posts/post-1/replies?limit=2&action=after&timestamp=now`);
+	});
+
+	it('validates on strict and rejects blank ids', async () => {
+		const strict = createStrictApi().posts;
+		const single = await strict.get('post-1');
+		const replies = await strict.replies('post-1');
+		expect(single.id).toBe(post.id);
+		expect(replies.feed.length).toBe(1);
+		expect(await captureError(() => strict.get(' '))).toBeInstanceOf(TypeError);
+		expect(await captureError(() => strict.replies(' '))).toBeInstanceOf(TypeError);
 	});
 });

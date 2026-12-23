@@ -306,8 +306,8 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `POST` | `/notifications/mark-as-read/all` | implemented | auth | Mark everything read (`notifications.markAllRead()`). |
 | `GET` | `/feeds/timeline?limit=&timestamp=&action=` | implemented | auth | Home timeline (`feed.timeline()`). |
 | `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | implemented | public | Deck comment/post feed (`feed.deck()`). |
-| `GET` | `/posts/{postId}?limit=` | pending | public | One post. |
-| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | pending | public | Replies. |
+| `GET` | `/posts/{postId}?limit=` | implemented | public | One post (`posts.get()`). |
+| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | implemented | public | Replies (`posts.replies()`). |
 | `POST` | `/posts` | implemented | auth | Create a post (`posts.create()`, multipart). |
 | `POST` | `/posts/{postId}/like` / `unlike` | pending | auth | React. |
 | `POST` | `/posts/{postId}/repost` / `unrepost` | pending | auth | Repost. |
