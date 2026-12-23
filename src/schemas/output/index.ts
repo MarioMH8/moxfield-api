@@ -88,6 +88,7 @@ export * from './like-count';
 export * from './meld-part';
 export * from './meld-result';
 export * from './original-deck';
+export * from './notification-preferences';
 export * from './personal-deck';
 export * from './personal-deck-search';
 export * from './preferred-printing';

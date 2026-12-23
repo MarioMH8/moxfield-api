@@ -53,6 +53,7 @@ import {
 	DeckViewerSchema,
 	HubSearchSchema,
 	LikeCountSchema,
+	NotificationPreferencesSchema,
 	PersonalDeckSearchSchema,
 	PreferredPrintingPageSchema,
 	PreferredPrintingSchema,
@@ -73,6 +74,7 @@ const CardDetailsSchema = z.strictObject({ card: CardSchema, editions: z.array(C
 const CONTRACT_SCHEMAS: ContractSchemas = {
 	accountLogout: z.undefined(),
 	accountLogoutEverywhere: z.undefined(),
+	accountNotificationPreferences: NotificationPreferencesSchema,
 	accountStartup: AccountContextSchema,
 	cardsById: z.strictObject({ card: CardSchema }),
 	cardsBySet: z.strictObject({ card: CardSchema }),
