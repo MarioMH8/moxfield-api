@@ -122,10 +122,10 @@ sensitive, admin or niche.
 | `GET` | `/v1/users/follows` | implemented | auth | Every follow of the signed-in user (`users.follows()`). |
 | `POST` | `/v1/users/follow/{userName}` | pending | auth | Follow. |
 | `POST` | `/v1/users/unfollow/{userName}` | pending | auth | Unfollow. |
-| `GET` | `/v1/users/blocked` | pending | auth | Blocked users. |
+| `GET` | `/v1/users/blocked` | implemented | auth | Blocked users (`users.blocked()`). |
 | `POST` | `/v1/users/{userName}/block` | pending | auth | Block. |
 | `DELETE` | `/v1/users/blocked/{id}` | pending | auth | Unblock. |
-| `GET` | `/v1/users/muted` | pending | auth | Muted users. |
+| `GET` | `/v1/users/muted` | implemented | auth | Muted users (`users.muted()`). |
 | `POST` | `/v1/users/{userName}/mute` | pending | auth | Mute. |
 | `DELETE` | `/v1/users/muted/{userName}` | pending | auth | Unmute. |
 | `GET` | `/v1/users/details/{userName}` | pending | auth | Private account details (email, preferences, …). Also accepts the numeric id. |

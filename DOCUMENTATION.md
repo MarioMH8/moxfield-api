@@ -2209,6 +2209,12 @@ const card = await moxfield.cardsNamed.findFirstByName('Ozai, the Phoenix King')
 
 Methods on `moxfield.users`.
 
+### `blocked(): Promise<UserBlockedEntryType[]>` / `muted(): Promise<UserMutedEntryType[]>`
+
+Lists the users blocked or muted by the signed-in account, with the timestamp and the user summary of each entry. Both need `auth` and throw `UnauthenticatedMoxfieldError` without a session.
+
+- **Endpoints**: `GET /v1/users/blocked`, `GET /v1/users/muted`
+
 ### `follows(): Promise<UserFollowsMapType>`
 
 Reads the follow maps of the signed-in account (`following` and `followers`, each user name to a boolean). Needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
