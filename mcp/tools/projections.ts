@@ -21,6 +21,7 @@ import type {
 	PreferredPrintingPageType,
 	PreferredPrintingType,
 	PublicCollectionSearchType,
+	SetType,
 	TradeBinderSearchType,
 	TradeBinderType,
 	UserProfileType,
@@ -318,6 +319,34 @@ class Projections {
 
 	static projectRemotePreview(result: DeckRemotePreviewType): unknown {
 		return result;
+	}
+
+	static projectSet(set: SetType, options?: ProjectionOptions): unknown {
+		return this.project(set, options, value => this.projectSetSummary(value));
+	}
+
+	static projectSetList(sets: readonly SetType[], options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return sets;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return sets.map(set => this.pickFields(set, options.fields ?? []));
+		}
+
+		return sets.map(set => this.projectSetSummary(set));
+	}
+
+	static projectSetSummary(set: SetType): unknown {
+		return {
+			abbreviation: set.abbreviation,
+			cardCount: set.cardCount,
+			id: set.id,
+			isDigital: set.isDigital,
+			isFoilOnly: set.isFoilOnly,
+			name: set.name,
+			releasedAt: set.releasedAt,
+			setType: set.setType,
+		};
 	}
 
 	static projectTradeBinder(binder: TradeBinderType, options?: ProjectionOptions): unknown {

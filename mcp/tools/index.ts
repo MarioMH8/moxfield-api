@@ -14,6 +14,7 @@ import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
 import LookupPublicTools from './lookup-public';
+import SetTools from './sets';
 import TradeBindersTools from './trade-binders';
 import WishlistTools from './wishlist';
 
@@ -30,6 +31,7 @@ class McpTools {
 		DeckSearchTools,
 		HubTools,
 		LookupPublicTools,
+		SetTools,
 		AuthReadTools,
 		AuthDeckLifecycleTools,
 		AuthDeckCardTools,
