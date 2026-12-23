@@ -160,6 +160,7 @@ import TradeBinderDeleteOptionsSchema from './input/trade-binders/trade-binder-d
 import TradeBinderSearchTypeSchema from './output/trade-binder-search/trade-binder-search.schema';
 import TradeBinderTypeSchema from './output/trade-binder/trade-binder.schema';
 import TradeBinderUpdateOptionsSchema from './input/trade-binders/trade-binder-update-options.schema';
+import UserFollowsMapTypeSchema from './output/user-follows-map/user-follows-map.schema';
 import UserProfileTypeSchema from './output/user-profile/user-profile.schema';
 import UserSearchOptionsSchema from './input/users/user-search-options.schema';
 import UserSearchTypeSchema from './output/user-search/user-search.schema';
@@ -328,6 +329,7 @@ import type { TradeBinderDeleteOptions } from './input/trade-binders/trade-binde
 import type { TradeBinderSearchType } from './output/trade-binder-search/trade-binder-search.types';
 import type { TradeBinderType } from './output/trade-binder/trade-binder.types';
 import type { TradeBinderUpdateOptions } from './input/trade-binders/trade-binder-update-options.types';
+import type { UserFollowsMapType } from './output/user-follows-map/user-follows-map.types';
 import type { UserProfileType } from './output/user-profile/user-profile.types';
 import type { UserSearchOptions } from './input/users/user-search-options.types';
 import type { UserSearchType } from './output/user-search/user-search.types';
@@ -499,6 +501,7 @@ export type TradeBinderDeleteOptionsParity = Assert<Equal<ReturnType<typeof Trad
 export type TradeBinderSearchTypeParity = Assert<Equal<ReturnType<typeof TradeBinderSearchTypeSchema.parse>, TradeBinderSearchType>>;
 export type TradeBinderTypeParity = Assert<Equal<ReturnType<typeof TradeBinderTypeSchema.parse>, TradeBinderType>>;
 export type TradeBinderUpdateOptionsParity = Assert<Equal<ReturnType<typeof TradeBinderUpdateOptionsSchema.parse>, TradeBinderUpdateOptions>>;
+export type UserFollowsMapTypeParity = Assert<Equal<ReturnType<typeof UserFollowsMapTypeSchema.parse>, UserFollowsMapType>>;
 export type UserProfileTypeParity = Assert<Equal<ReturnType<typeof UserProfileTypeSchema.parse>, UserProfileType>>;
 export type UserSearchOptionsParity = Assert<Equal<ReturnType<typeof UserSearchOptionsSchema.parse>, UserSearchOptions>>;
 export type UserSearchTypeParity = Assert<Equal<ReturnType<typeof UserSearchTypeSchema.parse>, UserSearchType>>;

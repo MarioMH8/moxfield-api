@@ -1,11 +1,22 @@
+import type { RequestAuthenticator } from '../../auth/auth.type';
+import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { UserProfileType, UserSearchOptions, UserSearchType, UserTopType } from '../../schemas/types';
+import type {
+	UserFollowsMapType,
+	UserProfileType,
+	UserSearchOptions,
+	UserSearchType,
+	UserTopType,
+} from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 import Input from '../input';
 import Pagination from '../pagination';
 
 class UsersApi {
-	constructor(private readonly reader: ResponseReader) {}
+	constructor(
+		private readonly reader: ResponseReader,
+		private readonly session?: RequestAuthenticator
+	) {}
 
 	/**
 	 * Fetches a public user profile by its Moxfield user name.
@@ -21,6 +32,18 @@ class UsersApi {
 		return this.reader.json('usersFindById', `${API_BASE_URL}/v1/users/${encodeURIComponent(parsed)}`, {
 			method: 'GET',
 		});
+	}
+
+	/**
+	 * Reads the signed-in account's follow map (`GET /v1/users/follows`).
+	 *
+	 * Requires `auth`.
+	 */
+	async follows(): Promise<UserFollowsMapType> {
+		this.requireSession('follows');
+		this.reader.validateInput('usersFollows', {});
+
+		return this.reader.json('usersFollows', `${API_BASE_URL}/v1/users/follows`, { method: 'GET' });
 	}
 
 	/**
@@ -54,6 +77,12 @@ class UsersApi {
 	 */
 	async top(): Promise<UserTopType> {
 		return this.reader.json('usersTop', `${API_BASE_URL}/v2/users/top`, { method: 'GET' });
+	}
+
+	private requireSession(method: string): void {
+		if (this.session === undefined) {
+			throw new UnauthenticatedMoxfieldError(`users.${method}() needs a session`);
+		}
 	}
 }
 

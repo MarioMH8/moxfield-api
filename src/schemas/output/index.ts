@@ -104,6 +104,7 @@ export * from './token-mappings';
 export * from './tokens-to-cards';
 export * from './trade-binder';
 export * from './trade-binder-search';
+export * from './user-follows-map';
 export * from './user-profile';
 export * from './user-search';
 export * from './user-summary';

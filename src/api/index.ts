@@ -55,7 +55,7 @@ class MoxfieldApi {
 		this.hubs = new HubsApi(reader);
 		this.sets = new SetsApi(reader);
 		this.tradeBinders = new TradeBindersApi(reader, authenticator);
-		this.users = new UsersApi(reader);
+		this.users = new UsersApi(reader, authenticator);
 		this.wishlist = new WishlistApi(reader, authenticator);
 	}
 

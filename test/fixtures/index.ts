@@ -74,6 +74,7 @@ import leaSet from './set-lea.json';
 import setsUpcoming from './sets-upcoming.json';
 import tradeBinderSearch from './trade-binder-search.json';
 import tradeBinders from './trade-binders.json';
+import userFollows from './user-follows.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
@@ -172,6 +173,7 @@ export {
 	tradeBinder,
 	tradeBinderSearch,
 	tradeBinders,
+	userFollows,
 	userProfile,
 	userSearch,
 	userTop,

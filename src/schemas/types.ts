@@ -161,6 +161,7 @@ export type * from './output/token-mappings/token-mappings.types';
 export type * from './output/tokens-to-cards/tokens-to-cards.types';
 export type * from './output/trade-binder-search/trade-binder-search.types';
 export type * from './output/trade-binder/trade-binder.types';
+export type * from './output/user-follows-map/user-follows-map.types';
 export type * from './output/user-profile/user-profile.types';
 export type * from './output/user-search/user-search.types';
 export type * from './output/user-summary/user-summary.types';
