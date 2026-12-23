@@ -44,6 +44,8 @@ import CardTagUpdateOptionsSchema from './input/card-tags/card-tag-update-option
 import CardTypeSchema from './output/card/card.schema';
 import CheapestPrintingsTypeSchema from './output/cheapest-printings/cheapest-printings.schema';
 import CollectionAddOptionsSchema from './input/collections/collection-add-options.schema';
+import CollectionBulkMoveOptionsSchema from './input/collections/collection-bulk-move-options.schema';
+import CollectionBulkOptionsSchema from './input/collections/collection-bulk-options.schema';
 import CollectionConditionTypeSchema from './output/collection-condition/collection-condition.schema';
 import CollectionGameTypeSchema from './output/collection-game/collection-game.schema';
 import CollectionItemTypeSchema from './output/collection-item/collection-item.schema';
@@ -198,6 +200,8 @@ import type { CardTagUpdateOptions } from './input/card-tags/card-tag-update-opt
 import type { CardType } from './output/card/card.types';
 import type { CheapestPrintingsType } from './output/cheapest-printings/cheapest-printings.types';
 import type { CollectionAddOptions } from './input/collections/collection-add-options.types';
+import type { CollectionBulkMoveOptions } from './input/collections/collection-bulk-move-options.types';
+import type { CollectionBulkOptions } from './input/collections/collection-bulk-options.types';
 import type { CollectionConditionType } from './output/collection-condition/collection-condition.types';
 import type { CollectionGameType } from './output/collection-game/collection-game.types';
 import type { CollectionItemType } from './output/collection-item/collection-item.types';
@@ -355,6 +359,8 @@ export type CardTagUpdateOptionsParity = Assert<Equal<ReturnType<typeof CardTagU
 export type CardTypeParity = Assert<Equal<ReturnType<typeof CardTypeSchema.parse>, CardType>>;
 export type CheapestPrintingsTypeParity = Assert<Equal<ReturnType<typeof CheapestPrintingsTypeSchema.parse>, CheapestPrintingsType>>;
 export type CollectionAddOptionsParity = Assert<Equal<ReturnType<typeof CollectionAddOptionsSchema.parse>, CollectionAddOptions>>;
+export type CollectionBulkMoveOptionsParity = Assert<Equal<ReturnType<typeof CollectionBulkMoveOptionsSchema.parse>, CollectionBulkMoveOptions>>;
+export type CollectionBulkOptionsParity = Assert<Equal<ReturnType<typeof CollectionBulkOptionsSchema.parse>, CollectionBulkOptions>>;
 export type CollectionConditionTypeParity = Assert<Equal<ReturnType<typeof CollectionConditionTypeSchema.parse>, CollectionConditionType>>;
 export type CollectionGameTypeParity = Assert<Equal<ReturnType<typeof CollectionGameTypeSchema.parse>, CollectionGameType>>;
 export type CollectionItemTypeParity = Assert<Equal<ReturnType<typeof CollectionItemTypeSchema.parse>, CollectionItemType>>;

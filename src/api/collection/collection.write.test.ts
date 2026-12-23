@@ -155,6 +155,71 @@ describe('CollectionApi.update', () => {
 	});
 });
 
+describe('CollectionApi bulk operations', () => {
+	it('removes many items, moves them to a binder and removes them from a binder', async () => {
+		await api.bulkRemove({ collectionCardIds: ['item-1', ' item-2 '] });
+		expect(requestedUrl(0).pathname).toBe('/v1/collections/bulk/remove');
+		expect(lastRequest().method).toBe('POST');
+		expect(await lastRequest().json()).toEqual({ collectionCardIds: ['item-1', 'item-2'] });
+
+		await api.bulkMoveToTradeBinder({ collectionCardIds: ['item-1'], tradeBinderId: 'binder-1' });
+		expect(requestedUrl(1).pathname).toBe('/v1/collections/bulk/move-to-trade-binder');
+		expect(await lastRequest().json()).toEqual({ collectionCardIds: ['item-1'], tradeBinderId: 'binder-1' });
+
+		await api.bulkRemoveFromTradeBinder({ collectionCardIds: ['item-1'] });
+		expect(requestedUrl(2).pathname).toBe('/v1/collections/bulk/remove-from-trade-binder');
+		expect(await lastRequest().json()).toEqual({ collectionCardIds: ['item-1'] });
+	});
+
+	it('rejects empty id lists, blank ids and blank binder ids before sending', async () => {
+		const errors = await Promise.all([
+			captureError(() => api.bulkRemove({ collectionCardIds: [] })),
+			captureError(() => api.bulkRemove({ collectionCardIds: [' '] })),
+			captureError(() => api.bulkMoveToTradeBinder({ collectionCardIds: ['item-1'], tradeBinderId: ' ' })),
+			captureError(() => api.bulkRemoveFromTradeBinder({ collectionCardIds: [] })),
+		]);
+
+		expect(errors.every(error => error instanceof TypeError)).toBe(true);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('validates bulk options on the strict entrypoint', async () => {
+		const errors = await Promise.all([
+			captureError(() => strict.bulkRemove({ collectionCardIds: [] })),
+			captureError(() => strict.bulkRemove({ collectionCardIds: ['item-1'], extra: true } as never)),
+			captureError(() => strict.bulkMoveToTradeBinder({ collectionCardIds: ['item-1'] } as never)),
+		]);
+
+		expect(errors.every(error => error instanceof Error)).toBe(true);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('requires a session for every bulk mutation', async () => {
+		const errors = await Promise.all([
+			captureError(() => anonymous.bulkRemove({ collectionCardIds: ['item-1'] })),
+			captureError(() => anonymous.bulkMoveToTradeBinder({ collectionCardIds: ['item-1'], tradeBinderId: 'b' })),
+			captureError(() => anonymous.bulkRemoveFromTradeBinder({ collectionCardIds: ['item-1'] })),
+		]);
+
+		expect(errors.every(error => error instanceof UnauthenticatedMoxfieldError)).toBe(true);
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('CollectionApi.clear', () => {
+	it('clears the collection with a DELETE without a body', async () => {
+		await api.clear();
+
+		expect(requestedUrl(0).pathname).toBe('/v1/collections');
+		expect(lastRequest().method).toBe('DELETE');
+	});
+
+	it('requires a session', async () => {
+		expect(await captureError(() => anonymous.clear())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toHaveLength(0);
+	});
+});
+
 describe('CollectionApi.remove', () => {
 	it('deletes one item by its encoded collection card id', async () => {
 		await api.remove('a/b');

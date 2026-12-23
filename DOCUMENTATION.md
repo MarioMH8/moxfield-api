@@ -1564,6 +1564,24 @@ const item = await moxfield.collection.add({
 });
 ```
 
+### `bulkMoveToTradeBinder(options: CollectionBulkMoveOptions): Promise<void>`
+
+Moves many collection items into one trade binder (`POST /v1/collections/bulk/move-to-trade-binder`). `options.collectionCardIds` is a non-empty list of collection card ids from `collection.search()`, and `options.tradeBinderId` is the internal id from `tradeBinders.list()`, not its `publicId`. A blank id or an empty list throws before any request; Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+### `bulkRemove(options: CollectionBulkOptions): Promise<void>` / `bulkRemoveFromTradeBinder(options: CollectionBulkOptions): Promise<void>`
+
+Removes many collection items (`POST /v1/collections/bulk/remove`) or moves them out of their trade binder while keeping them in the collection (`POST /v1/collections/bulk/remove-from-trade-binder`). Both take a non-empty `collectionCardIds` list and answer without a body.
+
+- **Auth**: required
+
+### `clear(): Promise<void>`
+
+Clears the whole signed-in collection (`DELETE /v1/collections`). This is a destructive call with no item filter; Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
 ### `remove(id: string): Promise<void>`
 
 Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the collection card id from `collection.search()`, not the card or printing id; a blank id is rejected before sending and the value is encoded once. Moxfield answers without a body.

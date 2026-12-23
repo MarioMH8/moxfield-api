@@ -3,6 +3,8 @@ import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
 	CollectionAddOptions,
+	CollectionBulkMoveOptions,
+	CollectionBulkOptions,
 	CollectionItemType,
 	CollectionSearchOptions,
 	CollectionSearchType,
@@ -50,6 +52,14 @@ class CollectionApi {
 		}
 	}
 
+	private static cardIds(values: string[]): string[] {
+		if (!Array.isArray(values) || values.length === 0) {
+			throw new TypeError('collectionCardIds must contain at least one collection card id');
+		}
+
+		return values.map(id => Input.required(id, 'collectionCardIds'));
+	}
+
 	private static quantity(value: number, label: string): number {
 		if (!Number.isSafeInteger(value) || value < 1 || value > 99) {
 			throw new RangeError(`${label} must be an integer between 1 and 99`);
@@ -87,6 +97,86 @@ class CollectionApi {
 			headers: { 'Content-Type': 'application/json' },
 			method: 'POST',
 		});
+	}
+
+	/**
+	 * Moves many collection items into one trade binder
+	 * (`POST /v1/collections/bulk/move-to-trade-binder`). Every id is a
+	 * collection card id from `collection.search()`, and `tradeBinderId` is the
+	 * internal id from `tradeBinders.list()`, not its `publicId`. Moxfield
+	 * answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async bulkMoveToTradeBinder(options: CollectionBulkMoveOptions): Promise<void> {
+		this.requireSession('bulkMoveToTradeBinder');
+		const collectionCardIds = CollectionApi.cardIds(options.collectionCardIds);
+		const tradeBinderId = Input.required(options.tradeBinderId, 'tradeBinderId');
+		this.reader.validateInput('collectionBulkMoveToTradeBinder', { options });
+
+		await this.reader.empty('collectionBulkMoveToTradeBinder', `${COLLECTION_URL}/bulk/move-to-trade-binder`, {
+			body: JSON.stringify({ collectionCardIds, tradeBinderId }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
+	 * Removes many collection items (`POST /v1/collections/bulk/remove`). Each
+	 * id is a collection card id from `collection.search()`. Moxfield answers
+	 * without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async bulkRemove(options: CollectionBulkOptions): Promise<void> {
+		this.requireSession('bulkRemove');
+		const collectionCardIds = CollectionApi.cardIds(options.collectionCardIds);
+		this.reader.validateInput('collectionBulkRemove', { options });
+
+		await this.reader.empty('collectionBulkRemove', `${COLLECTION_URL}/bulk/remove`, {
+			body: JSON.stringify({ collectionCardIds }),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
+	 * Moves many collection items out of their trade binder
+	 * (`POST /v1/collections/bulk/remove-from-trade-binder`). The items stay in
+	 * the collection. Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async bulkRemoveFromTradeBinder(options: CollectionBulkOptions): Promise<void> {
+		this.requireSession('bulkRemoveFromTradeBinder');
+		const collectionCardIds = CollectionApi.cardIds(options.collectionCardIds);
+		this.reader.validateInput('collectionBulkRemoveFromTradeBinder', { options });
+
+		await this.reader.empty(
+			'collectionBulkRemoveFromTradeBinder',
+			`${COLLECTION_URL}/bulk/remove-from-trade-binder`,
+			{
+				body: JSON.stringify({ collectionCardIds }),
+				headers: { 'Content-Type': 'application/json' },
+				method: 'POST',
+			}
+		);
+	}
+
+	/**
+	 * Clears the whole signed-in collection (`DELETE /v1/collections`). This is
+	 * a destructive call with no item filter; Moxfield answers without a body.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async clear(): Promise<void> {
+		this.requireSession('clear');
+
+		await this.reader.empty('collectionClear', COLLECTION_URL, { method: 'DELETE' });
 	}
 
 	/**
