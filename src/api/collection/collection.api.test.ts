@@ -59,7 +59,7 @@ describe('CollectionApi.search', () => {
 		expect(page.areTotalsPartial).toBe(false);
 		expect(page.isEmpty).toBe(false);
 		expect(page.totalOverall).toBe(20);
-		expect(page.totals.totalOverall).toBe(20);
+		expect(page.totals?.totalOverall).toBe(20);
 		expect(page.data).toHaveLength(3);
 	});
 
@@ -106,7 +106,7 @@ describe('CollectionApi.searchPublic', () => {
 		expect(page.user['userName']).toBe('MoxfieldTester');
 		expect(page.data).toHaveLength(2);
 		expect(page.isEmpty).toBe(false);
-		expect(page.totals.totalOverall).toBe(page.totalOverall);
+		expect(page.totals?.totalOverall).toBe(page.totalOverall);
 	});
 
 	it('encodes the public id once and rejects a blank one', async () => {

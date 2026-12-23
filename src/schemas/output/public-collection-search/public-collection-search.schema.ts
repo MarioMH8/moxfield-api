@@ -7,7 +7,8 @@ import { CollectionTotalsSchema } from '../collection-totals';
  * One page of a public collection (`GET /v1/collections/search/{publicId}`).
  *
  * It carries the same totals as the private collection search plus the owner
- * the public collection page shows.
+ * the public collection page shows. Like the private search, `totals` is
+ * optional because Moxfield omits it on some empty pages.
  */
 const PublicCollectionSearchSchema = z.strictObject({
 	areTotalsPartial: z.boolean(),
@@ -25,7 +26,7 @@ const PublicCollectionSearchSchema = z.strictObject({
 	totalRare: z.number(),
 	totalResults: z.number(),
 	totalUncommon: z.number(),
-	totals: CollectionTotalsSchema,
+	totals: CollectionTotalsSchema.optional(),
 	user: z.record(z.string(), z.unknown()),
 });
 

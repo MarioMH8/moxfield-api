@@ -19,6 +19,6 @@ export type PublicCollectionSearchType = {
 	totalRare: number;
 	totalResults: number;
 	totalUncommon: number;
-	totals: CollectionTotals;
+	totals?: CollectionTotals | undefined;
 	user: Record<string, unknown>;
 };

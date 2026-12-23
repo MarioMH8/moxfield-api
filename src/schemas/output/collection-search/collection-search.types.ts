@@ -19,5 +19,5 @@ export type CollectionSearchType = {
 	totalRare: number;
 	totalResults: number;
 	totalUncommon: number;
-	totals: CollectionTotals;
+	totals?: CollectionTotals | undefined;
 };

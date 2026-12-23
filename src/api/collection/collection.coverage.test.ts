@@ -107,7 +107,8 @@ describe('collection read coverage on the strict entrypoint', () => {
 describe('collection read fixtures and schemas', () => {
 	it('parses every read payload and rejects a missing required field', () => {
 		expect(PublicCollectionSearchSchema.safeParse(collectionSearchPublic).success).toBe(true);
-		expect(CollectionSearchSchema.safeParse(without(collectionSearch, 'totals')).success).toBe(false);
+		expect(CollectionSearchSchema.safeParse(without(collectionSearch, 'totals')).success).toBe(true);
+		expect(CollectionSearchSchema.safeParse(without(collectionSearch, 'data')).success).toBe(false);
 		expect(PreferredPrintingPageSchema.safeParse(preferredPrintings).success).toBe(true);
 		expect(PreferredPrintingPageSchema.safeParse(without(preferredPrintings, 'data')).success).toBe(false);
 		expect(TradeBinderSchema.safeParse(tradeBinders[0]).success).toBe(true);

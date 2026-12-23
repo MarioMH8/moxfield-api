@@ -9,6 +9,7 @@ import { CollectionTotalsSchema } from '../collection-totals';
  * The page carries the per-rarity totals at the top level and again under
  * `totals`; `totalPrices` maps provider-and-currency keys to summed values,
  * and the library passes those keys through without interpreting them.
+ * Moxfield omits `totals` on some empty pages, so it is optional.
  */
 const CollectionSearchSchema = z.strictObject({
 	areTotalsPartial: z.boolean(),
@@ -26,7 +27,7 @@ const CollectionSearchSchema = z.strictObject({
 	totalRare: z.number(),
 	totalResults: z.number(),
 	totalUncommon: z.number(),
-	totals: CollectionTotalsSchema,
+	totals: CollectionTotalsSchema.optional(),
 });
 
 export default CollectionSearchSchema;
