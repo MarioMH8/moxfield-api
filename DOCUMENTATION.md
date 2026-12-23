@@ -2418,6 +2418,16 @@ collection items, preferred printings and binder pages compactly by default):
 | `list_trade_binders` | `tradeBinders.list` |
 | `get_trade_binder` | `tradeBinders.get` |
 
+Authenticated trade binder write tools (`search_trade_binder_cards` is the
+task-named alias of `get_trade_binder` for `tradeBinders.get`):
+
+| Tool | Library method |
+|---|---|
+| `create_trade_binder` | `tradeBinders.create` |
+| `update_trade_binder` | `tradeBinders.update` |
+| `delete_trade_binder` | `tradeBinders.delete` |
+| `search_trade_binder_cards` | `tradeBinders.get` |
+
 Authenticated preferred printing write tools:
 
 | Tool | Library method |
