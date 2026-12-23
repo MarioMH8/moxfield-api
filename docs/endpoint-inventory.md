@@ -308,7 +308,7 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | implemented | public | Deck comment/post feed (`feed.deck()`). |
 | `GET` | `/posts/{postId}?limit=` | pending | public | One post. |
 | `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | pending | public | Replies. |
-| `POST` | `/posts` | pending | auth | Create a post (multipart: text, mentions, parentPostId, attachmentKeys, context, contextId). |
+| `POST` | `/posts` | implemented | auth | Create a post (`posts.create()`, multipart). |
 | `POST` | `/posts/{postId}/like` / `unlike` | pending | auth | React. |
 | `POST` | `/posts/{postId}/repost` / `unrepost` | pending | auth | Repost. |
 | `DELETE` | `/posts/{postId}` | pending | auth | Delete. |

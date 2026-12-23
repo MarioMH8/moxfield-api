@@ -67,6 +67,7 @@ import likeCount from './like-count.json';
 import notificationPage from './notification-page.json';
 import notificationPreferences from './notification-preferences.json';
 import personalSearch from './personal-search.json';
+import post from './post.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
 import recentTagsCards from './recent-tags-cards.json';
@@ -174,6 +175,7 @@ export {
 	notificationPage,
 	notificationPreferences,
 	personalSearch,
+	post,
 	preferredPrinting,
 	preferredPrintings,
 	recentTagsCards,

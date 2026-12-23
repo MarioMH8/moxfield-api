@@ -1953,6 +1953,16 @@ Reads the signed-in home timeline (`GET /feeds/timeline`) with optional `limit`,
 
 Reads the post feed of one public deck (`GET /feeds/context/decks/{publicId}`) without a session.
 
+## Posts
+
+Methods on `moxfield.posts` (served by `social-api.moxfield.com`).
+
+### `create(options: PostCreateOptions): Promise<SocialPost>`
+
+Creates a post as `multipart/form-data` with `text`, optional `mentions`, `attachmentKeys`, `parentPostId`, `context` and `contextId`. Requires `auth`; blank text is rejected before sending.
+
+- **Endpoint**: `POST /posts`
+
 ## Cards
 
 Methods on `moxfield.cards`.

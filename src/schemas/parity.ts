@@ -144,6 +144,7 @@ import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema'
 import PaginationOptionsSchema from './input/pagination/pagination-options.schema';
 import PersonalDeckSearchTypeSchema from './output/personal-deck-search/personal-deck-search.schema';
 import PersonalDeckTypeSchema from './output/personal-deck/personal-deck.schema';
+import PostCreateOptionsSchema from './input/posts/post-create-options.schema';
 import PreferredPrintingPageTypeSchema from './output/preferred-printing-page/preferred-printing-page.schema';
 import PreferredPrintingSetOptionsSchema from './input/wishlist/preferred-printing-set-options.schema';
 import PreferredPrintingsImportOptionsSchema from './input/wishlist/preferred-printings-import-options.schema';
@@ -324,6 +325,7 @@ import type { OriginalDeckType } from './output/original-deck/original-deck.type
 import type { PaginationOptions } from './input/pagination/pagination-options.types';
 import type { PersonalDeckSearchType } from './output/personal-deck-search/personal-deck-search.types';
 import type { PersonalDeckType } from './output/personal-deck/personal-deck.types';
+import type { PostCreateOptions } from './input/posts/post-create-options.types';
 import type { PreferredPrintingPageType } from './output/preferred-printing-page/preferred-printing-page.types';
 import type { PreferredPrintingSetOptions } from './input/wishlist/preferred-printing-set-options.types';
 import type { PreferredPrintingsImportOptions } from './input/wishlist/preferred-printings-import-options.types';
@@ -507,6 +509,7 @@ export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeck
 export type PaginationOptionsParity = Assert<Equal<ReturnType<typeof PaginationOptionsSchema.parse>, PaginationOptions>>;
 export type PersonalDeckSearchTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckSearchTypeSchema.parse>, PersonalDeckSearchType>>;
 export type PersonalDeckTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckTypeSchema.parse>, PersonalDeckType>>;
+export type PostCreateOptionsParity = Assert<Equal<ReturnType<typeof PostCreateOptionsSchema.parse>, PostCreateOptions>>;
 export type PreferredPrintingPageTypeParity = Assert<Equal<ReturnType<typeof PreferredPrintingPageTypeSchema.parse>, PreferredPrintingPageType>>;
 export type PreferredPrintingSetOptionsParity = Assert<Equal<ReturnType<typeof PreferredPrintingSetOptionsSchema.parse>, PreferredPrintingSetOptions>>;
 export type PreferredPrintingsImportOptionsParity = Assert<Equal<ReturnType<typeof PreferredPrintingsImportOptionsSchema.parse>, PreferredPrintingsImportOptions>>;

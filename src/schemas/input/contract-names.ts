@@ -112,6 +112,7 @@ type InputContractKey =
 	| 'notificationsList'
 	| 'notificationsMarkAllRead'
 	| 'notificationsSetPreferences'
+	| 'postsCreate'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'

@@ -48,6 +48,7 @@ import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import NotificationFeedOptionsSchema from './notifications/notification-feed-options.schema';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
+import PostCreateOptionsSchema from './posts/post-create-options.schema';
 import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
 import TradeBinderDeleteOptionsSchema from './trade-binders/trade-binder-delete-options.schema';
 import TradeBinderUpdateOptionsSchema from './trade-binders/trade-binder-update-options.schema';
@@ -238,6 +239,7 @@ const INPUT_CONTRACTS = {
 	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	notificationsMarkAllRead: z.strictObject({}),
 	notificationsSetPreferences: z.strictObject({ preferences: NotificationPreferencesSchema }),
+	postsCreate: z.strictObject({ options: PostCreateOptionsSchema }),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

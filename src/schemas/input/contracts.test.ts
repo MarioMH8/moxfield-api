@@ -115,6 +115,7 @@ describe('input contracts', () => {
 			'notificationsList',
 			'notificationsMarkAllRead',
 			'notificationsSetPreferences',
+			'postsCreate',
 			'setsGet',
 			'tagsDelete',
 			'tagsDeleteDeck',
