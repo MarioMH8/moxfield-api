@@ -133,12 +133,15 @@ class Projections {
 			game: item.game,
 			id: item.id,
 			isAlter: item.isAlter,
+			isFoil: item.isFoil,
+			isPrefPrinting: item.isPrefPrinting,
 			isProxy: item.isProxy,
 			language: item.language,
 			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
 			notes: item.notes,
 			purchasePrice: item.purchasePrice,
 			quantity: item.quantity,
+			rarity: item.rarity,
 			tradeBinder: item.tradeBinder,
 		};
 	}

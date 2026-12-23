@@ -56,6 +56,7 @@ import CollectionItemTypeSchema from './output/collection-item/collection-item.s
 import CollectionLanguageTypeSchema from './output/collection-language/collection-language.schema';
 import CollectionSearchOptionsSchema from './input/collections/collection-search-options.schema';
 import CollectionSearchTypeSchema from './output/collection-search/collection-search.schema';
+import CollectionTotalsSchema from './output/collection-totals/collection-totals.schema';
 import CollectionUpdateOptionsSchema from './input/collections/collection-update-options.schema';
 import ColorIdentityPercentagesTypeSchema from './output/color-identity-percentages/color-identity-percentages.schema';
 import ColorIdentityTypeSchema from './output/color-identity/color-identity.schema';
@@ -221,6 +222,7 @@ import type { CollectionItemType } from './output/collection-item/collection-ite
 import type { CollectionLanguageType } from './output/collection-language/collection-language.types';
 import type { CollectionSearchOptions } from './input/collections/collection-search-options.types';
 import type { CollectionSearchType } from './output/collection-search/collection-search.types';
+import type { CollectionTotals } from './output/collection-totals/collection-totals.types';
 import type { CollectionUpdateOptions } from './input/collections/collection-update-options.types';
 import type { ColorIdentityPercentagesType } from './output/color-identity-percentages/color-identity-percentages.types';
 import type { ColorIdentityType } from './output/color-identity/color-identity.types';
@@ -389,6 +391,7 @@ export type CollectionItemTypeParity = Assert<Equal<ReturnType<typeof Collection
 export type CollectionLanguageTypeParity = Assert<Equal<ReturnType<typeof CollectionLanguageTypeSchema.parse>, CollectionLanguageType>>;
 export type CollectionSearchOptionsParity = Assert<Equal<ReturnType<typeof CollectionSearchOptionsSchema.parse>, CollectionSearchOptions>>;
 export type CollectionSearchTypeParity = Assert<Equal<ReturnType<typeof CollectionSearchTypeSchema.parse>, CollectionSearchType>>;
+export type CollectionTotalsParity = Assert<Equal<ReturnType<typeof CollectionTotalsSchema.parse>, CollectionTotals>>;
 export type CollectionUpdateOptionsParity = Assert<Equal<ReturnType<typeof CollectionUpdateOptionsSchema.parse>, CollectionUpdateOptions>>;
 export type ColorIdentityPercentagesTypeParity = Assert<Equal<ReturnType<typeof ColorIdentityPercentagesTypeSchema.parse>, ColorIdentityPercentagesType>>;
 export type ColorIdentityTypeParity = Assert<Equal<ReturnType<typeof ColorIdentityTypeSchema.parse>, ColorIdentityType>>;

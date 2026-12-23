@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CollectionItemSchema } from '../collection-item';
+import { CollectionTotalsSchema } from '../collection-totals';
 
 /**
  * One page of the signed-in account's collection (`GET /v1/collections/search`).
@@ -25,13 +26,7 @@ const CollectionSearchSchema = z.strictObject({
 	totalRare: z.number(),
 	totalResults: z.number(),
 	totalUncommon: z.number(),
-	totals: z.strictObject({
-		totalCommon: z.number(),
-		totalMythic: z.number(),
-		totalOverall: z.number(),
-		totalRare: z.number(),
-		totalUncommon: z.number(),
-	}),
+	totals: CollectionTotalsSchema,
 });
 
 export default CollectionSearchSchema;

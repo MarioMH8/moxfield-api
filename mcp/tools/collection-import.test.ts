@@ -39,8 +39,8 @@ describe('MCP collection import and download tools', () => {
 				expect(profile['errors']).toEqual([]);
 
 				const uploaded = (await callToolJson(client, 'import_file_to_collection', {
-					contentBase64: Buffer.from('1 Sol Ring\n').toString('base64'),
-					filename: 'collection.txt',
+					contentBase64: Buffer.from('"Count","Name"\n1,"Sol Ring"\n').toString('base64'),
+					filename: 'collection.csv',
 					format: 'moxfield',
 					game: 'paper',
 					quantity: 1,
@@ -68,8 +68,8 @@ describe('MCP collection import and download tools', () => {
 				callToolText(client, 'import_deck_to_collection', { publicDeckId: 'deck-01-public' }),
 				callToolText(client, 'import_profile_to_collection', { username: 'MoxfieldTester' }),
 				callToolText(client, 'import_file_to_collection', {
-					contentBase64: Buffer.from('1 Sol Ring\n').toString('base64'),
-					filename: 'collection.txt',
+					contentBase64: Buffer.from('"Count","Name"\n1,"Sol Ring"\n').toString('base64'),
+					filename: 'collection.csv',
 				}),
 				callToolText(client, 'download_collection', {}),
 			];
@@ -86,7 +86,7 @@ describe('MCP collection import and download tools', () => {
 			async client => {
 				const badBase64 = await callToolText(client, 'import_file_to_collection', {
 					contentBase64: '***',
-					filename: 'collection.txt',
+					filename: 'collection.csv',
 				});
 				expect(badBase64.isError).toBe(true);
 				expect(badBase64.content).toContain('valid base64');

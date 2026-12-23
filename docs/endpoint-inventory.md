@@ -263,7 +263,7 @@ Deck folders:
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId` (all defaults required by live API: `LD58x`, `nearMint`, `paper`), `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
+| `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body requires `cardId`, `cardLanguageId` and `quantity`; optional `condition` (nearMint), `game` (paper), `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
 | `PUT` | `/v1/collections/{id}` | implemented | Edit a collection item (`collection.update()`). Body requires `cardId`, `cardLanguageId` and `quantity`; optional fields keep their value and `null` clears optional references. |
 | `DELETE` | `/v1/collections/{id}` | implemented | Remove one item (`collection.remove()`). |
 | `DELETE` | `/v1/collections` | implemented | Clear the collection (`collection.clear()`). |
@@ -275,7 +275,7 @@ Deck folders:
 | `POST` | `/v1/collections/import-profile` | implemented | Import a TappedOut profile (`collection.importProfile()`). JSON body: `userName`, `game`, `notes`, `defaultCondition`, `defaultCardLanguageId`, `defaultQuantity`, `tradeBinderId`, `pricingProvider`, `format` (only `tappedOut` supported for profiles). |
 | `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
 | `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |
-| `GET` | `https://api.moxfield.com/v1/collections/download` | implemented | Download the collection CSV (`collection.download()`). Query: `access_token` from `/v1/account/token/download`, `sortColumn`, `sortDirection`, optional `pricingProvider`/`tradeBinderId`. Different host; validates host and CSV content type. |
+| `GET` | `https://api.moxfield.com/v1/collections/download` | implemented | Download the collection CSV (`collection.download()`). Query: `access_token` from `/v1/account/token/download`, `sortColumn`, `sortDirection`. Different host; validates host and CSV content type. |
 | `GET` | `/v3/wishlist` | implemented | Wishlist deck. `wishlist.get()`. |
 | `GET` | `/preferred-printings` | implemented | Preferred printings, paginated. `wishlist.preferredPrintings()`. |
 | `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |

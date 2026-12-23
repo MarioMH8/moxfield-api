@@ -30,41 +30,30 @@ class CollectionApi {
 		private readonly session?: AccountSession
 	) {}
 
+	private static appendImportQuery(
+		parameters: URLSearchParams,
+		options: CollectionImportOptions,
+		mapping: {
+			hasFormat: boolean;
+			hasQuantity: boolean;
+			languageKey: 'defaultCardLanguageId' | 'defaultLanguageId';
+		}
+	): void {
+		const values = this.importValues(options, mapping);
+		for (const [key, value] of Object.entries(values)) {
+			parameters.set(key, String(value));
+		}
+	}
+
 	/**
 	 * Copies the optional collection fields the caller set into the request
 	 * body, keeping explicit `null` values so Moxfield clears those fields.
 	 */
-	private static appendImportQuery(
-		parameters: URLSearchParams,
-		options: CollectionImportOptions,
-		languageKey: 'defaultCardLanguageId' | 'defaultLanguageId',
-		hasQuantity: boolean,
-		hasFormat: boolean
-	): void {
-		Query.optional(parameters, 'game', options.game);
-		Query.optional(parameters, 'notes', options.notes);
-		Query.optional(parameters, 'defaultCondition', options.condition);
-		Query.optional(parameters, languageKey, options.cardLanguageId);
-		if (hasQuantity) {
-			const quantity = this.importQuantity(options.quantity);
-			if (quantity !== undefined) {
-				parameters.set('defaultQuantity', String(quantity));
-			}
-		}
-		Query.optional(parameters, 'tradeBinderId', options.tradeBinderId);
-		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
-		if (hasFormat) {
-			Query.optional(parameters, 'format', options.format);
-		}
-	}
-
 	private static assignOptional(
 		payload: Record<string, unknown>,
 		options: CollectionAddOptions | CollectionUpdateOptions
 	): void {
 		const fields = [
-			'cardId',
-			'cardLanguageId',
 			'condition',
 			'deckId',
 			'finish',
@@ -91,41 +80,67 @@ class CollectionApi {
 	}
 
 	private static importProfilePayload(username: string, options: CollectionImportOptions): Record<string, unknown> {
-		const quantity = this.importQuantity(options.quantity);
-		const payload: Record<string, unknown> = {
+		const values = this.importValues(options, {
+			hasFormat: true,
+			hasQuantity: true,
+			languageKey: 'defaultCardLanguageId',
+		});
+
+		return {
+			...values,
 			format: Input.optional(options.format) ?? 'tappedOut',
 			userName: username,
 		};
-		if (options.game !== undefined) {
-			payload['game'] = options.game;
-		}
-		if (options.notes !== undefined) {
-			payload['notes'] = options.notes;
-		}
-		if (options.condition !== undefined) {
-			payload['defaultCondition'] = options.condition;
-		}
-		if (options.cardLanguageId !== undefined) {
-			payload['defaultCardLanguageId'] = Input.required(options.cardLanguageId, 'cardLanguageId');
-		}
-		if (quantity !== undefined) {
-			payload['defaultQuantity'] = quantity;
-		}
-		if (options.tradeBinderId !== undefined) {
-			payload['tradeBinderId'] = Input.required(options.tradeBinderId, 'tradeBinderId');
-		}
-		if (options.pricingProvider !== undefined) {
-			const pricingProvider = Input.optional(options.pricingProvider);
-			if (pricingProvider !== undefined) {
-				payload['pricingProvider'] = pricingProvider;
-			}
-		}
-
-		return payload;
 	}
 
 	private static importQuantity(value: number | undefined): number | undefined {
 		return value === undefined ? undefined : this.quantity(value, 'quantity');
+	}
+
+	/**
+	 * Maps the shared import options to Moxfield's `default*` names, once for
+	 * both the query endpoints and the JSON-body profile import.
+	 */
+	private static importValues(
+		options: CollectionImportOptions,
+		mapping: {
+			hasFormat: boolean;
+			hasQuantity: boolean;
+			languageKey: 'defaultCardLanguageId' | 'defaultLanguageId';
+		}
+	): Record<string, number | string> {
+		const values: Record<string, number | string> = {};
+		const notes = Input.optional(options.notes);
+		if (notes !== undefined) {
+			values['notes'] = notes;
+		}
+		if (options.game !== undefined) {
+			values['game'] = options.game;
+		}
+		if (options.condition !== undefined) {
+			values['defaultCondition'] = options.condition;
+		}
+		if (options.cardLanguageId !== undefined) {
+			values[mapping.languageKey] = Input.required(options.cardLanguageId, 'cardLanguageId');
+		}
+		if (mapping.hasQuantity) {
+			const quantity = this.importQuantity(options.quantity);
+			if (quantity !== undefined) {
+				values['defaultQuantity'] = quantity;
+			}
+		}
+		if (options.tradeBinderId !== undefined) {
+			values['tradeBinderId'] = Input.required(options.tradeBinderId, 'tradeBinderId');
+		}
+		const pricingProvider = Input.optional(options.pricingProvider);
+		if (pricingProvider !== undefined) {
+			values['pricingProvider'] = pricingProvider;
+		}
+		if (mapping.hasFormat && options.format !== undefined) {
+			values['format'] = options.format;
+		}
+
+		return values;
 	}
 
 	private static quantity(value: number, label: string): number {
@@ -290,10 +305,20 @@ class CollectionApi {
 	 */
 	async importDeck(publicDeckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importDeck');
+		if (options.format !== undefined) {
+			throw new TypeError('importDeck does not accept format');
+		}
+		if (options.quantity !== undefined) {
+			throw new TypeError('importDeck does not accept quantity');
+		}
 		const parsedDeckId = Input.required(publicDeckId, 'publicDeckId');
 		const parameters = new URLSearchParams();
 		parameters.set('publicDeckId', parsedDeckId);
-		CollectionApi.appendImportQuery(parameters, options, 'defaultLanguageId', false, false);
+		CollectionApi.appendImportQuery(parameters, options, {
+			hasFormat: false,
+			hasQuantity: false,
+			languageKey: 'defaultLanguageId',
+		});
 		this.reader.validateInput('collectionImportDeck', { options, publicDeckId });
 
 		return this.reader.json(
@@ -318,7 +343,11 @@ class CollectionApi {
 		const form = new FormData();
 		form.append('file', file, file instanceof File && file.name !== '' ? file.name : 'collection.txt');
 		const parameters = new URLSearchParams();
-		CollectionApi.appendImportQuery(parameters, options, 'defaultCardLanguageId', true, true);
+		CollectionApi.appendImportQuery(parameters, options, {
+			hasFormat: true,
+			hasQuantity: true,
+			languageKey: 'defaultCardLanguageId',
+		});
 		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, parameters);
 		this.reader.validateInput('collectionImportFile', { file, options });
 
@@ -337,6 +366,9 @@ class CollectionApi {
 	 */
 	async importProfile(username: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importProfile');
+		if (options.format !== undefined && options.format !== 'tappedOut') {
+			throw new TypeError('importProfile only supports the tappedOut format');
+		}
 		const parsedUsername = Input.required(username, 'userName');
 		this.reader.validateInput('collectionImportProfile', { options, username });
 

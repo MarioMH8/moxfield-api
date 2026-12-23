@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CollectionItemSchema } from '../collection-item';
+import { CollectionTotalsSchema } from '../collection-totals';
 import { TradeBinderSchema } from '../trade-binder';
 
 /**
@@ -23,15 +24,7 @@ const TradeBinderSearchSchema = z.strictObject({
 	totalRare: z.number(),
 	totalResults: z.number(),
 	totalUncommon: z.number(),
-	totals: z
-		.strictObject({
-			totalCommon: z.number(),
-			totalMythic: z.number(),
-			totalOverall: z.number(),
-			totalRare: z.number(),
-			totalUncommon: z.number(),
-		})
-		.optional(),
+	totals: CollectionTotalsSchema.optional(),
 	tradeBinder: TradeBinderSchema,
 });
 

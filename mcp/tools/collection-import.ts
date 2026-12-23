@@ -11,11 +11,11 @@ const importDeckSchema = CollectionImportOptionsSchema.extend({
 	publicDeckId: z.string().trim().min(1).describe('Public id of the deck (`publicId`), never its internal id.'),
 });
 const importProfileSchema = CollectionImportOptionsSchema.extend({
-	username: z.string().trim().min(1).describe('Moxfield user name whose public collection is imported.'),
+	username: z.string().trim().min(1).describe('TappedOut user name whose public collection is imported.'),
 });
 const importFileSchema = CollectionImportOptionsSchema.extend({
 	contentBase64: z.string().min(1).describe('Base64 content of the collection file.'),
-	filename: z.string().trim().min(1).describe('Filename for the uploaded file, for example collection.txt.'),
+	filename: z.string().trim().min(1).describe('Filename for the uploaded file, for example collection.csv.'),
 });
 
 type ImportDeckInput = z.infer<typeof importDeckSchema>;

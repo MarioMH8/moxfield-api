@@ -96,6 +96,7 @@ export type * from './output/collection-import/collection-import.types';
 export type * from './output/collection-item/collection-item.types';
 export type * from './output/collection-language/collection-language.types';
 export type * from './output/collection-search/collection-search.types';
+export type * from './output/collection-totals/collection-totals.types';
 export type * from './output/color-identity-percentages/color-identity-percentages.types';
 export type * from './output/color-identity/color-identity.types';
 export type * from './output/color-percentages/color-percentages.types';

@@ -34,6 +34,9 @@ describe('MCP collection write tools', () => {
 					setPrefPrinting: true,
 				})) as Record<string, unknown>;
 				expect(added['id']).toBe(collectionItem.id);
+				expect(added['isFoil']).toBe(collectionItem.isFoil);
+				expect(added['isPrefPrinting']).toBe(false);
+				expect(added['rarity']).toBe(collectionItem.card.rarity);
 				expect((added['card'] as Record<string, unknown>)['card_faces']).toBeUndefined();
 
 				const updated = (await callToolJson(client, 'update_collection_card', {

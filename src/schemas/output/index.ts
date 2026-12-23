@@ -41,6 +41,7 @@ export * from './collection-game';
 export * from './collection-item';
 export * from './collection-language';
 export * from './collection-search';
+export * from './collection-totals';
 export * from './color-identity';
 export * from './color-identity-percentages';
 export * from './color-percentages';

@@ -58,6 +58,8 @@ describe('CollectionApi.importDeck', () => {
 			captureError(() => strict.importDeck('deck-01-public', { extra: true } as never)),
 			captureError(() => strict.importDeck('deck-01-public', { condition: 'mintCondition' } as never)),
 			captureError(() => strict.importDeck('deck-01-public', { format: 'bogus' } as never)),
+			captureError(() => api.importDeck('deck-01-public', { format: 'moxfield' })),
+			captureError(() => api.importDeck('deck-01-public', { quantity: 2 })),
 			captureError(() => anonymous.importDeck('deck-01-public')),
 		]);
 
@@ -65,7 +67,9 @@ describe('CollectionApi.importDeck', () => {
 		expect(errors[1]).toBeInstanceOf(Error);
 		expect(errors[2]).toBeInstanceOf(Error);
 		expect(errors[3]).toBeInstanceOf(Error);
-		expect(errors[4]).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(errors[4]).toBeInstanceOf(TypeError);
+		expect(errors[5]).toBeInstanceOf(TypeError);
+		expect(errors[6]).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(0);
 	});
 });
@@ -132,7 +136,7 @@ describe('CollectionApi.importProfile', () => {
 		const result = await api.importProfile('MoxfieldTester', {
 			cardLanguageId: 'LD58x',
 			condition: 'slightlyPlayed',
-			format: 'moxfield',
+			format: 'tappedOut',
 			game: 'paper',
 			notes: 'profile import',
 			pricingProvider: 'cardMarket',
@@ -149,7 +153,7 @@ describe('CollectionApi.importProfile', () => {
 			defaultCardLanguageId: 'LD58x',
 			defaultCondition: 'slightlyPlayed',
 			defaultQuantity: 2,
-			format: 'moxfield',
+			format: 'tappedOut',
 			game: 'paper',
 			notes: 'profile import',
 			pricingProvider: 'cardMarket',
@@ -171,6 +175,7 @@ describe('CollectionApi.importProfile', () => {
 			captureError(() => strict.importProfile('MoxfieldTester', { extra: true } as never)),
 			captureError(() => strict.importProfile('MoxfieldTester', { format: 'bogus' } as never)),
 			captureError(() => strict.importProfile('MoxfieldTester', { quantity: 0 })),
+			captureError(() => api.importProfile('MoxfieldTester', { format: 'moxfield' })),
 			captureError(() => anonymous.importProfile('MoxfieldTester')),
 		]);
 
@@ -178,7 +183,8 @@ describe('CollectionApi.importProfile', () => {
 		expect(errors[1]).toBeInstanceOf(Error);
 		expect(errors[2]).toBeInstanceOf(Error);
 		expect(errors[3]).toBeInstanceOf(Error);
-		expect(errors[4]).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(errors[4]).toBeInstanceOf(TypeError);
+		expect(errors[5]).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(0);
 	});
 });
