@@ -18,6 +18,8 @@ describe('input contracts', () => {
 			'cardsRulings',
 			'cardsScan',
 			'cardsSearch',
+			'collectionSearch',
+			'collectionSearchPublic',
 			'commentsDelete',
 			'commentsEdit',
 			'commentsLike',

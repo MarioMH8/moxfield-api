@@ -84,6 +84,9 @@
     - [`deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`](#deleteall--deleteglobal--deletedeckinternalid)
     - [`recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`](#recentcardtagsoptions-paginationoptions-promiserecenttagstype)
     - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
+- [My Collection](#my-collection)
+    - [`search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`](#searchoptions-collectionsearchoptions-promisecollectionsearchtype)
+    - [`searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`](#searchpublicpublicid-string-options-collectionsearchoptions-promisepubliccollectionsearchtype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -1529,6 +1532,68 @@ page at a time. `internalId` is the internal `decks[].id` from `decks.list()`.
 ```typescript
 const suggestions = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
 console.log(suggestions.data);
+```
+
+## My Collection
+
+Methods on `moxfield.collection`.
+
+### `search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`
+
+Searches the signed-in account's collection (`GET /v1/collections/search`), one page at a time. `q` is Scryfall syntax and the rest of the options narrow the same query the collection page's filter panel builds.
+
+The answer is the page plus the totals the collection page shows: `totalOverall`, `totalCommon`, `totalUncommon`, `totalRare`, `totalMythic` and `totalPrices`, a map of provider-and-currency keys to the summed value of the page (`{ usd: 41.5, tix: 0 }`; a provider with no value is absent). Each item carries the card, its `quantity`, `condition`, `finish`, `game`, `isAlter`/`isProxy`, `language`, `notes`, `purchasePrice` and timestamps, and `id` is the collection card id the write methods take. `deck` and `tradeBinder` are passed through untyped: the collection page reads `id` and `name` from both.
+
+- **Endpoint**: `GET /v1/collections/search`
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+```typescript
+import MoxfieldApi from 'moxfield-api';
+
+const moxfield = new MoxfieldApi({
+  auth: { refreshToken: 'b42ef10a-…', userId: 'APbWA' },
+});
+
+const page = await moxfield.collection.search({ condition: 'nearMint', pageSize: 50, q: 't:creature' });
+
+for (const item of page.data) {
+  console.log(item.quantity, item.card.name, item.finish);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `q` | `string` | Scryfall-style card query |
+| `condition` | `'mint' \| 'nearMint' \| 'slightlyPlayed' \| 'moderatelyPlayed' \| 'heavilyPlayed' \| 'damaged'` | Only the copies in that condition |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Only the copies with that finish |
+| `game` | `'paper' \| 'mtgo' \| 'arena'` | Only the copies in that game |
+| `rarity` | `RarityType` | Only the cards of that rarity |
+| `setId` | `string` | Only the cards of that set |
+| `deckId` | `string` | Only the copies assigned to that deck |
+| `tradeBinderId` | `string` | Only the copies inside that trade binder |
+| `cardLanguageId` | `string` | Only the copies in that language (`LD58x` is English) |
+| `notes` | `string` | Free-text match on the copy notes |
+| `isAlter` / `isProxy` | `boolean` | Filter by the alter and playtest flags; `false` is a filter, `undefined` sends nothing |
+| `priceMinimum` / `priceMaximum` | `number` | Price range of the copies |
+| `pricingProvider` | `string` | Provider code the prices and totals are quoted for |
+| `sortColumn` | `string` | Column to sort by; the collection page defaults to `cardName` |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+| `searchSessionId` | `string` | Search session from a previous page, to keep paging the same search |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Items per page, 1–100 |
+
+The page also reports `hasMore`, so a consumer can either follow `pageNumber`/`totalPages` or keep asking with the `searchSessionId` the answer hands back.
+
+### `searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`
+
+Searches a public collection (`GET /v1/collections/search/{publicId}`) with the same options as `search()`. `publicId` is the account's `collectionPublicId`, not its user name; a blank id is rejected before sending and the value is encoded once.
+
+The public answer carries the same items and the owner the public collection page shows (`user`), but not the private account's totals. It needs no session.
+
+```typescript
+const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { pageSize: 25 });
+
+console.log(page.user.userName, page.data.length, page.hasMore);
 ```
 
 ## My Account

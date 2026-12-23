@@ -18,6 +18,8 @@ import cardTagRenameResult from './card-tag-rename-result.json';
 import cardTags from './card-tags.json';
 import cardTagsDeleted from './card-tags-deleted.json';
 import cardsNamed from './cards-named.json';
+import collectionSearch from './collection-search.json';
+import collectionSearchPublic from './collection-search-public.json';
 import commentReplies from './comment-replies.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
@@ -93,6 +95,8 @@ export {
 	cardTags,
 	cardTagsDeleted,
 	cardsNamed,
+	collectionSearch,
+	collectionSearchPublic,
 	commentReplies,
 	commanderExtraTurns,
 	commanderGameChangers,
