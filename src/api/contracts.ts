@@ -59,6 +59,7 @@ import type {
 	PublicCollectionSearchType,
 	RecentTagsType,
 	SetType,
+	SocialPost,
 	TradeBinderSearchType,
 	TradeBinderType,
 	UserBlockedEntryType,
@@ -195,6 +196,15 @@ interface ContractMap {
 	notificationsMarkAllRead: undefined;
 	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: number;
+	postsCreate: SocialPost;
+	postsDelete: undefined;
+	postsGet: SocialPost;
+	postsLike: LikeCountType;
+	postsMetadata: unknown;
+	postsReplies: FeedPage;
+	postsRepost: LikeCountType;
+	postsUnlike: LikeCountType;
+	postsUnrepost: LikeCountType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];

@@ -17,6 +17,7 @@ import DecksApi from './decks';
 import FeedApi from './feed';
 import HubsApi from './hubs';
 import NotificationsApi from './notifications';
+import PostsApi from './posts';
 import SetsApi from './sets';
 import TradeBindersApi from './trade-binders';
 import UsersApi from './users';
@@ -35,6 +36,7 @@ class MoxfieldApi {
 	readonly feed: FeedApi;
 	readonly hubs: HubsApi;
 	readonly notifications: NotificationsApi;
+	readonly posts: PostsApi;
 	readonly sets: SetsApi;
 	readonly tags: CardTagsApi;
 	readonly tradeBinders: TradeBindersApi;
@@ -59,6 +61,7 @@ class MoxfieldApi {
 		this.feed = new FeedApi(reader, authenticator);
 		this.hubs = new HubsApi(reader);
 		this.notifications = new NotificationsApi(reader, authenticator);
+		this.posts = new PostsApi(reader, authenticator);
 		this.sets = new SetsApi(reader);
 		this.tradeBinders = new TradeBindersApi(reader, authenticator);
 		this.users = new UsersApi(reader, authenticator);

@@ -66,7 +66,9 @@ import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
 import notificationPreferences from './notification-preferences.json';
 import notificationPage from './notification-page.json';
+import linkMetadata from './link-metadata.json';
 import personalSearch from './personal-search.json';
+import post from './post.json';
 import unreadCount from './unread-count.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
@@ -170,10 +172,12 @@ export {
 	hubsFilteredByCommander,
 	hubsUnfiltered,
 	librarySearch,
+	linkMetadata,
 	likeCount,
 	notificationPreferences,
 	notificationPage,
 	personalSearch,
+	post,
 	preferredPrinting,
 	preferredPrintings,
 	recentTagsCards,
