@@ -2209,6 +2209,12 @@ const card = await moxfield.cardsNamed.findFirstByName('Ozai, the Phoenix King')
 
 Methods on `moxfield.users`.
 
+### `follows(): Promise<UserFollowsMapType>`
+
+Reads the follow maps of the signed-in account (`following` and `followers`, each user name to a boolean). Needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+
+- **Endpoint**: `GET /v1/users/follows`
+
 ### `findById(username: string): Promise<UserProfileType>`
 
 Fetches a public user profile by its exact Moxfield user name. The profile includes follower/following/deck counts, the "user since" date, visibility settings, external sites and the full badge objects. An empty user name is rejected with a `TypeError` before any request; unknown users throw a `MoxfieldError` with status `404`.

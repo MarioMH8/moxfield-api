@@ -119,7 +119,7 @@ sensitive, admin or niche.
 | `GET` | `/v2/users/top-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
 | `GET` | `/v1/users/{userName}/followers` | pending | public | Followers page. |
 | `GET` | `/v1/users/{userName}/following` | pending | public | Following page. |
-| `GET` | `/v1/users/follows` | pending | auth | Every follow of the signed-in user. |
+| `GET` | `/v1/users/follows` | implemented | auth | Every follow of the signed-in user (`users.follows()`). |
 | `POST` | `/v1/users/follow/{userName}` | pending | auth | Follow. |
 | `POST` | `/v1/users/unfollow/{userName}` | pending | auth | Unfollow. |
 | `GET` | `/v1/users/blocked` | pending | auth | Blocked users. |
