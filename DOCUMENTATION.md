@@ -1862,7 +1862,7 @@ const summary = `${context.refresh.user_name}: ${gameChangers.length} game chang
 
 The answer carries a fresh bearer token and a rotated refresh cookie, and the session adopts both: every later request uses the new token and `onRefresh` receives the value to persist. `refresh.preferences` and `refresh.view_settings` are the deck builder's per-user settings: the library types the flags it documents as optional, because Moxfield adds and removes them.
 
-The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` (the wish-list deck and its `viewerInfo`), `AccountWishListDeckType`, `AccountListsType` (the Commander card lists), `CommanderBracketsType` (`rulesVersion` and the per-card game-changer categories) and `AccountMutedUserType` (`id`, `mutedAtUtc` and the muted user summary).
+The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` (the wish-list deck and its `viewerInfo`), `AccountWishListDeckType`, `AccountListsType` (the Commander card lists), `CommanderBracketsType` (`rulesVersion` and the per-card game-changer categories) and `AccountMutedUserType` (`id`, `mutedAtUtc` and the muted user summary). Inside `refresh`, `preferences` is typed as `AccountPreferencesType`, `view_settings` as `AccountViewSettingsType`, `collectionVisibility` as `VisibilityType` and `mature_content_pref` as a string.
 
 ### `notificationPreferences(): Promise<NotificationPreferencesType[]>`
 
