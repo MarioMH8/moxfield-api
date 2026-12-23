@@ -123,11 +123,11 @@ sensitive, admin or niche.
 | `POST` | `/v1/users/follow/{userName}` | implemented | auth | Follow (`users.follow()`). |
 | `POST` | `/v1/users/unfollow/{userName}` | implemented | auth | Unfollow (`users.unfollow()`). |
 | `GET` | `/v1/users/blocked` | implemented | auth | Blocked users (`users.blocked()`). |
-| `POST` | `/v1/users/{userName}/block` | pending | auth | Block. |
-| `DELETE` | `/v1/users/blocked/{id}` | pending | auth | Unblock. |
+| `POST` | `/v1/users/{userName}/block` | implemented | auth | Block (`users.block()`). |
+| `DELETE` | `/v1/users/blocked/{id}` | implemented | auth | Unblock (`users.unblock()`). |
 | `GET` | `/v1/users/muted` | implemented | auth | Muted users (`users.muted()`). |
-| `POST` | `/v1/users/{userName}/mute` | pending | auth | Mute. |
-| `DELETE` | `/v1/users/muted/{userName}` | pending | auth | Unmute. |
+| `POST` | `/v1/users/{userName}/mute` | implemented | auth | Mute (`users.mute()`). |
+| `DELETE` | `/v1/users/muted/{userName}` | implemented | auth | Unmute (`users.unmute()`). |
 | `GET` | `/v1/users/details/{userName}` | pending | auth | Private account details (email, preferences, …). Also accepts the numeric id. |
 | `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
 | `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |

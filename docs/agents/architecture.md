@@ -80,7 +80,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
 | `users.follows()` / `blocked()` / `muted()` / `followers` / `following` / `dashboard` | Reads the signed-in account relations or public follower pages and the dashboard feed; authenticated calls need `auth` |
-| `users.follow(username)` / `unfollow(username)`               | Follows or unfollows one user; need `auth` |
+| `users.follow(username)` / `unfollow(username)` / `block` / `unblock` / `mute` / `unmute` | Follows, blocks and mutes users; need `auth` |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `notifications.list(options)` / `unreadCount()`               | Reads the signed-in notifications from `api2.moxfield.com`; needs `auth` |
 | `feed.timeline(options)` / `feed.deck(publicId, options)`     | Reads the home timeline (auth) and a public deck post feed from `social-api.moxfield.com` |
