@@ -189,6 +189,19 @@ on `moxfield-api/strict` against its fixture, checks that blank ids, invalid
 pages and unknown options stop before the request, and that the authenticated
 reads fail with `UnauthenticatedMoxfieldError` without a session.
 
+## Collection write coverage
+
+The collection write surface (`collection.add()`, `collection.update()`,
+`collection.remove()`, `collection.clear()`, `collection.bulkRemove()`,
+`collection.bulkMoveToTradeBinder()` and `collection.bulkRemoveFromTradeBinder()`)
+runs against its fixture in `collection.write.test.ts` and
+`collection.write.coverage.test.ts`. The mutation fixture reuses the first item
+of the synthetic collection-search fixture because the write endpoints need a
+session that was not available to record them; the item shape and timing of
+`add()`/`update()`/`remove()` follow the collection page. The writes reject
+invalid ids, empty updates and empty bulk lists before sending, and the
+authenticated calls throw `UnauthenticatedMoxfieldError` without a session.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,
