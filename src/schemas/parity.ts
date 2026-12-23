@@ -152,6 +152,7 @@ import PreferredPrintingsOptionsSchema from './input/wishlist/preferred-printing
 import PreferredPrintingTypeSchema from './output/preferred-printing/preferred-printing.schema';
 import PricesTypeSchema from './output/prices/prices.schema';
 import PrintCardTypeSchema from './output/print-card/print-card.schema';
+import ProfileUpdateOptionsSchema from './input/account/profile-update-options.schema';
 import ProviderPricesTypeSchema from './output/provider-prices/provider-prices.schema';
 import PublicCollectionSearchTypeSchema from './output/public-collection-search/public-collection-search.schema';
 import RarityTypeSchema from './output/rarity/rarity.schema';
@@ -332,6 +333,7 @@ import type { PreferredPrintingsOptions } from './input/wishlist/preferred-print
 import type { PreferredPrintingType } from './output/preferred-printing/preferred-printing.types';
 import type { PricesType } from './output/prices/prices.types';
 import type { PrintCardType } from './output/print-card/print-card.types';
+import type { ProfileUpdateOptions } from './input/account/profile-update-options.types';
 import type { ProviderPricesType } from './output/provider-prices/provider-prices.types';
 import type { PublicCollectionSearchType } from './output/public-collection-search/public-collection-search.types';
 import type { RarityType } from './output/rarity/rarity.types';
@@ -515,6 +517,7 @@ export type PreferredPrintingsOptionsParity = Assert<Equal<ReturnType<typeof Pre
 export type PreferredPrintingTypeParity = Assert<Equal<ReturnType<typeof PreferredPrintingTypeSchema.parse>, PreferredPrintingType>>;
 export type PricesTypeParity = Assert<Equal<ReturnType<typeof PricesTypeSchema.parse>, PricesType>>;
 export type PrintCardTypeParity = Assert<Equal<ReturnType<typeof PrintCardTypeSchema.parse>, PrintCardType>>;
+export type ProfileUpdateOptionsParity = Assert<Equal<ReturnType<typeof ProfileUpdateOptionsSchema.parse>, ProfileUpdateOptions>>;
 export type ProviderPricesTypeParity = Assert<Equal<ReturnType<typeof ProviderPricesTypeSchema.parse>, ProviderPricesType>>;
 export type PublicCollectionSearchTypeParity = Assert<Equal<ReturnType<typeof PublicCollectionSearchTypeSchema.parse>, PublicCollectionSearchType>>;
 export type RarityTypeParity = Assert<Equal<ReturnType<typeof RarityTypeSchema.parse>, RarityType>>;

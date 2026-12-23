@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
+import AccountViewSettingsSchema from '../output/account-view-settings/account-view-settings.schema';
 import BoardTypeSchema from '../output/board-type/board-type.schema';
 import ColorIdentitySchema from '../output/color-identity/color-identity.schema';
 import FinishSchema from '../output/finish/finish.schema';
 import NotificationPreferencesSchema from '../output/notification-preferences/notification-preferences.schema';
 import VisibilitySchema from '../output/visibility/visibility.schema';
+import ProfileUpdateOptionsSchema from './account/profile-update-options.schema';
 import CardTagDeleteOptionsSchema from './card-tags/card-tag-delete-options.schema';
 import CardTagUpdateOptionsSchema from './card-tags/card-tag-update-options.schema';
 import CardTagsOptionsSchema from './card-tags/card-tags-options.schema';
@@ -59,6 +61,7 @@ import PreferredPrintingsImportOptionsSchema from './wishlist/preferred-printing
 import PreferredPrintingsOptionsSchema from './wishlist/preferred-printings-options.schema';
 
 const identifier = nonEmptyString;
+const preferenceValue = z.union([z.string(), z.number(), z.boolean()]);
 const positiveCount = z.number().int().min(1).max(100);
 const idOrUrl = nonEmptyString.describe('Public deck id or full Moxfield deck URL.');
 const userSearchFilter = z
@@ -68,7 +71,19 @@ const userSearchFilter = z
 	.describe('Free-text user name filter (at least 3 characters).');
 
 const INPUT_CONTRACTS = {
+	accountDeleteBanner: z.strictObject({}),
+	accountDeleteProfileImage: z.strictObject({}),
 	accountNotificationPreferences: z.strictObject({}),
+	accountSetBanner: z.strictObject({ file: z.instanceof(Blob) }),
+	accountSetCollectionVisibility: z.strictObject({ collectionVisibility: VisibilitySchema }),
+	accountSetContentPreferences: z.strictObject({ matureContentPref: identifier }),
+	accountSetDateOfBirth: z.strictObject({ dateOfBirth: identifier }),
+	accountSetProfileImage: z.strictObject({ file: z.instanceof(Blob) }),
+	accountSetUserPreferences: z.strictObject({
+		preferences: z.record(z.string(), preferenceValue),
+	}),
+	accountSetViewSettings: z.strictObject({ settings: AccountViewSettingsSchema }),
+	accountUpdateProfile: z.strictObject({ options: ProfileUpdateOptionsSchema }),
 	cardsById: z.strictObject({ id: identifier }),
 	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
 	cardsCheapestPrintings: z.strictObject({ uniqueCardIds: z.array(identifier).min(1) }),

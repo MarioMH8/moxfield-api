@@ -209,6 +209,48 @@ describe('AccountApi.notificationPreferences', () => {
 	});
 });
 
+describe('AccountApi profile writes', () => {
+	it('updates the profile, images, birth date and preferences', async () => {
+		const api = createApi({ auth: TEST_AUTH }).account;
+		const image = new Blob(['image'], { type: 'image/png' });
+
+		await api.updateProfile({ displayName: 'Tester', profile: 'Hello' });
+		await api.setProfileImage(image);
+		await api.deleteProfileImage();
+		await api.setBanner(image);
+		await api.deleteBanner();
+		await api.setDateOfBirth('1990-01-01');
+		await api.setCollectionVisibility('public');
+		await api.setContentPreferences('mature');
+		await api.setViewSettings({ isDarkModeEnabled: true });
+		await api.setUserPreferences({ collectionStyle: 'default' });
+
+		const urls = requests.map(request => request.url.replace(BASE, ''));
+		expect(urls).toEqual([
+			'/v1/users/profile',
+			'/v1/users/profile/image',
+			'/v1/users/profile/image',
+			'/v1/users/profile/background-image',
+			'/v1/users/profile/background-image',
+			'/v1/users/date-of-birth',
+			'/v1/users/collection-visibility',
+			'/v1/users/content-preferences',
+			'/v1/users/view-settings',
+			'/v1/user-preferences',
+		]);
+		expect(requests.at(0)?.headers.get('content-type')?.startsWith('multipart/form-data; boundary=')).toBe(true);
+	});
+
+	it('requires a session for profile writes', async () => {
+		const anonymous = createApi().account;
+		const image = new Blob(['image']);
+
+		expect(await captureError(() => anonymous.updateProfile({ displayName: 'x' }))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.setProfileImage(image))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.setDateOfBirth('1990-01-01'))).toBeInstanceOf(Error);
+	});
+});
+
 describe('account context schema', () => {
 	it('parses a recorded startup answer', () => {
 		const result = AccountContextSchema.safeParse(accountContext);

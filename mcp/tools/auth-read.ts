@@ -1,6 +1,7 @@
 import type { BoardCardType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
 import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
+import VisibilitySchema from '@lib/schemas/output/visibility/visibility.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -12,6 +13,8 @@ import { internalIdField, projectionFields, publicIdField } from './schemas';
 const librarySearchSchema = LibrarySearchOptionsSchema.extend(projectionFields);
 const foldersSchema = DeckFoldersOptionsSchema.extend(projectionFields);
 
+const preferenceValueSchema = z.union([z.string(), z.number(), z.boolean()]);
+const preferencesRecordSchema = z.record(z.string(), preferenceValueSchema);
 const notificationPreferenceSchema = z.object({
 	notificationType: z.string(),
 	sendBrowserPush: z.boolean(),
@@ -266,6 +269,83 @@ class AuthReadTools {
 				preferences: z.array(notificationPreferenceSchema),
 			}),
 			name: 'set_notification_preferences',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Update the signed-in public profile.',
+			handler: async (input: {
+				displayName?: string | undefined;
+				location?: string | undefined;
+				preferredPronouns?: string | undefined;
+				profile?: string | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'update_profile');
+				await api.account.updateProfile(input);
+			},
+			inputSchema: z.object({
+				displayName: z.string().optional(),
+				location: z.string().optional(),
+				preferredPronouns: z.string().optional(),
+				profile: z.string().optional(),
+			}),
+			name: 'update_profile',
+		});
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Set the date of birth of the signed-in account.',
+			handler: async (input: { dateOfBirth: string }) => {
+				AuthGuard.require(hasAuth, 'set_date_of_birth');
+				await api.account.setDateOfBirth(input.dateOfBirth);
+			},
+			inputSchema: z.object({ dateOfBirth: z.string().trim().min(1) }),
+			name: 'set_date_of_birth',
+		});
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Set collection visibility.',
+			handler: async (input: {
+				collectionVisibility: Parameters<typeof api.account.setCollectionVisibility>[0];
+			}) => {
+				AuthGuard.require(hasAuth, 'set_collection_visibility');
+				await api.account.setCollectionVisibility(input.collectionVisibility);
+			},
+			inputSchema: z.object({ collectionVisibility: VisibilitySchema }),
+			name: 'set_collection_visibility',
+		});
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Set the mature-content preference.',
+			handler: async (input: { matureContentPref: string }) => {
+				AuthGuard.require(hasAuth, 'set_content_preferences');
+				await api.account.setContentPreferences(input.matureContentPref);
+			},
+			inputSchema: z.object({ matureContentPref: z.string().trim().min(1) }),
+			name: 'set_content_preferences',
+		});
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Save the signed-in user view settings.',
+			handler: async (input: { settings: Record<string, boolean | number | string> }) => {
+				AuthGuard.require(hasAuth, 'set_view_settings');
+				await api.account.setViewSettings(input.settings);
+			},
+			inputSchema: z.object({
+				settings: preferencesRecordSchema,
+			}),
+			name: 'set_view_settings',
+		});
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Save user preferences.',
+			handler: async (input: { preferences: Record<string, boolean | number | string> }) => {
+				AuthGuard.require(hasAuth, 'set_user_preferences');
+				await api.account.setUserPreferences(input.preferences);
+			},
+			inputSchema: z.object({
+				preferences: preferencesRecordSchema,
+			}),
+			name: 'set_user_preferences',
 		});
 
 		ToolRegistrar.register(server, {
