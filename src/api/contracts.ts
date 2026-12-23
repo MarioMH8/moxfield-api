@@ -51,6 +51,8 @@ import type {
 	PreferredPrintingPageType,
 	PublicCollectionSearchType,
 	RecentTagsType,
+	TradeBinderSearchType,
+	TradeBinderType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -170,6 +172,8 @@ interface ContractMap {
 	tagsRecentDeck: RecentTagsType;
 	tagsRename: CardTagRenameResultType;
 	tagsUpdate: undefined;
+	tradeBindersGet: TradeBinderSearchType;
+	tradeBindersList: TradeBinderType[];
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;

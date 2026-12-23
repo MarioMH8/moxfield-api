@@ -1,0 +1,26 @@
+[
+	{
+		"createdBy": {
+			"badges": [],
+			"displayName": "Au57inC",
+			"userName": "Au57inC"
+		},
+		"description": "Commander staples I keep for trading.",
+		"id": "binder-1",
+		"name": "Trade binder",
+		"publicId": "binder-1-public",
+		"visibility": "public"
+	},
+	{
+		"createdBy": {
+			"badges": [],
+			"displayName": "Au57inC",
+			"userName": "Au57inC"
+		},
+		"description": null,
+		"id": "binder-2",
+		"name": "Bulk rares",
+		"publicId": "binder-2-public",
+		"visibility": "unlisted"
+	}
+]

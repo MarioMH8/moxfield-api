@@ -104,6 +104,7 @@ type InputContractKey =
 	| 'tagsRecentDeck'
 	| 'tagsRename'
 	| 'tagsUpdate'
+	| 'tradeBindersGet'
 	| 'usersFindById'
 	| 'usersSearch'
 	| 'wishlistPreferredPrinting'

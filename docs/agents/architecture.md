@@ -59,6 +59,8 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `wishlist.get()`                                              | Reads the account's wish list (`GET /v3/wishlist`): the wish list deck plus the viewer's state for it; needs `auth` |
 | `wishlist.preferredPrinting(uniqueCardId)`                    | Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`) as a card edition; needs `auth` |
 | `wishlist.preferredPrintings(options)`                        | Lists the account's preferred printings (`GET /preferred-printings`) with pagination and a name filter; needs `auth` |
+| `tradeBinders.list()`                                         | Lists every trade binder of the account (`GET /v1/trade-binders`); needs `auth` |
+| `tradeBinders.get(publicId, options)`                         | Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`) with the collection filters and returns the binder plus its cards; needs `auth` |
 | `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
 | `cards.lookup(options)` / `cards.named(fuzzy, options)`        | Resolves one printing by name (optionally by set and collector number) and one card from a partial name |
 | `cards.details(id)` / `cards.prices(id)`                       | Reads a card with every printing Moxfield knows for it, and the daily price history of one printing |

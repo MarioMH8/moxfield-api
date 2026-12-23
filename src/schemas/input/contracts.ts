@@ -217,6 +217,7 @@ const INPUT_CONTRACTS = {
 	tagsRecentDeck: z.strictObject({ internalId: identifier, options: PaginationOptionsSchema }),
 	tagsRename: z.strictObject({ newName: identifier, oldName: identifier }),
 	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
+	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
 	wishlistPreferredPrinting: z.strictObject({ uniqueCardId: identifier }),
