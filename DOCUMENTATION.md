@@ -2753,3 +2753,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
 - Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
+
+### MCP post tools
+
+- `create_post`, `get_post`, `list_post_replies`, `like_post`, `unlike_post`, `repost_post`, `unrepost_post`, `delete_post` and `get_post_metadata`.
+- Mutations require the MCP auth file; reads (`get_post`, `list_post_replies`, `get_post_metadata`) work without a session.
