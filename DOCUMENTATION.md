@@ -2695,3 +2695,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
 - Follower and following tools are public; the account relation tools require the MCP auth file.
+
+### MCP notifications and feed tools
+
+- `list_notifications`, `get_unread_notification_count`, `get_timeline` and `get_deck_feed`.
+- Notifications and the timeline require the MCP auth file; the public deck feed does not. `GET /v1/comments/most-recent` is moderator-only and not exposed.
