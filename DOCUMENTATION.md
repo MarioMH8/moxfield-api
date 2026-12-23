@@ -1593,7 +1593,7 @@ The public answer carries the same items and the owner the public collection pag
 ```typescript
 const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { pageSize: 25 });
 
-console.log(page.user['userName'], page.data.length, page.hasMore);
+console.log(page.user.userName, page.data.length, page.hasMore);
 ```
 
 ## My Account
