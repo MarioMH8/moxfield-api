@@ -1595,6 +1595,17 @@ const result = await moxfield.collection.importDeck('deck-01', {
 });
 ```
 
+### `importFile(file: Blob, options?: CollectionImportOptions): Promise<CollectionImportType>`
+
+Imports a collection file (`POST /v1/collections/import-file`) as multipart form data: the blob goes in the `file` field and keeps its filename when it is a `File`, otherwise `collection.txt` is used. The shared import options travel in the query. The answer has the same `totalImportedCount`/`errors` shape as `importDeck()`. Without a session it throws `UnauthenticatedMoxfieldError`; the strict entrypoint rejects a non-blob `file`.
+
+- **Auth**: required
+
+```typescript
+const file = new File(['1 Sol Ring\n'], 'collection.txt', { type: 'text/plain' });
+const result = await moxfield.collection.importFile(file, { condition: 'nearMint' });
+```
+
 ### `importProfile(userName: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
 Imports another user's public collection into the signed-in collection (`POST /v1/collections/import-profile`). `userName` is the profile whose collection is copied and travels in the query with the same shared import options as `importDeck()`.
