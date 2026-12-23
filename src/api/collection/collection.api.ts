@@ -138,11 +138,12 @@ class CollectionApi {
 
 	/**
 	 * Adds copies of one card to the signed-in collection
-	 * (`POST /v1/collections`). `cardId` is the printing id and `quantity` is
-	 * required; the optional fields mirror the collection page's editor.
-	 * `setPrefPrinting` travels in the query and also stores the printing as
-	 * the account's preferred printing. The answer is the new collection item,
-	 * including its `id`, which `update()` and `remove()` take.
+	 * (`POST /v1/collections`). `cardId` is the printing id,
+	 * `cardLanguageId` is the language id and `quantity` is required; the
+	 * optional fields mirror the collection page's editor. `setPrefPrinting`
+	 * travels in the query and also stores the printing as the account's
+	 * preferred printing. The answer is the new collection item, including its
+	 * `id`, which `update()` and `remove()` take.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.

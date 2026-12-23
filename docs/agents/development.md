@@ -160,26 +160,24 @@ authors may omit `displayName`.
 
 The collection read surface (`collection.search()` and
 `collection.searchPublic()`) runs against its fixtures in
-`collection.api.test.ts`. The fixtures are **synthetic**, not recorded: the
-collection search needs a live session and the account's refresh token could not
-be captured when the story was delivered, so the payload was rebuilt from the
-web client's own field usage (`moxfield-web-2026.12.11.2`). A `/strict` failure
-on those fixtures therefore means either Moxfield changed the payload or the
-inference was wrong; re-record the endpoint with a real session and diff it
-before touching the schema. `deck` and `tradeBinder` of an item are passed
-through untyped on purpose, because Moxfield sends its own summary object there.
+`collection.api.test.ts`. The fixtures follow the live payloads recorded with a
+real session: items carry `isFoil`, `isPrefPrinting` and `rarity`, pages carry
+`totals`, `areTotalsPartial`, `isEmpty` and `totalPrices`, and the optional
+`hasMore`/`searchSessionId` fields appear on query searches. `deck` and
+`tradeBinder` of an item are passed through untyped on purpose, because
+Moxfield sends its own summary object there.
 
 The wish list (`wishlist.get()`) answers the same pair `startup/authenticated`
 carries as `wishList`, so its fixture is the recorded `test/fixtures/wishlist.json`
 extracted from `account-context.json` and it is validated with the account
-schema. The preferred printings fixtures are synthetic for the same reason as the
-collection ones: `preferred-printings.json` is a page built on recorded cards and
-`preferred-printing.json` is a recorded card edition.
+schema. The preferred printing fixtures follow the live entry shape:
+`uniqueCardId`, `cardId`, `finish`, `createdAtUtc`, `lastUpdatedAtUtc` and the
+full `card`.
 
-The trade binder read (`tradeBinders.list()` and `tradeBinders.get()`) has the
-same split: the list is modelled from the binders table's own field usage and the
-search page is a collection page plus the binder, so both fixtures are synthetic
-and a `/strict` failure means the inference needs re-recording against a session.
+The trade binder read (`tradeBinders.list()` and `tradeBinders.get()`) also
+follows the live payload: binders carry `createdAtUtc`, `lastUpdatedAtUtc` and
+`isPinned`, and the search page carries the same totals as the collection page
+(plus optional totals on empty pages).
 
 `collection.coverage.test.ts` runs every collection, wish list and trade binder
 read (`collection.search()`, `collection.searchPublic()`,
@@ -195,24 +193,31 @@ The collection write surface (`collection.add()`, `collection.update()`,
 `collection.remove()`, `collection.clear()`, `collection.bulkRemove()`,
 `collection.bulkMoveToTradeBinder()` and `collection.bulkRemoveFromTradeBinder()`)
 runs against its fixture in `collection.write.test.ts` and
-`collection.write.coverage.test.ts`. The mutation fixture reuses the first item
-of the synthetic collection-search fixture because the write endpoints need a
-session that was not available to record them; the item shape and timing of
-`add()`/`update()`/`remove()` follow the collection page. The writes reject
-invalid ids, empty updates and empty bulk lists before sending, and the
-authenticated calls throw `UnauthenticatedMoxfieldError` without a session.
+`collection.write.coverage.test.ts`. `add()` requires `cardLanguageId` and
+`update()` requires `cardId`, `cardLanguageId` and `quantity`, matching the live
+API. The writes reject invalid ids, missing required fields, empty bulk lists
+and out-of-range quantities before sending, and the authenticated calls throw
+`UnauthenticatedMoxfieldError` without a session.
+
+## Collection import coverage
+
+`collection.importDeck()` takes the deck's `publicId` and sends
+`publicDeckId`; `collection.importFile()` sends its options as Moxfield's
+`default*` query names and accepts the formats in `CollectionImportFormat`; and
+`collection.importProfile()` posts a JSON body whose `format` defaults to
+`tappedOut` because Moxfield only supports TappedOut profiles for that endpoint.
+`collection.download()` first requests a download token from
+`/v1/account/token/download` and then calls the legacy `api.moxfield.com` host
+with `access_token`.
 
 ## Preferred printing write coverage
 
 The preferred printing write surface (`wishlist.setPreferredPrinting()`,
 `wishlist.removePreferredPrinting()`, `wishlist.clearPreferredPrintings()` and
 `wishlist.importFromCollection()`) runs against its handlers in
-`wishlist.write.test.ts` and `wishlist.write.coverage.test.ts`, next to the
-recorded card-edition and synthetic page fixtures of the read surface. The
-writes reject blank ids, invalid finishes and unknown options before sending,
-and the authenticated calls throw `UnauthenticatedMoxfieldError` without a
-session. The empty mutation answers are inferred from the preferred-printings
-editor and are not recorded from a live session.
+`wishlist.write.test.ts` and `wishlist.write.coverage.test.ts`. The writes
+reject blank ids, invalid finishes and unknown options before sending, and the
+authenticated calls throw `UnauthenticatedMoxfieldError` without a session.
 
 ## Card coverage
 

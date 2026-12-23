@@ -90,7 +90,7 @@ sensitive, admin or niche.
 | `GET` | `/v1/startup/anonymous` | pending | public | `allLists` (`gameChangers`, `extraTurns`, `massLandDenial`, `tutors`) and `commanderBrackets.rulesVersion`/`gameChangerCategories`. The library already fetches three of those lists separately. |
 | `POST` | `/v2/account/logout` | implemented | auth | Sign out this session (`{ userId }`). |
 | `POST` | `/v1/account/logout-everywhere` | implemented | auth | Revoke every session (`{ userId }`). |
-| `POST` | `/v1/account/token/download` | out of scope | auth | Download the account token (used by the app/desktop flow). |
+| `POST` | `/v1/account/token/download` | implemented | auth | Short-lived download token (`access_token`, `token_type`, `expires_in_minutes`), used internally by `collection.download()`. |
 | `GET` | `/user-devices` | out of scope | auth | List devices signed into the account. |
 | `DELETE` | `/user-devices/{deviceId}` | out of scope | auth | Revoke one device. |
 | `POST` | `/user-browsers` | out of scope | auth | Register a web-push subscription (`endpoint`, `auth`, `p256dh`). |
@@ -263,19 +263,19 @@ Deck folders:
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. *Mutation shape inferred from the web client.* |
-| `PUT` | `/v1/collections/{id}` | implemented | Edit a collection item (`collection.update()`). *Same fields; null clears optional values.* |
+| `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId` (all defaults required by live API: `LD58x`, `nearMint`, `paper`), `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. |
+| `PUT` | `/v1/collections/{id}` | implemented | Edit a collection item (`collection.update()`). Body requires `cardId`, `cardLanguageId` and `quantity`; optional fields keep their value and `null` clears optional references. |
 | `DELETE` | `/v1/collections/{id}` | implemented | Remove one item (`collection.remove()`). |
 | `DELETE` | `/v1/collections` | implemented | Clear the collection (`collection.clear()`). |
 | `POST` | `/v1/collections/bulk/remove` | implemented | Remove many (`{ collectionCardIds }`, `collection.bulkRemove()`). |
 | `POST` | `/v1/collections/bulk/move-to-trade-binder` | implemented | Move to a binder (`{ collectionCardIds, tradeBinderId }`, `collection.bulkMoveToTradeBinder()`). |
 | `POST` | `/v1/collections/bulk/remove-from-trade-binder` | implemented | Remove from a binder (`collection.bulkRemoveFromTradeBinder()`). |
-| `POST` | `/v1/collections/import-deck` | implemented | Import a deck (`collection.importDeck()`). Query: `deckId`, condition, language, binder, pricing. *Shape inferred.* |
-| `POST` | `/v1/collections/import-file` | implemented | Import a file (`collection.importFile()`). Multipart `file` field; shared query options. *Shape inferred.* |
-| `POST` | `/v1/collections/import-profile` | implemented | Import another user's collection (`collection.importProfile()`). Query: `userName`, condition, language, binder, pricing. *Shape inferred.* |
+| `POST` | `/v1/collections/import-deck` | implemented | Import a deck (`collection.importDeck()`). Query: `publicDeckId`, `game`, `notes`, `defaultCondition`, `defaultLanguageId`, `tradeBinderId`, `pricingProvider`. |
+| `POST` | `/v1/collections/import-file` | implemented | Import a CSV file (`collection.importFile()`). Multipart `file` field; query: `game`, `notes`, `defaultCondition`, `defaultCardLanguageId`, `defaultQuantity`, `tradeBinderId`, `pricingProvider`, `format` (Moxfield CSV format). |
+| `POST` | `/v1/collections/import-profile` | implemented | Import a TappedOut profile (`collection.importProfile()`). JSON body: `userName`, `game`, `notes`, `defaultCondition`, `defaultCardLanguageId`, `defaultQuantity`, `tradeBinderId`, `pricingProvider`, `format` (only `tappedOut` supported for profiles). |
 | `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
 | `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |
-| `GET` | `https://api.moxfield.com/v1/collections/download` | implemented | Download the collection (`collection.download()`). Different host; validates host and text content type. *Shape inferred.* |
+| `GET` | `https://api.moxfield.com/v1/collections/download` | implemented | Download the collection CSV (`collection.download()`). Query: `access_token` from `/v1/account/token/download`, `sortColumn`, `sortDirection`, optional `pricingProvider`/`tradeBinderId`. Different host; validates host and CSV content type. |
 | `GET` | `/v3/wishlist` | implemented | Wishlist deck. `wishlist.get()`. |
 | `GET` | `/preferred-printings` | implemented | Preferred printings, paginated. `wishlist.preferredPrintings()`. |
 | `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |

@@ -89,7 +89,7 @@
     - [`searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`](#searchpublicpublicid-string-options-collectionsearchoptions-promisepubliccollectionsearchtype)
 - [My Wishlist](#my-wishlist)
     - [`get(): Promise<AccountWishListType>`](#get-promiseaccountwishlisttype)
-    - [`preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`](#preferredprintinguniquecardid-string-promisecardeditiontype)
+    - [`preferredPrinting(uniqueCardId: string): Promise<PreferredPrintingType>`](#preferredprintinguniquecardid-string-promisepreferredprintingtype)
     - [`preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`](#preferredprintingsoptions-preferredprintingsoptions-promisepreferredprintingpagetype)
 - [My Trade Binders](#my-trade-binders)
     - [`list(): Promise<TradeBinderType[]>`](#list-promisetradebindertype)
@@ -1547,9 +1547,9 @@ Methods on `moxfield.collection`.
 
 ### `add(options: CollectionAddOptions): Promise<CollectionItemType>`
 
-Adds copies of one card to the signed-in collection (`POST /v1/collections`). `cardId` is the printing id, not the `uniqueCardId`, and `quantity` is an integer from 1 to 99. The optional fields mirror the collection page's editor: `condition`, `finish`, `game`, `cardLanguageId`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` and `notes`. `setPrefPrinting` travels as a query flag and also stores the printing as the account's preferred printing.
+Adds copies of one card to the signed-in collection (`POST /v1/collections`). `cardId` is the printing id, not the `uniqueCardId`, `cardLanguageId` is the language id Moxfield requires (`LD58x` is English), and `quantity` is an integer from 1 to 99. The optional fields mirror the collection page's editor: `condition`, `finish`, `game`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` and `notes`. `setPrefPrinting` travels as a query flag and also stores the printing as the account's preferred printing.
 
-The answer is the new collection item, including its `id`, which `update()` and `remove()` take. A blank `cardId` or an out-of-range `quantity` throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
+The answer is the new collection item, including its `id`, which `update()` and `remove()` take, plus `isFoil`, `isPrefPrinting` and `rarity`. A blank `cardId` or `cardLanguageId`, or an out-of-range `quantity`, throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
 
 - **Endpoint**: `POST /v1/collections`
 - **Auth**: required
@@ -1557,6 +1557,7 @@ The answer is the new collection item, including its `id`, which `update()` and 
 ```typescript
 const item = await moxfield.collection.add({
   cardId: '6gveR',
+  cardLanguageId: 'LD58x',
   condition: 'nearMint',
   finish: 'foil',
   quantity: 2,
@@ -1584,18 +1585,18 @@ Clears the whole signed-in collection (`DELETE /v1/collections`). This is a dest
 
 ### `download(): Promise<string>`
 
-Downloads the signed-in collection from `GET https://api.moxfield.com/v1/collections/download` and returns the body verbatim. The different host is validated (`api.moxfield.com`), and only `text/plain`, `text/csv` or `application/octet-stream` responses are accepted so a Cloudflare HTML challenge is rejected as a `MoxfieldError` instead of being returned as collection data.
+Downloads the signed-in collection from `GET https://api.moxfield.com/v1/collections/download` and returns the body verbatim. The method first requests a short-lived download token from `POST /v1/account/token/download`, then passes it in the `access_token` query parameter with `sortColumn=cardName` and `sortDirection=ascending`; the session bearer alone is not accepted by that host. The different host is validated (`api.moxfield.com`), and only `text/plain`, `text/csv` or `application/octet-stream` responses are accepted so a Cloudflare HTML challenge is rejected as a `MoxfieldError` instead of being returned as collection data.
 
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
-### `importDeck(deckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
+### `importDeck(publicDeckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
-Imports one deck into the signed-in collection (`POST /v1/collections/import-deck`). `deckId` is the internal deck id from `decks.list()`. The shared import options travel in the query: `condition`, `cardLanguageId`, `tradeBinderId` (the internal binder id) and `pricingProvider`. The answer reports `totalImportedCount` and the `errors` Moxfield could not resolve. A blank id throws before sending; without a session it throws `UnauthenticatedMoxfieldError`.
+Imports one deck into the signed-in collection (`POST /v1/collections/import-deck`). `publicDeckId` is the deck's `publicId` from `decks.list()`, sent as Moxfield's `publicDeckId` query parameter. The shared import options travel in the query mapped to Moxfield's names: `game`, `notes`, `defaultCondition` (`condition`), `defaultLanguageId` (`cardLanguageId`), `tradeBinderId` (the internal binder id) and `pricingProvider`. The answer reports `isSuccessful`, `totalImportedCount` and the per-line `errors` Moxfield could not resolve. A blank id throws before sending; without a session it throws `UnauthenticatedMoxfieldError`.
 
 - **Auth**: required
 
 ```typescript
-const result = await moxfield.collection.importDeck('deck-01', {
+const result = await moxfield.collection.importDeck('deck-01-public', {
   condition: 'nearMint',
   tradeBinderId: 'binder-1',
 });
@@ -1603,18 +1604,21 @@ const result = await moxfield.collection.importDeck('deck-01', {
 
 ### `importFile(file: Blob, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
-Imports a collection file (`POST /v1/collections/import-file`) as multipart form data: the blob goes in the `file` field and keeps its filename when it is a `File`, otherwise `collection.txt` is used. The shared import options travel in the query. The answer has the same `totalImportedCount`/`errors` shape as `importDeck()`. Without a session it throws `UnauthenticatedMoxfieldError`; the strict entrypoint rejects a non-blob `file`.
+Imports a collection file (`POST /v1/collections/import-file`) as multipart form data: the blob goes in the `file` field and keeps its filename when it is a `File`, otherwise `collection.txt` is used. The shared import options travel in the query mapped to `defaultCondition`, `defaultCardLanguageId`, `defaultQuantity`, `game`, `notes`, `tradeBinderId`, `pricingProvider` and `format`; `format` selects the parser (`moxfield`, `archidekt`, `cardsphere`, `deckBox`, `deckedBuilder`, `deckStats`, `helvault`, `manaBox` or `tappedOut`) and Moxfield defaults to `moxfield` CSV. The answer has the same `isSuccessful`/`totalImportedCount`/`errors` shape as `importDeck()`. Without a session it throws `UnauthenticatedMoxfieldError`; the strict entrypoint rejects a non-blob `file`.
 
 - **Auth**: required
 
 ```typescript
-const file = new File(['1 Sol Ring\n'], 'collection.txt', { type: 'text/plain' });
-const result = await moxfield.collection.importFile(file, { condition: 'nearMint' });
+const file = new File(['"Count","Name",...\n'], 'collection.csv', { type: 'text/csv' });
+const result = await moxfield.collection.importFile(file, {
+  condition: 'nearMint',
+  format: 'moxfield',
+});
 ```
 
 ### `importProfile(userName: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
-Imports another user's public collection into the signed-in collection (`POST /v1/collections/import-profile`). `userName` is the profile whose collection is copied and travels in the query with the same shared import options as `importDeck()`.
+Imports a public profile into the signed-in collection (`POST /v1/collections/import-profile`). The options and `userName` travel in a JSON body with the same mapped fields as `importFile()`; Moxfield only supports TappedOut profiles here, so `format` defaults to `tappedOut`.
 
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
@@ -1628,7 +1632,7 @@ Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the collect
 
 Searches the signed-in account's collection (`GET /v1/collections/search`), one page at a time. `q` is Scryfall syntax and the rest of the options narrow the same query the collection page's filter panel builds.
 
-The answer is the page plus the totals the collection page shows: `totalOverall`, `totalCommon`, `totalUncommon`, `totalRare`, `totalMythic` and `totalPrices`, a map of provider-and-currency keys to the summed value of the page (`{ usd: 41.5, tix: 0 }`; a provider with no value is absent). Each item carries the card, its `quantity`, `condition`, `finish`, `game`, `isAlter`/`isProxy`, `language`, `notes`, `purchasePrice` and timestamps, and `id` is the collection card id the write methods take. `deck` and `tradeBinder` are passed through untyped: the collection page reads `id` and `name` from both.
+The answer is the page plus the totals the collection page shows: `totalOverall`, `totalCommon`, `totalUncommon`, `totalRare`, `totalMythic` (also grouped under `totals`), `totalPrices` (a map of provider-and-currency keys to summed values), `areTotalsPartial` and `isEmpty`. Each item carries the card, its `quantity`, `condition`, `finish`, `isFoil`, `isPrefPrinting`, `rarity`, `game`, `isAlter`/`isProxy`, `language`, `notes`, `purchasePrice` and timestamps, and `id` is the collection card id the write methods take. `deck` and `tradeBinder` are passed through untyped: the collection page reads `id` and `name` from both. Query searches also carry `hasMore` and `searchSessionId`.
 
 - **Endpoint**: `GET /v1/collections/search`
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
@@ -1668,31 +1672,33 @@ for (const item of page.data) {
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Items per page, 1–100 |
 
-The page also reports `hasMore`, so a consumer can either follow `pageNumber`/`totalPages` or keep asking with the `searchSessionId` the answer hands back.
+Query searches also report `hasMore` and `searchSessionId`, so a consumer can either follow `pageNumber`/`totalPages` or keep asking with the session id; plain collection browsing omits them.
 
 ### `searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`
 
 Searches a public collection (`GET /v1/collections/search/{publicId}`) with the same options as `search()`. `publicId` is the account's `collectionPublicId`, not its user name; a blank id is rejected before sending and the value is encoded once.
 
-The public answer carries the same items and the owner the public collection page shows (`user`), but not the private account's totals. It needs no session.
+The public answer carries the same items, totals and the owner the public collection page shows (`user`). It needs no session.
 
 ```typescript
 const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { pageSize: 25 });
 
-console.log(page.user.userName, page.data.length, page.hasMore);
+console.log(page.user.userName, page.data.length, page.totalOverall);
 ```
 
 ### `update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType>`
 
-Edits one collection item (`PUT /v1/collections/{id}`). At least one field is required: `quantity` (1–99), `condition`, `finish`, `game`, `cardLanguageId`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` or `notes`. Omitting a field keeps the current value; passing `null` for `deckId`, `tradeBinderId`, `cardLanguageId`, `notes` or `purchasePrice` clears it.
+Edits one collection item (`PUT /v1/collections/{id}`). Moxfield requires `cardId` (the printing id), `cardLanguageId` and `quantity` (1–99). The optional fields are `condition`, `finish`, `game`, `deckId`, `tradeBinderId`, `isAlter`, `isProxy`, `purchasePrice` and `notes`; omitting one keeps the current value, and passing `null` for `deckId`, `tradeBinderId`, `notes` or `purchasePrice` clears it.
 
-The answer is the updated collection item. A blank id, an empty options object or an out-of-range quantity throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
+The answer is the updated collection item. A blank id, missing required field or out-of-range quantity throws before any request; without a session it throws `UnauthenticatedMoxfieldError`.
 
 - **Endpoint**: `PUT /v1/collections/{id}`
 - **Auth**: required
 
 ```typescript
 const updated = await moxfield.collection.update(item.id, {
+  cardId: '6gveR',
+  cardLanguageId: 'LD58x',
   condition: 'slightlyPlayed',
   quantity: 1,
 });
@@ -1727,9 +1733,9 @@ Derives the account's preferred printings from the cards already in its collecti
 
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
-### `preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`
+### `preferredPrinting(uniqueCardId: string): Promise<PreferredPrintingType>`
 
-Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, not a printing id; a blank id is rejected before sending and the value is encoded once. The answer is the preferred printing as an edition, the same shape `cards.editions()` returns.
+Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, not a printing id; a blank id is rejected before sending and the value is encoded once. The answer is the preferred printing entry: `uniqueCardId`, `cardId` (printing id), `finish`, `createdAtUtc`, `lastUpdatedAtUtc` and the full `card`.
 
 ### `removePreferredPrinting(uniqueCardId: string): Promise<void>`
 
@@ -1749,7 +1755,7 @@ await moxfield.wishlist.setPreferredPrinting('LK7Nd', { cardId: '6gveR', finish:
 
 ### `preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`
 
-Lists the account's preferred printings (`GET /preferred-printings`), one page at a time. Each entry is the card, the finish the account prefers for it and the `uniqueCardId` the write methods take.
+Lists the account's preferred printings (`GET /preferred-printings`), one page at a time. Each entry has the same `uniqueCardId`, `cardId`, `finish`, `createdAtUtc`, `lastUpdatedAtUtc` and `card` shape as `preferredPrinting()`.
 
 ```typescript
 const page = await moxfield.wishlist.preferredPrintings({ filter: 'Searing', pageSize: 50 });
