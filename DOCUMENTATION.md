@@ -2364,6 +2364,15 @@ collection items, preferred printings and binder pages compactly by default):
 | `list_trade_binders` | `tradeBinders.list` |
 | `get_trade_binder` | `tradeBinders.get` |
 
+Authenticated collection import and download tools:
+
+| Tool | Library method |
+|---|---|
+| `import_deck_to_collection` | `collection.importDeck` |
+| `import_profile_to_collection` | `collection.importProfile` |
+| `import_file_to_collection` | `collection.importFile` (base64 `contentBase64` + `filename` input) |
+| `download_collection` | `collection.download` |
+
 Authenticated collection write and bulk tools (mutations return the updated
 collection item or `{ success: true }`):
 
