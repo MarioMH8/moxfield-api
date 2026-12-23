@@ -181,6 +181,14 @@ same split: the list is modelled from the binders table's own field usage and th
 search page is a collection page plus the binder, so both fixtures are synthetic
 and a `/strict` failure means the inference needs re-recording against a session.
 
+`collection.coverage.test.ts` runs every collection, wish list and trade binder
+read (`collection.search()`, `collection.searchPublic()`,
+`wishlist.get()`, `wishlist.preferredPrintings()`,
+`wishlist.preferredPrinting()`, `tradeBinders.list()` and `tradeBinders.get()`)
+on `moxfield-api/strict` against its fixture, checks that blank ids, invalid
+pages and unknown options stop before the request, and that the authenticated
+reads fail with `UnauthenticatedMoxfieldError` without a session.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,
