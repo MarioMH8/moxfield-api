@@ -2441,6 +2441,15 @@ into raw payloads):
 | `scan_card` | `cards.scan` |
 | `search_cards` | `cards.search` |
 
+Public set tools (compact set and card summaries by default; `detail: "full"`/`fields`
+opt into raw payloads):
+
+| Tool | Library method |
+|---|---|
+| `list_sets` | `sets.list` |
+| `list_upcoming_sets` | `sets.upcoming` |
+| `get_set` | `sets.get` |
+
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`
 also returns `commanders` and `partners` decklist lines from the full deck):
