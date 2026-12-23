@@ -1,5 +1,14 @@
 import { tradeBinders, tradeBinderSearch } from '@test/fixtures';
-import { BASE, captureError, createApi, requestedUrl, requests, TEST_AUTH, without } from '@test/support';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
@@ -72,6 +81,17 @@ describe('TradeBindersApi.get', () => {
 
 		expect(error).toBeInstanceOf(TypeError);
 		expect(requests).toHaveLength(1);
+	});
+
+	it('rejects a non-object options value and unknown strict options before sending', async () => {
+		const error = await captureError(() => api.get('binder-1-public', JSON.parse('null') as never));
+		expect(error).toBeInstanceOf(TypeError);
+		expect(requests).toHaveLength(0);
+
+		const strict = createStrictApi({ auth: TEST_AUTH }).tradeBinders;
+		const strictError = await captureError(() => strict.get('binder-1-public', { extra: true } as never));
+		expect(strictError).toBeInstanceOf(Error);
+		expect(requests).toHaveLength(0);
 	});
 
 	it('throws UnauthenticatedMoxfieldError without a session', async () => {
