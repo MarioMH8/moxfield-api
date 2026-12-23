@@ -2392,6 +2392,15 @@ collection items, preferred printings and binder pages compactly by default):
 | `list_trade_binders` | `tradeBinders.list` |
 | `get_trade_binder` | `tradeBinders.get` |
 
+Authenticated preferred printing write tools:
+
+| Tool | Library method |
+|---|---|
+| `set_preferred_printing` | `wishlist.setPreferredPrinting` |
+| `remove_preferred_printing` | `wishlist.removePreferredPrinting` |
+| `clear_preferred_printings` | `wishlist.clearPreferredPrintings` |
+| `import_preferred_printings_from_collection` | `wishlist.importFromCollection` |
+
 Authenticated collection import and download tools:
 
 | Tool | Library method |
