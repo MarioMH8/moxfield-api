@@ -5,23 +5,25 @@ import type { TradeBinderType } from '../trade-binder/trade-binder.types';
 
 export type TradeBinderSearchType = {
 	data: CollectionItemType[];
+	hasMore?: boolean | undefined;
 	isEmpty: boolean;
 	pageNumber: number;
 	pageSize: number;
+	searchSessionId?: string | undefined;
 	totalCommon: number;
 	totalMythic: number;
 	totalOverall: number;
 	totalPages: number;
-	totalPrices: Record<string, number>;
+	totalPrices?: Record<string, number> | undefined;
 	totalRare: number;
 	totalResults: number;
 	totalUncommon: number;
-	totals: {
+	totals?: {
 		totalCommon: number;
 		totalMythic: number;
 		totalOverall: number;
 		totalRare: number;
 		totalUncommon: number;
-	};
+	} | undefined;
 	tradeBinder: TradeBinderType;
 };

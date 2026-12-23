@@ -5,9 +5,11 @@ import type { CollectionItemType } from '../collection-item/collection-item.type
 export type CollectionSearchType = {
 	areTotalsPartial: boolean;
 	data: CollectionItemType[];
+	hasMore?: boolean | undefined;
 	isEmpty: boolean;
 	pageNumber: number;
 	pageSize: number;
+	searchSessionId?: string | undefined;
 	totalCommon: number;
 	totalMythic: number;
 	totalOverall: number;

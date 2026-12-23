@@ -11,9 +11,11 @@ import { CollectionItemSchema } from '../collection-item';
 const PublicCollectionSearchSchema = z.strictObject({
 	areTotalsPartial: z.boolean(),
 	data: z.array(CollectionItemSchema),
+	hasMore: z.boolean().optional(),
 	isEmpty: z.boolean(),
 	pageNumber: z.number(),
 	pageSize: z.number(),
+	searchSessionId: z.string().optional(),
 	totalCommon: z.number(),
 	totalMythic: z.number(),
 	totalOverall: z.number(),
