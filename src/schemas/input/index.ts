@@ -9,3 +9,4 @@ export * from './decks';
 export * from './hubs';
 export * from './pagination';
 export * from './users';
+export * from './wishlist';

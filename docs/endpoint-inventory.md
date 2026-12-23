@@ -14,7 +14,7 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **103 implemented, 99 pending
+The 329 raw descriptors collapse into 239 rows: **106 implemented, 96 pending
 and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
@@ -276,9 +276,9 @@ Deck folders:
 | `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
 | `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |
 | `GET` | `https://api.moxfield.com/v1/collections/download` | pending | Download the collection (different host). |
-| `GET` | `/v3/wishlist` | pending | Wishlist deck. |
-| `GET` | `/preferred-printings` | pending | Preferred printings, paginated. |
-| `GET` | `/preferred-printings/{uniqueCardId}` | pending | Preferred printing for one card. |
+| `GET` | `/v3/wishlist` | implemented | Wishlist deck. `wishlist.get()`. |
+| `GET` | `/preferred-printings` | implemented | Preferred printings, paginated. `wishlist.preferredPrintings()`. |
+| `GET` | `/preferred-printings/{uniqueCardId}` | implemented | Preferred printing for one card. `wishlist.preferredPrinting()`. |
 | `PUT` | `/preferred-printings/{uniqueCardId}` | pending | Set it (`{ cardId, finish }`). |
 | `DELETE` | `/preferred-printings/{uniqueCardId}` | pending | Remove it. |
 | `DELETE` | `/preferred-printings` | pending | Clear all. |

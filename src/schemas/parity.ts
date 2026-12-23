@@ -130,6 +130,9 @@ import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema'
 import PaginationOptionsSchema from './input/pagination/pagination-options.schema';
 import PersonalDeckSearchTypeSchema from './output/personal-deck-search/personal-deck-search.schema';
 import PersonalDeckTypeSchema from './output/personal-deck/personal-deck.schema';
+import PreferredPrintingPageTypeSchema from './output/preferred-printing-page/preferred-printing-page.schema';
+import PreferredPrintingsOptionsSchema from './input/wishlist/preferred-printings-options.schema';
+import PreferredPrintingTypeSchema from './output/preferred-printing/preferred-printing.schema';
 import PricesTypeSchema from './output/prices/prices.schema';
 import PrintCardTypeSchema from './output/print-card/print-card.schema';
 import ProviderPricesTypeSchema from './output/provider-prices/provider-prices.schema';
@@ -277,6 +280,9 @@ import type { OriginalDeckType } from './output/original-deck/original-deck.type
 import type { PaginationOptions } from './input/pagination/pagination-options.types';
 import type { PersonalDeckSearchType } from './output/personal-deck-search/personal-deck-search.types';
 import type { PersonalDeckType } from './output/personal-deck/personal-deck.types';
+import type { PreferredPrintingPageType } from './output/preferred-printing-page/preferred-printing-page.types';
+import type { PreferredPrintingsOptions } from './input/wishlist/preferred-printings-options.types';
+import type { PreferredPrintingType } from './output/preferred-printing/preferred-printing.types';
 import type { PricesType } from './output/prices/prices.types';
 import type { PrintCardType } from './output/print-card/print-card.types';
 import type { ProviderPricesType } from './output/provider-prices/provider-prices.types';
@@ -427,6 +433,9 @@ export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeck
 export type PaginationOptionsParity = Assert<Equal<ReturnType<typeof PaginationOptionsSchema.parse>, PaginationOptions>>;
 export type PersonalDeckSearchTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckSearchTypeSchema.parse>, PersonalDeckSearchType>>;
 export type PersonalDeckTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckTypeSchema.parse>, PersonalDeckType>>;
+export type PreferredPrintingPageTypeParity = Assert<Equal<ReturnType<typeof PreferredPrintingPageTypeSchema.parse>, PreferredPrintingPageType>>;
+export type PreferredPrintingsOptionsParity = Assert<Equal<ReturnType<typeof PreferredPrintingsOptionsSchema.parse>, PreferredPrintingsOptions>>;
+export type PreferredPrintingTypeParity = Assert<Equal<ReturnType<typeof PreferredPrintingTypeSchema.parse>, PreferredPrintingType>>;
 export type PricesTypeParity = Assert<Equal<ReturnType<typeof PricesTypeSchema.parse>, PricesType>>;
 export type PrintCardTypeParity = Assert<Equal<ReturnType<typeof PrintCardTypeSchema.parse>, PrintCardType>>;
 export type ProviderPricesTypeParity = Assert<Equal<ReturnType<typeof ProviderPricesTypeSchema.parse>, ProviderPricesType>>;

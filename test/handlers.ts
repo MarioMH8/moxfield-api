@@ -62,11 +62,14 @@ import {
 	librarySearch,
 	likeCount,
 	personalSearch,
+	preferredPrinting,
+	preferredPrintings,
 	recentTagsCards,
 	recentTagsDeck,
 	userProfile,
 	userSearch,
 	userTop,
+	wishlist,
 } from './fixtures';
 import { recordRequest } from './support';
 
@@ -273,6 +276,9 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v2/decks/search-sfw`, deckSearchEmptyPage),
 	serve(`${BASE_URL}/v2/users/search-sfw`, userSearch),
 	serve(`${BASE_URL}/v2/users/top`, userTop),
+	serve(`${BASE_URL}/v3/wishlist`, wishlist),
+	serve(`${BASE_URL}/preferred-printings`, preferredPrintings),
+	serve(`${BASE_URL}/preferred-printings/:uniqueCardId`, preferredPrinting),
 	serve(`${BASE_URL}/v3/decks/all/:publicId`, deckList),
 	serve(`${BASE_URL}/v3/decks`, deckOverview),
 	servePost(`${BASE_URL}/v3/decks/:deckId/import`, deckImported),

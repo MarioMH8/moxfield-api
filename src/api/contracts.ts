@@ -1,5 +1,6 @@
 import type {
 	AccountContextType,
+	AccountWishListType,
 	AuthorType,
 	BoardCardType,
 	BookmarksType,
@@ -47,6 +48,7 @@ import type {
 	HubSearchType,
 	LikeCountType,
 	PersonalDeckSearchType,
+	PreferredPrintingPageType,
 	PublicCollectionSearchType,
 	RecentTagsType,
 	UserProfileType,
@@ -171,6 +173,9 @@ interface ContractMap {
 	usersFindById: UserProfileType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
+	wishlistGet: AccountWishListType;
+	wishlistPreferredPrinting: CardEditionType;
+	wishlistPreferredPrintings: PreferredPrintingPageType;
 }
 
 type ContractKey = keyof ContractMap;

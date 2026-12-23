@@ -87,6 +87,8 @@ export * from './meld-result';
 export * from './original-deck';
 export * from './personal-deck';
 export * from './personal-deck-search';
+export * from './preferred-printing';
+export * from './preferred-printing-page';
 export * from './prices';
 export * from './print-card';
 export * from './public-collection-search';

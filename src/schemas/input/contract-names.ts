@@ -105,7 +105,9 @@ type InputContractKey =
 	| 'tagsRename'
 	| 'tagsUpdate'
 	| 'usersFindById'
-	| 'usersSearch';
+	| 'usersSearch'
+	| 'wishlistPreferredPrinting'
+	| 'wishlistPreferredPrintings';
 
 // eslint-disable-next-line import/prefer-default-export -- type-only union keeps the default entrypoint free of zod imports
 export type { InputContractKey };

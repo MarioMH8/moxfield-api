@@ -56,6 +56,9 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `account.startup()`                                           | Bootstraps the account context from the refresh cookie (profile, preferences, follows, muted users, wish list and its viewer state, Commander card lists, Commander bracket data), adopts the fresh bearer token and reports the rotated cookie; needs `auth` with a `refreshToken` |
 | `collection.search(options)`                                  | Searches the signed-in account's collection (`GET /v1/collections/search`) with the page's filters and pagination, returning the items plus the per-rarity and per-provider totals; needs `auth` |
 | `collection.searchPublic(publicId, options)`                  | Searches a public collection (`GET /v1/collections/search/{publicId}`) with the same filters, returning the items and the owner; no session needed |
+| `wishlist.get()`                                              | Reads the account's wish list (`GET /v3/wishlist`): the wish list deck plus the viewer's state for it; needs `auth` |
+| `wishlist.preferredPrinting(uniqueCardId)`                    | Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`) as a card edition; needs `auth` |
+| `wishlist.preferredPrintings(options)`                        | Lists the account's preferred printings (`GET /preferred-printings`) with pagination and a name filter; needs `auth` |
 | `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
 | `cards.lookup(options)` / `cards.named(fuzzy, options)`        | Resolves one printing by name (optionally by set and collector number) and one card from a partial name |
 | `cards.details(id)` / `cards.prices(id)`                       | Reads a card with every printing Moxfield knows for it, and the daily price history of one printing |

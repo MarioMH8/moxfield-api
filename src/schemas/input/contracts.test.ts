@@ -109,6 +109,8 @@ describe('input contracts', () => {
 			'tagsUpdate',
 			'usersFindById',
 			'usersSearch',
+			'wishlistPreferredPrinting',
+			'wishlistPreferredPrintings',
 		];
 		expect(Object.keys(INPUT_CONTRACTS).toSorted((left, right) => left.localeCompare(right))).toEqual(
 			expected.toSorted((left, right) => left.localeCompare(right))
