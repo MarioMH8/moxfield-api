@@ -1,4 +1,5 @@
-import { collectionImport } from '@test/fixtures';
+import { collectionDownloadText, collectionImport } from '@test/fixtures';
+import network from '@test/setup';
 import {
 	captureError,
 	createApi,
@@ -10,8 +11,9 @@ import {
 	without,
 } from '@test/support';
 import { describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
 
-import { UnauthenticatedMoxfieldError } from '../../error';
+import { MoxfieldError, UnauthenticatedMoxfieldError } from '../../error';
 import { CollectionImportTypeSchema } from '../../schemas/output';
 
 const api = createApi({ auth: TEST_AUTH }).collection;
@@ -129,6 +131,40 @@ describe('CollectionApi.importProfile', () => {
 		expect(errors[0]).toBeInstanceOf(TypeError);
 		expect(errors[1]).toBeInstanceOf(Error);
 		expect(errors[2]).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('CollectionApi.download', () => {
+	it('downloads the collection text from api.moxfield.com with the session headers', async () => {
+		const body = await api.download();
+
+		expect(body).toBe(collectionDownloadText);
+		expect(requestedUrl(0).origin).toBe('https://api.moxfield.com');
+		expect(requestedUrl(0).pathname).toBe('/v1/collections/download');
+		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+	});
+
+	it('rejects an HTML answer instead of returning it as collection data', async () => {
+		network.use(
+			http.get(
+				'https://api.moxfield.com/v1/collections/download',
+				() =>
+					new HttpResponse('<!doctype html>', {
+						headers: { 'content-type': 'text/html; charset=utf-8' },
+						status: 200,
+					})
+			)
+		);
+
+		const error = await captureError(() => api.download());
+
+		expect(error).toBeInstanceOf(MoxfieldError);
+		expect((error as Error).message).toContain('unexpected content-type');
+	});
+
+	it('requires a session', async () => {
+		expect(await captureError(() => anonymous.download())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(requests).toHaveLength(0);
 	});
 });

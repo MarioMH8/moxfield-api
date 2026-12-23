@@ -189,6 +189,27 @@ describe('createMoxfieldTextFetcher', () => {
 		expect(expectMoxfieldError(error).status).toBe(404);
 	});
 
+	it('validates the expected host and text content type when requested', async () => {
+		const textFetcher = MoxfieldFetcher.text();
+
+		const hostError = await captureError(() => textFetcher(EXPORT_URL, undefined, { host: 'api.moxfield.com' }));
+		expect(expectMoxfieldError(hostError).message).toContain('Expected host api.moxfield.com');
+
+		network.use(http.get(EXPORT_URL, () => textResponse('deck')));
+		expect(
+			await textFetcher(EXPORT_URL, undefined, {
+				contentTypes: ['text/plain'],
+				host: new URL(EXPORT_URL).hostname,
+			})
+		).toBe('deck');
+
+		network.use(http.get(EXPORT_URL, () => htmlResponse('<html></html>')));
+		const typeError = await captureError(() =>
+			textFetcher(EXPORT_URL, undefined, { contentTypes: ['text/plain'] })
+		);
+		expect(expectMoxfieldError(typeError).message).toContain('unexpected content-type');
+	});
+
 	it('maps a 400 response to a MoxfieldError with the API message', async () => {
 		const textFetcher = MoxfieldFetcher.text();
 		network.use(

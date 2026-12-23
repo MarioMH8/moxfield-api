@@ -1582,6 +1582,12 @@ Clears the whole signed-in collection (`DELETE /v1/collections`). This is a dest
 
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
+### `download(): Promise<string>`
+
+Downloads the signed-in collection from `GET https://api.moxfield.com/v1/collections/download` and returns the body verbatim. The different host is validated (`api.moxfield.com`), and only `text/plain`, `text/csv` or `application/octet-stream` responses are accepted so a Cloudflare HTML challenge is rejected as a `MoxfieldError` instead of being returned as collection data.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
 ### `importDeck(deckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
 Imports one deck into the signed-in collection (`POST /v1/collections/import-deck`). `deckId` is the internal deck id from `decks.list()`. The shared import options travel in the query: `condition`, `cardLanguageId`, `tradeBinderId` (the internal binder id) and `pricingProvider`. The answer reports `totalImportedCount` and the `errors` Moxfield could not resolve. A blank id throws before sending; without a session it throws `UnauthenticatedMoxfieldError`.

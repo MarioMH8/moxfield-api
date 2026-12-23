@@ -1,4 +1,5 @@
 import type { ContractKey, ContractResponse } from '../api/contracts';
+import type { TextResponseOptions } from '../fetcher';
 import type { InputContractKey } from '../schemas/input/contract-names';
 
 /**
@@ -28,7 +29,7 @@ export interface ResponseReader {
 	 * schema.
 	 */
 	parse<Contract extends ContractKey>(contract: Contract, value: unknown): ContractResponse<Contract>;
-	text(url: string, init?: RequestInit): Promise<string>;
+	text(url: string, init?: RequestInit, options?: TextResponseOptions): Promise<string>;
 	/**
 	 * Validates the inputs of a call before its request is sent. The default
 	 * entrypoint accepts them as written; `moxfield-api/strict` parses them with
