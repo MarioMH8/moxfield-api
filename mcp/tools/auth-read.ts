@@ -28,6 +28,18 @@ class AuthReadTools {
 		});
 
 		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the notification delivery preferences of the signed-in Moxfield account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'get_notification_preferences');
+
+				return await api.account.notificationPreferences();
+			},
+			inputSchema: z.object({}),
+			name: 'get_notification_preferences',
+		});
+
+		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
 				'Log out the current Moxfield session. This invalidates the stored refresh token; capture a new session before using authenticated tools.',
