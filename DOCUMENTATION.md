@@ -2256,6 +2256,19 @@ also returns `commanders` and `partners` decklist lines from the full deck):
 | `list_folders` | `decks.folders` |
 | `list_my_decks` | `decks.list` |
 
+Authenticated collection, wishlist and trade binder read tools (project
+collection items, preferred printings and binder pages compactly by default):
+
+| Tool | Library method |
+|---|---|
+| `search_collection` | `collection.search` |
+| `search_public_collection` | `collection.searchPublic` (needs no session) |
+| `get_wishlist` | `wishlist.get` |
+| `list_preferred_printings` | `wishlist.preferredPrintings` |
+| `get_preferred_printing` | `wishlist.preferredPrinting` |
+| `list_trade_binders` | `tradeBinders.list` |
+| `get_trade_binder` | `tradeBinders.get` |
+
 Authenticated deck lifecycle and configuration tools:
 
 | Tool | Library method |

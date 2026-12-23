@@ -7,10 +7,13 @@ import AuthDeckOrgTools from './auth-deck-org';
 import AuthReadTools from './auth-read';
 import AuthSocialTools from './auth-social';
 import CardTools from './cards';
+import CollectionTools from './collection';
 import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
 import LookupPublicTools from './lookup-public';
+import TradeBindersTools from './trade-binders';
+import WishlistTools from './wishlist';
 
 interface ToolRegistrar {
 	register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void;
@@ -31,6 +34,9 @@ class McpTools {
 		AuthDeckOrgTools,
 		AuthSocialTools,
 		CardTools,
+		CollectionTools,
+		WishlistTools,
+		TradeBindersTools,
 	];
 
 	static register(server: McpServer, api: MoxfieldApi, hasAuth = false): void {

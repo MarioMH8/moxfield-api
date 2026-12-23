@@ -1,7 +1,11 @@
 import type {
 	AccountContextType,
+	AccountWishListType,
 	BookmarkType,
+	CardEditionType,
 	CardType,
+	CollectionItemType,
+	CollectionSearchType,
 	DeckCommentType,
 	DeckEdhrecType,
 	DeckFolderType,
@@ -14,6 +18,11 @@ import type {
 	DeckSummaryType,
 	HubItemType,
 	PersonalDeckType,
+	PreferredPrintingPageType,
+	PreferredPrintingType,
+	PublicCollectionSearchType,
+	TradeBinderSearchType,
+	TradeBinderType,
 	UserProfileType,
 	UserSummaryType,
 	UserTopType,
@@ -62,6 +71,25 @@ class Projections {
 		return this.project(card, options, value => this.projectCardSummary(value));
 	}
 
+	static projectCardEdition(edition: CardEditionType, options?: ProjectionOptions): unknown {
+		return this.project(edition, options, value => ({
+			abbreviation: value.abbreviation,
+			border_color: value.border_color,
+			cardId: value.cardId,
+			cn: value.cn,
+			hasEtched: value.hasEtched,
+			hasFoil: value.hasFoil,
+			hasGlossy: value.hasGlossy,
+			hasNonFoil: value.hasNonFoil,
+			imageCardId: value.imageCardId,
+			name: value.name,
+			promo_types: value.promo_types,
+			rarity: value.rarity,
+			releasedAt: value.releasedAt,
+			uniqueCardId: value.uniqueCardId,
+		}));
+	}
+
 	static projectCardList(cards: readonly CardType[], options?: ProjectionOptions): unknown {
 		if (options?.detail === 'full') {
 			return cards;
@@ -93,6 +121,30 @@ class Projections {
 			type_line: card.type_line,
 			uniqueCardId: card.uniqueCardId,
 		};
+	}
+
+	static projectCollectionItem(item: CollectionItemType): unknown {
+		return {
+			card: this.projectCardSummary(item.card),
+			condition: item.condition,
+			createdAtUtc: item.createdAtUtc,
+			deck: item.deck,
+			finish: item.finish,
+			game: item.game,
+			id: item.id,
+			isAlter: item.isAlter,
+			isProxy: item.isProxy,
+			language: item.language,
+			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
+			notes: item.notes,
+			purchasePrice: item.purchasePrice,
+			quantity: item.quantity,
+			tradeBinder: item.tradeBinder,
+		};
+	}
+
+	static projectCollectionPage(page: CollectionSearchType, options?: ProjectionOptions): unknown {
+		return this.projectPage(page, options, item => this.projectCollectionItem(item));
 	}
 
 	static projectComment(comment: DeckCommentType): unknown {
@@ -233,12 +285,61 @@ class Projections {
 		};
 	}
 
+	static projectPreferredPrinting(printing: PreferredPrintingType, options?: ProjectionOptions): unknown {
+		return this.project(printing, options, value => this.projectPreferredPrintingSummary(value));
+	}
+
+	static projectPreferredPrintingsPage(page: PreferredPrintingPageType, options?: ProjectionOptions): unknown {
+		return this.projectPage(page, options, item => this.projectPreferredPrintingSummary(item));
+	}
+
 	static projectPrimer(primer: DeckPrimerType, options?: ProjectionOptions): unknown {
 		return this.project(primer, options, value => this.projectPrimerSummary(value));
 	}
 
+	static projectPublicCollectionPage(page: PublicCollectionSearchType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return page;
+		}
+
+		return {
+			...(this.projectPage(page, options, item => this.projectCollectionItem(item)) as Record<string, unknown>),
+			user: {
+				badges: page.user['badges'],
+				displayName: page.user['displayName'],
+				profileImageUrl: page.user['profileImageUrl'],
+				userName: page.user['userName'],
+			},
+		};
+	}
+
 	static projectRemotePreview(result: DeckRemotePreviewType): unknown {
 		return result;
+	}
+
+	static projectTradeBinder(binder: TradeBinderType, options?: ProjectionOptions): unknown {
+		return this.project(binder, options, value => ({
+			createdBy: value.createdBy,
+			description: value.description,
+			id: value.id,
+			name: value.name,
+			publicId: value.publicId,
+			visibility: value.visibility,
+		}));
+	}
+
+	static projectTradeBinderSearch(page: TradeBinderSearchType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return page;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.projectPage(page, options, item => item);
+		}
+
+		return {
+			...(this.projectPage(page, options, item => this.projectCollectionItem(item)) as Record<string, unknown>),
+			tradeBinder: this.projectTradeBinder(page.tradeBinder),
+		};
 	}
 
 	static projectUserProfile(user: UserProfileType, options?: ProjectionOptions): unknown {
@@ -256,6 +357,20 @@ class Projections {
 
 	static projectUserTop(top: UserTopType, options?: ProjectionOptions): unknown {
 		return this.project(top, options, value => this.projectUserTopSummary(value));
+	}
+
+	static projectWishlist(wishlist: AccountWishListType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return wishlist;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.pickFields(wishlist, options.fields);
+		}
+
+		return {
+			deck: this.projectDeck(wishlist.deck as unknown as DeckListType),
+			viewerInfo: wishlist.viewerInfo,
+		};
 	}
 
 	private static deckBoardCounts(deck: DeckListType): Record<string, number> {
@@ -371,6 +486,14 @@ class Projections {
 			id: folder.id,
 			lastUpdatedAtUtc: folder.lastUpdatedAtUtc,
 			name: folder.name,
+		};
+	}
+
+	private static projectPreferredPrintingSummary(printing: PreferredPrintingType): unknown {
+		return {
+			card: this.projectCardSummary(printing.card),
+			finish: printing.finish,
+			uniqueCardId: printing.uniqueCardId,
 		};
 	}
 
