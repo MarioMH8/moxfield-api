@@ -27,6 +27,7 @@ describe('MCP collection write tools', () => {
 			async client => {
 				const added = (await callToolJson(client, 'add_collection_card', {
 					cardId: '6gveR',
+					cardLanguageId: 'LD58x',
 					condition: 'nearMint',
 					finish: 'foil',
 					quantity: 2,
@@ -36,6 +37,8 @@ describe('MCP collection write tools', () => {
 				expect((added['card'] as Record<string, unknown>)['card_faces']).toBeUndefined();
 
 				const updated = (await callToolJson(client, 'update_collection_card', {
+					cardId: '6gveR',
+					cardLanguageId: 'LD58x',
 					condition: 'slightlyPlayed',
 					id: 'item-1',
 					quantity: 1,
@@ -78,12 +81,17 @@ describe('MCP collection write tools', () => {
 
 	it('guards every mutation without a session and validates input', async () => {
 		await withMcpClient(async client => {
-			const denied = await callToolText(client, 'add_collection_card', { cardId: '6gveR', quantity: 1 });
+			const denied = await callToolText(client, 'add_collection_card', {
+				cardId: '6gveR',
+				cardLanguageId: 'LD58x',
+				quantity: 1,
+			});
 			expect(denied.isError).toBe(true);
 			expect(denied.content).toContain('MOXFIELD_AUTH_FILE');
 
 			const invalid = await callToolText(client, 'add_collection_card', {
 				cardId: '6gveR',
+				cardLanguageId: 'LD58x',
 				condition: 'mintCondition',
 				quantity: 1,
 			});

@@ -12,7 +12,7 @@ import { nonEmptyString, quantity } from '../internal';
  */
 const CollectionAddOptionsSchema = z.strictObject({
 	cardId: nonEmptyString.describe('Printing id of the card, not its uniqueCardId.'),
-	cardLanguageId: nonEmptyString.optional().describe('Card language id, for example `LD58x` for English.'),
+	cardLanguageId: nonEmptyString.describe('Card language id, for example `LD58x` for English.'),
 	condition: CollectionConditionSchema.optional().describe(
 		'Condition of the copies; Moxfield defaults to near mint.'
 	),

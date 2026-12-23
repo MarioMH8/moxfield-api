@@ -38,6 +38,7 @@ class CollectionApi {
 		options: CollectionAddOptions | CollectionUpdateOptions
 	): void {
 		const fields = [
+			'cardId',
 			'cardLanguageId',
 			'condition',
 			'deckId',
@@ -97,6 +98,7 @@ class CollectionApi {
 		this.requireSession('add');
 		const payload: Record<string, unknown> = {
 			cardId: Input.required(options.cardId, 'cardId'),
+			cardLanguageId: Input.required(options.cardLanguageId, 'cardLanguageId'),
 			quantity: CollectionApi.quantity(options.quantity, 'quantity'),
 		};
 		CollectionApi.assignOptional(payload, options);
@@ -344,14 +346,12 @@ class CollectionApi {
 	async update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType> {
 		this.requireSession('update');
 		const path = Input.path(id, 'id');
-		const payload: Record<string, unknown> = {};
-		if (options.quantity !== undefined) {
-			payload['quantity'] = CollectionApi.quantity(options.quantity, 'quantity');
-		}
+		const payload: Record<string, unknown> = {
+			cardId: Input.required(options.cardId, 'cardId'),
+			cardLanguageId: Input.required(options.cardLanguageId, 'cardLanguageId'),
+			quantity: CollectionApi.quantity(options.quantity, 'quantity'),
+		};
 		CollectionApi.assignOptional(payload, options);
-		if (Object.keys(payload).length === 0) {
-			throw new TypeError('options must contain at least one collection field');
-		}
 		this.reader.validateInput('collectionUpdate', { id, options });
 
 		return this.reader.json('collectionUpdate', `${COLLECTION_URL}/${path}`, {

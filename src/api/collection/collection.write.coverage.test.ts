@@ -26,6 +26,7 @@ describe('collection write coverage on the strict entrypoint', () => {
 	it('adds, edits and removes one collection item', async () => {
 		const added = await strict.add({
 			cardId: '6gveR',
+			cardLanguageId: 'LD58x',
 			condition: 'nearMint',
 			finish: 'foil',
 			quantity: 2,
@@ -36,7 +37,12 @@ describe('collection write coverage on the strict entrypoint', () => {
 		expect(lastRequest().method).toBe('POST');
 		expect(added.id).toBe(collectionItem.id);
 
-		const updated = await strict.update('item-1', { condition: 'slightlyPlayed', quantity: 1 });
+		const updated = await strict.update('item-1', {
+			cardId: '6gveR',
+			cardLanguageId: 'LD58x',
+			condition: 'slightlyPlayed',
+			quantity: 1,
+		});
 		expect(requestedUrl(1).pathname).toBe('/v1/collections/item-1');
 		expect(lastRequest().method).toBe('PUT');
 		expect(updated.id).toBe(collectionItem.id);
@@ -65,14 +71,14 @@ describe('collection write coverage on the strict entrypoint', () => {
 
 	it('rejects invalid input before sending a request', async () => {
 		const calls = [
-			() => strict.add({ cardId: ' ', quantity: 1 }),
-			() => strict.add({ cardId: '6gveR', quantity: 0 }),
-			() => strict.add({ cardId: '6gveR', extra: true, quantity: 1 } as never),
+			() => strict.add({ cardId: ' ', cardLanguageId: 'LD58x', quantity: 1 }),
+			() => strict.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 0 }),
+			() => strict.add({ cardId: '6gveR', cardLanguageId: 'LD58x', extra: true, quantity: 1 } as never),
 			() => strict.add({ cardId: '6gveR', condition: 'mintCondition', quantity: 1 } as never),
-			() => strict.update('item-1', {}),
-			() => strict.update(' ', { quantity: 1 }),
-			() => strict.update('item-1', { quantity: 100 }),
-			() => strict.update('item-1', { purchasePrice: -1 }),
+			() => strict.update('item-1', {} as never),
+			() => strict.update(' ', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 }),
+			() => strict.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 100 }),
+			() => strict.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', purchasePrice: -1, quantity: 1 }),
 			() => strict.remove(' '),
 			() => strict.bulkRemove({ collectionCardIds: [] }),
 			() => strict.bulkRemove({ collectionCardIds: [' '] }),
@@ -87,8 +93,8 @@ describe('collection write coverage on the strict entrypoint', () => {
 
 	it('keeps every authenticated mutation behind a session', async () => {
 		const errors = await Promise.all([
-			captureError(() => anonymous.add({ cardId: '6gveR', quantity: 1 })),
-			captureError(() => anonymous.update('item-1', { quantity: 1 })),
+			captureError(() => anonymous.add({ cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 })),
+			captureError(() => anonymous.update('item-1', { cardId: '6gveR', cardLanguageId: 'LD58x', quantity: 1 })),
 			captureError(() => anonymous.remove('item-1')),
 			captureError(() => anonymous.clear()),
 			captureError(() => anonymous.bulkRemove({ collectionCardIds: ['item-1'] })),
