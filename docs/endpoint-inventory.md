@@ -266,10 +266,10 @@ Deck folders:
 | `POST` | `/v1/collections` | implemented | Add a card (`collection.add()`). Body: `cardId`, `quantity`, `condition`, `game`, `cardLanguageId`, `finish`, `isAlter`, `isProxy`, `deckId`, `tradeBinderId`, `purchasePrice`, `notes`. Query: `setPrefPrinting`. *Mutation shape inferred from the web client.* |
 | `PUT` | `/v1/collections/{id}` | implemented | Edit a collection item (`collection.update()`). *Same fields; null clears optional values.* |
 | `DELETE` | `/v1/collections/{id}` | implemented | Remove one item (`collection.remove()`). |
-| `DELETE` | `/v1/collections` | pending | Clear the collection. |
-| `POST` | `/v1/collections/bulk/remove` | pending | Remove many (`{ collectionCardIds }`). |
-| `POST` | `/v1/collections/bulk/move-to-trade-binder` | pending | Move to a binder (`{ collectionCardIds, tradeBinderId }`). |
-| `POST` | `/v1/collections/bulk/remove-from-trade-binder` | pending | Remove from a binder. |
+| `DELETE` | `/v1/collections` | implemented | Clear the collection (`collection.clear()`). |
+| `POST` | `/v1/collections/bulk/remove` | implemented | Remove many (`{ collectionCardIds }`, `collection.bulkRemove()`). |
+| `POST` | `/v1/collections/bulk/move-to-trade-binder` | implemented | Move to a binder (`{ collectionCardIds, tradeBinderId }`, `collection.bulkMoveToTradeBinder()`). |
+| `POST` | `/v1/collections/bulk/remove-from-trade-binder` | implemented | Remove from a binder (`collection.bulkRemoveFromTradeBinder()`). |
 | `POST` | `/v1/collections/import-deck` | pending | Import a deck (query: deck ids, condition, language, binder, pricing). |
 | `POST` | `/v1/collections/import-file` | pending | Import a file (multipart). |
 | `POST` | `/v1/collections/import-profile` | pending | Import another user's collection. |

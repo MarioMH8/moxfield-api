@@ -81,6 +81,10 @@ interface ContractMap {
 	cardsScan: CardScanType;
 	cardsSearch: CardSearchResultType;
 	collectionAdd: CollectionItemType;
+	collectionBulkMoveToTradeBinder: undefined;
+	collectionBulkRemove: undefined;
+	collectionBulkRemoveFromTradeBinder: undefined;
+	collectionClear: undefined;
 	collectionRemove: undefined;
 	collectionSearch: CollectionSearchType;
 	collectionSearchPublic: PublicCollectionSearchType;
