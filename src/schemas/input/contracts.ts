@@ -42,6 +42,7 @@ import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import UserSearchOptionsSchema from './users/user-search-options.schema';
+import PreferredPrintingsOptionsSchema from './wishlist/preferred-printings-options.schema';
 
 const identifier = nonEmptyString;
 const positiveCount = z.number().int().min(1).max(100);
@@ -218,6 +219,8 @@ const INPUT_CONTRACTS = {
 	tagsUpdate: z.strictObject({ id: identifier, options: CardTagUpdateOptionsSchema }),
 	usersFindById: z.strictObject({ username: identifier }),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
+	wishlistPreferredPrinting: z.strictObject({ uniqueCardId: identifier }),
+	wishlistPreferredPrintings: z.strictObject({ options: PreferredPrintingsOptionsSchema }),
 } satisfies Record<InputContractKey, { parse: (value: unknown) => unknown }>;
 
 export default INPUT_CONTRACTS;

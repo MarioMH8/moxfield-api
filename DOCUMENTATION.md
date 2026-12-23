@@ -87,6 +87,10 @@
 - [My Collection](#my-collection)
     - [`search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`](#searchoptions-collectionsearchoptions-promisecollectionsearchtype)
     - [`searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`](#searchpublicpublicid-string-options-collectionsearchoptions-promisepubliccollectionsearchtype)
+- [My Wishlist](#my-wishlist)
+    - [`get(): Promise<AccountWishListType>`](#get-promiseaccountwishlisttype)
+    - [`preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`](#preferredprintinguniquecardid-string-promisecardeditiontype)
+    - [`preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`](#preferredprintingsoptions-preferredprintingsoptions-promisepreferredprintingpagetype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
     - [`logout(): Promise<void>`](#logout-promisevoid)
@@ -1595,6 +1599,45 @@ const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { 
 
 console.log(page.user.userName, page.data.length, page.hasMore);
 ```
+
+## My Wishlist
+
+Methods on `moxfield.wishlist`.
+
+### `get(): Promise<AccountWishListType>`
+
+Reads the account's wish list (`GET /v3/wishlist`): the deck Moxfield keeps for every user plus the signed-in viewer's state for it, the same pair `account.startup()` returns as `wishList`. `deck.format` is `wishList`, so the deck helpers that reject that format do not apply to it.
+
+- **Endpoint**: `GET /v3/wishlist`
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
+```typescript
+const { deck, viewerInfo } = await moxfield.wishlist.get();
+
+console.log(deck.name, viewerInfo.isOwner);
+```
+
+### `preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`
+
+Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, not a printing id; a blank id is rejected before sending and the value is encoded once. The answer is the preferred printing as an edition, the same shape `cards.editions()` returns.
+
+### `preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`
+
+Lists the account's preferred printings (`GET /preferred-printings`), one page at a time. Each entry is the card, the finish the account prefers for it and the `uniqueCardId` the write methods take.
+
+```typescript
+const page = await moxfield.wishlist.preferredPrintings({ filter: 'Searing', pageSize: 50 });
+
+for (const entry of page.data) {
+  console.log(entry.card.name, entry.finish);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `filter` | `string` | Case-insensitive substring match on the card name |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Entries per page, 1–100 |
 
 ## My Account
 

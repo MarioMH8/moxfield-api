@@ -16,6 +16,7 @@ import DeckSearchApi from './deck-search';
 import DecksApi from './decks';
 import HubsApi from './hubs';
 import UsersApi from './users';
+import WishlistApi from './wishlist';
 
 class MoxfieldApi {
 	readonly account: AccountApi;
@@ -30,6 +31,7 @@ class MoxfieldApi {
 	readonly hubs: HubsApi;
 	readonly tags: CardTagsApi;
 	readonly users: UsersApi;
+	readonly wishlist: WishlistApi;
 
 	constructor(options: MoxfieldApiOptions = {}) {
 		const fetcher = options.fetcher ?? fetch;
@@ -48,6 +50,7 @@ class MoxfieldApi {
 		this.decks = new DecksApi(reader, authenticator);
 		this.hubs = new HubsApi(reader);
 		this.users = new UsersApi(reader);
+		this.wishlist = new WishlistApi(reader, authenticator);
 	}
 
 	/**

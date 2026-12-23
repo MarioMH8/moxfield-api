@@ -61,11 +61,14 @@ import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
 import personalSearch from './personal-search.json';
+import preferredPrinting from './preferred-printing.json';
+import preferredPrintings from './preferred-printings.json';
 import recentTagsCards from './recent-tags-cards.json';
 import recentTagsDeck from './recent-tags-deck.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
+import wishlist from './wishlist.json';
 
 /** The first comment of the recorded deck comments page. */
 const deckComment = deckComments.data[0] as (typeof deckComments.data)[number];
@@ -141,9 +144,12 @@ export {
 	librarySearch,
 	likeCount,
 	personalSearch,
+	preferredPrinting,
+	preferredPrintings,
 	recentTagsCards,
 	recentTagsDeck,
 	userProfile,
 	userSearch,
 	userTop,
+	wishlist,
 };
