@@ -235,6 +235,18 @@ recorded page is small and stable (`q=sol ring`, three cards). The card search i
 also the endpoint with the widest payload: each card carries the full
 `CardSchema`, so a drift there reaches every method at once.
 
+## Set coverage
+
+The set surface (`sets.list()`, `sets.upcoming()` and `sets.get()`) is public and
+recorded from the live API, so `sets.coverage.test.ts` runs every read on
+`moxfield-api/strict` against its fixture and checks that a blank code stops
+before the request. The fixtures are trimmed recorded payloads: `sets.json`
+keeps six representative sets, `sets-upcoming.json` is the complete upcoming
+list and `set-lea.json` keeps the recorded `lea` set with three of its cards,
+which still exercise the full `CardSchema`. A `/strict` failure on a set fixture
+therefore means Moxfield changed the payload; re-record the endpoint and diff it
+against the committed fixture before touching the schema.
+
 ## Before committing
 
 Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, and `bun run typecheck`.
