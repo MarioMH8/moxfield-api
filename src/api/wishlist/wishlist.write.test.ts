@@ -49,6 +49,46 @@ describe('WishlistApi.setPreferredPrinting', () => {
 	});
 });
 
+describe('WishlistApi.clearPreferredPrintings', () => {
+	it('deletes every preferred printing without a body', async () => {
+		await api.clearPreferredPrintings();
+
+		expect(requestedUrl(0).pathname).toBe('/preferred-printings');
+		expect(lastRequest().method).toBe('DELETE');
+	});
+
+	it('requires a session', async () => {
+		expect(await captureError(() => anonymous.clearPreferredPrintings())).toBeInstanceOf(
+			UnauthenticatedMoxfieldError
+		);
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('WishlistApi.importFromCollection', () => {
+	it('posts the import with the optional clearExisting query flag', async () => {
+		await api.importFromCollection({ clearExisting: true });
+
+		expect(requestedUrl(0).pathname).toBe('/preferred-printings/import-from-collection');
+		expect(requestedUrl(0).searchParams.get('clearExisting')).toBe('true');
+		expect(lastRequest().method).toBe('POST');
+
+		await api.importFromCollection();
+
+		expect(requestedUrl(1).search).toBe('');
+	});
+
+	it('validates options on strict and requires a session', async () => {
+		const error = await captureError(() => strict.importFromCollection({ extra: true } as never));
+
+		expect(error).toBeInstanceOf(Error);
+		expect(requests).toHaveLength(0);
+
+		expect(await captureError(() => anonymous.importFromCollection())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toHaveLength(0);
+	});
+});
+
 describe('WishlistApi.removePreferredPrinting', () => {
 	it('deletes the preferred printing of one encoded card id', async () => {
 		await api.removePreferredPrinting('LK7Nd');

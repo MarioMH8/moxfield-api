@@ -1702,6 +1702,12 @@ const updated = await moxfield.collection.update(item.id, {
 
 Methods on `moxfield.wishlist`.
 
+### `clearPreferredPrintings(): Promise<void>`
+
+Clears every preferred printing of the account (`DELETE /preferred-printings`). This is a destructive call with no item filter; Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+
 ### `get(): Promise<AccountWishListType>`
 
 Reads the account's wish list (`GET /v3/wishlist`): the deck Moxfield keeps for every user plus the signed-in viewer's state for it, the same pair `account.startup()` returns as `wishList`. `deck.format` is `wishList`, so the deck helpers that reject that format do not apply to it.
@@ -1714,6 +1720,12 @@ const { deck, viewerInfo } = await moxfield.wishlist.get();
 
 console.log(deck.name, viewerInfo.isOwner);
 ```
+
+### `importFromCollection(options?: PreferredPrintingsImportOptions): Promise<void>`
+
+Derives the account's preferred printings from the cards already in its collection (`POST /preferred-printings/import-from-collection`). When `options.clearExisting` is `true`, the current preferred printings are replaced; the flag is sent as the `clearExisting` query parameter. Moxfield answers without a body.
+
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 
 ### `preferredPrinting(uniqueCardId: string): Promise<CardEditionType>`
 
