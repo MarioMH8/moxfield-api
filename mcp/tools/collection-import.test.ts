@@ -27,7 +27,7 @@ describe('MCP collection import and download tools', () => {
 			async client => {
 				const deck = (await callToolJson(client, 'import_deck_to_collection', {
 					condition: 'nearMint',
-					deckId: 'deck-01',
+					publicDeckId: 'deck-01-public',
 					tradeBinderId: 'binder-1',
 				})) as Record<string, unknown>;
 				expect(deck['totalImportedCount']).toBe(collectionImport.totalImportedCount);
@@ -41,6 +41,9 @@ describe('MCP collection import and download tools', () => {
 				const uploaded = (await callToolJson(client, 'import_file_to_collection', {
 					contentBase64: Buffer.from('1 Sol Ring\n').toString('base64'),
 					filename: 'collection.txt',
+					format: 'moxfield',
+					game: 'paper',
+					quantity: 1,
 				})) as Record<string, unknown>;
 				expect(uploaded['totalImportedCount']).toBe(collectionImport.totalImportedCount);
 			},
@@ -62,7 +65,7 @@ describe('MCP collection import and download tools', () => {
 
 		await withMcpClient(async client => {
 			const calls = [
-				callToolText(client, 'import_deck_to_collection', { deckId: 'deck-01' }),
+				callToolText(client, 'import_deck_to_collection', { publicDeckId: 'deck-01-public' }),
 				callToolText(client, 'import_profile_to_collection', { username: 'MoxfieldTester' }),
 				callToolText(client, 'import_file_to_collection', {
 					contentBase64: Buffer.from('1 Sol Ring\n').toString('base64'),
@@ -90,7 +93,7 @@ describe('MCP collection import and download tools', () => {
 
 				const invalid = await callToolText(client, 'import_deck_to_collection', {
 					condition: 'mintCondition',
-					deckId: 'deck-01',
+					publicDeckId: 'deck-01-public',
 				});
 				expect(invalid.isError).toBe(true);
 			},

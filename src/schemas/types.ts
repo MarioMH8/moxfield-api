@@ -10,6 +10,7 @@ export type * from './input/cards/card-search-options.types';
 export type * from './input/collections/collection-add-options.types';
 export type * from './input/collections/collection-bulk-move-options.types';
 export type * from './input/collections/collection-bulk-options.types';
+export type * from './input/collections/collection-import-format.types';
 export type * from './input/collections/collection-import-options.types';
 export type * from './input/collections/collection-search-options.types';
 export type * from './input/collections/collection-update-options.types';

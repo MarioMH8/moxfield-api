@@ -34,6 +34,30 @@ class CollectionApi {
 	 * Copies the optional collection fields the caller set into the request
 	 * body, keeping explicit `null` values so Moxfield clears those fields.
 	 */
+	private static appendImportQuery(
+		parameters: URLSearchParams,
+		options: CollectionImportOptions,
+		languageKey: 'defaultCardLanguageId' | 'defaultLanguageId',
+		hasQuantity: boolean,
+		hasFormat: boolean
+	): void {
+		Query.optional(parameters, 'game', options.game);
+		Query.optional(parameters, 'notes', options.notes);
+		Query.optional(parameters, 'defaultCondition', options.condition);
+		Query.optional(parameters, languageKey, options.cardLanguageId);
+		if (hasQuantity) {
+			const quantity = this.importQuantity(options.quantity);
+			if (quantity !== undefined) {
+				parameters.set('defaultQuantity', String(quantity));
+			}
+		}
+		Query.optional(parameters, 'tradeBinderId', options.tradeBinderId);
+		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+		if (hasFormat) {
+			Query.optional(parameters, 'format', options.format);
+		}
+	}
+
 	private static assignOptional(
 		payload: Record<string, unknown>,
 		options: CollectionAddOptions | CollectionUpdateOptions
@@ -66,14 +90,42 @@ class CollectionApi {
 		return values.map(id => Input.required(id, 'collectionCardIds'));
 	}
 
-	private static importParameters(options: CollectionImportOptions): URLSearchParams {
-		const parameters = new URLSearchParams();
-		Query.optional(parameters, 'condition', options.condition);
-		Query.optional(parameters, 'cardLanguageId', options.cardLanguageId);
-		Query.optional(parameters, 'tradeBinderId', options.tradeBinderId);
-		Query.optional(parameters, 'pricingProvider', options.pricingProvider);
+	private static importProfilePayload(username: string, options: CollectionImportOptions): Record<string, unknown> {
+		const quantity = this.importQuantity(options.quantity);
+		const payload: Record<string, unknown> = {
+			format: Input.optional(options.format) ?? 'tappedOut',
+			userName: username,
+		};
+		if (options.game !== undefined) {
+			payload['game'] = options.game;
+		}
+		if (options.notes !== undefined) {
+			payload['notes'] = options.notes;
+		}
+		if (options.condition !== undefined) {
+			payload['defaultCondition'] = options.condition;
+		}
+		if (options.cardLanguageId !== undefined) {
+			payload['defaultCardLanguageId'] = Input.required(options.cardLanguageId, 'cardLanguageId');
+		}
+		if (quantity !== undefined) {
+			payload['defaultQuantity'] = quantity;
+		}
+		if (options.tradeBinderId !== undefined) {
+			payload['tradeBinderId'] = Input.required(options.tradeBinderId, 'tradeBinderId');
+		}
+		if (options.pricingProvider !== undefined) {
+			const pricingProvider = Input.optional(options.pricingProvider);
+			if (pricingProvider !== undefined) {
+				payload['pricingProvider'] = pricingProvider;
+			}
+		}
 
-		return parameters;
+		return payload;
+	}
+
+	private static importQuantity(value: number | undefined): number | undefined {
+		return value === undefined ? undefined : this.quantity(value, 'quantity');
 	}
 
 	private static quantity(value: number, label: string): number {
@@ -227,20 +279,21 @@ class CollectionApi {
 
 	/**
 	 * Imports one deck into the signed-in collection
-	 * (`POST /v1/collections/import-deck`). `deckId` is the internal deck id
-	 * from `decks.list()`, and the options travel in the query like the
-	 * collection import dialog sends them. The answer reports the imported
-	 * count and the lines Moxfield could not resolve.
+	 * (`POST /v1/collections/import-deck`). `publicDeckId` is the deck
+	 * `publicId` from `decks.list()`, sent as Moxfield's required
+	 * `publicDeckId` query parameter. The answer reports the imported count and
+	 * the lines Moxfield could not resolve.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
-	async importDeck(deckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
+	async importDeck(publicDeckId: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importDeck');
-		const parsedDeckId = Input.required(deckId, 'deckId');
-		const parameters = CollectionApi.importParameters(options);
-		parameters.set('deckId', parsedDeckId);
-		this.reader.validateInput('collectionImportDeck', { deckId, options });
+		const parsedDeckId = Input.required(publicDeckId, 'publicDeckId');
+		const parameters = new URLSearchParams();
+		parameters.set('publicDeckId', parsedDeckId);
+		CollectionApi.appendImportQuery(parameters, options, 'defaultLanguageId', false, false);
+		this.reader.validateInput('collectionImportDeck', { options, publicDeckId });
 
 		return this.reader.json(
 			'collectionImportDeck',
@@ -263,17 +316,20 @@ class CollectionApi {
 		this.requireSession('importFile');
 		const form = new FormData();
 		form.append('file', file, file instanceof File && file.name !== '' ? file.name : 'collection.txt');
-		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, CollectionApi.importParameters(options));
+		const parameters = new URLSearchParams();
+		CollectionApi.appendImportQuery(parameters, options, 'defaultCardLanguageId', true, true);
+		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, parameters);
 		this.reader.validateInput('collectionImportFile', { file, options });
 
 		return this.reader.json('collectionImportFile', url, { body: form, method: 'POST' });
 	}
 
 	/**
-	 * Imports another user's public collection into the signed-in collection
-	 * (`POST /v1/collections/import-profile`). `userName` is the profile whose
-	 * collection is copied, and the options travel in the query. The answer
-	 * reports the imported count and the unresolved lines.
+	 * Imports a public TappedOut profile into the signed-in collection
+	 * (`POST /v1/collections/import-profile`). Moxfield sends the options and
+	 * `userName` in a JSON body and only supports TappedOut profiles; `format`
+	 * defaults to `tappedOut`. The answer reports the imported count and the
+	 * unresolved lines.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
@@ -281,15 +337,13 @@ class CollectionApi {
 	async importProfile(username: string, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
 		this.requireSession('importProfile');
 		const parsedUsername = Input.required(username, 'userName');
-		const parameters = CollectionApi.importParameters(options);
-		parameters.set('userName', parsedUsername);
 		this.reader.validateInput('collectionImportProfile', { options, username });
 
-		return this.reader.json(
-			'collectionImportProfile',
-			Query.withParameters(`${COLLECTION_URL}/import-profile`, parameters),
-			{ method: 'POST' }
-		);
+		return this.reader.json('collectionImportProfile', `${COLLECTION_URL}/import-profile`, {
+			body: JSON.stringify(CollectionApi.importProfilePayload(parsedUsername, options)),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
 	}
 
 	/**

@@ -49,6 +49,7 @@ import CollectionBulkOptionsSchema from './input/collections/collection-bulk-opt
 import CollectionConditionTypeSchema from './output/collection-condition/collection-condition.schema';
 import CollectionDownloadTokenSchema from './output/collection-download-token/collection-download-token.schema';
 import CollectionGameTypeSchema from './output/collection-game/collection-game.schema';
+import CollectionImportFormatSchema from './input/collections/collection-import-format.schema';
 import CollectionImportOptionsSchema from './input/collections/collection-import-options.schema';
 import CollectionImportTypeSchema from './output/collection-import/collection-import.schema';
 import CollectionItemTypeSchema from './output/collection-item/collection-item.schema';
@@ -213,6 +214,7 @@ import type { CollectionBulkOptions } from './input/collections/collection-bulk-
 import type { CollectionConditionType } from './output/collection-condition/collection-condition.types';
 import type { CollectionDownloadToken } from './output/collection-download-token/collection-download-token.types';
 import type { CollectionGameType } from './output/collection-game/collection-game.types';
+import type { CollectionImportFormat } from './input/collections/collection-import-format.types';
 import type { CollectionImportOptions } from './input/collections/collection-import-options.types';
 import type { CollectionImportType } from './output/collection-import/collection-import.types';
 import type { CollectionItemType } from './output/collection-item/collection-item.types';
@@ -380,6 +382,7 @@ export type CollectionBulkOptionsParity = Assert<Equal<ReturnType<typeof Collect
 export type CollectionConditionTypeParity = Assert<Equal<ReturnType<typeof CollectionConditionTypeSchema.parse>, CollectionConditionType>>;
 export type CollectionDownloadTokenParity = Assert<Equal<ReturnType<typeof CollectionDownloadTokenSchema.parse>, CollectionDownloadToken>>;
 export type CollectionGameTypeParity = Assert<Equal<ReturnType<typeof CollectionGameTypeSchema.parse>, CollectionGameType>>;
+export type CollectionImportFormatParity = Assert<Equal<ReturnType<typeof CollectionImportFormatSchema.parse>, CollectionImportFormat>>;
 export type CollectionImportOptionsParity = Assert<Equal<ReturnType<typeof CollectionImportOptionsSchema.parse>, CollectionImportOptions>>;
 export type CollectionImportTypeParity = Assert<Equal<ReturnType<typeof CollectionImportTypeSchema.parse>, CollectionImportType>>;
 export type CollectionItemTypeParity = Assert<Equal<ReturnType<typeof CollectionItemTypeSchema.parse>, CollectionItemType>>;
