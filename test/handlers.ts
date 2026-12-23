@@ -21,6 +21,7 @@ import {
 	cardTagRenameResult,
 	cardTags,
 	cardTagsDeleted,
+	collectionDownloadText,
 	collectionImport,
 	collectionItem,
 	collectionSearch,
@@ -299,6 +300,7 @@ const defaultHandlers = [
 	serve(`${BASE_URL}/v3/decks`, deckOverview),
 	servePost(`${BASE_URL}/v3/decks/:deckId/import`, deckImported),
 	servePost(`${BASE_URL}/v3/decks/:deckId/import-file`, deckImported),
+	serveText('https://api.moxfield.com/v1/collections/download', collectionDownloadText),
 	serveText(`${BASE_URL}/v2/decks/all/:publicId/export`, deckExportText),
 ];
 

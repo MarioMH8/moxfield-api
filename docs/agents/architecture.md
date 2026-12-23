@@ -60,6 +60,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `collection.clear()` / `bulkRemove(options)` / `bulkMoveToTradeBinder(options)` / `bulkRemoveFromTradeBinder(options)` | Clears the collection and runs the bulk remove, move-to-binder and remove-from-binder calls; every endpoint answers without a body; need `auth` |
 | `collection.importDeck(deckId, options)` / `importProfile(userName, options)` | Imports a deck or another user's public collection through `/v1/collections/import-deck` and `/import-profile`, sharing condition, language, binder and pricing query options; need `auth` |
 | `collection.importFile(file, options)` | Sends a multipart collection file through `/v1/collections/import-file` with the same query options; needs `auth` |
+| `collection.download()` | Downloads the collection text/binary body from `https://api.moxfield.com/v1/collections/download`, validating the host and accepted text content types; needs `auth` |
 | `wishlist.get()`                                              | Reads the account's wish list (`GET /v3/wishlist`): the wish list deck plus the viewer's state for it; needs `auth` |
 | `wishlist.preferredPrinting(uniqueCardId)`                    | Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`) as a card edition; needs `auth` |
 | `wishlist.preferredPrintings(options)`                        | Lists the account's preferred printings (`GET /preferred-printings`) with pagination and a name filter; needs `auth` |

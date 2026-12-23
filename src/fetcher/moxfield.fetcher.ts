@@ -1,13 +1,17 @@
 import type { RequestAuthenticator } from '../auth/auth.type';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
-import type { FetcherType } from './fetcher.type';
+import type { FetcherType, TextResponseOptions } from './fetcher.type';
 import type { JsonReviver, MoxfieldFetcherOptions } from './moxfield-fetcher.options';
 import RetryFetcher from './retry.fetcher';
 import userAgent from './user-agent';
 
 const BODY_SNIPPET_LENGTH = 200;
 
-type TextFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]) => Promise<string>;
+type TextFetcherType = (
+	input: Parameters<FetcherType>[0],
+	init?: Parameters<FetcherType>[1],
+	options?: TextResponseOptions
+) => Promise<string>;
 
 type EmptyFetcherType = (input: Parameters<FetcherType>[0], init?: Parameters<FetcherType>[1]) => Promise<void>;
 
@@ -51,7 +55,17 @@ class MoxfieldFetcher {
 	static text(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator): TextFetcherType {
 		const request = this.createRequester(fetcher, authenticator);
 
-		return async (input, init) => request((response, body) => this.readText(response, body), input, init);
+		return async (input, init, options) => {
+			if (options?.host !== undefined) {
+				const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+				const { hostname } = new URL(requestUrl);
+				if (hostname !== options.host) {
+					throw new MoxfieldError(undefined, `Expected host ${options.host} but requested ${hostname}`);
+				}
+			}
+
+			return request((response, body) => this.readText(response, body, options), input, init);
+		};
 	}
 
 	private static bodySnippet(body: string): string {
@@ -171,7 +185,18 @@ class MoxfieldFetcher {
 		}
 	}
 
-	private static readText(_response: Response, body: string): string {
+	private static readText(response: Response, body: string, options?: TextResponseOptions): string {
+		if (options?.contentTypes !== undefined) {
+			const header = response.headers.get('content-type');
+			const contentType = header?.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+			if (!options.contentTypes.includes(contentType)) {
+				throw new MoxfieldError(
+					response.status,
+					`Moxfield returned unexpected content-type: ${header ?? 'none'}`
+				);
+			}
+		}
+
 		return body;
 	}
 }

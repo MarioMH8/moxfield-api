@@ -48,8 +48,8 @@ export default class StrictReader implements ResponseReader {
 		return this.schemas[contract].parse(value);
 	}
 
-	async text(url: string, init?: RequestInit): Promise<string> {
-		return this.textFetcher(url, init);
+	async text(url: string, init?: RequestInit, options?: Parameters<TextFetcherType>[2]): Promise<string> {
+		return this.textFetcher(url, init, options);
 	}
 
 	validateInput(contract: string, value: unknown): void {

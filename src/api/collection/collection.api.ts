@@ -20,6 +20,8 @@ import Query from '../query';
 
 const COLLECTION_URL = `${API_BASE_URL}/v1/collections`;
 const COLLECTION_SEARCH_URL = `${COLLECTION_URL}/search`;
+const COLLECTION_DOWNLOAD_URL = 'https://api.moxfield.com/v1/collections/download';
+const COLLECTION_DOWNLOAD_TYPES = ['text/plain', 'text/csv', 'application/octet-stream'] as const;
 
 class CollectionApi {
 	constructor(
@@ -189,6 +191,25 @@ class CollectionApi {
 		this.requireSession('clear');
 
 		await this.reader.empty('collectionClear', COLLECTION_URL, { method: 'DELETE' });
+	}
+
+	/**
+	 * Downloads the signed-in collection from the legacy `api.moxfield.com`
+	 * host as text or binary (`GET https://api.moxfield.com/v1/collections/download`).
+	 * The body is returned verbatim; the reader rejects an HTML challenge or
+	 * any other unexpected content type instead of handing it back as data.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async download(): Promise<string> {
+		this.requireSession('download');
+
+		return this.reader.text(
+			COLLECTION_DOWNLOAD_URL,
+			{ method: 'GET' },
+			{ contentTypes: COLLECTION_DOWNLOAD_TYPES, host: 'api.moxfield.com' }
+		);
 	}
 
 	/**

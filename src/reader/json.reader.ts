@@ -78,8 +78,8 @@ export default class JsonReader implements ResponseReader {
 		return JsonReader.revive(value) as ContractResponse<Contract>;
 	}
 
-	async text(url: string, init?: RequestInit): Promise<string> {
-		return this.textFetcher(url, init);
+	async text(url: string, init?: RequestInit, options?: Parameters<TextFetcherType>[2]): Promise<string> {
+		return this.textFetcher(url, init, options);
 	}
 
 	validateInput(_contract: string, _value: unknown): void {
