@@ -2,7 +2,9 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	UserBlockedEntryType,
 	UserFollowsMapType,
+	UserMutedEntryType,
 	UserProfileType,
 	UserSearchOptions,
 	UserSearchType,
@@ -17,6 +19,18 @@ class UsersApi {
 		private readonly reader: ResponseReader,
 		private readonly session?: RequestAuthenticator
 	) {}
+
+	/**
+	 * Lists the users blocked by the signed-in account (`GET /v1/users/blocked`).
+	 *
+	 * Requires `auth`.
+	 */
+	async blocked(): Promise<UserBlockedEntryType[]> {
+		this.requireSession('blocked');
+		this.reader.validateInput('usersBlocked', {});
+
+		return this.reader.json('usersBlocked', `${API_BASE_URL}/v1/users/blocked`, { method: 'GET' });
+	}
 
 	/**
 	 * Fetches a public user profile by its Moxfield user name.
@@ -44,6 +58,18 @@ class UsersApi {
 		this.reader.validateInput('usersFollows', {});
 
 		return this.reader.json('usersFollows', `${API_BASE_URL}/v1/users/follows`, { method: 'GET' });
+	}
+
+	/**
+	 * Lists the users muted by the signed-in account (`GET /v1/users/muted`).
+	 *
+	 * Requires `auth`.
+	 */
+	async muted(): Promise<UserMutedEntryType[]> {
+		this.requireSession('muted');
+		this.reader.validateInput('usersMuted', {});
+
+		return this.reader.json('usersMuted', `${API_BASE_URL}/v1/users/muted`, { method: 'GET' });
 	}
 
 	/**

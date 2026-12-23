@@ -79,7 +79,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `cards.cheapestPrintings(uniqueCardIds)` / `cards.scan(name, options)` | Answers the cheapest printing per provider for a list of cards, and resolves the name a card scanner read |
 | `cardsNamed.findByName(name, limit)` / `findFirstByName`      | Looks up card metadata by name                                                                      |
 | `users.findById(username)` / `users.search` / `users.top`     | Looks up a public profile by exact user name, searches users (≥ 3-char filter), and lists top/spotlight users |
-| `users.follows()`                                             | Reads the signed-in account's follow maps (`following` and `followers`); needs `auth` |
+| `users.follows()` / `blocked()` / `muted()`                   | Reads the signed-in account's follow maps and its blocked and muted lists; need `auth` |
 | `hubs.list(options)`                                          | Lists the deck hubs (`cEDH`, `Casual`, …) with pagination and a case-insensitive substring `filter`; no single-hub read exists |
 | `sets.list()`                                                 | Lists every set (`GET /sets`) with its code, name, type, card count and release date |
 | `sets.upcoming()`                                             | Lists the announced sets (`GET /sets/upcoming`) with the same set shape |

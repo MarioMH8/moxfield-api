@@ -1,4 +1,4 @@
-import { userFollows, userProfile, userSearch, userTop } from '@test/fixtures';
+import { userBlocked, userFollows, userMuted, userProfile, userSearch, userTop } from '@test/fixtures';
 import {
 	BASE,
 	captureError,
@@ -14,7 +14,9 @@ import { describe, expect, it } from 'bun:test';
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schemas/output';
 import {
 	BadgeSchema,
+	UserBlockedEntrySchema,
 	UserFollowsMapSchema,
+	UserMutedEntrySchema,
 	UserProfileSchema,
 	UserSearchSchema,
 	UserSummarySchema,
@@ -108,10 +110,27 @@ describe('UsersApi relations', () => {
 		expect(strictFollows.following).toEqual(userFollows.following);
 	});
 
-	it('throws UnauthenticatedMoxfieldError without a session', async () => {
-		const error = await captureError(() => createApi().users.follows());
+	it('reads blocked and muted lists with a session', async () => {
+		const users = createApi({ auth: TEST_AUTH }).users;
 
-		expect(error).toBeInstanceOf(Error);
+		const blocked = await users.blocked();
+		const muted = await users.muted();
+		expect(blocked.map(entry => entry.id)).toEqual(userBlocked.map(entry => entry.id));
+		expect(blocked[0]?.blockedAtUtc).toBeInstanceOf(Date);
+		expect(muted.map(entry => entry.id)).toEqual(userMuted.map(entry => entry.id));
+		expect(muted[0]?.mutedAtUtc).toBeInstanceOf(Date);
+		expect(requestedUrl(0).pathname).toBe('/v1/users/blocked');
+		expect(requestedUrl(1).pathname).toBe('/v1/users/muted');
+		expect(UserBlockedEntrySchema.safeParse(userBlocked[0]).success).toBe(true);
+		expect(UserMutedEntrySchema.safeParse(userMuted[0]).success).toBe(true);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const anonymous = createApi().users;
+
+		expect(await captureError(() => anonymous.follows())).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.blocked())).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.muted())).toBeInstanceOf(Error);
 		expect(requests).toHaveLength(0);
 	});
 });
