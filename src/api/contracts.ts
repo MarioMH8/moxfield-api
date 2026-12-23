@@ -82,6 +82,7 @@ interface ContractMap {
 	accountLogoutEverywhere: undefined;
 	accountNotificationPreferences: NotificationPreferenceType;
 	accountStartup: AccountContextType;
+	accountUpdateProfile: undefined;
 	cardsById: { card: CardType };
 	cardsBySet: { card: CardType };
 	cardsCheapestPrintings: { cheapestPrintings: CheapestPrintingsType };

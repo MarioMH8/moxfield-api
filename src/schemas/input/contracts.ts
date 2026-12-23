@@ -5,6 +5,7 @@ import ColorIdentitySchema from '../output/color-identity/color-identity.schema'
 import FinishSchema from '../output/finish/finish.schema';
 import NotificationPreferencesSchema from '../output/notification-preferences/notification-preferences.schema';
 import VisibilitySchema from '../output/visibility/visibility.schema';
+import ProfileUpdateOptionsSchema from './account/profile-update-options.schema';
 import CardTagDeleteOptionsSchema from './card-tags/card-tag-delete-options.schema';
 import CardTagUpdateOptionsSchema from './card-tags/card-tag-update-options.schema';
 import CardTagsOptionsSchema from './card-tags/card-tags-options.schema';
@@ -68,6 +69,7 @@ const userSearchFilter = z
 
 const INPUT_CONTRACTS = {
 	accountNotificationPreferences: z.strictObject({}),
+	accountUpdateProfile: z.strictObject({ options: ProfileUpdateOptionsSchema }),
 	cardsById: z.strictObject({ id: identifier }),
 	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
 	cardsCheapestPrintings: z.strictObject({ uniqueCardIds: z.array(identifier).min(1) }),

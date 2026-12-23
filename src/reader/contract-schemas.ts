@@ -84,6 +84,7 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	accountLogoutEverywhere: z.undefined(),
 	accountNotificationPreferences: NotificationPreferencesSchema,
 	accountStartup: AccountContextSchema,
+	accountUpdateProfile: z.undefined(),
 	cardsById: z.strictObject({ card: CardSchema }),
 	cardsBySet: z.strictObject({ card: CardSchema }),
 	cardsCheapestPrintings: z.strictObject({ cheapestPrintings: CheapestPrintingsSchema }),

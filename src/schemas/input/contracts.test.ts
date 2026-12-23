@@ -7,6 +7,7 @@ describe('input contracts', () => {
 	it('registers a contract for every method with inputs', () => {
 		const expected = [
 			'accountNotificationPreferences',
+			'accountUpdateProfile',
 			'cardsById',
 			'cardsBySet',
 			'cardsCheapestPrintings',

@@ -1878,6 +1878,12 @@ const emailTypes = preferences
   .map(preference => preference.notificationType);
 ```
 
+### `updateProfile(options: ProfileUpdateOptions): Promise<void>`
+
+Updates the public profile (`displayName`, `location`, `preferredPronouns`, `profile`) with a JSON body. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/users/profile`
+
 ### `logout(): Promise<void>`
 
 Closes the current session. The refresh cookie it invalidates stops working, so the caller has to sign in again to get a new one. It needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
