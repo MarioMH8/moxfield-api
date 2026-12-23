@@ -190,6 +190,7 @@ interface ContractMap {
 	decksViewer: DeckViewerType;
 	hubsList: HubSearchType;
 	notificationsList: NotificationPage;
+	notificationsMarkAllRead: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];

@@ -233,6 +233,7 @@ const INPUT_CONTRACTS = {
 	decksViewer: z.strictObject({ publicId: identifier }),
 	hubsList: z.strictObject({ options: HubListOptionsSchema }),
 	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
+	notificationsMarkAllRead: z.strictObject({}),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

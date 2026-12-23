@@ -192,6 +192,7 @@ const defaultHandlers = [
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
 	serve(`${BASE_URL}/notifications`, notificationPage),
 	serve(`${BASE_URL}/notifications/unread-count`, unreadCount),
+	serveEmpty(`${BASE_URL}/notifications/mark-as-read/all`),
 	serve(`${BASE_URL}/card-tags`, cardTags),
 	servePut(`${BASE_URL}/card-tags/rename`, cardTagRenameResult),
 	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),

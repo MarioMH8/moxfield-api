@@ -111,6 +111,7 @@ describe('input contracts', () => {
 			'decksViewer',
 			'hubsList',
 			'notificationsList',
+			'notificationsMarkAllRead',
 			'setsGet',
 			'tagsDelete',
 			'tagsDeleteDeck',
