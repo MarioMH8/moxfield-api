@@ -176,10 +176,18 @@ describe('UsersApi relation writes', () => {
 
 		const followed = await users.follow('MarioMH');
 		await users.unfollow('MarioMH');
+		await users.block('MarioMH');
+		await users.unblock('kylx0');
+		await users.mute('MarioMH');
+		await users.unmute('MarioMH');
 
 		expect(followed).toEqual(userFollow);
 		expect(requests.at(0)?.url).toBe(`${BASE}/v1/users/follow/MarioMH`);
 		expect(requests.at(1)?.url).toBe(`${BASE}/v1/users/unfollow/MarioMH`);
+		expect(requests.at(2)?.url).toBe(`${BASE}/v1/users/MarioMH/block`);
+		expect(requests.at(3)?.url).toBe(`${BASE}/v1/users/blocked/kylx0`);
+		expect(requests.at(4)?.url).toBe(`${BASE}/v1/users/MarioMH/mute`);
+		expect(requests.at(5)?.url).toBe(`${BASE}/v1/users/muted/MarioMH`);
 		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
 	});
 
@@ -188,6 +196,10 @@ describe('UsersApi relation writes', () => {
 
 		expect(await captureError(() => anonymous.follow('MarioMH'))).toBeInstanceOf(Error);
 		expect(await captureError(() => anonymous.unfollow('MarioMH'))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.block('MarioMH'))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.unblock('kylx0'))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.mute('MarioMH'))).toBeInstanceOf(Error);
+		expect(await captureError(() => anonymous.unmute('MarioMH'))).toBeInstanceOf(Error);
 		const authenticated = createApi({ auth: TEST_AUTH }).users;
 		expect(await captureError(() => authenticated.follow(' '))).toBeInstanceOf(TypeError);
 	});

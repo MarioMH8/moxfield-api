@@ -27,6 +27,16 @@ class UsersApi {
 	) {}
 
 	/**
+	 * Blocks one user (`POST /v1/users/{userName}/block`); requires `auth`.
+	 */
+	async block(username: string): Promise<void> {
+		this.requireSession('block');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersBlock', { username });
+		await this.reader.empty('usersBlock', `${API_BASE_URL}/v1/users/${path}/block`, { method: 'POST' });
+	}
+
+	/**
 	 * Lists the users blocked by the signed-in account (`GET /v1/users/blocked`).
 	 *
 	 * Requires `auth`.
@@ -130,6 +140,16 @@ class UsersApi {
 	}
 
 	/**
+	 * Mutes one user (`POST /v1/users/{userName}/mute`); requires `auth`.
+	 */
+	async mute(username: string): Promise<void> {
+		this.requireSession('mute');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersMute', { username });
+		await this.reader.empty('usersMute', `${API_BASE_URL}/v1/users/${path}/mute`, { method: 'POST' });
+	}
+
+	/**
 	 * Lists the users muted by the signed-in account (`GET /v1/users/muted`).
 	 *
 	 * Requires `auth`.
@@ -175,6 +195,16 @@ class UsersApi {
 	}
 
 	/**
+	 * Removes one block by its entry id (`DELETE /v1/users/blocked/{id}`); requires `auth`.
+	 */
+	async unblock(id: string): Promise<void> {
+		this.requireSession('unblock');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('usersUnblock', { id });
+		await this.reader.empty('usersUnblock', `${API_BASE_URL}/v1/users/blocked/${path}`, { method: 'DELETE' });
+	}
+
+	/**
 	 * Unfollows one user (`POST /v1/users/unfollow/{userName}`); requires `auth`.
 	 */
 	async unfollow(username: string): Promise<void> {
@@ -182,6 +212,16 @@ class UsersApi {
 		const path = Input.path(username, 'username');
 		this.reader.validateInput('usersUnfollow', { username });
 		await this.reader.empty('usersUnfollow', `${API_BASE_URL}/v1/users/unfollow/${path}`, { method: 'POST' });
+	}
+
+	/**
+	 * Removes one mute (`DELETE /v1/users/muted/{userName}`); requires `auth`.
+	 */
+	async unmute(username: string): Promise<void> {
+		this.requireSession('unmute');
+		const path = Input.path(username, 'username');
+		this.reader.validateInput('usersUnmute', { username });
+		await this.reader.empty('usersUnmute', `${API_BASE_URL}/v1/users/muted/${path}`, { method: 'DELETE' });
 	}
 
 	private requireSession(method: string): void {
