@@ -35,6 +35,7 @@ export * from './card-tag-rename-result';
 export * from './cards-to-tokens';
 export * from './cheapest-printings';
 export * from './collection-condition';
+export * from './collection-import';
 export * from './collection-game';
 export * from './collection-item';
 export * from './collection-language';

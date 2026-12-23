@@ -14,6 +14,7 @@ import CardSearchOptionsSchema from './cards/card-search-options.schema';
 import CollectionAddOptionsSchema from './collections/collection-add-options.schema';
 import CollectionBulkMoveOptionsSchema from './collections/collection-bulk-move-options.schema';
 import CollectionBulkOptionsSchema from './collections/collection-bulk-options.schema';
+import CollectionImportOptionsSchema from './collections/collection-import-options.schema';
 import CollectionSearchOptionsSchema from './collections/collection-search-options.schema';
 import CollectionUpdateOptionsSchema from './collections/collection-update-options.schema';
 import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
@@ -74,6 +75,9 @@ const INPUT_CONTRACTS = {
 	collectionBulkMoveToTradeBinder: z.strictObject({ options: CollectionBulkMoveOptionsSchema }),
 	collectionBulkRemove: z.strictObject({ options: CollectionBulkOptionsSchema }),
 	collectionBulkRemoveFromTradeBinder: z.strictObject({ options: CollectionBulkOptionsSchema }),
+	collectionImportDeck: z.strictObject({ deckId: identifier, options: CollectionImportOptionsSchema }),
+	collectionImportFile: z.strictObject({ file: z.instanceof(Blob), options: CollectionImportOptionsSchema }),
+	collectionImportProfile: z.strictObject({ options: CollectionImportOptionsSchema, username: identifier }),
 	collectionRemove: z.strictObject({ id: identifier }),
 	collectionSearch: z.strictObject({ options: CollectionSearchOptionsSchema }),
 	collectionSearchPublic: z.strictObject({
