@@ -202,6 +202,18 @@ session that was not available to record them; the item shape and timing of
 invalid ids, empty updates and empty bulk lists before sending, and the
 authenticated calls throw `UnauthenticatedMoxfieldError` without a session.
 
+## Preferred printing write coverage
+
+The preferred printing write surface (`wishlist.setPreferredPrinting()`,
+`wishlist.removePreferredPrinting()`, `wishlist.clearPreferredPrintings()` and
+`wishlist.importFromCollection()`) runs against its handlers in
+`wishlist.write.test.ts` and `wishlist.write.coverage.test.ts`, next to the
+recorded card-edition and synthetic page fixtures of the read surface. The
+writes reject blank ids, invalid finishes and unknown options before sending,
+and the authenticated calls throw `UnauthenticatedMoxfieldError` without a
+session. The empty mutation answers are inferred from the preferred-printings
+editor and are not recorded from a live session.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,
