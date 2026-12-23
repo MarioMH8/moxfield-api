@@ -258,3 +258,7 @@ The relation reads (`users.follows()`, `blocked()`, `muted()`, `followers()`, `f
 ## Social and feed coverage
 
 The notifications and feed reads run on `moxfield-api/strict` in `src/api/notifications/social.coverage.test.ts`. The coverage asserts that `/notifications*` stays on `api2.moxfield.com` while `/feeds/*` uses the shared `SOCIAL_API_BASE_URL` (`https://social-api.moxfield.com`), and that authenticated reads fail without a session.
+
+## User relation write coverage
+
+The relation mutations (`users.follow()`, `unfollow()`, `block()`, `unblock()`, `mute()` and `unmute()`) run on `moxfield-api/strict` in `users.relation-writes.coverage.test.ts`: they assert method, URL, empty answers, the authenticated error without a session and blank-id rejection before any request.
