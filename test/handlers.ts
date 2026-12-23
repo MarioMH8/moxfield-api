@@ -62,10 +62,12 @@ import {
 	deckSearchEmptyPage,
 	deckUpdateResult,
 	deckViewer,
+	feedPage,
 	hubs,
 	leaSet,
 	librarySearch,
 	likeCount,
+	notificationPage,
 	notificationPreferences,
 	personalSearch,
 	preferredPrinting,
@@ -77,6 +79,7 @@ import {
 	tradeBinder,
 	tradeBinders,
 	tradeBinderSearch,
+	unreadCount,
 	userBlocked,
 	userDashboard,
 	userFollow,
@@ -92,6 +95,7 @@ import {
 import { recordRequest } from './support';
 
 const BASE_URL = API_BASE_URL;
+const SOCIAL_BASE_URL = 'https://social-api.moxfield.com';
 
 function jsonResponse(body: unknown): Response {
 	return Response.json(body);
@@ -188,6 +192,10 @@ const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
+	serve(`${SOCIAL_BASE_URL}/notifications`, notificationPage),
+	serve(`${SOCIAL_BASE_URL}/notifications/unread-count`, unreadCount),
+	serve(`${SOCIAL_BASE_URL}/feeds/timeline`, feedPage),
+	serve(`${SOCIAL_BASE_URL}/feeds/context/decks/:publicId`, feedPage),
 	serve(`${BASE_URL}/card-tags`, cardTags),
 	servePut(`${BASE_URL}/card-tags/rename`, cardTagRenameResult),
 	serveEmptyPut(`${BASE_URL}/card-tags/:tagId`),

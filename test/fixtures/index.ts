@@ -58,13 +58,16 @@ import deckSearchPage2 from './deck-search-page-2.json';
 import deckUpdateResult from './deck-update-result.json';
 import deckViewer from './deck-viewer.json';
 import deckOverview from './decks.json';
+import feedPage from './feed-page.json';
 import hubs from './hubs.json';
 import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
 import notificationPreferences from './notification-preferences.json';
+import notificationPage from './notification-page.json';
 import personalSearch from './personal-search.json';
+import unreadCount from './unread-count.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
 import recentTagsCards from './recent-tags-cards.json';
@@ -162,12 +165,14 @@ export {
 	deckSearchPage2,
 	deckUpdateResult,
 	deckViewer,
+	feedPage,
 	hubs,
 	hubsFilteredByCommander,
 	hubsUnfiltered,
 	librarySearch,
 	likeCount,
 	notificationPreferences,
+	notificationPage,
 	personalSearch,
 	preferredPrinting,
 	preferredPrintings,
@@ -177,6 +182,7 @@ export {
 	sets,
 	setsUpcoming,
 	tradeBinder,
+	unreadCount,
 	tradeBinderSearch,
 	tradeBinders,
 	userBlocked,

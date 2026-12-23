@@ -71,6 +71,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `tradeBinders.get(publicId, options)`                         | Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`) with the collection filters and returns the binder plus its cards; validates a non-object options value and a blank id before sending; needs `auth` |
 | `tradeBinders.create(options)`                                | Creates a trade binder (`POST /v1/trade-binders`) and returns it; needs `auth` |
 | `tradeBinders.update(id, options)` / `delete(id, options)`   | Edits or deletes one trade binder (`PUT`/`DELETE /v1/trade-binders/{id}`, with the optional `deleteCards` query flag); both need `auth` |
+| `notifications.list` / `unreadCount` / `feed.timeline` / `feed.deck` | Reads notifications and social feeds from `social-api.moxfield.com`; timeline and notification reads need `auth` |
 | `cards.search(query, options)`                                | Runs a Scryfall-style query against the public card search and returns one page of cards with the total |
 | `cards.lookup(options)` / `cards.named(fuzzy, options)`        | Resolves one printing by name (optionally by set and collector number) and one card from a partial name |
 | `cards.details(id)` / `cards.prices(id)`                       | Reads a card with every printing Moxfield knows for it, and the daily price history of one printing |

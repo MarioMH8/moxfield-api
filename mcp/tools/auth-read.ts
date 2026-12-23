@@ -163,6 +163,80 @@ class AuthReadTools {
 		});
 
 		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List the signed-in account notifications from social-api.',
+			handler: async (input: {
+				action?: string | undefined;
+				limit?: number | undefined;
+				timestamp?: string | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'list_notifications');
+
+				return await api.notifications.list(input);
+			},
+			inputSchema: z.object({
+				action: z.string().optional(),
+				limit: z.number().int().min(1).max(100).optional(),
+				timestamp: z.string().optional(),
+			}),
+			name: 'list_notifications',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the unread notification count of the signed-in account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'get_unread_notifications');
+
+				return await api.notifications.unreadCount();
+			},
+			inputSchema: z.object({}),
+			name: 'get_unread_notifications',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the signed-in home timeline from social-api.',
+			handler: async (input: {
+				action?: string | undefined;
+				limit?: number | undefined;
+				timestamp?: string | undefined;
+			}) => {
+				AuthGuard.require(hasAuth, 'get_timeline');
+
+				return await api.feed.timeline(input);
+			},
+			inputSchema: z.object({
+				action: z.string().optional(),
+				limit: z.number().int().min(1).max(100).optional(),
+				timestamp: z.string().optional(),
+			}),
+			name: 'get_timeline',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the post feed of one public deck.',
+			handler: async (input: {
+				action?: string | undefined;
+				limit?: number | undefined;
+				publicId: string;
+				timestamp?: string | undefined;
+			}) => {
+				const { publicId, ...options } = input;
+
+				return await api.feed.deck(publicId, options);
+			},
+			inputSchema: z.object({
+				action: z.string().optional(),
+				limit: z.number().int().min(1).max(100).optional(),
+				publicId: z.string().trim().min(1),
+				timestamp: z.string().optional(),
+			}),
+			name: 'get_deck_feed',
+		});
+
+		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
 				'Log out the current Moxfield session. This invalidates the stored refresh token; capture a new session before using authenticated tools.',

@@ -45,6 +45,7 @@ import DeckViewSettingsOptionsSchema from './decks/deck-view-settings-options.sc
 import LibrarySearchOptionsSchema from './decks/library-search-options.schema';
 import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
+import NotificationFeedOptionsSchema from './notifications/notification-feed-options.schema';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
 import TradeBinderDeleteOptionsSchema from './trade-binders/trade-binder-delete-options.schema';
@@ -230,7 +231,10 @@ const INPUT_CONTRACTS = {
 	}),
 	decksUsePreferred: z.strictObject({ deck: DeckReferenceSchema }),
 	decksViewer: z.strictObject({ publicId: identifier }),
+	feedDeck: z.strictObject({ options: NotificationFeedOptionsSchema, publicId: identifier }),
+	feedTimeline: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	hubsList: z.strictObject({ options: HubListOptionsSchema }),
+	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

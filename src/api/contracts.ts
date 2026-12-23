@@ -48,8 +48,10 @@ import type {
 	DeckSearchType,
 	DeckUpdateResultType,
 	DeckViewerType,
+	FeedPage,
 	HubSearchType,
 	LikeCountType,
+	NotificationPage,
 	NotificationPreferenceType,
 	PersonalDeckSearchType,
 	PreferredPrintingPageType,
@@ -186,7 +188,11 @@ interface ContractMap {
 	decksUseCheapestCard: CardType;
 	decksUsePreferred: undefined;
 	decksViewer: DeckViewerType;
+	feedDeck: FeedPage;
+	feedTimeline: FeedPage;
 	hubsList: HubSearchType;
+	notificationsList: NotificationPage;
+	notificationsUnreadCount: number;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];
