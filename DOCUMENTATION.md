@@ -1864,6 +1864,20 @@ The answer carries a fresh bearer token and a rotated refresh cookie, and the se
 
 The context has one schema per section, and each one is exported as a type of its own: `AccountRefreshType` (credentials, profile and settings), `AccountFollowsType`, `AccountWishListType` (the wish-list deck and its `viewerInfo`), `AccountWishListDeckType`, `AccountListsType` (the Commander card lists), `CommanderBracketsType` (`rulesVersion` and the per-card game-changer categories) and `AccountMutedUserType` (`id`, `mutedAtUtc` and the muted user summary).
 
+### `notificationPreferences(): Promise<NotificationPreferencesType[]>`
+
+Reads the notification delivery preferences of the signed-in account: one entry per notification type and subscription channel with its email, browser-push and device-push booleans. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+
+- **Endpoint**: `GET /v1/notifications/preferences`
+
+```typescript
+const preferences = await moxfield.account.notificationPreferences();
+
+const emailTypes = preferences
+  .filter(preference => preference.subscriptionType === 'email' && preference.sendEmail)
+  .map(preference => preference.notificationType);
+```
+
 ### `logout(): Promise<void>`
 
 Closes the current session. The refresh cookie it invalidates stops working, so the caller has to sign in again to get a new one. It needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
@@ -2457,6 +2471,7 @@ also returns `commanders` and `partners` decklist lines from the full deck):
 | Tool | Library method |
 |---|---|
 | `get_account_context` | `account.startup` |
+| `get_notification_preferences` | `account.notificationPreferences` |
 | `logout_account` | `account.logout` |
 | `logout_account_everywhere` | `account.logoutEverywhere` |
 | `get_deck_bookmarks` | `decks.bookmarks` |

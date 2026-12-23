@@ -6,6 +6,7 @@ import INPUT_CONTRACTS from './contracts';
 describe('input contracts', () => {
 	it('registers a contract for every method with inputs', () => {
 		const expected = [
+			'accountNotificationPreferences',
 			'cardsById',
 			'cardsBySet',
 			'cardsCheapestPrintings',

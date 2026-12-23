@@ -143,6 +143,7 @@ export type * from './output/legalities/legalities.types';
 export type * from './output/like-count/like-count.types';
 export type * from './output/meld-part/meld-part.types';
 export type * from './output/meld-result/meld-result.types';
+export type * from './output/notification-preferences/notification-preferences.types';
 export type * from './output/original-deck/original-deck.types';
 export type * from './output/personal-deck-search/personal-deck-search.types';
 export type * from './output/personal-deck/personal-deck.types';
