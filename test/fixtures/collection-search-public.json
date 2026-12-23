@@ -98,7 +98,10 @@
 			"notes": null,
 			"purchasePrice": null,
 			"quantity": 2,
-			"tradeBinder": null
+			"tradeBinder": null,
+			"isFoil": false,
+			"isPrefPrinting": false,
+			"rarity": "rare"
 		},
 		{
 			"card": {
@@ -257,17 +260,36 @@
 				"id": "binder-1",
 				"name": "Trade binder",
 				"publicId": "binder-1-public"
-			}
+			},
+			"isFoil": true,
+			"isPrefPrinting": false,
+			"rarity": "common"
 		}
 	],
-	"hasMore": false,
 	"pageNumber": 1,
 	"pageSize": 2,
-	"searchSessionId": "search-session-public",
 	"totalPages": 1,
 	"totalResults": 2,
 	"user": {
 		"profileImageUrl": "https://assets.moxfield.net/profile/original/avatar-1.webp",
 		"userName": "MoxfieldTester"
+	},
+	"totalOverall": 3,
+	"totalCommon": 1,
+	"totalUncommon": 0,
+	"totalRare": 1,
+	"totalMythic": 0,
+	"areTotalsPartial": false,
+	"isEmpty": false,
+	"totals": {
+		"totalCommon": 1,
+		"totalMythic": 0,
+		"totalOverall": 3,
+		"totalRare": 1,
+		"totalUncommon": 0
+	},
+	"totalPrices": {
+		"tix": 0.0,
+		"usd": 41.5
 	}
 }

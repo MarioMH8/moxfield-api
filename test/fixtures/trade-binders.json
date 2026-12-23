@@ -9,7 +9,10 @@
 		"id": "binder-1",
 		"name": "Trade binder",
 		"publicId": "binder-1-public",
-		"visibility": "public"
+		"visibility": "public",
+		"createdAtUtc": "2026-12-01T10:00:00Z",
+		"lastUpdatedAtUtc": "2026-12-02T10:00:00Z",
+		"isPinned": false
 	},
 	{
 		"createdBy": {
@@ -21,6 +24,9 @@
 		"id": "binder-2",
 		"name": "Bulk rares",
 		"publicId": "binder-2-public",
-		"visibility": "unlisted"
+		"visibility": "unlisted",
+		"createdAtUtc": "2026-12-01T10:00:00Z",
+		"lastUpdatedAtUtc": "2026-12-02T10:00:00Z",
+		"isPinned": false
 	}
 ]

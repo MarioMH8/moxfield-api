@@ -52,6 +52,7 @@ import type {
 	LikeCountType,
 	PersonalDeckSearchType,
 	PreferredPrintingPageType,
+	PreferredPrintingType,
 	PublicCollectionSearchType,
 	RecentTagsType,
 	TradeBinderSearchType,
@@ -197,7 +198,7 @@ interface ContractMap {
 	wishlistClearPreferredPrintings: undefined;
 	wishlistGet: AccountWishListType;
 	wishlistImportFromCollection: undefined;
-	wishlistPreferredPrinting: CardEditionType;
+	wishlistPreferredPrinting: PreferredPrintingType;
 	wishlistPreferredPrintings: PreferredPrintingPageType;
 	wishlistRemovePreferredPrinting: undefined;
 	wishlistSetPreferredPrinting: undefined;

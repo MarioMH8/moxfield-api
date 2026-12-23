@@ -10,9 +10,12 @@ import { VisibilitySchema } from '../visibility';
  * it and Moxfield sends its own user summary there.
  */
 const TradeBinderSchema = z.strictObject({
+	createdAtUtc: z.coerce.date(),
 	createdBy: z.record(z.string(), z.unknown()).nullish(),
 	description: z.string().nullish(),
 	id: z.string(),
+	isPinned: z.boolean(),
+	lastUpdatedAtUtc: z.coerce.date(),
 	name: z.string(),
 	publicId: z.string(),
 	visibility: VisibilitySchema,

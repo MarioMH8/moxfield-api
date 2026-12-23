@@ -102,7 +102,10 @@
 				"id": "binder-1",
 				"name": "Trade binder",
 				"publicId": "binder-1-public"
-			}
+			},
+			"isFoil": false,
+			"isPrefPrinting": false,
+			"rarity": "rare"
 		},
 		{
 			"card": {
@@ -261,13 +264,14 @@
 				"id": "binder-1",
 				"name": "Trade binder",
 				"publicId": "binder-1-public"
-			}
+			},
+			"isFoil": true,
+			"isPrefPrinting": false,
+			"rarity": "common"
 		}
 	],
-	"hasMore": false,
 	"pageNumber": 1,
 	"pageSize": 25,
-	"searchSessionId": "search-session-binder",
 	"totalPages": 1,
 	"totalResults": 2,
 	"tradeBinder": {
@@ -280,6 +284,26 @@
 		"id": "binder-1",
 		"name": "Trade binder",
 		"publicId": "binder-1-public",
-		"visibility": "public"
+		"visibility": "public",
+		"createdAtUtc": "2026-12-01T10:00:00Z",
+		"lastUpdatedAtUtc": "2026-12-02T10:00:00Z",
+		"isPinned": false
+	},
+	"totalOverall": 4,
+	"totalCommon": 1,
+	"totalUncommon": 0,
+	"totalRare": 1,
+	"totalMythic": 0,
+	"isEmpty": false,
+	"totals": {
+		"totalCommon": 1,
+		"totalMythic": 0,
+		"totalOverall": 4,
+		"totalRare": 1,
+		"totalUncommon": 0
+	},
+	"totalPrices": {
+		"tix": 0.0,
+		"usd": 41.5
 	}
 }

@@ -5,20 +5,30 @@ import { CollectionItemSchema } from '../collection-item';
 /**
  * One page of a public collection (`GET /v1/collections/search/{publicId}`).
  *
- * It carries the collection items and the owner the public collection page
- * shows, but not the private account's totals: those are only in
- * `CollectionSearchSchema`.
- *
- * The shape is inferred from the web client; see `CollectionSearchSchema`.
+ * It carries the same totals as the private collection search plus the owner
+ * the public collection page shows.
  */
 const PublicCollectionSearchSchema = z.strictObject({
+	areTotalsPartial: z.boolean(),
 	data: z.array(CollectionItemSchema),
-	hasMore: z.boolean(),
+	isEmpty: z.boolean(),
 	pageNumber: z.number(),
 	pageSize: z.number(),
-	searchSessionId: z.string(),
+	totalCommon: z.number(),
+	totalMythic: z.number(),
+	totalOverall: z.number(),
 	totalPages: z.number(),
+	totalPrices: z.record(z.string(), z.number()),
+	totalRare: z.number(),
 	totalResults: z.number(),
+	totalUncommon: z.number(),
+	totals: z.strictObject({
+		totalCommon: z.number(),
+		totalMythic: z.number(),
+		totalOverall: z.number(),
+		totalRare: z.number(),
+		totalUncommon: z.number(),
+	}),
 	user: z.record(z.string(), z.unknown()),
 });
 

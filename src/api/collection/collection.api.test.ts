@@ -56,9 +56,10 @@ describe('CollectionApi.search', () => {
 
 		expect(page.totalResults).toBe(6);
 		expect(page.totalPages).toBe(2);
-		expect(page.hasMore).toBe(true);
-		expect(page.searchSessionId).toBe('search-session-private');
+		expect(page.areTotalsPartial).toBe(false);
+		expect(page.isEmpty).toBe(false);
 		expect(page.totalOverall).toBe(20);
+		expect(page.totals.totalOverall).toBe(20);
 		expect(page.data).toHaveLength(3);
 	});
 
@@ -104,7 +105,8 @@ describe('CollectionApi.searchPublic', () => {
 		expect(url.searchParams.get('q')).toBe('sol ring');
 		expect(page.user['userName']).toBe('MoxfieldTester');
 		expect(page.data).toHaveLength(2);
-		expect(page.hasMore).toBe(false);
+		expect(page.isEmpty).toBe(false);
+		expect(page.totals.totalOverall).toBe(page.totalOverall);
 	});
 
 	it('encodes the public id once and rejects a blank one', async () => {
@@ -129,6 +131,9 @@ describe('collection schemas', () => {
 			expect(item.quantity).toBe(2);
 			expect(item.language?.code).toBe('en');
 			expect(item.createdAtUtc).toBeInstanceOf(Date);
+			expect(typeof item.isFoil).toBe('boolean');
+			expect(typeof item.isPrefPrinting).toBe('boolean');
+			expect(item.rarity).toBe(item.card.rarity);
 		}
 	});
 
@@ -152,6 +157,7 @@ describe('collection schemas', () => {
 
 		const item = collectionSearch.data[0];
 		expect(CollectionItemSchema.safeParse(without(item, 'quantity')).success).toBe(false);
+		expect(CollectionItemSchema.safeParse(without(item, 'rarity')).success).toBe(false);
 		expect(CollectionItemSchema.safeParse(without(item, 'card')).success).toBe(false);
 	});
 

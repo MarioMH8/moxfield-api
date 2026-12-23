@@ -3,7 +3,7 @@ import { BASE, captureError, createApi, requestedUrl, requests, TEST_AUTH, witho
 import { describe, expect, it } from 'bun:test';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import type { AccountWishListType, CardEditionType, PreferredPrintingPageType } from '../../schemas/output';
+import type { AccountWishListType, PreferredPrintingPageType, PreferredPrintingType } from '../../schemas/output';
 import { AccountWishListSchema, PreferredPrintingPageSchema, PreferredPrintingSchema } from '../../schemas/output';
 
 const WISHLIST_URL = `${BASE}/v3/wishlist`;
@@ -77,13 +77,15 @@ describe('WishlistApi.preferredPrintings', () => {
 });
 
 describe('WishlistApi.preferredPrinting', () => {
-	it('reads the preferred printing of one card as an edition', async () => {
-		const printing: CardEditionType = await api.preferredPrinting('LK7Nd');
+	it('reads the preferred printing of one card', async () => {
+		const printing: PreferredPrintingType = await api.preferredPrinting('LK7Nd');
 
 		expect(requestedUrl(0).pathname).toBe('/preferred-printings/LK7Nd');
 		expect(printing.uniqueCardId).toBe('LK7Nd');
 		expect(printing.cardId).toBe('6gveR');
-		expect(printing.releasedAt).toBeInstanceOf(Date);
+		expect(printing.finish).toBe('nonFoil');
+		expect(printing.createdAtUtc).toBeInstanceOf(Date);
+		expect(printing.card.name).toBe('Searing Soloist');
 	});
 
 	it('encodes the id once and rejects a blank one', async () => {
@@ -129,7 +131,9 @@ describe('preferred printing schemas', () => {
 		expect(PreferredPrintingSchema.safeParse({ ...entry, finish: 'matte' }).success).toBe(false);
 	});
 
-	it('parses the single preferred printing as a card edition', () => {
-		expect(preferredPrinting.releasedAt).toBeTypeOf('string');
+	it('parses the single preferred printing entry', () => {
+		expect(preferredPrinting.finish).toBe('nonFoil');
+		expect(preferredPrinting.createdAtUtc).toBeTypeOf('string');
+		expect(PreferredPrintingSchema.safeParse(without(preferredPrinting, 'cardId')).success).toBe(false);
 	});
 });

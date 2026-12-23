@@ -82,7 +82,10 @@
 				"defaultFinish": "nonFoil"
 			},
 			"finish": "nonFoil",
-			"uniqueCardId": "LK7Nd"
+			"uniqueCardId": "LK7Nd",
+			"cardId": "6gveR",
+			"createdAtUtc": "2026-12-01T10:00:00Z",
+			"lastUpdatedAtUtc": "2026-12-02T10:00:00Z"
 		},
 		{
 			"card": {
@@ -221,7 +224,10 @@
 				"defaultFinish": "nonFoil"
 			},
 			"finish": "foil",
-			"uniqueCardId": "YM3Kw"
+			"uniqueCardId": "YM3Kw",
+			"cardId": "E6pvN",
+			"createdAtUtc": "2026-12-01T10:00:00Z",
+			"lastUpdatedAtUtc": "2026-12-02T10:00:00Z"
 		}
 	],
 	"pageNumber": 1,

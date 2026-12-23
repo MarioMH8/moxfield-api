@@ -10,7 +10,7 @@
 		"layout": "normal",
 		"cmc": 4,
 		"type": "3",
-		"type_line": "Creature — Orc Bard",
+		"type_line": "Creature \u2014 Orc Bard",
 		"oracle_text": "When this creature enters, conjure a card named Aria of Flame onto the battlefield.\nIf a red source you control would deal damage to a permanent or player, it deals that much damage plus 1 instead.",
 		"mana_cost": "{2}{R}{R}",
 		"power": "3",
@@ -96,5 +96,8 @@
 	"notes": null,
 	"purchasePrice": null,
 	"quantity": 2,
-	"tradeBinder": null
+	"tradeBinder": null,
+	"isFoil": false,
+	"isPrefPrinting": false,
+	"rarity": "rare"
 }
