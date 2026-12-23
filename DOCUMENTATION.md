@@ -2328,6 +2328,19 @@ collection items, preferred printings and binder pages compactly by default):
 | `list_trade_binders` | `tradeBinders.list` |
 | `get_trade_binder` | `tradeBinders.get` |
 
+Authenticated collection write and bulk tools (mutations return the updated
+collection item or `{ success: true }`):
+
+| Tool | Library method |
+|---|---|
+| `add_collection_card` | `collection.add` |
+| `update_collection_card` | `collection.update` |
+| `remove_collection_card` | `collection.remove` |
+| `clear_collection` | `collection.clear` |
+| `bulk_remove_collection` | `collection.bulkRemove` |
+| `bulk_move_collection_to_trade_binder` | `collection.bulkMoveToTradeBinder` |
+| `bulk_remove_collection_from_trade_binder` | `collection.bulkRemoveFromTradeBinder` |
+
 Authenticated deck lifecycle and configuration tools:
 
 | Tool | Library method |
