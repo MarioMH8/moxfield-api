@@ -1,5 +1,3 @@
-import { Buffer } from 'node:buffer';
-
 import type { DeckListType, DeckSummaryType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckBracketOptionsSchema from '@lib/schemas/input/decks/deck-bracket-options.schema';
 import DeckCloneOptionsSchema from '@lib/schemas/input/decks/deck-clone-options.schema';
@@ -12,11 +10,10 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import AuthGuard from './auth-guard';
+import Base64File from './base64-file';
 import Projections from './projections';
 import ToolRegistrar from './register';
 import { deckReferenceSchema, internalIdField, publicIdField, visibilitySchema } from './schemas';
-
-const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 const visibilityField = visibilitySchema.describe('Deck visibility.');
 const tagListSchema = z.array(z.string()).describe('Tags to store; an empty list clears them.');
@@ -112,7 +109,7 @@ class AuthDeckLifecycleTools {
 				usePrefPrintings?: boolean | undefined;
 			}) => {
 				AuthGuard.require(hasAuth, 'import_deck_file');
-				const file = this.decodeBase64File(input.contentBase64, input.filename);
+				const file = Base64File.decode(input.contentBase64, input.filename);
 				const options = {
 					pricingProvider: input.pricingProvider,
 					replaceAll: input.replaceAll,
@@ -298,17 +295,6 @@ class AuthDeckLifecycleTools {
 		}
 
 		return { ...result, deck: Projections.projectDeck(result.deck) };
-	}
-
-	private static decodeBase64File(contentBase64: string, filename: string): File {
-		const normalized = contentBase64.replaceAll(/\s+/g, '');
-		if (normalized.length % 4 !== 0 || !BASE64_PATTERN.test(normalized)) {
-			throw new TypeError('contentBase64 must be a valid base64 encoded file');
-		}
-
-		const bytes = Buffer.from(normalized, 'base64');
-
-		return new File([bytes], filename, { type: 'text/plain' });
 	}
 
 	private static async findDeckForDelete(api: MoxfieldApi, internalId: string): Promise<DeckSummaryType> {
