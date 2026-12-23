@@ -1,4 +1,6 @@
 import type { default as MoxfieldApi } from '@lib/moxfield-api';
+import PreferredPrintingSetOptionsSchema from '@lib/schemas/input/wishlist/preferred-printing-set-options.schema';
+import PreferredPrintingsImportOptionsSchema from '@lib/schemas/input/wishlist/preferred-printings-import-options.schema';
 import PreferredPrintingsOptionsSchema from '@lib/schemas/input/wishlist/preferred-printings-options.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -15,6 +17,10 @@ const preferredPrintingSchema = z.object({
 });
 type PreferredPrintingsPageInput = z.infer<typeof preferredPrintingsPageSchema>;
 type PreferredPrintingInput = z.infer<typeof preferredPrintingSchema>;
+const preferredPrintingWriteSchema = PreferredPrintingSetOptionsSchema.extend({
+	uniqueCardId: z.string().trim().min(1).describe('Unique card id (`uniqueCardId`), not a printing id.'),
+});
+type PreferredPrintingWriteInput = z.infer<typeof preferredPrintingWriteSchema>;
 
 class WishlistTools {
 	static register(server: McpServer, api: MoxfieldApi, hasAuth: boolean): void {
@@ -62,6 +68,60 @@ class WishlistTools {
 			},
 			inputSchema: preferredPrintingSchema,
 			name: 'get_preferred_printing',
+		});
+
+		ToolRegistrar.register(server, {
+			description: 'Set the preferred printing (cardId and finish) for one card by uniqueCardId.',
+			handler: async (input: PreferredPrintingWriteInput) => {
+				AuthGuard.require(hasAuth, 'set_preferred_printing');
+				const { cardId, finish, uniqueCardId } = input;
+				await api.wishlist.setPreferredPrinting(uniqueCardId, { cardId, finish });
+
+				return { success: true };
+			},
+			inputSchema: preferredPrintingWriteSchema,
+			name: 'set_preferred_printing',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Remove the preferred printing of one card by uniqueCardId.',
+			handler: async (input: { uniqueCardId: string }) => {
+				AuthGuard.require(hasAuth, 'remove_preferred_printing');
+				await api.wishlist.removePreferredPrinting(input.uniqueCardId);
+
+				return { success: true };
+			},
+			inputSchema: z.object({
+				uniqueCardId: z.string().trim().min(1).describe('Unique card id (`uniqueCardId`), not a printing id.'),
+			}),
+			name: 'remove_preferred_printing',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Delete every preferred printing of the signed-in account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'clear_preferred_printings');
+				await api.wishlist.clearPreferredPrintings();
+
+				return { success: true };
+			},
+			inputSchema: z.object({}),
+			name: 'clear_preferred_printings',
+		});
+
+		ToolRegistrar.register(server, {
+			description:
+				'Derive the preferred printings from the signed-in collection; pass clearExisting=true to replace the current ones.',
+			handler: async (input: z.infer<typeof PreferredPrintingsImportOptionsSchema>) => {
+				AuthGuard.require(hasAuth, 'import_preferred_printings_from_collection');
+				await api.wishlist.importFromCollection(input);
+
+				return { success: true };
+			},
+			inputSchema: PreferredPrintingsImportOptionsSchema,
+			name: 'import_preferred_printings_from_collection',
 		});
 	}
 }
