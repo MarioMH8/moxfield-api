@@ -271,7 +271,7 @@ Deck folders:
 | `POST` | `/v1/collections/bulk/move-to-trade-binder` | implemented | Move to a binder (`{ collectionCardIds, tradeBinderId }`, `collection.bulkMoveToTradeBinder()`). |
 | `POST` | `/v1/collections/bulk/remove-from-trade-binder` | implemented | Remove from a binder (`collection.bulkRemoveFromTradeBinder()`). |
 | `POST` | `/v1/collections/import-deck` | implemented | Import a deck (`collection.importDeck()`). Query: `deckId`, condition, language, binder, pricing. *Shape inferred.* |
-| `POST` | `/v1/collections/import-file` | pending | Import a file (multipart). |
+| `POST` | `/v1/collections/import-file` | implemented | Import a file (`collection.importFile()`). Multipart `file` field; shared query options. *Shape inferred.* |
 | `POST` | `/v1/collections/import-profile` | implemented | Import another user's collection (`collection.importProfile()`). Query: `userName`, condition, language, binder, pricing. *Shape inferred.* |
 | `GET` | `/v1/collections/search` | implemented | Private collection search (Scryfall syntax + filters + pagination). `collection.search()`. |
 | `GET` | `/v1/collections/search/{publicId}` | implemented | Public collection search. `collection.searchPublic()`. |

@@ -216,6 +216,26 @@ class CollectionApi {
 	}
 
 	/**
+	 * Imports a multipart file into the signed-in collection
+	 * (`POST /v1/collections/import-file`). The file is sent as the `file`
+	 * form field and the shared import options travel in the query; the
+	 * default filename is `collection.txt` when the blob has no name. The
+	 * answer reports the imported count and the unresolved lines.
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
+	 */
+	async importFile(file: Blob, options: CollectionImportOptions = {}): Promise<CollectionImportType> {
+		this.requireSession('importFile');
+		const form = new FormData();
+		form.append('file', file, file instanceof File && file.name !== '' ? file.name : 'collection.txt');
+		const url = Query.withParameters(`${COLLECTION_URL}/import-file`, CollectionApi.importParameters(options));
+		this.reader.validateInput('collectionImportFile', { file, options });
+
+		return this.reader.json('collectionImportFile', url, { body: form, method: 'POST' });
+	}
+
+	/**
 	 * Imports another user's public collection into the signed-in collection
 	 * (`POST /v1/collections/import-profile`). `userName` is the profile whose
 	 * collection is copied, and the options travel in the query. The answer
