@@ -64,6 +64,7 @@ import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
+import linkMetadata from './link-metadata.json';
 import notificationPage from './notification-page.json';
 import notificationPreferences from './notification-preferences.json';
 import personalSearch from './personal-search.json';
@@ -71,6 +72,7 @@ import post from './post.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
 import recentTagsCards from './recent-tags-cards.json';
+import repostCount from './repost-count.json';
 import recentTagsDeck from './recent-tags-deck.json';
 import sets from './sets.json';
 import leaSet from './set-lea.json';
@@ -172,6 +174,7 @@ export {
 	hubsUnfiltered,
 	librarySearch,
 	likeCount,
+	linkMetadata,
 	notificationPage,
 	notificationPreferences,
 	personalSearch,
@@ -179,6 +182,7 @@ export {
 	preferredPrinting,
 	preferredPrintings,
 	recentTagsCards,
+	repostCount,
 	recentTagsDeck,
 	leaSet,
 	sets,

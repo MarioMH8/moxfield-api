@@ -1,4 +1,4 @@
-import { feedPage, post } from '@test/fixtures';
+import { feedPage, likeCount, linkMetadata, post, repostCount } from '@test/fixtures';
 import { captureError, createApi, createStrictApi, requests, TEST_AUTH } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
@@ -69,5 +69,42 @@ describe('PostsApi reads', () => {
 		expect(replies.feed.length).toBe(1);
 		expect(await captureError(() => strict.get(' '))).toBeInstanceOf(TypeError);
 		expect(await captureError(() => strict.replies(' '))).toBeInstanceOf(TypeError);
+	});
+});
+
+describe('PostsApi reactions and metadata', () => {
+	it('likes, unlikes, reposts, unreposts, deletes and reads link metadata', async () => {
+		const api = createApi({ auth: TEST_AUTH }).posts;
+
+		expect(await api.like('post-1')).toEqual(likeCount);
+		expect(await api.unlike('post-1')).toEqual(likeCount);
+		expect(await api.repost('post-1')).toEqual(repostCount);
+		expect(await api.unrepost('post-1')).toEqual(repostCount);
+		expect(await api.delete('post-1')).toBeUndefined();
+		expect(await api.metadata('https://example.com')).toEqual(linkMetadata);
+
+		expect(requests.map(request => `${request.method} ${request.url.replace(SOCIAL, '')}`)).toEqual([
+			'POST /posts/post-1/like',
+			'POST /posts/post-1/unlike',
+			'POST /posts/post-1/repost',
+			'POST /posts/post-1/unrepost',
+			'DELETE /posts/post-1',
+			'POST /posts/meta-data',
+		]);
+		expect(await requests.at(5)?.json()).toEqual({ url: 'https://example.com' });
+	});
+
+	it('validates on strict and requires a session for mutations', async () => {
+		const strict = createStrictApi({ auth: TEST_AUTH }).posts;
+		const reposted = await strict.repost('post-1');
+		expect(reposted.repostCount).toBe(repostCount.repostCount);
+		expect(await strict.metadata('https://example.com')).toEqual(linkMetadata);
+
+		const anonymous = createApi().posts;
+		expect(await captureError(() => anonymous.like('post-1'))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.unlike('post-1'))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.repost('post-1'))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.unrepost('post-1'))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.delete('post-1'))).toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 });

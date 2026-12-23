@@ -51,6 +51,7 @@ import type {
 	FeedPage,
 	HubSearchType,
 	LikeCountType,
+	LinkMetadataType,
 	NotificationPage,
 	NotificationPreferenceType,
 	PersonalDeckSearchType,
@@ -58,6 +59,7 @@ import type {
 	PreferredPrintingType,
 	PublicCollectionSearchType,
 	RecentTagsType,
+	RepostCountType,
 	SetType,
 	SocialPost,
 	TradeBinderSearchType,
@@ -198,8 +200,14 @@ interface ContractMap {
 	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
 	postsCreate: SocialPost;
+	postsDelete: undefined;
 	postsGet: SocialPost;
+	postsLike: LikeCountType;
+	postsMetadata: LinkMetadataType;
 	postsReplies: FeedPage;
+	postsRepost: RepostCountType;
+	postsUnlike: LikeCountType;
+	postsUnrepost: RepostCountType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];

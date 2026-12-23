@@ -309,11 +309,11 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `GET` | `/posts/{postId}?limit=` | implemented | public | One post (`posts.get()`). |
 | `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | implemented | public | Replies (`posts.replies()`). |
 | `POST` | `/posts` | implemented | auth | Create a post (`posts.create()`, multipart). |
-| `POST` | `/posts/{postId}/like` / `unlike` | pending | auth | React. |
-| `POST` | `/posts/{postId}/repost` / `unrepost` | pending | auth | Repost. |
-| `DELETE` | `/posts/{postId}` | pending | auth | Delete. |
+| `POST` | `/posts/{postId}/like` / `unlike` | implemented | auth | React (`posts.like()` / `unlike()`). |
+| `POST` | `/posts/{postId}/repost` / `unrepost` | implemented | auth | Repost (`posts.repost()` / `unrepost()`). |
+| `DELETE` | `/posts/{postId}` | implemented | auth | Delete (`posts.delete()`). |
 | `POST` | `/posts/{postId}/moderate` | out of scope | auth | Moderate. |
-| `POST` | `/posts/meta-data` | pending | public | Link preview metadata (`{ url }`). |
+| `POST` | `/posts/meta-data` | implemented | public | Link preview metadata (`posts.metadata()`, `{ url }`). |
 
 ### Public discovery (no session)
 

@@ -1969,6 +1969,13 @@ Reads one public post and its paginated reply feed. Both reject a blank id befor
 
 - **Endpoints**: `GET /posts/{id}`, `GET /posts/{id}/replies?limit=&action=&timestamp=`
 
+### Reactions and metadata
+
+- `posts.like(id)` / `posts.unlike(id)` return `LikeCountType` (`{ likeCount }`); require `auth`.
+- `posts.repost(id)` / `posts.unrepost(id)` return `RepostCountType` (`{ repostCount }`); require `auth`.
+- `posts.delete(id)` deletes a post (`DELETE /posts/{id}`); requires `auth` and resolves with nothing.
+- `posts.metadata(url)` posts `{ url }` to `POST /posts/meta-data` and returns `LinkMetadataType`; no session needed.
+
 ## Cards
 
 Methods on `moxfield.cards`.

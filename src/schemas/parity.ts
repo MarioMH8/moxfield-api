@@ -134,6 +134,7 @@ import HubTypeSchema from './output/hub/hub.schema';
 import LegalitiesTypeSchema from './output/legalities/legalities.schema';
 import LibrarySearchOptionsSchema from './input/decks/library-search-options.schema';
 import LikeCountTypeSchema from './output/like-count/like-count.schema';
+import LinkMetadataTypeSchema from './output/link-metadata/link-metadata.schema';
 import MeldPartTypeSchema from './output/meld-part/meld-part.schema';
 import MeldResultTypeSchema from './output/meld-result/meld-result.schema';
 import NotificationSchema from './output/notification/notification.schema';
@@ -156,6 +157,7 @@ import ProviderPricesTypeSchema from './output/provider-prices/provider-prices.s
 import PublicCollectionSearchTypeSchema from './output/public-collection-search/public-collection-search.schema';
 import RarityTypeSchema from './output/rarity/rarity.schema';
 import RecentTagsTypeSchema from './output/recent-tags/recent-tags.schema';
+import RepostCountTypeSchema from './output/repost-count/repost-count.schema';
 import SetTypeSchema from './output/set/set.schema';
 import SetTypeTypeSchema from './output/set-type/set-type.schema';
 import SocialPostSchema from './output/social-post/social-post.schema';
@@ -315,6 +317,7 @@ import type { HubType } from './output/hub/hub.types';
 import type { LegalitiesType } from './output/legalities/legalities.types';
 import type { LibrarySearchOptions } from './input/decks/library-search-options.types';
 import type { LikeCountType } from './output/like-count/like-count.types';
+import type { LinkMetadataType } from './output/link-metadata/link-metadata.types';
 import type { MeldPartType } from './output/meld-part/meld-part.types';
 import type { MeldResultType } from './output/meld-result/meld-result.types';
 import type { Notification } from './output/notification/notification.types';
@@ -337,6 +340,7 @@ import type { ProviderPricesType } from './output/provider-prices/provider-price
 import type { PublicCollectionSearchType } from './output/public-collection-search/public-collection-search.types';
 import type { RarityType } from './output/rarity/rarity.types';
 import type { RecentTagsType } from './output/recent-tags/recent-tags.types';
+import type { RepostCountType } from './output/repost-count/repost-count.types';
 import type { SetType } from './output/set/set.types';
 import type { SetTypeType } from './output/set-type/set-type.types';
 import type { SocialPost } from './output/social-post/social-post.types';
@@ -499,6 +503,7 @@ export type HubTypeParity = Assert<Equal<ReturnType<typeof HubTypeSchema.parse>,
 export type LegalitiesTypeParity = Assert<Equal<ReturnType<typeof LegalitiesTypeSchema.parse>, LegalitiesType>>;
 export type LibrarySearchOptionsParity = Assert<Equal<ReturnType<typeof LibrarySearchOptionsSchema.parse>, LibrarySearchOptions>>;
 export type LikeCountTypeParity = Assert<Equal<ReturnType<typeof LikeCountTypeSchema.parse>, LikeCountType>>;
+export type LinkMetadataTypeParity = Assert<Equal<ReturnType<typeof LinkMetadataTypeSchema.parse>, LinkMetadataType>>;
 export type MeldPartTypeParity = Assert<Equal<ReturnType<typeof MeldPartTypeSchema.parse>, MeldPartType>>;
 export type MeldResultTypeParity = Assert<Equal<ReturnType<typeof MeldResultTypeSchema.parse>, MeldResultType>>;
 export type NotificationParity = Assert<Equal<ReturnType<typeof NotificationSchema.parse>, Notification>>;
@@ -521,6 +526,7 @@ export type ProviderPricesTypeParity = Assert<Equal<ReturnType<typeof ProviderPr
 export type PublicCollectionSearchTypeParity = Assert<Equal<ReturnType<typeof PublicCollectionSearchTypeSchema.parse>, PublicCollectionSearchType>>;
 export type RarityTypeParity = Assert<Equal<ReturnType<typeof RarityTypeSchema.parse>, RarityType>>;
 export type RecentTagsTypeParity = Assert<Equal<ReturnType<typeof RecentTagsTypeSchema.parse>, RecentTagsType>>;
+export type RepostCountTypeParity = Assert<Equal<ReturnType<typeof RepostCountTypeSchema.parse>, RepostCountType>>;
 export type SetTypeParity = Assert<Equal<ReturnType<typeof SetTypeSchema.parse>, SetType>>;
 export type SetTypeTypeParity = Assert<Equal<ReturnType<typeof SetTypeTypeSchema.parse>, SetTypeType>>;
 export type SocialPostParity = Assert<Equal<ReturnType<typeof SocialPostSchema.parse>, SocialPost>>;
