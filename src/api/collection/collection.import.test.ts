@@ -1,6 +1,7 @@
 import { collectionDownloadText, collectionImport } from '@test/fixtures';
 import network from '@test/setup';
 import {
+	BASE,
 	captureError,
 	createApi,
 	createStrictApi,
@@ -136,13 +137,18 @@ describe('CollectionApi.importProfile', () => {
 });
 
 describe('CollectionApi.download', () => {
-	it('downloads the collection text from api.moxfield.com with the session headers', async () => {
+	it('requests a download token and downloads the collection text from api.moxfield.com', async () => {
 		const body = await api.download();
 
 		expect(body).toBe(collectionDownloadText);
-		expect(requestedUrl(0).origin).toBe('https://api.moxfield.com');
-		expect(requestedUrl(0).pathname).toBe('/v1/collections/download');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/account/token/download`);
+		expect(requests.at(0)?.method).toBe('POST');
 		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+		expect(requestedUrl(1).origin).toBe('https://api.moxfield.com');
+		expect(requestedUrl(1).pathname).toBe('/v1/collections/download');
+		expect(requestedUrl(1).searchParams.get('sortColumn')).toBe('cardName');
+		expect(requestedUrl(1).searchParams.get('sortDirection')).toBe('ascending');
+		expect(requestedUrl(1).searchParams.get('access_token')).toBe('download-token');
 	});
 
 	it('rejects an HTML answer instead of returning it as collection data', async () => {

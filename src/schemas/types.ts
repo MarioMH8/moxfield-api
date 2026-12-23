@@ -89,6 +89,7 @@ export type * from './output/card/card.types';
 export type * from './output/cards-to-tokens/cards-to-tokens.types';
 export type * from './output/cheapest-printings/cheapest-printings.types';
 export type * from './output/collection-condition/collection-condition.types';
+export type * from './output/collection-download-token/collection-download-token.types';
 export type * from './output/collection-game/collection-game.types';
 export type * from './output/collection-import/collection-import.types';
 export type * from './output/collection-item/collection-item.types';

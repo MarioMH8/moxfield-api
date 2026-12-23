@@ -21,6 +21,7 @@ import Query from '../query';
 const COLLECTION_URL = `${API_BASE_URL}/v1/collections`;
 const COLLECTION_SEARCH_URL = `${COLLECTION_URL}/search`;
 const COLLECTION_DOWNLOAD_URL = 'https://api.moxfield.com/v1/collections/download';
+const COLLECTION_DOWNLOAD_TOKEN_URL = `${API_BASE_URL}/v1/account/token/download`;
 const COLLECTION_DOWNLOAD_TYPES = ['text/plain', 'text/csv', 'application/octet-stream'] as const;
 
 class CollectionApi {
@@ -198,17 +199,27 @@ class CollectionApi {
 	/**
 	 * Downloads the signed-in collection from the legacy `api.moxfield.com`
 	 * host as text or binary (`GET https://api.moxfield.com/v1/collections/download`).
-	 * The body is returned verbatim; the reader rejects an HTML challenge or
-	 * any other unexpected content type instead of handing it back as data.
+	 * The download endpoint takes a short-lived token from
+	 * `POST /v1/account/token/download` in the `access_token` query parameter
+	 * instead of accepting the session bearer directly. The body is returned
+	 * verbatim; the reader rejects an HTML challenge or any other unexpected
+	 * content type instead of handing it back as data.
 	 *
 	 * Requires `auth`: without a session this throws
 	 * `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 	 */
 	async download(): Promise<string> {
 		this.requireSession('download');
+		const token = await this.reader.json('collectionDownloadToken', COLLECTION_DOWNLOAD_TOKEN_URL, {
+			method: 'POST',
+		});
+		const parameters = new URLSearchParams();
+		parameters.set('sortColumn', 'cardName');
+		parameters.set('sortDirection', 'ascending');
+		parameters.set('access_token', token.access_token);
 
 		return this.reader.text(
-			COLLECTION_DOWNLOAD_URL,
+			Query.withParameters(COLLECTION_DOWNLOAD_URL, parameters),
 			{ method: 'GET' },
 			{ contentTypes: COLLECTION_DOWNLOAD_TYPES, host: 'api.moxfield.com' }
 		);

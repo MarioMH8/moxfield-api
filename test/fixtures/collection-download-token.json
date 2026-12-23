@@ -1,0 +1,5 @@
+{
+	"access_token": "download-token",
+	"expires_in_minutes": 1,
+	"token_type": "Bearer"
+}
