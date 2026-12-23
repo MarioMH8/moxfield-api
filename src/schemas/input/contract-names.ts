@@ -3,7 +3,11 @@
  * Kept zod-free so the default entrypoint declaration never imports zod.
  */
 type InputContractKey =
+	| 'accountDeleteBanner'
+	| 'accountDeleteProfileImage'
 	| 'accountNotificationPreferences'
+	| 'accountSetBanner'
+	| 'accountSetProfileImage'
 	| 'accountUpdateProfile'
 	| 'cardsById'
 	| 'cardsBySet'

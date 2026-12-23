@@ -188,6 +188,10 @@ function serveText(url: string, body: string) {
 const defaultHandlers = [
 	serveEmpty(`${BASE_URL}/v1/account/logout-everywhere`),
 	serveEmptyPut(`${BASE_URL}/v1/users/profile`),
+	serveEmpty(`${BASE_URL}/v1/users/profile/image`),
+	serveEmptyDelete(`${BASE_URL}/v1/users/profile/image`),
+	serveEmpty(`${BASE_URL}/v1/users/profile/background-image`),
+	serveEmptyDelete(`${BASE_URL}/v1/users/profile/background-image`),
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),

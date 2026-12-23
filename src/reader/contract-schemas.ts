@@ -80,9 +80,13 @@ const CardsNamedSchema = z.object({ cards: z.array(CardSchema) });
 const CardDetailsSchema = z.strictObject({ card: CardSchema, editions: z.array(CardEditionSchema) });
 
 const CONTRACT_SCHEMAS: ContractSchemas = {
+	accountDeleteBanner: z.undefined(),
+	accountDeleteProfileImage: z.undefined(),
 	accountLogout: z.undefined(),
 	accountLogoutEverywhere: z.undefined(),
 	accountNotificationPreferences: NotificationPreferencesSchema,
+	accountSetBanner: z.undefined(),
+	accountSetProfileImage: z.undefined(),
 	accountStartup: AccountContextSchema,
 	accountUpdateProfile: z.undefined(),
 	cardsById: z.strictObject({ card: CardSchema }),

@@ -1878,6 +1878,10 @@ const emailTypes = preferences
   .map(preference => preference.notificationType);
 ```
 
+### `setProfileImage(file: Blob)` / `deleteProfileImage()` / `setBanner(file: Blob)` / `deleteBanner()`
+
+Uploads or removes the avatar (`/v1/users/profile/image`) and the banner (`/v1/users/profile/background-image`). Uploads send multipart form data with a `file` field preserving the boundary; deletes resolve with nothing. All four require `auth`.
+
 ### `updateProfile(options: ProfileUpdateOptions): Promise<void>`
 
 Updates the public profile (`displayName`, `location`, `preferredPronouns`, `profile`) with a JSON body. Needs `auth` and resolves with nothing.

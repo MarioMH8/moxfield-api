@@ -68,7 +68,11 @@ const userSearchFilter = z
 	.describe('Free-text user name filter (at least 3 characters).');
 
 const INPUT_CONTRACTS = {
+	accountDeleteBanner: z.strictObject({}),
+	accountDeleteProfileImage: z.strictObject({}),
 	accountNotificationPreferences: z.strictObject({}),
+	accountSetBanner: z.strictObject({ file: z.instanceof(Blob) }),
+	accountSetProfileImage: z.strictObject({ file: z.instanceof(Blob) }),
 	accountUpdateProfile: z.strictObject({ options: ProfileUpdateOptionsSchema }),
 	cardsById: z.strictObject({ id: identifier }),
 	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
