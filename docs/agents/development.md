@@ -169,6 +169,13 @@ inference was wrong; re-record the endpoint with a real session and diff it
 before touching the schema. `deck` and `tradeBinder` of an item are passed
 through untyped on purpose, because Moxfield sends its own summary object there.
 
+The wish list (`wishlist.get()`) answers the same pair `startup/authenticated`
+carries as `wishList`, so its fixture is the recorded `test/fixtures/wishlist.json`
+extracted from `account-context.json` and it is validated with the account
+schema. The preferred printings fixtures are synthetic for the same reason as the
+collection ones: `preferred-printings.json` is a page built on recorded cards and
+`preferred-printing.json` is a recorded card edition.
+
 ## Card coverage
 
 The whole card surface (`search()`, `lookup()`, `named()`, `details()`,

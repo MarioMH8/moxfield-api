@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { ContractSchemas } from '../api/contracts';
 import {
 	AccountContextSchema,
+	AccountWishListSchema,
 	AuthorSchema,
 	BoardCardSchema,
 	BookmarksSchema,
@@ -50,6 +51,7 @@ import {
 	HubSearchSchema,
 	LikeCountSchema,
 	PersonalDeckSearchSchema,
+	PreferredPrintingPageSchema,
 	PublicCollectionSearchSchema,
 	RecentTagsSchema,
 	UserProfileSchema,
@@ -173,6 +175,9 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	usersFindById: UserProfileSchema,
 	usersSearch: UserSearchSchema,
 	usersTop: UserTopSchema,
+	wishlistGet: AccountWishListSchema,
+	wishlistPreferredPrinting: CardEditionSchema,
+	wishlistPreferredPrintings: PreferredPrintingPageSchema,
 };
 
 export default CONTRACT_SCHEMAS;
