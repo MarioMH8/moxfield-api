@@ -6,8 +6,8 @@ import {
 	RateLimitedMoxfieldError,
 	UnauthenticatedMoxfieldError,
 } from '../error';
-import { browserHeaders, mergeHeaderRecords } from './browser-headers';
-import { cloudflareBlockedMessage, isCloudflareBlock } from './cloudflare';
+import BrowserHeaders from './browser-headers';
+import Cloudflare from './cloudflare';
 import type { FetcherType, TextResponseOptions } from './fetcher.type';
 import type { JsonReviver, MoxfieldFetcherOptions } from './moxfield-fetcher.options';
 import RetryFetcher from './retry.fetcher';
@@ -106,7 +106,7 @@ class MoxfieldFetcher {
 		headers?: Record<string, string>
 	) {
 		const retryFetcher = RetryFetcher.create(fetcher);
-		const defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
+		const defaultHeaders = BrowserHeaders.merge(BrowserHeaders.defaults(), headers);
 
 		return async <T>(
 			read: BodyReader<T>,
@@ -171,9 +171,9 @@ class MoxfieldFetcher {
 				throw new RateLimitedMoxfieldError(retryAfter);
 			}
 			const contentType = response.headers.get('content-type');
-			if (isCloudflareBlock(response.status, contentType, body)) {
+			if (Cloudflare.isBlock(response.status, contentType, body)) {
 				throw new CloudflareBlockedError(
-					cloudflareBlockedMessage(contentType, body),
+					Cloudflare.blockedMessage(contentType, body),
 					response.headers.get('cf-ray') ?? undefined
 				);
 			}

@@ -5,7 +5,7 @@ import process from 'node:process';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
 import type { BoardCardType, BoardTypeType, DeckListType, DeckOverviewType, DeckSummaryType } from '../src';
-import { browserHeaders } from '../src/fetcher/browser-headers';
+import BrowserHeaders from '../src/fetcher/browser-headers';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
 import createFetcher from './fetcher';
 
@@ -63,7 +63,7 @@ async function createAuthenticatedApi(): Promise<StrictMoxfieldApi> {
 			},
 		},
 		fetcher: await createFetcher(),
-		headers: browserHeaders({
+		headers: BrowserHeaders.defaults({
 			clientVersion: envString('MOXFIELD_CLIENT_VERSION'),
 			userAgent: envString('MOXFIELD_USER_AGENT'),
 		}),

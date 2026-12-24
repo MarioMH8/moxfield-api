@@ -1,7 +1,7 @@
 import process from 'node:process';
 
 import type { FetcherType } from '../../src/fetcher';
-import { browserHeaderOrder } from '../../src/fetcher/browser-headers';
+import BrowserHeaders from '../../src/fetcher/browser-headers';
 import serializeRequestBody from './body';
 
 interface TlsResponse {
@@ -101,7 +101,7 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 		const { body } = await serializeRequestBody(init?.body, headers);
 		const response = await request(session, method, url, {
 			body,
-			headerOrder: browserHeaderOrder(headers),
+			headerOrder: BrowserHeaders.order(headers),
 			headers: Object.fromEntries(headers),
 		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;

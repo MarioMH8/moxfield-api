@@ -1,4 +1,4 @@
-import { browserHeaderOrder } from '@lib/fetcher/browser-headers';
+import BrowserHeaders from '@lib/fetcher/browser-headers';
 
 import RequestBodySerializer from './body';
 
@@ -120,7 +120,7 @@ class NodeTlsFetcher {
 		const serialized = await RequestBodySerializer.serialize(init?.body, headers);
 		const response = await this.send(session, method, url, {
 			body: serialized.body,
-			headerOrder: browserHeaderOrder(headers),
+			headerOrder: BrowserHeaders.order(headers),
 			headers: Object.fromEntries(headers),
 		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;

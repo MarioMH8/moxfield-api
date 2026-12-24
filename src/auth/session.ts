@@ -6,8 +6,8 @@ import {
 	UnauthenticatedMoxfieldError,
 } from '../error';
 import type { FetcherType } from '../fetcher';
-import { browserHeaders, mergeHeaderRecords } from '../fetcher/browser-headers';
-import { cloudflareBlockedMessage, isCloudflareBlock } from '../fetcher/cloudflare';
+import BrowserHeaders from '../fetcher/browser-headers';
+import Cloudflare from '../fetcher/cloudflare';
 import type { MoxfieldAuthOptions, RequestAuthenticator, SessionStarter } from './auth.type';
 
 /**
@@ -58,7 +58,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		this.accessToken = options.accessToken;
 		this.refreshToken = options.refreshToken;
 		this.expiration = options.expiration?.getTime();
-		this.defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
+		this.defaultHeaders = BrowserHeaders.merge(BrowserHeaders.defaults(), headers);
 	}
 
 	get canRefresh(): boolean {
@@ -273,9 +273,9 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		}
 		const body = await response.text();
 		const contentType = response.headers.get('content-type');
-		if (isCloudflareBlock(response.status, contentType, body)) {
+		if (Cloudflare.isBlock(response.status, contentType, body)) {
 			throw new CloudflareBlockedError(
-				cloudflareBlockedMessage(contentType, body),
+				Cloudflare.blockedMessage(contentType, body),
 				response.headers.get('cf-ray') ?? undefined
 			);
 		}

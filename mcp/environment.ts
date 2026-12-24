@@ -1,6 +1,6 @@
 import process from 'node:process';
 
-import { MOXFIELD_CLIENT_VERSION, MOXFIELD_USER_AGENT } from '@lib/fetcher/browser-headers';
+import BrowserHeaders from '@lib/fetcher/browser-headers';
 import type { MoxfieldThrottleOptions } from '@lib/moxfield-api';
 
 type Environment = Record<string, string | undefined>;
@@ -25,7 +25,7 @@ class McpEnvironment {
 
 	static parse(env: Environment = process.env): McpRequestSettings {
 		return {
-			clientVersion: this.nonEmpty(env['MOXFIELD_CLIENT_VERSION'], MOXFIELD_CLIENT_VERSION),
+			clientVersion: this.nonEmpty(env['MOXFIELD_CLIENT_VERSION'], BrowserHeaders.CLIENT_VERSION),
 			maxConcurrency: this.positiveInteger(
 				env['MOXFIELD_MAX_CONCURRENCY'],
 				this.DEFAULT_MAX_CONCURRENCY,
@@ -38,7 +38,7 @@ class McpEnvironment {
 			),
 			proxyUrl: this.optionalString(env['MOXFIELD_PROXY_URL']),
 			tlsProfile: this.nonEmpty(env['MOXFIELD_TLS_PROFILE'], this.DEFAULT_TLS_PROFILE),
-			userAgent: this.nonEmpty(env['MOXFIELD_USER_AGENT'], MOXFIELD_USER_AGENT),
+			userAgent: this.nonEmpty(env['MOXFIELD_USER_AGENT'], BrowserHeaders.USER_AGENT),
 		};
 	}
 
