@@ -78,9 +78,13 @@ import type {
  * JSON) and `moxfield-api/strict` (validates with zod).
  */
 interface ContractMap {
+	accountDeleteBanner: undefined;
+	accountDeleteProfileImage: undefined;
 	accountLogout: undefined;
 	accountLogoutEverywhere: undefined;
 	accountNotificationPreferences: NotificationPreferenceType;
+	accountSetBanner: undefined;
+	accountSetProfileImage: undefined;
 	accountStartup: AccountContextType;
 	accountUpdateProfile: undefined;
 	cardsById: { card: CardType };

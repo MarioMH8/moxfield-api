@@ -241,6 +241,38 @@ describe('AccountApi.updateProfile', () => {
 	});
 });
 
+describe('AccountApi profile images', () => {
+	it('uploads and deletes the profile image and banner as multipart', async () => {
+		const api = createApi({ auth: TEST_AUTH }).account;
+		const image = new Blob(['image'], { type: 'image/png' });
+
+		await api.setProfileImage(image);
+		await api.deleteProfileImage();
+		await api.setBanner(image);
+		await api.deleteBanner();
+
+		expect(requests.map(request => `${request.method} ${request.url.replace(BASE, '')}`)).toEqual([
+			'POST /v1/users/profile/image',
+			'DELETE /v1/users/profile/image',
+			'POST /v1/users/profile/background-image',
+			'DELETE /v1/users/profile/background-image',
+		]);
+		expect(requests.at(0)?.headers.get('content-type')?.startsWith('multipart/form-data; boundary=')).toBe(true);
+		const form = await requests.at(0)?.formData();
+		expect(form?.get('file')).toBeInstanceOf(File);
+	});
+
+	it('requires a session', async () => {
+		const anonymous = createApi().account;
+		const image = new Blob(['image']);
+
+		expect(await captureError(() => anonymous.setProfileImage(image))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.deleteProfileImage())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.setBanner(image))).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(await captureError(() => anonymous.deleteBanner())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+});
+
 describe('account context schema', () => {
 	it('parses a recorded startup answer', () => {
 		const result = AccountContextSchema.safeParse(accountContext);

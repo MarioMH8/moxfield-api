@@ -6,7 +6,11 @@ import INPUT_CONTRACTS from './contracts';
 describe('input contracts', () => {
 	it('registers a contract for every method with inputs', () => {
 		const expected = [
+			'accountDeleteBanner',
+			'accountDeleteProfileImage',
 			'accountNotificationPreferences',
+			'accountSetBanner',
+			'accountSetProfileImage',
 			'accountUpdateProfile',
 			'cardsById',
 			'cardsBySet',

@@ -132,8 +132,8 @@ sensitive, admin or niche.
 | `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
 | `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |
 | `PUT` | `/v1/users/profile` | implemented | auth | Update the public profile (`account.updateProfile()`, JSON). |
-| `POST`/`DELETE` | `/v1/users/profile/image` | pending | auth | Upload/remove avatar. |
-| `POST`/`DELETE` | `/v1/users/profile/background-image` | pending | auth | Upload/remove banner. |
+| `POST`/`DELETE` | `/v1/users/profile/image` | implemented | auth | Upload/remove avatar (`account.setProfileImage()` / `deleteProfileImage()`). |
+| `POST`/`DELETE` | `/v1/users/profile/background-image` | implemented | auth | Upload/remove banner (`account.setBanner()` / `deleteBanner()`). |
 | `GET` | `/v2/dashboards/user` | implemented | public* | Dashboard feed (`users.dashboard()`). |
 | `GET` | `/v2/dashboards/user-alt` | out of scope | auth | Mature variant; `-alt` is excluded. |
 

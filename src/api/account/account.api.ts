@@ -31,6 +31,29 @@ class AccountApi {
 	}
 
 	/**
+	 * Removes the profile banner (`DELETE /v1/users/profile/background-image`).
+	 * Requires `auth`.
+	 */
+	async deleteBanner(): Promise<void> {
+		this.requireSession('deleteBanner');
+		this.reader.validateInput('accountDeleteBanner', {});
+		await this.reader.empty('accountDeleteBanner', `${API_BASE_URL}/v1/users/profile/background-image`, {
+			method: 'DELETE',
+		});
+	}
+
+	/**
+	 * Removes the profile image (`DELETE /v1/users/profile/image`). Requires `auth`.
+	 */
+	async deleteProfileImage(): Promise<void> {
+		this.requireSession('deleteProfileImage');
+		this.reader.validateInput('accountDeleteProfileImage', {});
+		await this.reader.empty('accountDeleteProfileImage', `${API_BASE_URL}/v1/users/profile/image`, {
+			method: 'DELETE',
+		});
+	}
+
+	/**
 	 * Closes the current session. The refresh cookie it invalidates stops
 	 * working, so the caller has to sign in again to get a new one.
 	 *
@@ -69,6 +92,38 @@ class AccountApi {
 
 		return this.reader.json('accountNotificationPreferences', NOTIFICATION_PREFERENCES_URL, {
 			method: 'GET',
+		});
+	}
+
+	/**
+	 * Uploads the profile banner (`POST /v1/users/profile/background-image`) as multipart.
+	 * Requires `auth`.
+	 */
+	async setBanner(file: Blob): Promise<void> {
+		this.requireSession('setBanner');
+		this.reader.validateInput('accountSetBanner', { file });
+		const form = new FormData();
+		const name = file instanceof File && file.name !== '' ? file.name : 'banner.png';
+		form.append('file', file, name);
+		await this.reader.empty('accountSetBanner', `${API_BASE_URL}/v1/users/profile/background-image`, {
+			body: form,
+			method: 'POST',
+		});
+	}
+
+	/**
+	 * Uploads the profile avatar (`POST /v1/users/profile/image`) as multipart.
+	 * Requires `auth`.
+	 */
+	async setProfileImage(file: Blob): Promise<void> {
+		this.requireSession('setProfileImage');
+		this.reader.validateInput('accountSetProfileImage', { file });
+		const form = new FormData();
+		const name = file instanceof File && file.name !== '' ? file.name : 'avatar.png';
+		form.append('file', file, name);
+		await this.reader.empty('accountSetProfileImage', `${API_BASE_URL}/v1/users/profile/image`, {
+			body: form,
+			method: 'POST',
 		});
 	}
 
