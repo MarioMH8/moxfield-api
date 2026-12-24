@@ -1,3 +1,7 @@
 {
-	"autoBracket": 2
+	"autoBracket": 2,
+	"cardsToTokens": {},
+	"tokenMappings": {},
+	"tokens": [],
+	"tokensToCards": {}
 }
