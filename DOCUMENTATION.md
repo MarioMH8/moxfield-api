@@ -1834,7 +1834,7 @@ for (const item of page.data) {
 
 ## Curated Lists
 
-Methods on `moxfield.curatedDecks`. Curated lists (formerly bookmarks) are shareable lists of decks. Every method needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+Methods on `moxfield.curatedDecks`. Curated lists (formerly bookmarks) are shareable lists of decks created and managed by normal users. Episodes (`/v1/episodes*`) are a creator/editorial surface and are not exposed. Every curated-list method needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
 
 ### `list(options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`
 

@@ -14,8 +14,8 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **168 implemented, 16 pending
-and 55 out of scope**. The *Suggested roadmap* keeps the original sequencing
+The 329 raw descriptors collapse into 239 rows: **179 implemented, 0 pending
+and 60 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
 ## How this list was obtained
@@ -379,22 +379,22 @@ Curated lists and episodes (P3):
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `GET` | `/v1/curated-decks?pageNumber=&pageSize=` | pending | Curated lists (auth). |
-| `POST` | `/v1/curated-decks` | pending | Create (`{ name, description, notes, visibility, deckId }`). |
-| `GET` | `/v1/curated-decks/{id}` | pending | One list. |
-| `PUT` | `/v1/curated-decks/{id}` | pending | Edit. |
-| `DELETE` | `/v1/curated-decks/{id}` | pending | Delete. |
-| `GET` | `/v1/curated-decks/{id}/decks?pageNumber=&pageSize=` | pending | Decks in the list. |
-| `POST` | `/v1/curated-decks/{id}/decks` | pending | Add a deck (`{ deckId, folder }`). |
-| `DELETE` | `/v1/curated-decks/{id}/decks/{deckId}` | pending | Remove a deck. |
-| `POST` | `/v1/curated-decks/{id}/like` / `unlike` | pending | Like/unlike. |
-| `GET` | `/v1/curated-decks/{id}/viewer` | pending | Viewer state. |
-| `GET` | `/v1/curated-decks/by-user/{userName}/all?…` | pending | Lists by user. |
-| `GET` | `/v1/episodes?pageNumber=&pageSize=` | pending | Episodes (auth). |
-| `GET` | `/v1/episodes/{id}` | pending | One episode. |
-| `POST` | `/v1/episodes` | pending | Create. |
-| `DELETE` | `/v1/episodes/{id}` | pending | Delete. |
-| `GET` | `/v1/episodes/{id}/viewer` | pending | Viewer state. |
+| `GET` | `/v1/curated-decks?pageNumber=&pageSize=` | implemented | Curated lists (`curatedDecks.list()`). |
+| `POST` | `/v1/curated-decks` | implemented | Create (`curatedDecks.create()`). |
+| `GET` | `/v1/curated-decks/{id}` | implemented | One list with its decks (`curatedDecks.get()`). |
+| `PUT` | `/v1/curated-decks/{id}` | implemented | Edit (`curatedDecks.update()`). |
+| `DELETE` | `/v1/curated-decks/{id}` | implemented | Delete (`curatedDecks.delete()`). |
+| `GET` | `/v1/curated-decks/{id}/decks?pageNumber=&pageSize=` | implemented | Decks in the list (`curatedDecks.decks()`). |
+| `POST` | `/v1/curated-decks/{id}/decks` | implemented | Add a deck (`curatedDecks.addDeck()`). |
+| `DELETE` | `/v1/curated-decks/{id}/decks/{deckId}` | implemented | Remove a deck (`curatedDecks.removeDeck()`). |
+| `POST` | `/v1/curated-decks/{id}/like` / `unlike` | implemented | Like/unlike (`curatedDecks.like()` / `unlike()`). |
+| `GET` | `/v1/curated-decks/{id}/viewer` | implemented | Viewer state (`curatedDecks.viewer()`). |
+| `GET` | `/v1/curated-decks/by-user/{userName}/all?…` | implemented | Lists by user (`curatedDecks.byUser()`). |
+| `GET` | `/v1/episodes?pageNumber=&pageSize=` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
+| `GET` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface; H32 wont-fix. |
+| `POST` | `/v1/episodes` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
+| `DELETE` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface; H32 wont-fix. |
+| `GET` | `/v1/episodes/{id}/viewer` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
 
 Other public discovery:
 
@@ -440,7 +440,9 @@ Other public discovery:
 - Social feed and posts: `/feeds/*` and `/posts*` were retired as wont-fix
   because `social-api.moxfield.com` returned 403/525 (#212, #237).
 - Admin catalogs: `POST`/`PUT`/`DELETE` for `/v1/badges`, `/v1/hubs`,
-  `/v1/curated-decks`, `/v1/episodes`, `/sets/{id}`.
+  `/v1/episodes`, `/sets/{id}`, and `POST /v1/curated-decks/{id}/moderate`.
+- Creator/editorial episodes: `/v1/episodes*` is gated by creator/editorial
+  permissions (401 with a normal session; H32 closed as wont-fix in #301).
 - Mature or unfiltered variants: every `-alt` path and `/v2/users/search`.
 - Unverified client helpers: `/v2/decks/all/{publicId}/export/arena` and
   `/v2/search`.
