@@ -5,8 +5,8 @@ import type { VisibilityType } from '../../output/visibility/visibility.types';
 export type CuratedDeckUpdateOptions = {
 	/** List description. */
 	description?: string | undefined;
-	/** List name; trimmed when provided. */
-	name?: string | undefined;
+	/** List name; trimmed and required. */
+	name: string;
 	/** Private notes for the list. */
 	notes?: string | undefined;
 	/** List visibility. */

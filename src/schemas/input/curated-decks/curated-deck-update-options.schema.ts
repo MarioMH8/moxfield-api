@@ -5,7 +5,7 @@ import { nonEmptyString } from '../internal';
 
 const CuratedDeckUpdateOptionsSchema = z.strictObject({
 	description: z.string().optional().describe('List description.'),
-	name: nonEmptyString.optional().describe('List name; trimmed when provided.'),
+	name: nonEmptyString.describe('List name; trimmed and required.'),
 	notes: z.string().optional().describe('Private notes for the list.'),
 	visibility: VisibilitySchema.optional().describe('List visibility.'),
 });

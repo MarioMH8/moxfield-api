@@ -625,6 +625,76 @@ if (authFile === undefined) {
 			}
 		}, 90_000);
 	});
+
+	describe('curated lists (authenticated)', () => {
+		let api: StrictMoxfieldApi;
+		let username = '';
+
+		beforeAll(async () => {
+			api = await createAuthenticatedApi();
+			const context = await api.account.startup();
+			username = context.refresh.user_name;
+		}, 20_000);
+
+		it('creates, reads, updates, manages decks and deletes a curated list', async () => {
+			const suffix = String(Date.now());
+			const listName = `moxfield-api [e2e] curated ${suffix}`;
+			let listId: string | undefined;
+			try {
+				const created = await api.curatedDecks.create({
+					description: 'phase 7 curated list',
+					name: listName,
+					notes: 'e2e notes',
+					visibility: 'public',
+				});
+				listId = created.id;
+				expect(listId).toBeString();
+
+				const page = await api.curatedDecks.list({ pageSize: 25 });
+				expect(page.data.some(item => item.id === listId)).toBe(true);
+				const byUser = await api.curatedDecks.byUser(username, {
+					sortDirection: 'ascending',
+					sortType: 'name',
+				});
+				expect(byUser.data.some(item => item.id === listId)).toBe(true);
+
+				const detail = await api.curatedDecks.get(listId);
+				expect(detail.name).toBe(listName);
+				expect(detail.decks.data).toHaveLength(0);
+
+				await api.curatedDecks.update(listId, {
+					description: 'phase 7 updated',
+					name: listName,
+					notes: 'e2e notes updated',
+					visibility: 'public',
+				});
+				const updated = await api.curatedDecks.get(listId);
+				expect(updated.description).toBe('phase 7 updated');
+
+				const decks = await api.decks.list();
+				const deck = decks.decks[0];
+				if (deck === undefined) {
+					throw new TypeError('expected a live deck');
+				}
+				await api.curatedDecks.addDeck(listId, { deckId: deck.id, folder: 'Live' });
+				const listedDecks = await api.curatedDecks.decks(listId, { pageSize: 5 });
+				expect(listedDecks.data.some(entry => entry.deck.id === deck.id)).toBe(true);
+				expect(listedDecks.data.find(entry => entry.deck.id === deck.id)?.folder).toBe('Live');
+				await api.curatedDecks.removeDeck(listId, deck.id);
+				const afterRemove = await api.curatedDecks.decks(listId, { pageSize: 5 });
+				expect(afterRemove.data).toHaveLength(0);
+
+				const viewer = await api.curatedDecks.viewer(listId);
+				expect(typeof viewer.isLiked).toBe('boolean');
+				expect(typeof viewer.isPinned).toBe('boolean');
+			} finally {
+				if (listId !== undefined) {
+					const id = listId;
+					await bestEffort(() => api.curatedDecks.delete(id));
+				}
+			}
+		}, 120_000);
+	});
 }
 
 /**

@@ -1894,7 +1894,7 @@ console.log(created.id);
 
 ### `update(id: string, options: CuratedDeckUpdateOptions): Promise<void>`
 
-Edits one curated list (`PUT /v1/curated-decks/{id}`). Only defined fields are sent and the response has no body.
+Edits one curated list (`PUT /v1/curated-decks/{id}`). `name` is required; `description`, `notes` and `visibility` are optional and only defined fields are sent. The response has no body.
 
 ### `delete(id: string): Promise<void>`
 
