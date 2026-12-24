@@ -133,12 +133,16 @@ interface ContractMap {
 	commentsLike: LikeCountType;
 	commentsReply: DeckCommentType;
 	commentsUnlike: LikeCountType;
+	curatedDecksAddDeck: undefined;
 	curatedDecksByUser: { curatedDeckLists: CuratedDeckListPageType };
 	curatedDecksCreate: CuratedDeckCreatedType;
 	curatedDecksDecks: { decks: CuratedDeckDecksPageType };
 	curatedDecksDelete: undefined;
 	curatedDecksGet: { curatedDeckList: CuratedDeckDetailType };
+	curatedDecksLike: undefined;
 	curatedDecksList: { curatedDeckLists: CuratedDeckListPageType };
+	curatedDecksRemoveDeck: undefined;
+	curatedDecksUnlike: undefined;
 	curatedDecksUpdate: undefined;
 	curatedDecksViewer: CuratedDeckViewerType;
 	deckListComments: DeckCommentsType;
