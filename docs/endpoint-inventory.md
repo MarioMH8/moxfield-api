@@ -14,8 +14,8 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **108 implemented, 94 pending
-and 37 out of scope**. The *Suggested roadmap* keeps the original sequencing
+The 329 raw descriptors collapse into 239 rows: **156 implemented, 28 pending
+and 55 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
 ## How this list was obtained
@@ -100,7 +100,7 @@ sensitive, admin or niche.
 | `PUT` | `/v1/users/collection-visibility` | implemented | auth | Set collection visibility (`account.setCollectionVisibility()`). |
 | `PUT` | `/v1/users/content-preferences` | implemented | auth | Set the mature-content preference (`account.setContentPreferences()`). |
 | `POST` | `/v1/users/date-of-birth` | implemented | auth | Set the date of birth (`account.setDateOfBirth()`). |
-| `GET`/`PUT` | `/v1/notifications/preferences` | pending | auth | Read/write notification preferences (`access_token` query). |
+| `GET`/`PUT` | `/v1/notifications/preferences` | implemented | auth | Read/write notification preferences (`account.notificationPreferences()` / `notifications.setPreferences()`). |
 | `POST` | `/promos/check?promoId=` | out of scope | auth | Check a promo code. |
 | `POST` | `/v2/collectables/{id}` | out of scope | auth | Claim a collectible. |
 | `GET` | `/v1/connect/patreon` | out of scope | auth | Patreon link status. |
@@ -128,7 +128,7 @@ sensitive, admin or niche.
 | `GET` | `/v1/users/muted` | implemented | auth | Muted users (`users.muted()`). |
 | `POST` | `/v1/users/{userName}/mute` | implemented | auth | Mute (`users.mute()`). |
 | `DELETE` | `/v1/users/muted/{userName}` | implemented | auth | Unmute (`users.unmute()`). |
-| `GET` | `/v1/users/details/{userName}` | pending | auth | Private account details (email, preferences, …). Also accepts the numeric id. |
+| `GET` | `/v1/users/details/{userName}` | out of scope | auth | Moderator/support-only private account details; 401 with a normal session (discarded #219). |
 | `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
 | `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |
 | `PUT` | `/v1/users/profile` | implemented | auth | Update the public profile (`account.updateProfile()`, JSON). |
@@ -160,11 +160,11 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `GET` | `/v2/decks/followed/search` | implemented | public | Decks the user follows. |
 | `GET` | `/v2/decks/personal/search` | implemented | auth | The user's private decks. |
 | `GET` | `/v1/decks/bookmarked/search` | implemented | auth | Decks the user bookmarked. |
-| `GET` | `/decks/{userName}/deleted` | pending | auth | Deleted decks (`?pageNumber=`). |
+| `GET` | `/decks/{userName}/deleted` | out of scope | auth | Moderator/support deleted-decks view of another user (discarded #228). |
 | `GET` | `/v1/decks/{internalId}/primer` | implemented | public | Primer (implemented). |
 | `GET` | `/v1/decks/all/{publicId}/comments` | implemented | public | Comments (implemented). |
 | `GET` | `/v1/comments/{commentId}/replies` | implemented | public | Replies (implemented). |
-| `GET` | `/v1/comments/most-recent` | pending | auth | Recent comments; supports `userName`, `fmt`, pagination. |
+| `GET` | `/v1/comments/most-recent` | out of scope | auth | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
 | `GET` | `/v2/decks/all/{publicId}/history` | implemented | public | History (implemented). |
 | `GET` | `/v2/decks/all/{publicId}/filter?q=` | implemented | public | Scryfall filter (implemented). |
 | `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | implemented | public | Text export (implemented). |
@@ -242,7 +242,7 @@ Deck folders:
 | `DELETE` | `/v1/comments/{commentId}?remove=` | implemented | Delete a comment. |
 | `POST` | `/v1/comments/{commentId}/replies` | implemented | Reply (`{ text }`). |
 | `POST` | `/v1/comments/{commentId}/like` / `unlike` | implemented | React to a comment. |
-| `GET` | `/v1/comments/most-recent` | pending | Recent comments (auth). |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
 
 ### Card and deck tags (P3)
 
@@ -304,16 +304,16 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `GET` | `/notifications?limit=&action=&timestamp=` | implemented | auth | Notification feed (`notifications.list()`). |
 | `GET` | `/notifications/unread-count` | implemented | auth | Unread badge count (`notifications.unreadCount()`). |
 | `POST` | `/notifications/mark-as-read/all` | implemented | auth | Mark everything read (`notifications.markAllRead()`). |
-| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | pending | auth | Home timeline. |
-| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | pending | public | Deck comment/post feed. |
-| `GET` | `/posts/{postId}?limit=` | pending | public | One post. |
-| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | pending | public | Replies. |
-| `POST` | `/posts` | pending | auth | Create a post (multipart: text, mentions, parentPostId, attachmentKeys, context, contextId). |
-| `POST` | `/posts/{postId}/like` / `unlike` | pending | auth | React. |
-| `POST` | `/posts/{postId}/repost` / `unrepost` | pending | auth | Repost. |
-| `DELETE` | `/posts/{postId}` | pending | auth | Delete. |
+| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | out of scope | auth | Home timeline; social host returned 403/525 (wont-fix #237). |
+| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | out of scope | public | Deck comment/post feed; social host returned 403/525 (wont-fix #237). |
+| `GET` | `/posts/{postId}?limit=` | out of scope | public | One post; social host returned 403/525 (wont-fix #212/#283). |
+| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | out of scope | public | Replies; social host returned 403/525 (wont-fix #212/#283). |
+| `POST` | `/posts` | out of scope | auth | Create a post; social host returned 403/525 (wont-fix #212/#282). |
+| `POST` | `/posts/{postId}/like` / `unlike` | out of scope | auth | React; social host returned 403/525 (wont-fix #212/#284). |
+| `POST` | `/posts/{postId}/repost` / `unrepost` | out of scope | auth | Repost; social host returned 403/525 (wont-fix #212/#284). |
+| `DELETE` | `/posts/{postId}` | out of scope | auth | Delete; social host returned 403/525 (wont-fix #212/#284). |
 | `POST` | `/posts/{postId}/moderate` | out of scope | auth | Moderate. |
-| `POST` | `/posts/meta-data` | pending | public | Link preview metadata (`{ url }`). |
+| `POST` | `/posts/meta-data` | out of scope | public | Link preview metadata; social host returned 403/525 (wont-fix #212/#284). |
 
 ### Public discovery (no session)
 
@@ -322,8 +322,10 @@ Cards. Every read served by `cards.*` is implemented: `/v3/cards/named`,
 `/v2/cards/details/{id}`, `/v2/cards/{id}/prices`,
 `/v3/cards/editions/{uniqueCardId}`, `/v3/cards/rulings/{uniqueCardId}`,
 `/v1/cards/{id}`, `/v1/cards/{setCode}/{collectorNumber}`,
-`/v1/cards/cheapest-printings` and `/v1/card-scanning/lookup`. Still pending:
-the collection/user searches and the card resync/overrides (H29).
+`/v1/cards/cheapest-printings` and `/v1/card-scanning/lookup`. The legacy
+collection/user search variants and the card resync/global overrides (H29) are
+out of scope: the former duplicate `/v1/collections/search` and the latter are
+card-data maintenance.
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
@@ -331,8 +333,8 @@ the collection/user searches and the card resync/overrides (H29).
 | `GET` | `/v2/cards/named?fuzzy=&set=` | implemented | Fuzzy lookup. |
 | `GET` | `/v2/cards/lookup?name=&set=&cn=&pricingProvider=` | implemented | Exact lookup by set + collector number. |
 | `GET` | `/v2/cards/search?q=` | implemented | Full Scryfall-style card search (`{ hasMore, totalCards, data }`). |
-| `GET` | `/v2/cards/search/collection?q=&page=&searchSessionId=` | pending | Collection search (auth; `401` anonymously). |
-| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | pending | User collection search (auth). |
+| `GET` | `/v2/cards/search/collection?q=&page=&searchSessionId=` | out of scope | Legacy collection search; duplicates `collection.search()` (`/v1/collections/search`). |
+| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | out of scope | Legacy user collection search; no story and duplicates `/v1/collections/search/{publicId}`. |
 | `GET` | `/v2/cards/details/{id}` | implemented | Card detail + editions (`{ card, editions }`). |
 | `GET` | `/v2/cards/{id}/prices?days=` | implemented | Price history (`array(days)`). |
 | `GET` | `/v3/cards/editions/{uniqueCardId}` | implemented | All printings. |
@@ -342,9 +344,9 @@ the collection/user searches and the card resync/overrides (H29).
 | `GET` | `/v1/cards/cheapest-printings?uniqueCardIds=a,b` | implemented | Cheapest printing per card. |
 | `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | implemented | Recent card tags (auth). |
 | `GET` | `/v1/card-scanning/lookup?name=&set=&cn=` | implemented | Scanner lookup (`{ card, match }`). |
-| `POST` | `/cards/{id}/resync` | pending | Refresh card data (auth). |
-| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | pending | CMC override (auth). |
-| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | pending | Mana cost override. |
+| `POST` | `/cards/{id}/resync` | out of scope | Card-data maintenance; H29 closed as wont-fix. |
+| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | out of scope | Global card CMC override maintenance; H29 closed as wont-fix. |
+| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | out of scope | Global mana-cost override maintenance; H29 closed as wont-fix. |
 
 Sets and tournaments:
 
@@ -399,9 +401,9 @@ Other public discovery:
 | Method | Path | Status | What it does |
 |---|---|---|---|
 | `GET` | `/v1/hubs` | implemented | Hubs (implemented). |
-| `GET` | `/v1/comments/most-recent` | pending | Auth. |
-| `GET` | `/v1/users/{userName}/followers` / `following` | pending | Public follower lists. |
-| `GET` | `/v2/dashboards/user` | pending | Public dashboard. |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
+| `GET` | `/v1/users/{userName}/followers` / `following` | implemented | Public follower lists (`users.followers()` / `users.following()`). |
+| `GET` | `/v2/dashboards/user` | implemented | Dashboard feed (`users.dashboard()`). |
 | `GET` | `/v2/search?q=` | out of scope | Generic search (client helper). |
 | `GET` | `/v1/end-step/{userId}/{runId}`, `/profile`, `/highlights`, … | out of scope | "End Step" feature (auth). |
 | `GET` | `/moxle`, `POST /moxle/guess`, `/moxle/reset-guesses` | out of scope | Daily game (auth). |
@@ -427,8 +429,16 @@ Other public discovery:
   `/v1/users/{userName}/suspend`, `DELETE /v1/users/{userName}`,
   `/ip-addresses`, `/fingerprints`, `/v2/decks/mod-search`,
   `/v2/decks/{id}/moderate`, `/v2/decks/all/{id}/purge-cache`,
-  `/v1/trade-binders/{id}/moderate`, `/posts/{postId}/moderate`, and
+  `/v1/trade-binders/{id}/moderate`, `/posts/{postId}/moderate`,
+  `GET /v1/packages/mod-search`, `GET /v1/comments/most-recent`,
+  `GET /v1/users/details/{userName}`, `GET /decks/{userName}/deleted`, and
   `DELETE /decks/deleted/{id}` (restore, closed as won't-fix in #412).
+- Card and set maintenance: `POST /cards/{id}/resync`,
+  `PUT`/`DELETE /v2/cards/{id}/cmc-override`,
+  `PUT`/`DELETE /v2/cards/{id}/mana-cost-override` (H29 closed as wont-fix) and
+  `POST /sets/{id}` (set resync).
+- Social feed and posts: `/feeds/*` and `/posts*` were retired as wont-fix
+  because `social-api.moxfield.com` returned 403/525 (#212, #237).
 - Admin catalogs: `POST`/`PUT`/`DELETE` for `/v1/badges`, `/v1/hubs`,
   `/v1/curated-decks`, `/v1/episodes`, `/sets/{id}`.
 - Mature or unfiltered variants: every `-alt` path and `/v2/users/search`.
@@ -466,8 +476,9 @@ Other public discovery:
 - Are all `authenticate: true` endpoints actually account-scoped, or does the
   client just reuse the flag for "needs the current user"? Live probing with a
   valid session would settle the `auth*` rows and capture the response shapes.
-- `GET /v1/users/details/{userName}` returns private account data (email,
-  preferences). The epic keeps the read in H2 and leaves `PUT` out of scope.
+- `GET /v1/users/details/{userName}` is moderator/support-only and was
+  discarded in #219; the account's own profile and preferences come from
+  `account.startup()`.
 - `POST /v1/startup/authenticated` needs the refresh cookie, not the bearer
   token. Implemented as `account.startup()`, which adopts the rotated cookie.
 - Some unversioned paths (`/sets`, `/tournaments`, `/preferred-printings`,
