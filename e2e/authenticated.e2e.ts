@@ -526,6 +526,54 @@ if (authFile === undefined) {
 			}, 30_000);
 		});
 	});
+
+	describe('phase 6 discovery (authenticated)', () => {
+		let api: StrictMoxfieldApi;
+
+		beforeAll(async () => {
+			api = await createAuthenticatedApi();
+		}, 20_000);
+
+		it('reads tournaments, anonymous bootstrap and package views', async () => {
+			const startup = await api.startup.anonymous();
+			expect(Object.keys(startup.allLists).length).toBeGreaterThan(0);
+			expect(startup.commanderBrackets.rulesVersion).toBeGreaterThan(0);
+
+			const page = await api.tournaments.list({ format: 'modern', pageNumber: 1, pageSize: 3 });
+			expect(page.data.length).toBeGreaterThan(0);
+			const firstTournament = page.data[0];
+			if (firstTournament === undefined) {
+				throw new TypeError('expected at least one live tournament');
+			}
+			expect(firstTournament.when).toBeInstanceOf(Date);
+			expect(firstTournament.id).toBeString();
+
+			const detail = await api.tournaments.get(firstTournament.id);
+			expect(detail.id).toBe(firstTournament.id);
+			expect(Array.isArray(detail.decks)).toBe(true);
+
+			const sfw = await api.packages.search('sfw', { pageNumber: 1, pageSize: 3 });
+			expect(sfw.data.length).toBeGreaterThan(0);
+			expect(sfw.data[0]?.format).toBe('package');
+			const all = await api.packages.search('all', { pageNumber: 1, pageSize: 3 });
+			expect(all.data.length).toBeGreaterThan(0);
+
+			const dashboard = await api.packages.list();
+			expect(Array.isArray(dashboard.owned)).toBe(true);
+			expect(Array.isArray(dashboard.liked)).toBe(true);
+			expect(Array.isArray(dashboard.pinnedPackageIds)).toBe(true);
+
+			const views = await Promise.all([
+				api.packages.search('liked', { pageSize: 1 }),
+				api.packages.search('followed', { pageSize: 1 }),
+				api.packages.search('bookmarked', { pageSize: 1 }),
+				api.packages.search('personal', { pageSize: 1 }),
+			]);
+			for (const view of views) {
+				expect(Array.isArray(view.data)).toBe(true);
+			}
+		}, 60_000);
+	});
 }
 
 /**
