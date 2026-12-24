@@ -1832,6 +1832,20 @@ for (const item of page.data) {
 }
 ```
 
+## Anonymous startup
+
+Methods on `moxfield.startup`. The anonymous bootstrap is public and needs no session.
+
+### `anonymous(): Promise<AnonymousStartupType>`
+
+Reads the public Moxfield bootstrap (`GET /v1/startup/anonymous`). It returns `allLists` (`gameChangers`, `extraTurns`, `massLandDenial` and `tutors`, each a map from `uniqueCardId` to `true`) and `commanderBrackets` (`rulesVersion` and `gameChangerCategories`).
+
+```typescript
+const startup = await moxfield.startup.anonymous();
+
+console.log(Object.keys(startup.allLists.gameChangers).length, startup.commanderBrackets.rulesVersion);
+```
+
 ## My Account
 
 Methods on `moxfield.account`.
@@ -2527,7 +2541,7 @@ await moxfield.packages.apply('pkg-public-id', 'deck-public-id');
 
 ### `pin(packageId: string)` / `unpin(packageId: string)` / `reorderPins(packageIds: string[])`
 
-Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). Every call needs `auth`, rejects blank ids and answers without a body.
+Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). `packageId` and every `packageIds` entry are the **internal** package `id` from `search()`/`list()` (not `publicId`; `apply()` uses `publicId`). Every call needs `auth`, rejects blank ids and answers without a body.
 
 ```typescript
 await moxfield.packages.pin('pkg-public-id');
@@ -2584,7 +2598,7 @@ const moxfield = new MoxfieldApi();
 const landDenial = await moxfield.commander.massLandDenial();
 ```
 
-> The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list) and is not exposed by this library.
+> The `/v1/startup/anonymous` endpoint returns the same lists keyed by ids only (plus a tutors list); use `startup.anonymous()` to read them.
 
 ## MCP server
 
@@ -2676,6 +2690,13 @@ target deck and `unpin_package`/`reorder_pinned_packages` rewrite pins):
 | `pin_package` | `packages.pin` |
 | `unpin_package` | `packages.unpin` |
 | `reorder_pinned_packages` | `packages.reorderPins` |
+
+Public anonymous bootstrap tool (compact counts by default; `detail: "full"`/`fields`
+opt into the raw lists and categories):
+
+| Tool | Library method |
+|---|---|
+| `get_anonymous_startup` | `startup.anonymous` |
 
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`

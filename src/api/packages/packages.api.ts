@@ -94,9 +94,9 @@ class PackagesApi {
 	}
 
 	/**
-	 * Pins one package (`POST /packages/pins/{id}`). `packageId` is the package
-	 * `publicId`; a blank id is rejected before sending. Needs `auth` and answers
-	 * without a body.
+	 * Pins one package (`POST /packages/pins/{id}`). `packageId` is the internal
+	 * `id` of the package (`search()` / `list()`), not its `publicId`; a blank id
+	 * is rejected before sending. Needs `auth` and answers without a body.
 	 */
 	async pin(packageId: string): Promise<void> {
 		this.requireSession('pin');
@@ -108,8 +108,9 @@ class PackagesApi {
 
 	/**
 	 * Rewrites the order of the pinned packages (`PUT /packages/pins/order`).
-	 * The body carries `{ packageIds }`; every entry must be a non-empty string.
-	 * Needs `auth` and answers without a body.
+	 * The body carries `{ packageIds }` with internal package ids (`id`, not
+	 * `publicId`); every entry must be a non-empty string. Needs `auth` and
+	 * answers without a body.
 	 */
 	async reorderPins(packageIds: string[]): Promise<void> {
 		this.requireSession('reorderPins');
@@ -160,8 +161,9 @@ class PackagesApi {
 	}
 
 	/**
-	 * Removes the pin from one package (`DELETE /packages/pins/{id}`). Needs
-	 * `auth` and answers without a body.
+	 * Removes the pin from one package (`DELETE /packages/pins/{id}`).
+	 * `packageId` is the internal package `id`, not its `publicId`; needs `auth`
+	 * and answers without a body.
 	 */
 	async unpin(packageId: string): Promise<void> {
 		this.requireSession('unpin');

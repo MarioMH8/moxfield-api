@@ -75,13 +75,15 @@ describe('TournamentsApi.get', () => {
 		expect(detail.when).toBeInstanceOf(Date);
 		expect(detail.decks).toHaveLength(tournamentDetail.decks.length);
 		expect(detail.decks[0]?.playerName).toBe(tournamentDetail.decks[0]?.playerName);
-		expect(detail.decks[0]?.deck.publicId).toBe(tournamentDetail.decks[0]?.deck.publicId);
+		expect(detail.decks[0]?.deck?.publicId).toBe(tournamentDetail.decks[0]?.deck?.publicId);
+		expect(detail.decks[0]?.draws).toBe(tournamentDetail.decks[0]?.draws);
+		expect(detail.decks[1]?.deck).toBeUndefined();
 	});
 
 	it('validates the detail fixture on strict and rejects a blank id', async () => {
 		const detail = await strict.get(tournamentDetail.id);
 
-		expect(detail.decks[0]?.deck.createdAtUtc).toBeInstanceOf(Date);
+		expect(detail.decks[0]?.deck?.createdAtUtc).toBeInstanceOf(Date);
 		const error = await captureError(() => api.get(' '));
 		expect(error).toBeInstanceOf(TypeError);
 		expect(requests).toHaveLength(1);

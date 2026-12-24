@@ -526,6 +526,105 @@ if (authFile === undefined) {
 			}, 30_000);
 		});
 	});
+
+	describe('phase 6 discovery (authenticated)', () => {
+		let api: StrictMoxfieldApi;
+
+		beforeAll(async () => {
+			api = await createAuthenticatedApi();
+		}, 20_000);
+
+		it('reads tournaments, anonymous bootstrap and package views', async () => {
+			const startup = await api.startup.anonymous();
+			expect(Object.keys(startup.allLists).length).toBeGreaterThan(0);
+			expect(startup.commanderBrackets.rulesVersion).toBeGreaterThan(0);
+
+			const page = await api.tournaments.list({ format: 'modern', pageNumber: 1, pageSize: 3 });
+			expect(page.data.length).toBeGreaterThan(0);
+			const firstTournament = page.data[0];
+			if (firstTournament === undefined) {
+				throw new TypeError('expected at least one live tournament');
+			}
+			expect(firstTournament.when).toBeInstanceOf(Date);
+			expect(firstTournament.id).toBeString();
+
+			const detail = await api.tournaments.get(firstTournament.id);
+			expect(detail.id).toBe(firstTournament.id);
+			expect(Array.isArray(detail.decks)).toBe(true);
+
+			const sfw = await api.packages.search('sfw', { pageNumber: 1, pageSize: 3 });
+			expect(sfw.data.length).toBeGreaterThan(0);
+			expect(sfw.data[0]?.format).toBe('package');
+			const all = await api.packages.search('all', { pageNumber: 1, pageSize: 3 });
+			expect(all.data.length).toBeGreaterThan(0);
+
+			const dashboard = await api.packages.list();
+			expect(Array.isArray(dashboard.owned)).toBe(true);
+			expect(Array.isArray(dashboard.liked)).toBe(true);
+			expect(Array.isArray(dashboard.pinnedPackageIds)).toBe(true);
+
+			const views = await Promise.all([
+				api.packages.search('liked', { pageSize: 1 }),
+				api.packages.search('followed', { pageSize: 1 }),
+				api.packages.search('bookmarked', { pageSize: 1 }),
+				api.packages.search('personal', { pageSize: 1 }),
+			]);
+			for (const view of views) {
+				expect(Array.isArray(view.data)).toBe(true);
+			}
+		}, 60_000);
+
+		it('creates, pins, applies and deletes a package', async () => {
+			const suffix = String(Date.now());
+			const packageName = `moxfield-api [e2e] package ${suffix}`;
+			let packageId: string | undefined;
+			let deckId: string | undefined;
+			try {
+				await api.packages.create({
+					description: 'phase 6 package',
+					mainboard: '1 Sol Ring\n1 Arcane Signet',
+					name: packageName,
+					visibility: 'public',
+				});
+				const dashboard = await api.packages.list();
+				const created = dashboard.owned.find(item => item.name === packageName);
+				if (created === undefined) {
+					throw new TypeError('expected the created package in packages.list()');
+				}
+				packageId = created.id;
+
+				await api.packages.pin(created.id);
+				const pinned = await api.packages.list();
+				expect(pinned.pinnedPackageIds).toContain(created.id);
+				await api.packages.reorderPins([created.id]);
+				await api.packages.unpin(created.id);
+				const unpinned = await api.packages.list();
+				expect(unpinned.pinnedPackageIds).not.toContain(created.id);
+
+				const createdDeck = await api.decks.create({
+					format: 'commander',
+					importText: '1 Sol Ring',
+					name: `moxfield-api [e2e] package target ${suffix}`,
+					visibility: 'private',
+				});
+				const deck = await api.deckList.findById(createdDeck.publicId);
+				deckId = deck.id;
+				await api.packages.apply(created.publicId, deck.publicId);
+				const applied = await api.deckList.findById(deck.publicId);
+				const cardNames = Object.values(applied.boards.mainboard?.cards ?? {}).map(card => card.card.name);
+				expect(cardNames).toContain('Arcane Signet');
+			} finally {
+				if (deckId !== undefined) {
+					const id = deckId;
+					await bestEffort(() => api.decks.delete(id));
+				}
+				if (packageId !== undefined) {
+					const id = packageId;
+					await bestEffort(() => api.decks.delete(id));
+				}
+			}
+		}, 90_000);
+	});
 }
 
 /**

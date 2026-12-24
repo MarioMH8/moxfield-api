@@ -25,7 +25,16 @@ type SearchPackagesInput = PackageSearchOptions &
 		view?: PackageSearchView | undefined;
 	};
 
-const packagePublicIdField = z.string().trim().min(1).describe('Package public id.');
+const packageIdField = z
+	.string()
+	.trim()
+	.min(1)
+	.describe('Internal package id: the `id` field from search_packages or list_packages, not `publicId`.');
+const packagePublicIdField = z
+	.string()
+	.trim()
+	.min(1)
+	.describe('Package public id: the `publicId` field from search_packages or list_packages.');
 
 const searchPackagesSchema = PackageSearchOptionsSchema.extend({
 	...projectionFields,
@@ -84,33 +93,33 @@ class PackageTools {
 		});
 
 		ToolRegistrar.register(server, {
-			description: 'Pin one package in the signed-in account by public id.',
+			description: 'Pin one package in the signed-in account by internal id.',
 			handler: async (input: { packageId: string }) => {
 				AuthGuard.require(hasAuth, 'pin_package');
 				await api.packages.pin(input.packageId);
 
 				return { success: true };
 			},
-			inputSchema: z.object({ packageId: packagePublicIdField }),
+			inputSchema: z.object({ packageId: packageIdField }),
 			name: 'pin_package',
 		});
 
 		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
-			description: 'Unpin one package in the signed-in account by public id.',
+			description: 'Unpin one package in the signed-in account by internal id.',
 			handler: async (input: { packageId: string }) => {
 				AuthGuard.require(hasAuth, 'unpin_package');
 				await api.packages.unpin(input.packageId);
 
 				return { success: true };
 			},
-			inputSchema: z.object({ packageId: packagePublicIdField }),
+			inputSchema: z.object({ packageId: packageIdField }),
 			name: 'unpin_package',
 		});
 
 		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
-			description: 'Rewrite the order of pinned packages using package public ids.',
+			description: 'Rewrite the order of pinned packages using internal package ids.',
 			handler: async (input: { packageIds: string[] }) => {
 				AuthGuard.require(hasAuth, 'reorder_pinned_packages');
 				await api.packages.reorderPins(input.packageIds);

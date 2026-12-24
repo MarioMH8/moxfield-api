@@ -70,6 +70,7 @@ export type * from './output/account-view-settings/account-view-settings.types';
 export type * from './output/account-wish-list-deck/account-wish-list-deck.types';
 export type * from './output/account-wish-list/account-wish-list.types';
 export type * from './output/affiliates/affiliates.types';
+export type * from './output/anonymous-startup/anonymous-startup.types';
 export type * from './output/author-tags/author-tags.types';
 export type * from './output/author/author.types';
 export type * from './output/badge/badge.types';

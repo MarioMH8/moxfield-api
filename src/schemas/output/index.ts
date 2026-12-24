@@ -7,6 +7,7 @@ export * from './account-refresh';
 export * from './account-view-settings';
 export * from './account-wish-list';
 export * from './account-wish-list-deck';
+export * from './anonymous-startup';
 export * from './affiliates';
 export * from './author';
 export * from './author-tags';

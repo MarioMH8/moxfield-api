@@ -141,5 +141,9 @@
 		"isTemporary": false,
 		"isToken": false,
 		"defaultFinish": "nonFoil"
-	}
+	},
+	"cardsToTokens": {},
+	"tokenMappings": {},
+	"tokens": [],
+	"tokensToCards": {}
 }

@@ -27,7 +27,7 @@ describe('tournaments coverage on the strict entrypoint', () => {
 		expect(detail.decks.map(entry => entry.playerName)).toEqual(
 			tournamentDetail.decks.map(entry => entry.playerName)
 		);
-		expect(detail.decks[0]?.deck.createdAtUtc).toBeInstanceOf(Date);
+		expect(detail.decks[0]?.deck?.createdAtUtc).toBeInstanceOf(Date);
 	});
 
 	it('rejects invalid date filters and negative players before sending', async () => {

@@ -1,4 +1,5 @@
 import accountContext from './account-context.json';
+import anonymousStartup from './anonymous-startup.json';
 import author from './author.json';
 import bookmarks from './bookmarks.json';
 import cardById from './card-by-id.json';
@@ -105,6 +106,7 @@ const tradeBinder = tradeBinders[0] as (typeof tradeBinders)[number];
 
 export {
 	accountContext,
+	anonymousStartup,
 	author,
 	bookmarks,
 	cardById,

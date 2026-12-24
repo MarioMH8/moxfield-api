@@ -45,17 +45,18 @@ describe('MCP tournament tools', () => {
 		await withMcpClient(async client => {
 			const detail = (await callToolJson(client, 'get_tournament', {
 				id: tournamentDetail.id,
-			})) as { decks: { deck: Record<string, unknown>; playerName: string }[] };
+			})) as { decks: { deck?: null | Record<string, unknown>; playerName: string }[] };
 			expect(detail.decks).toHaveLength(tournamentDetail.decks.length);
 			expect(detail.decks[0]?.playerName).toBe(tournamentDetail.decks[0]?.playerName);
-			expect(detail.decks[0]?.deck['name']).toBe(tournamentDetail.decks[0]?.deck.name);
-			expect(detail.decks[0]?.deck['colorPercentages']).toBeUndefined();
+			expect(detail.decks[0]?.deck?.['name']).toBe(tournamentDetail.decks[0]?.deck?.name);
+			expect(detail.decks[0]?.deck?.['colorPercentages']).toBeUndefined();
+			expect(detail.decks[1]?.deck).toBeUndefined();
 
 			const full = (await callToolJson(client, 'get_tournament', {
 				detail: 'full',
 				id: tournamentDetail.id,
-			})) as { decks: { deck: Record<string, unknown> }[] };
-			expect(full.decks[0]?.deck['colorPercentages']).toBeDefined();
+			})) as { decks: { deck?: null | Record<string, unknown> }[] };
+			expect(full.decks[0]?.deck?.['colorPercentages']).toBeDefined();
 		});
 	});
 

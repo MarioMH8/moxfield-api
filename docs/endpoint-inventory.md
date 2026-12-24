@@ -14,7 +14,7 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **156 implemented, 28 pending
+The 329 raw descriptors collapse into 239 rows: **168 implemented, 16 pending
 and 55 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
@@ -87,7 +87,7 @@ sensitive, admin or niche.
 | Method | Path | Status | Auth | What it does |
 |---|---|---|---|---|
 | `POST` | `/v1/startup/authenticated` | implemented | refresh cookie | Full account bootstrap: `refresh.access_token`, user id/name/email, `permissions`, `preferences`, `view_settings`, `collectionPublicId`, `collectionVisibility`, `date_of_birth`, `mature_content_pref`, `follows`, `muted`, `wishList.deck`, `kickbacks`, `allLists` (commander lists). *Shape inferred.* |
-| `GET` | `/v1/startup/anonymous` | pending | public | `allLists` (`gameChangers`, `extraTurns`, `massLandDenial`, `tutors`) and `commanderBrackets.rulesVersion`/`gameChangerCategories`. The library already fetches three of those lists separately. |
+| `GET` | `/v1/startup/anonymous` | implemented | public | `allLists` (`gameChangers`, `extraTurns`, `massLandDenial`, `tutors`) and `commanderBrackets.rulesVersion`/`gameChangerCategories` (`startup.anonymous()`). |
 | `POST` | `/v2/account/logout` | implemented | auth | Sign out this session (`{ userId }`). |
 | `POST` | `/v1/account/logout-everywhere` | implemented | auth | Revoke every session (`{ userId }`). |
 | `POST` | `/v1/account/token/download` | implemented | auth | Short-lived download token (`access_token`, `token_type`, `expires_in_minutes`), used internally by `collection.download()`. |
