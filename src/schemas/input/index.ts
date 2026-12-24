@@ -1,3 +1,4 @@
+export * from './account';
 export * from './card-tags';
 export * from './cards';
 export * from './collections';

@@ -131,7 +131,7 @@ sensitive, admin or niche.
 | `GET` | `/v1/users/details/{userName}` | pending | auth | Private account details (email, preferences, …). Also accepts the numeric id. |
 | `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
 | `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |
-| `PUT` | `/v1/users/profile` | pending | auth | Update the public profile (multipart form). |
+| `PUT` | `/v1/users/profile` | implemented | auth | Update the public profile (`account.updateProfile()`, JSON). |
 | `POST`/`DELETE` | `/v1/users/profile/image` | pending | auth | Upload/remove avatar. |
 | `POST`/`DELETE` | `/v1/users/profile/background-image` | pending | auth | Upload/remove banner. |
 | `GET` | `/v2/dashboards/user` | implemented | public* | Dashboard feed (`users.dashboard()`). |

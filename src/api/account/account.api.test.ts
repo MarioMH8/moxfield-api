@@ -210,6 +210,37 @@ describe('AccountApi.notificationPreferences', () => {
 	});
 });
 
+describe('AccountApi.updateProfile', () => {
+	it('updates the public profile with a JSON payload', async () => {
+		const api = createApi({ auth: TEST_AUTH }).account;
+
+		await api.updateProfile({
+			displayName: 'Tester',
+			location: 'Spain',
+			preferredPronouns: 'they/them',
+			profile: 'Hello',
+		});
+
+		expect(lastRequest().url).toBe(`${BASE}/v1/users/profile`);
+		expect(lastRequest().method).toBe('PUT');
+		expect(lastRequest().headers.get('content-type')).toBe('application/json');
+		expect(await lastRequest().json()).toEqual({
+			displayName: 'Tester',
+			location: 'Spain',
+			preferredPronouns: 'they/them',
+			profile: 'Hello',
+		});
+	});
+
+	it('requires a session and validates options on strict', async () => {
+		expect(await captureError(() => createApi().account.updateProfile({ displayName: 'x' }))).toBeInstanceOf(
+			UnauthenticatedMoxfieldError
+		);
+		const strict = createStrictApi({ auth: TEST_AUTH }).account;
+		expect(await captureError(() => strict.updateProfile({ extra: true } as never))).toBeInstanceOf(Error);
+	});
+});
+
 describe('account context schema', () => {
 	it('parses a recorded startup answer', () => {
 		const result = AccountContextSchema.safeParse(accountContext);

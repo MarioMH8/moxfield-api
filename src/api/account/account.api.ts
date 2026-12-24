@@ -1,7 +1,7 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { AccountContextType, NotificationPreferenceType } from '../../schemas/types';
+import type { AccountContextType, NotificationPreferenceType, ProfileUpdateOptions } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 
 const NOTIFICATION_PREFERENCES_URL = `${API_BASE_URL}/v1/notifications/preferences`;
@@ -86,6 +86,33 @@ class AccountApi {
 	 */
 	async startup(): Promise<AccountContextType> {
 		return this.reader.parse('accountStartup', await this.requireSession('startup').startup());
+	}
+
+	/**
+	 * Updates the public profile (`PUT /v1/users/profile`). Requires `auth`.
+	 */
+	async updateProfile(options: ProfileUpdateOptions): Promise<void> {
+		this.requireSession('updateProfile');
+		this.reader.validateInput('accountUpdateProfile', { options });
+		const payload: Record<string, string> = {};
+		if (options.displayName !== undefined) {
+			payload['displayName'] = options.displayName;
+		}
+		if (options.location !== undefined) {
+			payload['location'] = options.location;
+		}
+		if (options.preferredPronouns !== undefined) {
+			payload['preferredPronouns'] = options.preferredPronouns;
+		}
+		if (options.profile !== undefined) {
+			payload['profile'] = options.profile;
+		}
+
+		await this.reader.empty('accountUpdateProfile', `${API_BASE_URL}/v1/users/profile`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**

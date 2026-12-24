@@ -4,6 +4,7 @@
  */
 type InputContractKey =
 	| 'accountNotificationPreferences'
+	| 'accountUpdateProfile'
 	| 'cardsById'
 	| 'cardsBySet'
 	| 'cardsCheapestPrintings'
