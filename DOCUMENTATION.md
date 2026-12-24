@@ -2215,6 +2215,18 @@ Lists the users blocked or muted by the signed-in account, with the timestamp an
 
 - **Endpoints**: `GET /v1/users/blocked`, `GET /v1/users/muted`
 
+### `followers(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>` / `following(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`
+
+Reads one page of a user's public followers or following list. No session is needed; the user name is encoded in the path and pagination follows the shared options.
+
+- **Endpoints**: `GET /v1/users/{userName}/followers`, `GET /v1/users/{userName}/following`
+
+### `dashboard(options?: UserDashboardOptions): Promise<UserDashboardType>`
+
+Reads the dashboard feed with the requested page sizes (`followingPageSize`, `allPageSize`), returned as `followingDecks` pages.
+
+- **Endpoint**: `GET /v2/dashboards/user`
+
 ### `follows(): Promise<UserFollowsMapType>`
 
 Reads the follow maps of the signed-in account (`following` and `followers`, each user name to a boolean). Needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
