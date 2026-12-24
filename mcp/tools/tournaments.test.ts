@@ -50,6 +50,7 @@ describe('MCP tournament tools', () => {
 			expect(detail.decks[0]?.playerName).toBe(tournamentDetail.decks[0]?.playerName);
 			expect(detail.decks[0]?.deck?.['name']).toBe(tournamentDetail.decks[0]?.deck?.name);
 			expect(detail.decks[0]?.deck?.['colorPercentages']).toBeUndefined();
+			expect(detail.decks[1]?.deck).toBeUndefined();
 
 			const full = (await callToolJson(client, 'get_tournament', {
 				detail: 'full',
