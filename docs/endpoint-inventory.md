@@ -14,7 +14,7 @@ audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 - **pending** — in the epic's surface (#191) and not delivered yet.
 - **out of scope** — documented as not planned (see *Out of scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **156 implemented, 28 pending
+The 329 raw descriptors collapse into 239 rows: **168 implemented, 16 pending
 and 55 out of scope**. The *Suggested roadmap* keeps the original sequencing
 idea; the status column is what counts.
 
