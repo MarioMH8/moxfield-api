@@ -363,13 +363,13 @@ Packages (Moxfield's "packages" feature):
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `GET` | `/v1/packages/search-sfw` | pending | Public package search (works anonymously). |
-| `GET` | `/v1/packages/search` | pending | Unfiltered public search. |
+| `GET` | `/v1/packages/search-sfw` | implemented | Public package search (`packages.search("sfw")`). |
+| `GET` | `/v1/packages/search` | implemented | Unfiltered public search (`packages.search("all")`). |
 | `GET` | `/v1/packages/search-alt` | out of scope | Mature-content variant (auth; `401` anonymously). |
-| `GET` | `/v1/packages/liked/search`, `/followed/search`, `/bookmarked/search` | pending | Per-view searches. |
-| `GET` | `/v1/packages/personal/search` | pending | Own packages (auth). |
+| `GET` | `/v1/packages/liked/search`, `/followed/search`, `/bookmarked/search` | implemented | Per-view searches (`packages.search(view)`). |
+| `GET` | `/v1/packages/personal/search` | implemented | Own packages (`packages.search("personal")`). |
 | `GET` | `/v1/packages/mod-search` | out of scope | Moderation search (auth). |
-| `GET` | `/v1/packages` | pending | Package list (auth; `401` anonymously). |
+| `GET` | `/v1/packages` | implemented | Package dashboard (`packages.list()`, auth). |
 | `POST` | `/v2/packages` | pending | Create (`{ name, description, mainboard, sideboard, visibility, pricingProvider }`). |
 | `POST` | `/v2/packages/{publicId}/apply-to/{deckPublicId}` | pending | Apply a package to a deck. |
 | `POST`/`DELETE` | `/packages/pins/{id}` | pending | Pin/unpin. |

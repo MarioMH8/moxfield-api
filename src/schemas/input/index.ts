@@ -9,6 +9,7 @@ export * from './deck-search';
 export * from './decks';
 export * from './hubs';
 export * from './notifications';
+export * from './packages';
 export * from './pagination';
 export * from './tournaments';
 export * from './trade-binders';

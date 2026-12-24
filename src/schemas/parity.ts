@@ -140,6 +140,11 @@ import NotificationFeedOptionsSchema from './input/notifications/notification-fe
 import NotificationPageSchema from './output/notification-page/notification-page.schema';
 import NotificationPreferenceTypeSchema from './output/notification-preferences/notification-preferences.schema';
 import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema';
+import PackageListTypeSchema from './output/package-list/package-list.schema';
+import PackageSearchOptionsSchema from './input/packages/package-search-options.schema';
+import PackageSearchTypeSchema from './output/package-search/package-search.schema';
+import PackageSearchViewSchema from './input/packages/package-search-view.schema';
+import PackageTypeSchema from './output/package/package.schema';
 import PaginationOptionsSchema from './input/pagination/pagination-options.schema';
 import PersonalDeckSearchTypeSchema from './output/personal-deck-search/personal-deck-search.schema';
 import PersonalDeckTypeSchema from './output/personal-deck/personal-deck.schema';
@@ -325,6 +330,11 @@ import type { NotificationFeedOptions } from './input/notifications/notification
 import type { NotificationPage } from './output/notification-page/notification-page.types';
 import type { NotificationPreferenceType } from './output/notification-preferences/notification-preferences.types';
 import type { OriginalDeckType } from './output/original-deck/original-deck.types';
+import type { PackageListType } from './output/package-list/package-list.types';
+import type { PackageSearchOptions } from './input/packages/package-search-options.types';
+import type { PackageSearchType } from './output/package-search/package-search.types';
+import type { PackageSearchView } from './input/packages/package-search-view.types';
+import type { PackageType } from './output/package/package.types';
 import type { PaginationOptions } from './input/pagination/pagination-options.types';
 import type { PersonalDeckSearchType } from './output/personal-deck-search/personal-deck-search.types';
 import type { PersonalDeckType } from './output/personal-deck/personal-deck.types';
@@ -513,6 +523,11 @@ export type NotificationFeedOptionsParity = Assert<Equal<ReturnType<typeof Notif
 export type NotificationPageParity = Assert<Equal<ReturnType<typeof NotificationPageSchema.parse>, NotificationPage>>;
 export type NotificationPreferenceTypeParity = Assert<Equal<ReturnType<typeof NotificationPreferenceTypeSchema.parse>, NotificationPreferenceType>>;
 export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeckTypeSchema.parse>, OriginalDeckType>>;
+export type PackageListTypeParity = Assert<Equal<ReturnType<typeof PackageListTypeSchema.parse>, PackageListType>>;
+export type PackageSearchOptionsParity = Assert<Equal<ReturnType<typeof PackageSearchOptionsSchema.parse>, PackageSearchOptions>>;
+export type PackageSearchTypeParity = Assert<Equal<ReturnType<typeof PackageSearchTypeSchema.parse>, PackageSearchType>>;
+export type PackageSearchViewParity = Assert<Equal<ReturnType<typeof PackageSearchViewSchema.parse>, PackageSearchView>>;
+export type PackageTypeParity = Assert<Equal<ReturnType<typeof PackageTypeSchema.parse>, PackageType>>;
 export type PaginationOptionsParity = Assert<Equal<ReturnType<typeof PaginationOptionsSchema.parse>, PaginationOptions>>;
 export type PersonalDeckSearchTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckSearchTypeSchema.parse>, PersonalDeckSearchType>>;
 export type PersonalDeckTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckTypeSchema.parse>, PersonalDeckType>>;

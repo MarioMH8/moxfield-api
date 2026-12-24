@@ -2466,6 +2466,43 @@ for (const tournament of page.data) {
 | `minDate` / `maxDate` | `string` | Date bounds for the tournament date |
 | `minPlayers` / `maxPlayers` | `number` | Player-count bounds |
 
+## Packages
+
+Methods on `moxfield.packages`. Public views need no session; private views and `list()` require `auth`.
+
+### `search(view?: PackageSearchView, options?: PackageSearchOptions): Promise<PackageSearchType>`
+
+Searches packages in one view:
+
+| View | Endpoint | Auth |
+|---|---|---|
+| `sfw` (default) | `GET /v1/packages/search-sfw` | public |
+| `all` | `GET /v1/packages/search` | public |
+| `liked` | `GET /v1/packages/liked/search` | required |
+| `followed` | `GET /v1/packages/followed/search` | required |
+| `bookmarked` | `GET /v1/packages/bookmarked/search` | required |
+| `personal` | `GET /v1/packages/personal/search` | required |
+
+`q` is an alias for `deckName`; `filter`, pagination and sorting accept the same shorthands as deck search. Each result is a `PackageType`, the deck-search shape with `format: "package"`.
+
+```typescript
+const page = await moxfield.packages.search('sfw', { filter: 'combo', pageSize: 10 });
+
+for (const item of page.data) {
+  console.log(item.publicId, item.name);
+}
+```
+
+### `list(): Promise<PackageListType>`
+
+Reads the signed-in package dashboard (`GET /v1/packages`): `owned` and `liked` package arrays plus `pinnedPackageIds`. Needs `auth`.
+
+```typescript
+const dashboard = await moxfield.packages.list();
+
+console.log(dashboard.owned.length, dashboard.pinnedPackageIds);
+```
+
 ## Commander
 
 Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
@@ -2588,6 +2625,14 @@ opt into raw payloads):
 |---|---|
 | `list_tournaments` | `tournaments.list` |
 | `get_tournament` | `tournaments.get` |
+
+Public and authenticated package read tools (compact package summaries by default;
+private views and `list_packages` require a session):
+
+| Tool | Library method |
+|---|---|
+| `search_packages` | `packages.search` |
+| `list_packages` | `packages.list` |
 
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`

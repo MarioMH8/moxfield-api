@@ -49,6 +49,8 @@ import LibrarySearchOptionsSchema from './decks/library-search-options.schema';
 import HubListOptionsSchema from './hubs/hub-list-options.schema';
 import { nonEmptyString } from './internal';
 import NotificationFeedOptionsSchema from './notifications/notification-feed-options.schema';
+import PackageSearchOptionsSchema from './packages/package-search-options.schema';
+import PackageSearchViewSchema from './packages/package-search-view.schema';
 import PaginationOptionsSchema from './pagination/pagination-options.schema';
 import TournamentListOptionsSchema from './tournaments/tournament-list-options.schema';
 import TradeBinderCreateOptionsSchema from './trade-binders/trade-binder-create-options.schema';
@@ -254,6 +256,8 @@ const INPUT_CONTRACTS = {
 	notificationsList: z.strictObject({ options: NotificationFeedOptionsSchema }),
 	notificationsMarkAllRead: z.strictObject({}),
 	notificationsSetPreferences: z.strictObject({ preferences: NotificationPreferencesSchema }),
+	packagesList: z.strictObject({}),
+	packagesSearch: z.strictObject({ options: PackageSearchOptionsSchema, view: PackageSearchViewSchema }),
 	setsGet: z.strictObject({ code: identifier }),
 	tagsDelete: z.strictObject({ id: identifier, options: CardTagDeleteOptionsSchema }),
 	tagsDeleteDeck: z.strictObject({ internalId: identifier }),

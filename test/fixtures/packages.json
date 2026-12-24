@@ -1,0 +1,146 @@
+{
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalResults": 10000,
+	"totalPages": 5000,
+	"data": [
+		{
+			"id": "O3levw",
+			"name": "Elenda",
+			"hasPrimer": false,
+			"format": "package",
+			"areCommentsEnabled": true,
+			"visibility": "public",
+			"publicUrl": "https://moxfield.com/decks/Iug870noYEeKj1F6I3dEfg",
+			"publicId": "Iug870noYEeKj1F6I3dEfg",
+			"likeCount": 0,
+			"viewCount": 1,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "7vnXb",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "Jiminho",
+				"displayName": "Jiminho",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "Jiminho",
+					"displayName": "Jiminho",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-12-24T11:02:37.713Z",
+			"lastUpdatedAtUtc": "2026-12-24T11:20:10.17Z",
+			"mainboardCount": 82,
+			"sideboardCount": 0,
+			"maybeboardCount": 0,
+			"hubNames": [],
+			"colors": [
+				"W",
+				"B"
+			],
+			"colorPercentages": {
+				"white": 0.27,
+				"blue": 0,
+				"black": 0.73,
+				"red": 0,
+				"green": 0
+			},
+			"colorIdentity": [
+				"W",
+				"B"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.31,
+				"blue": 0,
+				"black": 0.69,
+				"red": 0,
+				"green": 0
+			},
+			"commanders": [],
+			"signatureSpells": [],
+			"bracket": 3,
+			"autoBracket": 3,
+			"ignoreBrackets": false
+		},
+		{
+			"id": "Kode7m",
+			"name": "banlist",
+			"hasPrimer": false,
+			"format": "package",
+			"areCommentsEnabled": true,
+			"visibility": "public",
+			"publicUrl": "https://moxfield.com/decks/WJXAMgIECEu44SqNg1vahw",
+			"publicId": "WJXAMgIECEu44SqNg1vahw",
+			"likeCount": 0,
+			"viewCount": 1,
+			"commentCount": 0,
+			"sfwCommentCount": 0,
+			"bookmarkCount": 0,
+			"isLegal": true,
+			"authorsCanEdit": false,
+			"isShared": false,
+			"mainCardId": "Ydj5x",
+			"mainCardIdIsCardFace": false,
+			"mainCardIdIsBackFace": false,
+			"createdByUser": {
+				"userName": "jakk_1995",
+				"displayName": "jakk_1995",
+				"badges": []
+			},
+			"authors": [
+				{
+					"userName": "jakk_1995",
+					"displayName": "jakk_1995",
+					"badges": []
+				}
+			],
+			"createdAtUtc": "2026-12-24T09:21:23.513Z",
+			"lastUpdatedAtUtc": "2026-12-24T10:54:00.497Z",
+			"mainboardCount": 94,
+			"sideboardCount": 0,
+			"maybeboardCount": 7,
+			"hubNames": [],
+			"colors": [
+				"W",
+				"U",
+				"B",
+				"R",
+				"G"
+			],
+			"colorPercentages": {
+				"white": 0.21,
+				"blue": 0.29,
+				"black": 0.25,
+				"red": 0.09,
+				"green": 0.16
+			},
+			"colorIdentity": [
+				"W",
+				"U",
+				"B",
+				"R",
+				"G"
+			],
+			"colorIdentityPercentages": {
+				"white": 0.22,
+				"blue": 0.29,
+				"black": 0.23,
+				"red": 0.09,
+				"green": 0.17
+			},
+			"commanders": [],
+			"signatureSpells": [],
+			"bracket": 5,
+			"autoBracket": 5,
+			"ignoreBrackets": false
+		}
+	]
+}
