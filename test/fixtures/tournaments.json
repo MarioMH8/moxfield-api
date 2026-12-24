@@ -1,0 +1,40 @@
+{
+	"pageNumber": 1,
+	"pageSize": 2,
+	"totalResults": 11645,
+	"totalPages": 1,
+	"data": [
+		{
+			"id": "L4Mwr",
+			"name": "Vintage League",
+			"when": "2025-08-31T00:00:00Z",
+			"tournamentSourceUrl": "https://www.mtgo.com/decklist/vintage-league-2025-08-319551",
+			"playerCount": 4,
+			"format": "vintage",
+			"mtgoTournamentType": "league",
+			"createdAtUtc": "2025-09-07T14:25:19.64Z",
+			"lastUpdatedAtUtc": "2025-09-07T14:25:19.64Z",
+			"source": {
+				"id": "LD58x",
+				"name": "MTGO",
+				"url": "https://www.mtgo.com/"
+			}
+		},
+		{
+			"id": "YvQ88",
+			"name": "Pioneer League",
+			"when": "2025-08-31T00:00:00Z",
+			"tournamentSourceUrl": "https://www.mtgo.com/decklist/pioneer-league-2025-08-319543",
+			"playerCount": 2,
+			"format": "pioneer",
+			"mtgoTournamentType": "league",
+			"createdAtUtc": "2025-09-07T14:25:04.593Z",
+			"lastUpdatedAtUtc": "2025-09-07T14:25:04.593Z",
+			"source": {
+				"id": "LD58x",
+				"name": "MTGO",
+				"url": "https://www.mtgo.com/"
+			}
+		}
+	]
+}

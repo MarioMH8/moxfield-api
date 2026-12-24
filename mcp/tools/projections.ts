@@ -22,6 +22,9 @@ import type {
 	PreferredPrintingType,
 	PublicCollectionSearchType,
 	SetType,
+	TournamentDetailType,
+	TournamentPageType,
+	TournamentType,
 	TradeBinderSearchType,
 	TradeBinderType,
 	UserProfileType,
@@ -346,6 +349,49 @@ class Projections {
 			name: set.name,
 			releasedAt: set.releasedAt,
 			setType: set.setType,
+		};
+	}
+
+	static projectTournament(tournament: TournamentType, options?: ProjectionOptions): unknown {
+		return this.project(tournament, options, value => this.projectTournamentSummary(value));
+	}
+
+	static projectTournamentDetail(tournament: TournamentDetailType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return tournament;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.pickFields(tournament, options.fields);
+		}
+
+		return {
+			...this.projectTournamentSummary(tournament),
+			decks: tournament.decks.map(participant => ({
+				deck: this.projectDeckSearchItem(participant.deck),
+				losses: participant.losses,
+				playerName: participant.playerName,
+				rank: participant.rank,
+				wins: participant.wins,
+			})),
+		};
+	}
+
+	static projectTournamentPage(page: TournamentPageType, options?: ProjectionOptions): unknown {
+		return this.projectPage(page, options, value => this.projectTournamentSummary(value));
+	}
+
+	static projectTournamentSummary(tournament: TournamentType): Record<string, unknown> {
+		return {
+			createdAtUtc: tournament.createdAtUtc,
+			format: tournament.format,
+			id: tournament.id,
+			lastUpdatedAtUtc: tournament.lastUpdatedAtUtc,
+			mtgoTournamentType: tournament.mtgoTournamentType,
+			name: tournament.name,
+			playerCount: tournament.playerCount,
+			source: tournament.source,
+			tournamentSourceUrl: tournament.tournamentSourceUrl,
+			when: tournament.when,
 		};
 	}
 

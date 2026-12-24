@@ -12,6 +12,7 @@ const DATE_KEYS: ReadonlySet<string> = new Set([
 	"releasedAt",
 	"updatedAtUtc",
 	"userSinceUtc",
+	"when",
 ]);
 
 export default DATE_KEYS;

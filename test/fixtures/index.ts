@@ -73,6 +73,8 @@ import recentTagsDeck from './recent-tags-deck.json';
 import sets from './sets.json';
 import leaSet from './set-lea.json';
 import setsUpcoming from './sets-upcoming.json';
+import tournamentDetail from './tournament-detail.json';
+import tournaments from './tournaments.json';
 import tradeBinderSearch from './trade-binder-search.json';
 import tradeBinders from './trade-binders.json';
 import userBlocked from './user-blocked.json';
@@ -179,6 +181,8 @@ export {
 	leaSet,
 	sets,
 	setsUpcoming,
+	tournamentDetail,
+	tournaments,
 	tradeBinder,
 	tradeBinderSearch,
 	tradeBinders,

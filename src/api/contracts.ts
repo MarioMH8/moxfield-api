@@ -58,6 +58,8 @@ import type {
 	PublicCollectionSearchType,
 	RecentTagsType,
 	SetType,
+	TournamentDetailType,
+	TournamentPageType,
 	TradeBinderSearchType,
 	TradeBinderType,
 	UnreadNotificationCountType,
@@ -215,6 +217,8 @@ interface ContractMap {
 	tagsRecentDeck: RecentTagsType;
 	tagsRename: CardTagRenameResultType;
 	tagsUpdate: undefined;
+	tournamentsGet: TournamentDetailType;
+	tournamentsList: TournamentPageType;
 	tradeBindersCreate: TradeBinderType;
 	tradeBindersDelete: undefined;
 	tradeBindersGet: TradeBinderSearchType;

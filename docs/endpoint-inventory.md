@@ -355,8 +355,8 @@ Sets and tournaments:
 | `GET` | `/sets` | implemented | Every set (`array(1114)`). `sets.list()`. |
 | `GET` | `/sets/upcoming` | implemented | Upcoming sets (`array(5)`). `sets.upcoming()`. |
 | `GET` | `/sets/{code}` | implemented | Set + cards (`{ set, cards }`, ~800 KB for `lea`). `sets.get()`. |
-| `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | pending | Paginated tournaments. |
-| `GET` | `/tournaments/{id}` | pending | One tournament. |
+| `GET` | `/tournaments?format=&minDate=&maxDate=&minPlayers=&maxPlayers=&pageNumber=&pageSize=` | implemented | Paginated tournaments (`tournaments.list()`). |
+| `GET` | `/tournaments/{id}` | implemented | One tournament with its decks (`tournaments.get()`). |
 | `POST` | `/sets/{id}` | out of scope | Resync a set (auth). |
 
 Packages (Moxfield's "packages" feature):
