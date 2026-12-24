@@ -10,6 +10,7 @@ import CardTools from './cards';
 import CollectionTools from './collection';
 import CollectionImportTools from './collection-import';
 import CollectionWriteTools from './collection-write';
+import CuratedListTools from './curated-lists';
 import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
@@ -49,6 +50,7 @@ class McpTools {
 		CollectionTools,
 		CollectionImportTools,
 		CollectionWriteTools,
+		CuratedListTools,
 		WishlistTools,
 		TradeBindersTools,
 	];
