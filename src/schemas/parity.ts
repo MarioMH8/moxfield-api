@@ -140,6 +140,7 @@ import NotificationFeedOptionsSchema from './input/notifications/notification-fe
 import NotificationPageSchema from './output/notification-page/notification-page.schema';
 import NotificationPreferenceTypeSchema from './output/notification-preferences/notification-preferences.schema';
 import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema';
+import PackageCreateOptionsSchema from './input/packages/package-create-options.schema';
 import PackageListTypeSchema from './output/package-list/package-list.schema';
 import PackageSearchOptionsSchema from './input/packages/package-search-options.schema';
 import PackageSearchTypeSchema from './output/package-search/package-search.schema';
@@ -330,6 +331,7 @@ import type { NotificationFeedOptions } from './input/notifications/notification
 import type { NotificationPage } from './output/notification-page/notification-page.types';
 import type { NotificationPreferenceType } from './output/notification-preferences/notification-preferences.types';
 import type { OriginalDeckType } from './output/original-deck/original-deck.types';
+import type { PackageCreateOptions } from './input/packages/package-create-options.types';
 import type { PackageListType } from './output/package-list/package-list.types';
 import type { PackageSearchOptions } from './input/packages/package-search-options.types';
 import type { PackageSearchType } from './output/package-search/package-search.types';
@@ -523,6 +525,7 @@ export type NotificationFeedOptionsParity = Assert<Equal<ReturnType<typeof Notif
 export type NotificationPageParity = Assert<Equal<ReturnType<typeof NotificationPageSchema.parse>, NotificationPage>>;
 export type NotificationPreferenceTypeParity = Assert<Equal<ReturnType<typeof NotificationPreferenceTypeSchema.parse>, NotificationPreferenceType>>;
 export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeckTypeSchema.parse>, OriginalDeckType>>;
+export type PackageCreateOptionsParity = Assert<Equal<ReturnType<typeof PackageCreateOptionsSchema.parse>, PackageCreateOptions>>;
 export type PackageListTypeParity = Assert<Equal<ReturnType<typeof PackageListTypeSchema.parse>, PackageListType>>;
 export type PackageSearchOptionsParity = Assert<Equal<ReturnType<typeof PackageSearchOptionsSchema.parse>, PackageSearchOptions>>;
 export type PackageSearchTypeParity = Assert<Equal<ReturnType<typeof PackageSearchTypeSchema.parse>, PackageSearchType>>;

@@ -370,10 +370,10 @@ Packages (Moxfield's "packages" feature):
 | `GET` | `/v1/packages/personal/search` | implemented | Own packages (`packages.search("personal")`). |
 | `GET` | `/v1/packages/mod-search` | out of scope | Moderation search (auth). |
 | `GET` | `/v1/packages` | implemented | Package dashboard (`packages.list()`, auth). |
-| `POST` | `/v2/packages` | pending | Create (`{ name, description, mainboard, sideboard, visibility, pricingProvider }`). |
-| `POST` | `/v2/packages/{publicId}/apply-to/{deckPublicId}` | pending | Apply a package to a deck. |
-| `POST`/`DELETE` | `/packages/pins/{id}` | pending | Pin/unpin. |
-| `PUT` | `/packages/pins/order` | pending | Reorder. |
+| `POST` | `/v2/packages` | implemented | Create (`packages.create()`). |
+| `POST` | `/v2/packages/{publicId}/apply-to/{deckPublicId}` | implemented | Apply a package to a deck (`packages.apply()`). |
+| `POST`/`DELETE` | `/packages/pins/{id}` | implemented | Pin/unpin (`packages.pin()` / `packages.unpin()`). |
+| `PUT` | `/packages/pins/order` | implemented | Reorder pinned packages (`packages.reorderPins()`). |
 
 Curated lists and episodes (P3):
 
