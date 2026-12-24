@@ -15,13 +15,14 @@ export default class JsonReader implements ResponseReader {
 	private readonly jsonFetcher: FetcherType;
 	private readonly textFetcher: TextFetcherType;
 
-	constructor(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator) {
-		this.emptyFetcher = MoxfieldFetcher.empty(fetcher, authenticator);
+	constructor(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator, headers?: Record<string, string>) {
+		this.emptyFetcher = MoxfieldFetcher.empty(fetcher, authenticator, headers);
 		this.jsonFetcher = MoxfieldFetcher.json(fetcher, {
 			authenticator,
+			headers,
 			reviver: (key, value) => JsonReader.reviveDate(key, value),
 		});
-		this.textFetcher = MoxfieldFetcher.text(fetcher, authenticator);
+		this.textFetcher = MoxfieldFetcher.text(fetcher, authenticator, headers);
 	}
 
 	/**

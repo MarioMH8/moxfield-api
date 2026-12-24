@@ -9,8 +9,12 @@ import StrictReader from './reader/strict.reader';
  * schema of its endpoint. Requires the optional `zod` peer dependency.
  */
 class StrictMoxfieldApi extends MoxfieldApi {
-	protected override createReader(fetcher: FetcherType, authenticator?: RequestAuthenticator): ResponseReader {
-		return new StrictReader(fetcher, authenticator);
+	protected override createReader(
+		fetcher: FetcherType,
+		authenticator?: RequestAuthenticator,
+		headers?: Record<string, string>
+	): ResponseReader {
+		return new StrictReader(fetcher, authenticator, undefined, headers);
 	}
 }
 

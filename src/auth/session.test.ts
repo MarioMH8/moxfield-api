@@ -85,6 +85,9 @@ describe('MoxfieldSession', () => {
 		expect(calls).toHaveLength(1);
 		expect(calls[0]?.url).toBe(REFRESH_URL);
 		expect(calls[0]?.headers.get('cookie')).toBe(`refresh_token=refresh; refresh_token_${USER_ID}=refresh`);
+		expect(calls[0]?.headers.get('x-moxfield-version')).toBe('2026.12.11.2');
+		expect(calls[0]?.headers.get('referer')).toBe('https://moxfield.com/');
+		expect(calls[0]?.headers.get('accept')).toBe('application/json, text/plain, */*');
 		expect(calls[0]?.body).toBe(JSON.stringify({ isAppLogin: false, userId: USER_ID }));
 	});
 

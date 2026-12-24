@@ -18,11 +18,12 @@ export default class StrictReader implements ResponseReader {
 	constructor(
 		fetcher: FetcherType = fetch,
 		authenticator?: RequestAuthenticator,
-		private readonly schemas: typeof CONTRACT_SCHEMAS = CONTRACT_SCHEMAS
+		private readonly schemas: typeof CONTRACT_SCHEMAS = CONTRACT_SCHEMAS,
+		headers?: Record<string, string>
 	) {
-		this.emptyFetcher = MoxfieldFetcher.empty(fetcher, authenticator);
-		this.jsonFetcher = MoxfieldFetcher.json(fetcher, { authenticator });
-		this.textFetcher = MoxfieldFetcher.text(fetcher, authenticator);
+		this.emptyFetcher = MoxfieldFetcher.empty(fetcher, authenticator, headers);
+		this.jsonFetcher = MoxfieldFetcher.json(fetcher, { authenticator, headers });
+		this.textFetcher = MoxfieldFetcher.text(fetcher, authenticator, headers);
 	}
 
 	async empty<Contract extends ContractKey>(

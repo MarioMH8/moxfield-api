@@ -139,6 +139,22 @@ describe('createMoxfieldFetcher', () => {
 		expect(MOXFIELD_USER_AGENT).toContain('Chrome');
 	});
 
+	it('sends the default browser headers and allows overriding them', async () => {
+		const fetcher = MoxfieldFetcher.json(fetch, {
+			headers: { 'Accept-Language': 'es-ES', 'x-moxfield-version': '2026.12.20.1' },
+		});
+
+		await fetcher(DECK_URL);
+
+		const request = lastRequest();
+		expect(request.headers.get('accept')).toBe('application/json, text/plain, */*');
+		expect(request.headers.get('accept-language')).toBe('es-ES');
+		expect(request.headers.get('origin')).toBe('https://moxfield.com');
+		expect(request.headers.get('referer')).toBe('https://moxfield.com/');
+		expect(request.headers.get('sec-fetch-site')).toBe('same-site');
+		expect(request.headers.get('x-moxfield-version')).toBe('2026.12.20.1');
+	});
+
 	it('does not overwrite a caller-supplied User-Agent', async () => {
 		const fetcher = MoxfieldFetcher.json();
 

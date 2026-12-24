@@ -1,7 +1,7 @@
 import API_BASE_URL from '../api/base-url';
 import { MoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
 import type { FetcherType } from '../fetcher';
-import MOXFIELD_USER_AGENT from '../fetcher/user-agent';
+import { browserHeaders, mergeHeaderRecords } from '../fetcher/browser-headers';
 import type { MoxfieldAuthOptions, RequestAuthenticator, SessionStarter } from './auth.type';
 
 /**
@@ -39,17 +39,20 @@ interface StartupPayload {
  */
 export default class MoxfieldSession implements RequestAuthenticator, SessionStarter {
 	private accessToken: string | undefined;
+	private readonly defaultHeaders: Record<string, string>;
 	private expiration: number | undefined;
 	private refreshToken: string | undefined;
 	private refreshing: Promise<void> | undefined;
 
 	constructor(
 		private readonly fetcher: FetcherType,
-		private readonly options: MoxfieldAuthOptions
+		private readonly options: MoxfieldAuthOptions,
+		headers?: Record<string, string>
 	) {
 		this.accessToken = options.accessToken;
 		this.refreshToken = options.refreshToken;
 		this.expiration = options.expiration?.getTime();
+		this.defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
 	}
 
 	get canRefresh(): boolean {
@@ -160,9 +163,9 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		const response = await this.send(STARTUP_URL, {
 			body: JSON.stringify(STARTUP_BODY),
 			headers: {
+				...this.defaultHeaders,
 				'Content-Type': 'application/json',
 				cookie: MoxfieldSession.refreshCookie(this.options.userId, refreshToken),
-				'User-Agent': MOXFIELD_USER_AGENT,
 			},
 			method: 'POST',
 		});
@@ -240,9 +243,9 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		const response = await this.send(REFRESH_URL, {
 			body: JSON.stringify({ isAppLogin: false, userId: this.options.userId }),
 			headers: {
+				...this.defaultHeaders,
 				'Content-Type': 'application/json',
 				cookie: MoxfieldSession.refreshCookie(this.options.userId, refreshToken),
-				'User-Agent': MOXFIELD_USER_AGENT,
 			},
 			method: 'POST',
 		});

@@ -8,6 +8,11 @@ interface MoxfieldFetcherOptions {
 	 */
 	authenticator?: RequestAuthenticator | undefined;
 	/**
+	 * Extra default request headers merged over the browser defaults. Caller
+	 * headers on a single request still win.
+	 */
+	headers?: Record<string, string> | undefined;
+	/**
 	 *Runs inside `JSON.parse`; the default reader uses it to rebuild `Date` fields.
 	 */
 	reviver?: JsonReviver | undefined;

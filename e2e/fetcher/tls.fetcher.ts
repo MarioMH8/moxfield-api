@@ -1,4 +1,7 @@
+import process from 'node:process';
+
 import type { FetcherType } from '../../src/fetcher';
+import { browserHeaderOrder } from '../../src/fetcher/browser-headers';
 import serializeRequestBody from './body';
 
 interface TlsResponse {
@@ -9,6 +12,7 @@ interface TlsResponse {
 
 interface TlsRequestOptions {
 	body?: string | Uint8Array | undefined;
+	headerOrder?: string[] | undefined;
 	headers?: Record<string, string>;
 }
 
@@ -22,7 +26,7 @@ interface TlsSession {
 }
 
 interface TlsClientModule {
-	ClientIdentifier: { chrome_131: string };
+	ClientIdentifier: Record<string, string>;
 	Session: new (options: { clientIdentifier: string }) => TlsSession;
 	initTLS(): Promise<void>;
 }
@@ -77,8 +81,14 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 		return undefined;
 	}
 
+	const requestedProfile = process.env['MOXFIELD_TLS_PROFILE']?.trim();
+	const profile = requestedProfile === undefined || requestedProfile === '' ? 'chrome_150' : requestedProfile;
+	const identifier = client.ClientIdentifier[profile];
+	if (identifier === undefined) {
+		throw new Error(`Unknown MOXFIELD_TLS_PROFILE: ${profile}`);
+	}
 	await client.initTLS();
-	const session = new client.Session({ clientIdentifier: client.ClientIdentifier.chrome_131 });
+	const session = new client.Session({ clientIdentifier: identifier });
 
 	return (async (input: Request | string | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -87,6 +97,7 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 		const { body } = await serializeRequestBody(init?.body, headers);
 		const response = await request(session, method, url, {
 			body,
+			headerOrder: browserHeaderOrder(headers),
 			headers: Object.fromEntries(headers),
 		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;

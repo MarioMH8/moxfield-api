@@ -2640,7 +2640,27 @@ const moxfield = new MoxfieldApi({
 });
 ```
 
-`node-tls-client` downloads a native binary on first use, so it is a dependency of your application, not of this package. A `curl` subprocess works too, at the cost of one process per request. The library keeps adding its `User-Agent`, retry and typed errors on top of the injected transport.
+`node-tls-client` downloads a native binary on first use, so it is a dependency of your application, not of this package. A `curl` subprocess works too, at the cost of one process per request. The library keeps adding its browser headers, retry and typed errors on top of the injected transport.
+
+### Cloudflare-friendly defaults
+
+Every request (including `account.startup()` and the session refresh) carries the web client's browser headers by default: `User-Agent` (Chrome 150), `x-moxfield-version`, `Accept`, `Accept-Language`, `Origin`, `Referer`, `Sec-Fetch-*` and `sec-ch-ua`. Override any of them per API instance with `headers`:
+
+```typescript
+const moxfield = new MoxfieldApi({
+  headers: { 'x-moxfield-version': '2026.12.20.1' },
+});
+```
+
+`MoxfieldApi` can throttle every request of an instance, including session startup and refresh, to avoid bursty traffic:
+
+```typescript
+const moxfield = new MoxfieldApi({
+  throttle: { maxConcurrency: 2, minIntervalMs: 250 },
+});
+```
+
+The MCP server enables this by default (`MOXFIELD_RATE_LIMIT_MS=250`, `MOXFIELD_MAX_CONCURRENCY=2`). The TLS transports use the `chrome_150` profile and matching User-Agent by default; in MCP/e2e override them with `MOXFIELD_TLS_PROFILE` and `MOXFIELD_USER_AGENT`. `RetryFetcher` retries `429` with `Retry-After` or exponential backoff with jitter, and never retries a `403`.
 
 ## MCP Phase 5 tools
 

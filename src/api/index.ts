@@ -1,6 +1,7 @@
 import type { RequestAuthenticator } from '../auth/auth.type';
 import MoxfieldSession from '../auth/session';
 import type { FetcherType } from '../fetcher';
+import ThrottleFetcher from '../fetcher/throttle.fetcher';
 import type { MoxfieldApiOptions } from '../moxfield-api.options';
 import JsonReader from '../reader/json.reader';
 import type { ResponseReader } from '../reader/response-reader.type';
@@ -38,9 +39,12 @@ class MoxfieldApi {
 	readonly wishlist: WishlistApi;
 
 	constructor(options: MoxfieldApiOptions = {}) {
-		const fetcher = options.fetcher ?? fetch;
-		const authenticator = options.auth === undefined ? undefined : new MoxfieldSession(fetcher, options.auth);
-		const reader = this.createReader(fetcher, authenticator);
+		const baseFetcher = options.fetcher ?? fetch;
+		const fetcher =
+			options.throttle === undefined ? baseFetcher : ThrottleFetcher.create(baseFetcher, options.throttle);
+		const authenticator =
+			options.auth === undefined ? undefined : new MoxfieldSession(fetcher, options.auth, options.headers);
+		const reader = this.createReader(fetcher, authenticator, options.headers);
 
 		this.account = new AccountApi(reader, authenticator);
 		this.cards = new CardsApi(reader);
@@ -64,10 +68,14 @@ class MoxfieldApi {
 	 * `moxfield-api/strict` overrides it, so both entries take the same options
 	 * and differ only in whether responses are validated.
 	 */
-	protected createReader(fetcher: FetcherType, authenticator?: RequestAuthenticator): ResponseReader {
-		return new JsonReader(fetcher, authenticator);
+	protected createReader(
+		fetcher: FetcherType,
+		authenticator?: RequestAuthenticator,
+		headers?: Record<string, string>
+	): ResponseReader {
+		return new JsonReader(fetcher, authenticator, headers);
 	}
 }
 
-export type { MoxfieldApiOptions } from '../moxfield-api.options';
+export type { MoxfieldApiOptions, MoxfieldThrottleOptions } from '../moxfield-api.options';
 export default MoxfieldApi;
