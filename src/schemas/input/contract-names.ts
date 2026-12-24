@@ -109,6 +109,7 @@ type InputContractKey =
 	| 'hubsList'
 	| 'notificationsList'
 	| 'notificationsMarkAllRead'
+	| 'notificationsSetPreferences'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'
