@@ -1,4 +1,4 @@
-import { accountContext } from '@test/fixtures';
+import { accountContext, notificationPreferences } from '@test/fixtures';
 import network from '@test/setup';
 import {
 	BASE,
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
-import { AccountContextSchema } from '../../schemas/output';
+import { AccountContextSchema, NotificationPreferencesSchema } from '../../schemas/output';
 
 function authenticated(rotated: string[] = []) {
 	const api = createApi({
@@ -176,6 +176,36 @@ describe('AccountApi.logout', () => {
 		const api = withSession();
 
 		expect(await captureError(() => api.logout())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+});
+
+describe('AccountApi.notificationPreferences', () => {
+	it('reads the notification preferences of the signed-in account', async () => {
+		const api = createApi({ auth: TEST_AUTH }).account;
+
+		const preferences = await api.notificationPreferences();
+
+		expect(requests).toHaveLength(1);
+		expect(lastRequest().url).toBe(`${BASE}/v1/notifications/preferences`);
+		expect(lastRequest().method).toBe('GET');
+		expect(lastRequest().headers.get('authorization')).toBe('Bearer token');
+		expect(preferences).toEqual(notificationPreferences);
+	});
+
+	it('validates the preferences on the strict entrypoint', async () => {
+		const api = createStrictApi({ auth: TEST_AUTH }).account;
+
+		const preferences = await api.notificationPreferences();
+
+		expect(preferences[0]?.notificationType).toBe('deckComment');
+		expect(NotificationPreferencesSchema.safeParse(preferences).success).toBe(true);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const api = createApi().account;
+
+		expect(await captureError(() => api.notificationPreferences())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect(requests).toHaveLength(0);
 	});
 });
 

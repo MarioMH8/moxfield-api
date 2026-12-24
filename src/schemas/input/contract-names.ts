@@ -3,6 +3,7 @@
  * Kept zod-free so the default entrypoint declaration never imports zod.
  */
 type InputContractKey =
+	| 'accountNotificationPreferences'
 	| 'cardsById'
 	| 'cardsBySet'
 	| 'cardsCheapestPrintings'

@@ -63,6 +63,7 @@ import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
+import notificationPreferences from './notification-preferences.json';
 import personalSearch from './personal-search.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
@@ -159,6 +160,7 @@ export {
 	hubsUnfiltered,
 	librarySearch,
 	likeCount,
+	notificationPreferences,
 	personalSearch,
 	preferredPrinting,
 	preferredPrintings,

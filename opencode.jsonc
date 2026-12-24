@@ -9,6 +9,10 @@
 				"timeout": {
 					"startup": 45000
 				}
+			},
+			"scryfall": {
+				"type": "local",
+				"command": ["npx", "scryfall-mcp-server"]
 			}
 		}
 	}

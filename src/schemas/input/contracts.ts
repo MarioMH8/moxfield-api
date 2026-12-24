@@ -64,6 +64,7 @@ const userSearchFilter = z
 	.describe('Free-text user name filter (at least 3 characters).');
 
 const INPUT_CONTRACTS = {
+	accountNotificationPreferences: z.strictObject({}),
 	cardsById: z.strictObject({ id: identifier }),
 	cardsBySet: z.strictObject({ collectorNumber: z.union([z.number(), z.string()]), set: identifier }),
 	cardsCheapestPrintings: z.strictObject({ uniqueCardIds: z.array(identifier).min(1) }),

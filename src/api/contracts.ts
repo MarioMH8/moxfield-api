@@ -50,6 +50,7 @@ import type {
 	DeckViewerType,
 	HubSearchType,
 	LikeCountType,
+	NotificationPreferenceType,
 	PersonalDeckSearchType,
 	PreferredPrintingPageType,
 	PreferredPrintingType,
@@ -71,6 +72,7 @@ import type {
 interface ContractMap {
 	accountLogout: undefined;
 	accountLogoutEverywhere: undefined;
+	accountNotificationPreferences: NotificationPreferenceType;
 	accountStartup: AccountContextType;
 	cardsById: { card: CardType };
 	cardsBySet: { card: CardType };

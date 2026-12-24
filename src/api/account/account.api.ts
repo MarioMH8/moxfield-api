@@ -1,9 +1,10 @@
 import type { AccountSession } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
-import type { AccountContextType } from '../../schemas/types';
+import type { AccountContextType, NotificationPreferenceType } from '../../schemas/types';
 import API_BASE_URL from '../base-url';
 
+const NOTIFICATION_PREFERENCES_URL = `${API_BASE_URL}/v1/notifications/preferences`;
 const LOGOUT_URL = `${API_BASE_URL}/v2/account/logout`;
 const LOGOUT_EVERYWHERE_URL = `${API_BASE_URL}/v1/account/logout-everywhere`;
 
@@ -53,6 +54,22 @@ class AccountApi {
 		const session = this.requireSession('logoutEverywhere');
 
 		await this.reader.empty('accountLogoutEverywhere', LOGOUT_EVERYWHERE_URL, AccountApi.logoutInit(session));
+	}
+
+	/**
+	 * Reads the notification delivery preferences of the signed-in account
+	 * (`GET /v1/notifications/preferences`).
+	 *
+	 * Requires `auth`: without a session this throws
+	 * `UnauthenticatedMoxfieldError` before sending the request.
+	 */
+	async notificationPreferences(): Promise<NotificationPreferenceType> {
+		this.requireSession('notificationPreferences');
+		this.reader.validateInput('accountNotificationPreferences', {});
+
+		return this.reader.json('accountNotificationPreferences', NOTIFICATION_PREFERENCES_URL, {
+			method: 'GET',
+		});
 	}
 
 	/**

@@ -135,6 +135,7 @@ import LibrarySearchOptionsSchema from './input/decks/library-search-options.sch
 import LikeCountTypeSchema from './output/like-count/like-count.schema';
 import MeldPartTypeSchema from './output/meld-part/meld-part.schema';
 import MeldResultTypeSchema from './output/meld-result/meld-result.schema';
+import NotificationPreferenceTypeSchema from './output/notification-preferences/notification-preferences.schema';
 import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema';
 import PaginationOptionsSchema from './input/pagination/pagination-options.schema';
 import PersonalDeckSearchTypeSchema from './output/personal-deck-search/personal-deck-search.schema';
@@ -302,6 +303,7 @@ import type { LibrarySearchOptions } from './input/decks/library-search-options.
 import type { LikeCountType } from './output/like-count/like-count.types';
 import type { MeldPartType } from './output/meld-part/meld-part.types';
 import type { MeldResultType } from './output/meld-result/meld-result.types';
+import type { NotificationPreferenceType } from './output/notification-preferences/notification-preferences.types';
 import type { OriginalDeckType } from './output/original-deck/original-deck.types';
 import type { PaginationOptions } from './input/pagination/pagination-options.types';
 import type { PersonalDeckSearchType } from './output/personal-deck-search/personal-deck-search.types';
@@ -472,6 +474,7 @@ export type LibrarySearchOptionsParity = Assert<Equal<ReturnType<typeof LibraryS
 export type LikeCountTypeParity = Assert<Equal<ReturnType<typeof LikeCountTypeSchema.parse>, LikeCountType>>;
 export type MeldPartTypeParity = Assert<Equal<ReturnType<typeof MeldPartTypeSchema.parse>, MeldPartType>>;
 export type MeldResultTypeParity = Assert<Equal<ReturnType<typeof MeldResultTypeSchema.parse>, MeldResultType>>;
+export type NotificationPreferenceTypeParity = Assert<Equal<ReturnType<typeof NotificationPreferenceTypeSchema.parse>, NotificationPreferenceType>>;
 export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeckTypeSchema.parse>, OriginalDeckType>>;
 export type PaginationOptionsParity = Assert<Equal<ReturnType<typeof PaginationOptionsSchema.parse>, PaginationOptions>>;
 export type PersonalDeckSearchTypeParity = Assert<Equal<ReturnType<typeof PersonalDeckSearchTypeSchema.parse>, PersonalDeckSearchType>>;
