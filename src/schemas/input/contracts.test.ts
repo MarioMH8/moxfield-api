@@ -123,6 +123,8 @@ describe('input contracts', () => {
 			'notificationsList',
 			'notificationsMarkAllRead',
 			'notificationsSetPreferences',
+			'packagesList',
+			'packagesSearch',
 			'setsGet',
 			'tagsDelete',
 			'tagsDeleteDeck',

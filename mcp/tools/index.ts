@@ -14,6 +14,7 @@ import DeckSearchTools from './deck-search';
 import DeckPublicTools from './decks-public';
 import HubTools from './hubs';
 import LookupPublicTools from './lookup-public';
+import PackageTools from './packages';
 import ProfileWriteTools from './profile-writes';
 import SetTools from './sets';
 import TournamentTools from './tournaments';
@@ -33,6 +34,7 @@ class McpTools {
 		DeckSearchTools,
 		HubTools,
 		LookupPublicTools,
+		PackageTools,
 		SetTools,
 		TournamentTools,
 		AuthReadTools,

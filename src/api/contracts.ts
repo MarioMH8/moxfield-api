@@ -52,6 +52,8 @@ import type {
 	LikeCountType,
 	NotificationPage,
 	NotificationPreferenceType,
+	PackageListType,
+	PackageSearchType,
 	PersonalDeckSearchType,
 	PreferredPrintingPageType,
 	PreferredPrintingType,
@@ -205,6 +207,8 @@ interface ContractMap {
 	notificationsMarkAllRead: undefined;
 	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
+	packagesList: PackageListType;
+	packagesSearch: PackageSearchType;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];

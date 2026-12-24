@@ -65,6 +65,8 @@ import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
 import notificationPage from './notification-page.json';
 import notificationPreferences from './notification-preferences.json';
+import packageList from './package-list.json';
+import packages from './packages.json';
 import personalSearch from './personal-search.json';
 import preferredPrinting from './preferred-printing.json';
 import preferredPrintings from './preferred-printings.json';
@@ -173,6 +175,8 @@ export {
 	likeCount,
 	notificationPage,
 	notificationPreferences,
+	packageList,
+	packages,
 	personalSearch,
 	preferredPrinting,
 	preferredPrintings,

@@ -120,6 +120,8 @@ type InputContractKey =
 	| 'notificationsList'
 	| 'notificationsMarkAllRead'
 	| 'notificationsSetPreferences'
+	| 'packagesList'
+	| 'packagesSearch'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'

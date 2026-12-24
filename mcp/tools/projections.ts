@@ -17,6 +17,7 @@ import type {
 	DeckSearchItemType,
 	DeckSummaryType,
 	HubItemType,
+	PackageListType,
 	PersonalDeckType,
 	PreferredPrintingPageType,
 	PreferredPrintingType,
@@ -261,6 +262,21 @@ class Projections {
 			lastUpdatedAtUtc: item.lastUpdatedAtUtc,
 			name: item.name,
 			showsInDeckList: item.showsInDeckList,
+		};
+	}
+
+	static projectPackageList(list: PackageListType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return list;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.pickFields(list, options.fields);
+		}
+
+		return {
+			liked: list.liked.map(item => this.projectDeckSearchItem(item)),
+			owned: list.owned.map(item => this.projectDeckSearchItem(item)),
+			pinnedPackageIds: list.pinnedPackageIds,
 		};
 	}
 
