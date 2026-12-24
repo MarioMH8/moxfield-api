@@ -1866,7 +1866,7 @@ The context has one schema per section, and each one is exported as a type of it
 
 ### `notificationPreferences(): Promise<NotificationPreferencesType[]>`
 
-Reads the notification delivery preferences of the signed-in account: one entry per notification type and subscription channel with its email, browser-push and device-push booleans. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+Reads the notification delivery preferences of the signed-in account: one entry per notification type and subscription channel with its email, browser-push and device-push booleans. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session. The private `GET /v1/users/details/{userName}` endpoint is moderator/support-only (it answers `401` to a normal session), so `account.details()` is intentionally not exposed; the account's own profile and preferences come from `account.startup()`.
 
 - **Endpoint**: `GET /v1/notifications/preferences`
 
