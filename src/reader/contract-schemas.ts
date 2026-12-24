@@ -4,6 +4,7 @@ import type { ContractSchemas } from '../api/contracts';
 import {
 	AccountContextSchema,
 	AccountWishListSchema,
+	AnonymousStartupSchema,
 	AuthorSchema,
 	BoardCardSchema,
 	BookmarksSchema,
@@ -219,6 +220,7 @@ const CONTRACT_SCHEMAS: ContractSchemas = {
 	setsGet: z.strictObject({ cards: z.array(CardSchema), set: SetSchema }),
 	setsList: z.array(SetSchema),
 	setsUpcoming: z.array(SetSchema),
+	startupAnonymous: AnonymousStartupSchema,
 	tagsDelete: CardTagPageSchema,
 	tagsDeleteAll: z.undefined(),
 	tagsDeleteDeck: z.undefined(),

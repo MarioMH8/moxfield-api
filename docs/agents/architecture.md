@@ -91,6 +91,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `tournaments.list(options)` / `tournaments.get(id)`           | Lists tournaments with format/date/player filters and reads one tournament with its participating decks; public |
 | `packages.search(view, options)` / `packages.list()`         | Searches packages in public or account views, and reads the signed-in package dashboard; private views/list need `auth` |
 | `packages.create` / `apply` / `pin` / `unpin` / `reorderPins` | Creates a package, applies it to a deck and manages pinned packages (`/v2/packages`, `/packages/pins`); every mutation needs `auth` |
+| `startup.anonymous()`                                         | Reads the public bootstrap (`GET /v1/startup/anonymous`) with `allLists` and `commanderBrackets`; no session needed |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
 | `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |

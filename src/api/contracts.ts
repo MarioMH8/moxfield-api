@@ -1,6 +1,7 @@
 import type {
 	AccountContextType,
 	AccountWishListType,
+	AnonymousStartupType,
 	AuthorType,
 	BoardCardType,
 	BookmarksType,
@@ -217,6 +218,7 @@ interface ContractMap {
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];
+	startupAnonymous: AnonymousStartupType;
 	tagsDelete: CardTagPageType;
 	tagsDeleteAll: undefined;
 	tagsDeleteDeck: undefined;

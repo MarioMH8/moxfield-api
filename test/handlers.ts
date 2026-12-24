@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import API_BASE_URL from '../src/api/base-url';
 import {
 	accountContext,
+	anonymousStartup,
 	author,
 	bookmarks,
 	cardById,
@@ -203,6 +204,7 @@ const defaultHandlers = [
 	serveEmptyDelete(`${BASE_URL}/v1/users/profile/background-image`),
 	serveEmpty(`${BASE_URL}/v2/account/logout`),
 	servePost(`${BASE_URL}/v1/startup/authenticated`, accountContext),
+	serve(`${BASE_URL}/v1/startup/anonymous`, anonymousStartup),
 	servePost(`${BASE_URL}/v3/decks`, deckCreated),
 	serve(`${BASE_URL}/notifications`, notificationPage),
 	serve(`${BASE_URL}/notifications/unread-count`, unreadCount),

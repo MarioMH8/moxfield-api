@@ -10,6 +10,7 @@ import AccountViewSettingsTypeSchema from './output/account-view-settings/accoun
 import AccountWishListDeckTypeSchema from './output/account-wish-list-deck/account-wish-list-deck.schema';
 import AccountWishListTypeSchema from './output/account-wish-list/account-wish-list.schema';
 import AffiliatesTypeSchema from './output/affiliates/affiliates.schema';
+import AnonymousStartupTypeSchema from './output/anonymous-startup/anonymous-startup.schema';
 import AuthorTagsTypeSchema from './output/author-tags/author-tags.schema';
 import AuthorTypeSchema from './output/author/author.schema';
 import BadgeTypeSchema from './output/badge/badge.schema';
@@ -201,6 +202,7 @@ import type { AccountViewSettingsType } from './output/account-view-settings/acc
 import type { AccountWishListDeckType } from './output/account-wish-list-deck/account-wish-list-deck.types';
 import type { AccountWishListType } from './output/account-wish-list/account-wish-list.types';
 import type { AffiliatesType } from './output/affiliates/affiliates.types';
+import type { AnonymousStartupType } from './output/anonymous-startup/anonymous-startup.types';
 import type { AuthorTagsType } from './output/author-tags/author-tags.types';
 import type { AuthorType } from './output/author/author.types';
 import type { BadgeType } from './output/badge/badge.types';
@@ -395,6 +397,7 @@ export type AccountViewSettingsTypeParity = Assert<Equal<ReturnType<typeof Accou
 export type AccountWishListDeckTypeParity = Assert<Equal<ReturnType<typeof AccountWishListDeckTypeSchema.parse>, AccountWishListDeckType>>;
 export type AccountWishListTypeParity = Assert<Equal<ReturnType<typeof AccountWishListTypeSchema.parse>, AccountWishListType>>;
 export type AffiliatesTypeParity = Assert<Equal<ReturnType<typeof AffiliatesTypeSchema.parse>, AffiliatesType>>;
+export type AnonymousStartupTypeParity = Assert<Equal<ReturnType<typeof AnonymousStartupTypeSchema.parse>, AnonymousStartupType>>;
 export type AuthorTagsTypeParity = Assert<Equal<ReturnType<typeof AuthorTagsTypeSchema.parse>, AuthorTagsType>>;
 export type AuthorTypeParity = Assert<Equal<ReturnType<typeof AuthorTypeSchema.parse>, AuthorType>>;
 export type BadgeTypeParity = Assert<Equal<ReturnType<typeof BadgeTypeSchema.parse>, BadgeType>>;

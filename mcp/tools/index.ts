@@ -17,6 +17,7 @@ import LookupPublicTools from './lookup-public';
 import PackageTools from './packages';
 import ProfileWriteTools from './profile-writes';
 import SetTools from './sets';
+import StartupTools from './startup';
 import TournamentTools from './tournaments';
 import TradeBindersTools from './trade-binders';
 import WishlistTools from './wishlist';
@@ -36,6 +37,7 @@ class McpTools {
 		LookupPublicTools,
 		PackageTools,
 		SetTools,
+		StartupTools,
 		TournamentTools,
 		AuthReadTools,
 		AuthDeckLifecycleTools,

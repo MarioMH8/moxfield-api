@@ -1,6 +1,7 @@
 import type {
 	AccountContextType,
 	AccountWishListType,
+	AnonymousStartupType,
 	BookmarkType,
 	CardEditionType,
 	CardType,
@@ -66,6 +67,25 @@ class Projections {
 		return this.project(this.redactAccountContext(context), options, () =>
 			this.projectAccountContextSummary(context)
 		);
+	}
+
+	static projectAnonymousStartup(startup: AnonymousStartupType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return startup;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.pickFields(startup, options.fields);
+		}
+
+		return {
+			allLists: Object.fromEntries(
+				Object.entries(startup.allLists).map(([key, value]) => [key, Object.keys(value).length])
+			),
+			commanderBrackets: {
+				gameChangerCategoriesCount: Object.keys(startup.commanderBrackets.gameChangerCategories).length,
+				rulesVersion: startup.commanderBrackets.rulesVersion,
+			},
+		};
 	}
 
 	static projectBookmark(bookmark: BookmarkType): unknown {
