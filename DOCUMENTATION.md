@@ -2428,6 +2428,44 @@ for (const set of upcoming) {
 }
 ```
 
+## Tournaments
+
+Methods on `moxfield.tournaments`. Both reads are public and need no session.
+
+### `get(id: string): Promise<TournamentDetailType>`
+
+Reads one tournament and the decks that finished in it (`GET /tournaments/{id}`). The response carries the tournament metadata plus `decks`, one entry per player with `playerName`, `rank`, `wins`, `losses` and the `DeckSearchItemType` of their deck. A blank id is rejected with a `TypeError`; an unknown id throws a `MoxfieldError` with status `404`.
+
+- **Endpoint**: `GET /tournaments/{id}`
+
+```typescript
+const tournament = await moxfield.tournaments.get('L4Mwr');
+
+console.log(tournament.name, tournament.decks[0]?.deck.name);
+```
+
+### `list(options?: TournamentListOptions): Promise<TournamentPageType>`
+
+Lists tournaments page by page (`GET /tournaments`). Filters by `format`, `minDate`, `maxDate`, `minPlayers` and `maxPlayers`; pagination uses `pageNumber`/`pageSize`. Dates are returned as `Date` values in `when`, `createdAtUtc` and `lastUpdatedAtUtc`.
+
+- **Endpoint**: `GET /tournaments`
+
+```typescript
+const page = await moxfield.tournaments.list({ format: 'modern', minPlayers: 8, pageSize: 20 });
+
+for (const tournament of page.data) {
+  console.log(tournament.id, tournament.name, tournament.playerCount);
+}
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | 1-based page number |
+| `pageSize` | `number` | Page size, 1–100 |
+| `format` | `string` | Moxfield format identifier, for example `modern` |
+| `minDate` / `maxDate` | `string` | Date bounds for the tournament date |
+| `minPlayers` / `maxPlayers` | `number` | Player-count bounds |
+
 ## Commander
 
 Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
@@ -2542,6 +2580,14 @@ opt into raw payloads):
 | `list_sets` | `sets.list` |
 | `list_upcoming_sets` | `sets.upcoming` |
 | `get_set` | `sets.get` |
+
+Public tournament tools (compact tournament summaries by default; `detail: "full"`/`fields`
+opt into raw payloads):
+
+| Tool | Library method |
+|---|---|
+| `list_tournaments` | `tournaments.list` |
+| `get_tournament` | `tournaments.get` |
 
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`

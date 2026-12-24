@@ -134,6 +134,8 @@ describe('input contracts', () => {
 			'tradeBindersCreate',
 			'tradeBindersDelete',
 			'tradeBindersGet',
+			'tournamentsGet',
+			'tournamentsList',
 			'tradeBindersUpdate',
 			'usersBlock',
 			'usersBlocked',

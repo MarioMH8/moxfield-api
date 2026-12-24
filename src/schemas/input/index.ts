@@ -10,6 +10,7 @@ export * from './decks';
 export * from './hubs';
 export * from './notifications';
 export * from './pagination';
+export * from './tournaments';
 export * from './trade-binders';
 export * from './users';
 export * from './wishlist';

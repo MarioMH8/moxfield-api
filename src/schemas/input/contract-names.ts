@@ -128,6 +128,8 @@ type InputContractKey =
 	| 'tagsRecentDeck'
 	| 'tagsRename'
 	| 'tagsUpdate'
+	| 'tournamentsGet'
+	| 'tournamentsList'
 	| 'tradeBindersCreate'
 	| 'tradeBindersDelete'
 	| 'tradeBindersGet'

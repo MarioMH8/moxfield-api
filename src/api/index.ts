@@ -18,6 +18,7 @@ import DecksApi from './decks';
 import HubsApi from './hubs';
 import NotificationsApi from './notifications';
 import SetsApi from './sets';
+import TournamentsApi from './tournaments';
 import TradeBindersApi from './trade-binders';
 import UsersApi from './users';
 import WishlistApi from './wishlist';
@@ -36,6 +37,7 @@ class MoxfieldApi {
 	readonly notifications: NotificationsApi;
 	readonly sets: SetsApi;
 	readonly tags: CardTagsApi;
+	readonly tournaments: TournamentsApi;
 	readonly tradeBinders: TradeBindersApi;
 	readonly users: UsersApi;
 	readonly wishlist: WishlistApi;
@@ -61,6 +63,7 @@ class MoxfieldApi {
 		this.hubs = new HubsApi(reader);
 		this.notifications = new NotificationsApi(reader, authenticator);
 		this.sets = new SetsApi(reader);
+		this.tournaments = new TournamentsApi(reader);
 		this.tradeBinders = new TradeBindersApi(reader, authenticator);
 		this.users = new UsersApi(reader, authenticator);
 		this.wishlist = new WishlistApi(reader, authenticator);
