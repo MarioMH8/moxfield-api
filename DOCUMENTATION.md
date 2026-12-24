@@ -2236,6 +2236,12 @@ Lists the users blocked or muted by the signed-in account, with the timestamp an
 
 - **Endpoints**: `GET /v1/users/blocked`, `GET /v1/users/muted`
 
+### `block(username: string)` / `unblock(id: string)` / `mute(username: string)` / `unmute(username: string)`
+
+Blocks or unblocks a user (by entry id returned from `blocked()`) and mutes or unmutes a user by name. All four need `auth`, reject blank values before sending and resolve with nothing.
+
+- **Endpoints**: `POST /v1/users/{userName}/block`, `DELETE /v1/users/blocked/{id}`, `POST /v1/users/{userName}/mute`, `DELETE /v1/users/muted/{userName}`
+
 ### `follow(username: string): Promise<UserSummaryType>` / `unfollow(username: string): Promise<void>`
 
 Follows or unfollows one Moxfield user. Follow returns the followed user summary; unfollow answers without a body. Both need `auth` and reject a blank user name before sending.

@@ -208,6 +208,7 @@ interface ContractMap {
 	tradeBindersGet: TradeBinderSearchType;
 	tradeBindersList: TradeBinderType[];
 	tradeBindersUpdate: TradeBinderType;
+	usersBlock: undefined;
 	usersBlocked: UserBlockedEntryType[];
 	usersDashboard: UserDashboardType;
 	usersFindById: UserProfileType;
@@ -215,10 +216,13 @@ interface ContractMap {
 	usersFollowers: UserRelationPageType;
 	usersFollowing: UserRelationPageType;
 	usersFollows: UserFollowsMapType;
+	usersMute: undefined;
 	usersMuted: UserMutedEntryType[];
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
+	usersUnblock: undefined;
 	usersUnfollow: undefined;
+	usersUnmute: undefined;
 	wishlistClearPreferredPrintings: undefined;
 	wishlistGet: AccountWishListType;
 	wishlistImportFromCollection: undefined;
