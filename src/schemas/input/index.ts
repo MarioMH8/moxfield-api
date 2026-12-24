@@ -3,6 +3,7 @@ export * from './card-tags';
 export * from './cards';
 export * from './collections';
 export * from './comments';
+export * from './curated-decks';
 export * from './deck-list';
 export * from './deck-reference';
 export * from './deck-search';

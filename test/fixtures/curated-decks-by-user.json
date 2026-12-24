@@ -1,0 +1,25 @@
+{
+	"curatedDeckLists": {
+		"pageNumber": 1,
+		"pageSize": 5,
+		"totalResults": 1,
+		"totalPages": 1,
+		"data": [
+			{
+				"id": "JoXWA",
+				"name": "List test",
+				"description": "asldkjndfcaswl;jkd",
+				"likeCount": 0,
+				"deckCount": 1,
+				"createdAtUtc": "2026-12-14T16:34:59.37Z",
+				"lastUpdatedAtUtc": "2026-12-14T16:35:14.54Z",
+				"visibility": "public",
+				"createdByUser": {
+					"userName": "01M9SZTDVDFAPFQFK8XFS9A1",
+					"displayName": "01M9SZTDVDFAPFQFK8XFS9A1",
+					"badges": []
+				}
+			}
+		]
+	}
+}
