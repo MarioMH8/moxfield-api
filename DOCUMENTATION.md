@@ -2541,7 +2541,7 @@ await moxfield.packages.apply('pkg-public-id', 'deck-public-id');
 
 ### `pin(packageId: string)` / `unpin(packageId: string)` / `reorderPins(packageIds: string[])`
 
-Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). Every call needs `auth`, rejects blank ids and answers without a body.
+Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). `packageId` and every `packageIds` entry are the **internal** package `id` from `search()`/`list()` (not `publicId`; `apply()` uses `publicId`). Every call needs `auth`, rejects blank ids and answers without a body.
 
 ```typescript
 await moxfield.packages.pin('pkg-public-id');

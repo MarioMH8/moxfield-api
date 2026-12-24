@@ -573,6 +573,57 @@ if (authFile === undefined) {
 				expect(Array.isArray(view.data)).toBe(true);
 			}
 		}, 60_000);
+
+		it('creates, pins, applies and deletes a package', async () => {
+			const suffix = String(Date.now());
+			const packageName = `moxfield-api [e2e] package ${suffix}`;
+			let packageId: string | undefined;
+			let deckId: string | undefined;
+			try {
+				await api.packages.create({
+					description: 'phase 6 package',
+					mainboard: '1 Sol Ring\n1 Arcane Signet',
+					name: packageName,
+					visibility: 'public',
+				});
+				const dashboard = await api.packages.list();
+				const created = dashboard.owned.find(item => item.name === packageName);
+				if (created === undefined) {
+					throw new TypeError('expected the created package in packages.list()');
+				}
+				packageId = created.id;
+
+				await api.packages.pin(created.id);
+				const pinned = await api.packages.list();
+				expect(pinned.pinnedPackageIds).toContain(created.id);
+				await api.packages.reorderPins([created.id]);
+				await api.packages.unpin(created.id);
+				const unpinned = await api.packages.list();
+				expect(unpinned.pinnedPackageIds).not.toContain(created.id);
+
+				const createdDeck = await api.decks.create({
+					format: 'commander',
+					importText: '1 Sol Ring',
+					name: `moxfield-api [e2e] package target ${suffix}`,
+					visibility: 'private',
+				});
+				const deck = await api.deckList.findById(createdDeck.publicId);
+				deckId = deck.id;
+				await api.packages.apply(created.publicId, deck.publicId);
+				const applied = await api.deckList.findById(deck.publicId);
+				const cardNames = Object.values(applied.boards.mainboard?.cards ?? {}).map(card => card.card.name);
+				expect(cardNames).toContain('Arcane Signet');
+			} finally {
+				if (deckId !== undefined) {
+					const id = deckId;
+					await bestEffort(() => api.decks.delete(id));
+				}
+				if (packageId !== undefined) {
+					const id = packageId;
+					await bestEffort(() => api.decks.delete(id));
+				}
+			}
+		}, 90_000);
 	});
 }
 
