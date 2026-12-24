@@ -1867,6 +1867,27 @@ Lists one page of the decks in a curated list (`GET /v1/curated-decks/{id}/decks
 
 Reads the signed-in viewer state for a list (`GET /v1/curated-decks/{id}/viewer`): `notes`, `isLiked` and `isPinned`.
 
+### `create(options: CuratedDeckCreateOptions): Promise<CuratedDeckCreatedType>`
+
+Creates a curated list (`POST /v1/curated-decks`). `name` is required and trimmed; `description`, `notes`, `visibility` and an initial `deckId` are optional and only sent when defined. Returns `{ id }` of the new list.
+
+```typescript
+const created = await moxfield.curatedDecks.create({
+  description: 'Ramp decks',
+  name: 'Ramp lists',
+  visibility: 'public',
+});
+console.log(created.id);
+```
+
+### `update(id: string, options: CuratedDeckUpdateOptions): Promise<void>`
+
+Edits one curated list (`PUT /v1/curated-decks/{id}`). Only defined fields are sent and the response has no body.
+
+### `delete(id: string): Promise<void>`
+
+Deletes one curated list (`DELETE /v1/curated-decks/{id}`). Answers without a body.
+
 ## Anonymous startup
 
 Methods on `moxfield.startup`. The anonymous bootstrap is public and needs no session.
