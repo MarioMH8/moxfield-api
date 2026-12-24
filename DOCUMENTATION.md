@@ -2741,3 +2741,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
 - All require the MCP auth file, validate non-empty inputs and report their destructive effect.
+
+### MCP notification write tools
+
+- `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
+- Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
