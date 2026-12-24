@@ -40,6 +40,94 @@ class AuthReadTools {
 		});
 
 		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the signed-in account follow map.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'get_user_follows');
+
+				return await api.users.follows();
+			},
+			inputSchema: z.object({}),
+			name: 'list_following_users',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List the users blocked by the signed-in account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'list_blocked_users');
+
+				return await api.users.blocked();
+			},
+			inputSchema: z.object({}),
+			name: 'list_blocked_users',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List the users muted by the signed-in account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'list_muted_users');
+
+				return await api.users.muted();
+			},
+			inputSchema: z.object({}),
+			name: 'list_muted_users',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List one page of a user followers.',
+			handler: async (input: {
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+				userName: string;
+			}) => {
+				const { userName, ...options } = input;
+
+				return await api.users.followers(userName, options);
+			},
+			inputSchema: z.object({
+				pageNumber: z.number().int().min(1).optional(),
+				pageSize: z.number().int().min(1).max(100).optional(),
+				userName: z.string().trim().min(1),
+			}),
+			name: 'list_user_followers',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'List one page of the users a user follows.',
+			handler: async (input: {
+				pageNumber?: number | undefined;
+				pageSize?: number | undefined;
+				userName: string;
+			}) => {
+				const { userName, ...options } = input;
+
+				return await api.users.following(userName, options);
+			},
+			inputSchema: z.object({
+				pageNumber: z.number().int().min(1).optional(),
+				pageSize: z.number().int().min(1).max(100).optional(),
+				userName: z.string().trim().min(1),
+			}),
+			name: 'list_user_following',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the dashboard feed of the signed-in account.',
+			handler: async (input: { allPageSize?: number | undefined; followingPageSize?: number | undefined }) =>
+				await api.users.dashboard(input),
+			inputSchema: z.object({
+				allPageSize: z.number().int().min(1).max(100).optional(),
+				followingPageSize: z.number().int().min(1).max(100).optional(),
+			}),
+			name: 'get_user_dashboard',
+		});
+
+		ToolRegistrar.register(server, {
 			annotations: { destructiveHint: true },
 			description:
 				'Log out the current Moxfield session. This invalidates the stored refresh token; capture a new session before using authenticated tools.',
