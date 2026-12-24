@@ -258,3 +258,7 @@ The relation reads (`users.follows()`, `blocked()`, `muted()`, `followers()`, `f
 ## User relation write coverage
 
 The relation mutations (`users.follow()`, `unfollow()`, `block()`, `unblock()`, `mute()` and `unmute()`) run on `moxfield-api/strict` in `users.relation-writes.coverage.test.ts`: they assert method, URL, empty answers, the authenticated error without a session and blank-id rejection before any request.
+
+## Profile write coverage
+
+The profile write surface (`account.updateProfile()`, image/banner upload and deletion, birth date, collection visibility, content preferences, view settings and user preferences) runs on `moxfield-api/strict` in `account.profile.coverage.test.ts`, covering the JSON profile body, multipart image boundaries, exact preference bodies, input rejection and the session requirement.
