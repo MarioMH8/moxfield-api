@@ -1,10 +1,20 @@
-import { userProfile, userSearch, userTop } from '@test/fixtures';
-import { BASE, captureError, createApi, requestedUrl, requests, without } from '@test/support';
+import { userFollows, userProfile, userSearch, userTop } from '@test/fixtures';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+	without,
+} from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
 import type { BadgeType, UserProfileType, UserSearchType, UserTopType } from '../../schemas/output';
 import {
 	BadgeSchema,
+	UserFollowsMapSchema,
 	UserProfileSchema,
 	UserSearchSchema,
 	UserSummarySchema,
@@ -83,6 +93,26 @@ describe('UsersApi', () => {
 		expect(top.topFollowedUsers[0]?.badges).toEqual(['creator', 'pro']);
 		expect(top.spotlightUser.userName).toBe('WizardsOfTheCoast');
 		expect(top.spotlightUser.badges[0]?.createdAtUtc).toBeInstanceOf(Date);
+	});
+});
+
+describe('UsersApi relations', () => {
+	it('reads the follow map with a session and validates it on strict', async () => {
+		const users = createApi({ auth: TEST_AUTH }).users;
+
+		expect(await users.follows()).toEqual(userFollows);
+		expect(requestedUrl(0).pathname).toBe('/v1/users/follows');
+		expect(requests.at(0)?.headers.get('authorization')).toBe('Bearer token');
+		expect(UserFollowsMapSchema.safeParse(userFollows).success).toBe(true);
+		const strictFollows = await createStrictApi({ auth: TEST_AUTH }).users.follows();
+		expect(strictFollows.following).toEqual(userFollows.following);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const error = await captureError(() => createApi().users.follows());
+
+		expect(error).toBeInstanceOf(Error);
+		expect(requests).toHaveLength(0);
 	});
 });
 

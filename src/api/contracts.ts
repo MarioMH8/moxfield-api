@@ -59,6 +59,7 @@ import type {
 	SetType,
 	TradeBinderSearchType,
 	TradeBinderType,
+	UserFollowsMapType,
 	UserProfileType,
 	UserSearchType,
 	UserTopType,
@@ -199,6 +200,7 @@ interface ContractMap {
 	tradeBindersList: TradeBinderType[];
 	tradeBindersUpdate: TradeBinderType;
 	usersFindById: UserProfileType;
+	usersFollows: UserFollowsMapType;
 	usersSearch: UserSearchType;
 	usersTop: UserTopType;
 	wishlistClearPreferredPrintings: undefined;

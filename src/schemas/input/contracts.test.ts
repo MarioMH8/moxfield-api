@@ -123,6 +123,7 @@ describe('input contracts', () => {
 			'tradeBindersGet',
 			'tradeBindersUpdate',
 			'usersFindById',
+			'usersFollows',
 			'usersSearch',
 			'wishlistImportFromCollection',
 			'wishlistPreferredPrinting',

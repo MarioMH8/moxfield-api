@@ -120,6 +120,7 @@ type InputContractKey =
 	| 'tradeBindersGet'
 	| 'tradeBindersUpdate'
 	| 'usersFindById'
+	| 'usersFollows'
 	| 'usersSearch'
 	| 'wishlistImportFromCollection'
 	| 'wishlistPreferredPrinting'

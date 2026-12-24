@@ -243,6 +243,7 @@ const INPUT_CONTRACTS = {
 	tradeBindersGet: z.strictObject({ options: CollectionSearchOptionsSchema, publicId: identifier }),
 	tradeBindersUpdate: z.strictObject({ id: identifier, options: TradeBinderUpdateOptionsSchema }),
 	usersFindById: z.strictObject({ username: identifier }),
+	usersFollows: z.strictObject({}),
 	usersSearch: z.strictObject({ filter: userSearchFilter, options: UserSearchOptionsSchema }),
 	wishlistImportFromCollection: z.strictObject({ options: PreferredPrintingsImportOptionsSchema }),
 	wishlistPreferredPrinting: z.strictObject({ uniqueCardId: identifier }),
