@@ -43,6 +43,35 @@ describe('MoxfieldApi transport injection', () => {
 		expect(calls[1]).toContain('/v1/hubs');
 	});
 
+	it('applies default headers with option overrides', async () => {
+		const captured: Headers[] = [];
+		const api = new MoxfieldApi({
+			fetcher: recordingFetcher([], HUBS_PAGE, captured),
+			headers: { 'Accept-Language': 'es-ES', 'x-moxfield-version': '2026.12.20.1' },
+		});
+
+		await api.hubs.list();
+
+		expect(captured[0]?.get('x-moxfield-version')).toBe('2026.12.20.1');
+		expect(captured[0]?.get('accept-language')).toBe('es-ES');
+		expect(captured[0]?.get('origin')).toBe('https://moxfield.com');
+	});
+
+	it('throttles requests when the throttle option is set', async () => {
+		const timestamps: number[] = [];
+		const fetcher = (() => {
+			timestamps.push(Date.now());
+
+			return Promise.resolve(Response.json(HUBS_PAGE));
+		}) as unknown as typeof fetch;
+		const api = new MoxfieldApi({ fetcher, throttle: { maxConcurrency: 1, minIntervalMs: 20 } });
+
+		await Promise.all([api.hubs.list(), api.hubs.list()]);
+
+		expect(timestamps).toHaveLength(2);
+		expect((timestamps[1] ?? 0) - (timestamps[0] ?? 0)).toBeGreaterThanOrEqual(15);
+	});
+
 	it('keeps the default transport when no fetcher is provided', () => {
 		const api = new MoxfieldApi();
 

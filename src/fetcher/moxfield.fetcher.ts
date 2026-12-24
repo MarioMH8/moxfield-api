@@ -1,9 +1,9 @@
 import type { RequestAuthenticator } from '../auth/auth.type';
 import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
+import { browserHeaders, mergeHeaderRecords } from './browser-headers';
 import type { FetcherType, TextResponseOptions } from './fetcher.type';
 import type { JsonReviver, MoxfieldFetcherOptions } from './moxfield-fetcher.options';
 import RetryFetcher from './retry.fetcher';
-import userAgent from './user-agent';
 
 const BODY_SNIPPET_LENGTH = 200;
 
@@ -27,8 +27,12 @@ class MoxfieldFetcher {
 	 * Fetcher for endpoints whose success carries no body (`204 No Content`, a
 	 * logout): the body is read but never returned or parsed.
 	 */
-	static empty(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator): EmptyFetcherType {
-		const request = this.createRequester(fetcher, authenticator);
+	static empty(
+		fetcher: FetcherType = fetch,
+		authenticator?: RequestAuthenticator,
+		headers?: Record<string, string>
+	): EmptyFetcherType {
+		const request = this.createRequester(fetcher, authenticator, headers);
 
 		return async (input, init) => {
 			await request((response, body) => this.readText(response, body), input, init);
@@ -42,7 +46,7 @@ class MoxfieldFetcher {
 	 * the date fields without walking the parsed object afterwards.
 	 */
 	static json(fetcher: FetcherType = fetch, options: MoxfieldFetcherOptions = {}): FetcherType {
-		const request = this.createRequester(fetcher, options.authenticator);
+		const request = this.createRequester(fetcher, options.authenticator, options.headers);
 
 		return (async (...arguments_: Parameters<FetcherType>): Promise<unknown> =>
 			request((response, body) => this.readJson(response, body, options.reviver), ...arguments_)) as FetcherType;
@@ -52,8 +56,12 @@ class MoxfieldFetcher {
 	 * Fetcher for `text/plain` endpoints (deck exports): returns the body
 	 * verbatim without attempting to parse it as JSON.
 	 */
-	static text(fetcher: FetcherType = fetch, authenticator?: RequestAuthenticator): TextFetcherType {
-		const request = this.createRequester(fetcher, authenticator);
+	static text(
+		fetcher: FetcherType = fetch,
+		authenticator?: RequestAuthenticator,
+		headers?: Record<string, string>
+	): TextFetcherType {
+		const request = this.createRequester(fetcher, authenticator, headers);
 
 		return async (input, init, options) => {
 			if (options?.host !== undefined) {
@@ -85,8 +93,13 @@ class MoxfieldFetcher {
 	 * its own `Authorization` header keeps full control and the library never
 	 * touches the session for that request.
 	 */
-	private static createRequester(fetcher: FetcherType, authenticator?: RequestAuthenticator) {
+	private static createRequester(
+		fetcher: FetcherType,
+		authenticator?: RequestAuthenticator,
+		headers?: Record<string, string>
+	) {
 		const retryFetcher = RetryFetcher.create(fetcher);
+		const defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
 
 		return async <T>(
 			read: BodyReader<T>,
@@ -98,8 +111,10 @@ class MoxfieldFetcher {
 
 			const send = async (): Promise<{ authorization: string | undefined; response: Response }> => {
 				const headers = new Headers(callerHeaders);
-				if (!headers.has('User-Agent')) {
-					headers.set('User-Agent', userAgent);
+				for (const [name, value] of Object.entries(defaultHeaders)) {
+					if (!headers.has(name)) {
+						headers.set(name, value);
+					}
 				}
 
 				let authorization: string | undefined;

@@ -49,7 +49,7 @@ idea; the status column is what counts.
 | Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. **Implemented** (`account.startup()`). |
 | Social host | `/posts`, `/feeds/*` and `/notifications*` live on `https://social-api.moxfield.com`, not `api2`. Same bearer headers. |
 | Deck writes | Several mutations also require `X-Public-Deck-ID` and `X-Deck-Version` (the `version` field of the deck). |
-| Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library currently omits it and works. |
+| Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library now sends it by default alongside browser headers (`Origin`, `Referer`, `Accept`, `Accept-Language`, `Sec-Fetch-*`, `sec-ch-ua`). |
 | `-sfw` vs `-alt` | `-sfw` is the public safe-for-work variant. `-alt` is the mature-content variant and answers `401` anonymously (`/v2/decks/search-alt`, `/v2/users/search-alt`, `/v3/decks/all/alt/…`, `/v2/decks/all/{id}/history-alt`, `/v1/packages/search-alt`). |
 
 ## Implemented methods at a glance

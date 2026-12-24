@@ -1,3 +1,5 @@
+import { browserHeaderOrder } from '@lib/fetcher/browser-headers';
+
 import RequestBodySerializer from './body';
 
 type FetcherType = typeof fetch;
@@ -10,6 +12,7 @@ interface TlsResponse {
 
 interface TlsRequestOptions {
 	body?: string | Uint8Array | undefined;
+	headerOrder?: string[] | undefined;
 	headers?: Record<string, string>;
 }
 
@@ -23,7 +26,7 @@ interface TlsSession {
 }
 
 interface TlsClientModule {
-	ClientIdentifier: { chrome_131: string };
+	ClientIdentifier: Record<string, string>;
 	Session: new (options: { clientIdentifier: string }) => TlsSession;
 	initTLS(): Promise<void>;
 }
@@ -31,6 +34,7 @@ interface TlsClientModule {
 type ModuleLoader = () => Promise<unknown>;
 
 interface CreateNodeTlsFetcherOptions {
+	clientIdentifier?: string | undefined;
 	load?: ModuleLoader | undefined;
 }
 
@@ -42,6 +46,8 @@ const MODULE_NAME = 'node-tls-client';
  * optional peer dynamically and never falls back to the global `fetch`.
  */
 class NodeTlsFetcher {
+	static readonly DEFAULT_CLIENT_IDENTIFIER = 'chrome_150';
+
 	static readonly MISSING_PEER_MESSAGE =
 		'node-tls-client is required by the Moxfield MCP server (Cloudflare rejects the Node fetch TLS fingerprint). ' +
 		'Install the optional peer with `bun add node-tls-client`, or run the binary as ' +
@@ -57,8 +63,13 @@ class NodeTlsFetcher {
 	static async create(options: CreateNodeTlsFetcherOptions = {}): Promise<NodeTlsFetcher> {
 		const client = await this.loadClientModule(options.load ?? (() => this.defaultLoader()));
 
+		const identifier = options.clientIdentifier ?? this.DEFAULT_CLIENT_IDENTIFIER;
+		const profile = client.ClientIdentifier[identifier];
+		if (profile === undefined) {
+			throw new Error(`Unknown node-tls-client profile: ${identifier}`);
+		}
 		await client.initTLS();
-		const session = new client.Session({ clientIdentifier: client.ClientIdentifier.chrome_131 });
+		const session = new client.Session({ clientIdentifier: profile });
 
 		return new NodeTlsFetcher(session);
 	}
@@ -79,7 +90,7 @@ class NodeTlsFetcher {
 			typeof candidate.Session === 'function' &&
 			typeof identifiers === 'object' &&
 			identifiers !== null &&
-			'chrome_131' in identifiers
+			Object.keys(identifiers).length > 0
 		);
 	}
 
@@ -105,6 +116,7 @@ class NodeTlsFetcher {
 		const serialized = await RequestBodySerializer.serialize(init?.body, headers);
 		const response = await this.send(session, method, url, {
 			body: serialized.body,
+			headerOrder: browserHeaderOrder(headers),
 			headers: Object.fromEntries(headers),
 		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;

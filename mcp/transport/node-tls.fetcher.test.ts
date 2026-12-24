@@ -5,6 +5,7 @@ import NodeTlsFetcher from './node-tls.fetcher';
 
 interface RecordedCall {
 	body?: string | Uint8Array | undefined;
+	headerOrder?: string[] | undefined;
 	headers?: Record<string, string> | undefined;
 	method: string;
 	options?: unknown;
@@ -65,6 +66,7 @@ function fakeTlsClient() {
 			await Promise.resolve();
 			calls.push({
 				body: options?.['body'] as string | Uint8Array | undefined,
+				headerOrder: options?.['headerOrder'] as string[] | undefined,
 				headers: options?.['headers'] as Record<string, string> | undefined,
 				method,
 				url,
@@ -75,7 +77,7 @@ function fakeTlsClient() {
 	}
 
 	const module = {
-		ClientIdentifier: { chrome_131: 'chrome_131' },
+		ClientIdentifier: { chrome_150: 'chrome_150', chrome_152: 'chrome_152' },
 		initTLS: () => {
 			initCalls += 1;
 
@@ -120,7 +122,7 @@ describe('node-tls MCP transport', () => {
 		expect(tls.initCalls).toBe(1);
 		expect(tls.calls[0]).toEqual({
 			method: 'session',
-			options: { clientIdentifier: 'chrome_131' },
+			options: { clientIdentifier: 'chrome_150' },
 			url: '',
 		});
 
@@ -135,9 +137,25 @@ describe('node-tls MCP transport', () => {
 			method: 'GET',
 			url: 'https://api2.moxfield.com/v3/decks/all/id',
 		});
+		expect(tls.calls[1]?.headerOrder).toEqual(['authorization']);
 
 		await transport.close();
 		expect(tls.closed).toBe(true);
+	});
+
+	it('supports a custom TLS profile and rejects unknown profiles', async () => {
+		const tls = fakeTlsClient();
+		const transport = await NodeTlsFetcher.create({
+			clientIdentifier: 'chrome_152',
+			load: () => Promise.resolve(tls.module),
+		});
+		expect(tls.calls[0]?.options).toEqual({ clientIdentifier: 'chrome_152' });
+		await transport.close();
+
+		const unknown = await captureError(() =>
+			NodeTlsFetcher.create({ clientIdentifier: 'does_not_exist', load: () => Promise.resolve(tls.module) })
+		);
+		expect((unknown as Error).message).toBe('Unknown node-tls-client profile: does_not_exist');
 	});
 
 	it('maps methods and serializes string, URLSearchParams, Blob and FormData bodies', async () => {

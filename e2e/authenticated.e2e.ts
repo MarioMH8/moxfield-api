@@ -5,6 +5,7 @@ import process from 'node:process';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
 import type { BoardCardType, BoardTypeType, DeckListType, DeckOverviewType, DeckSummaryType } from '../src';
+import { browserHeaders } from '../src/fetcher/browser-headers';
 import StrictMoxfieldApi from '../src/moxfield-api.strict';
 import createFetcher from './fetcher';
 
@@ -15,6 +16,22 @@ import createFetcher from './fetcher';
  * the file stays usable.
  */
 const authFile = process.env['MOXFIELD_AUTH_FILE'];
+
+function envString(name: string): string | undefined {
+	const value = process.env[name]?.trim();
+
+	return value === undefined || value === '' ? undefined : value;
+}
+
+function envInteger(name: string, fallback: number, minimum: number): number {
+	const raw = process.env[name]?.trim();
+	if (raw === undefined || raw === '') {
+		return fallback;
+	}
+	const parsed = Number.parseInt(raw, 10);
+
+	return Number.isNaN(parsed) || parsed < minimum ? fallback : parsed;
+}
 
 /**
  * Replaces the session atomically, so a crash never truncates the developer's
@@ -46,6 +63,14 @@ async function createAuthenticatedApi(): Promise<StrictMoxfieldApi> {
 			},
 		},
 		fetcher: await createFetcher(),
+		headers: browserHeaders({
+			clientVersion: envString('MOXFIELD_CLIENT_VERSION'),
+			userAgent: envString('MOXFIELD_USER_AGENT'),
+		}),
+		throttle: {
+			maxConcurrency: envInteger('MOXFIELD_MAX_CONCURRENCY', 1, 1),
+			minIntervalMs: envInteger('MOXFIELD_RATE_LIMIT_MS', 250, 0),
+		},
 	});
 }
 
