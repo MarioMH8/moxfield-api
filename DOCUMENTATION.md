@@ -2629,3 +2629,7 @@ const moxfield = new MoxfieldApi({
 ```
 
 `node-tls-client` downloads a native binary on first use, so it is a dependency of your application, not of this package. A `curl` subprocess works too, at the cost of one process per request. The library keeps adding its `User-Agent`, retry and typed errors on top of the injected transport.
+
+## MCP Phase 5 tools
+
+Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`); the moderator-only `account.details()` endpoint is not exposed.
