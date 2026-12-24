@@ -47,6 +47,7 @@ export type * from './input/decks/deck-view-settings-options.types';
 export type * from './input/decks/library-search-options.types';
 export type * from './input/hubs/hub-list-options.types';
 export type * from './input/notifications/notification-feed-options.types';
+export type * from './input/packages/package-create-options.types';
 export type * from './input/packages/package-search-options.types';
 export type * from './input/packages/package-search-view.types';
 export type * from './input/pagination/pagination-options.types';

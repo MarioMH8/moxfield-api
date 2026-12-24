@@ -1,4 +1,10 @@
-import type { default as MoxfieldApi, PackageSearchOptions, PackageSearchView } from '@lib/moxfield-api';
+import type {
+	default as MoxfieldApi,
+	PackageCreateOptions,
+	PackageSearchOptions,
+	PackageSearchView,
+} from '@lib/moxfield-api';
+import PackageCreateOptionsSchema from '@lib/schemas/input/packages/package-create-options.schema';
 import PackageSearchOptionsSchema from '@lib/schemas/input/packages/package-search-options.schema';
 import PackageSearchViewSchema from '@lib/schemas/input/packages/package-search-view.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -18,6 +24,8 @@ type SearchPackagesInput = PackageSearchOptions &
 	ProjectionInput & {
 		view?: PackageSearchView | undefined;
 	};
+
+const packagePublicIdField = z.string().trim().min(1).describe('Package public id.');
 
 const searchPackagesSchema = PackageSearchOptionsSchema.extend({
 	...projectionFields,
@@ -45,6 +53,74 @@ class PackageTools {
 			},
 			inputSchema: searchPackagesSchema,
 			name: 'search_packages',
+		});
+
+		ToolRegistrar.register(server, {
+			description: 'Create a new Moxfield package with the provided name, description and board text.',
+			handler: async (input: PackageCreateOptions) => {
+				AuthGuard.require(hasAuth, 'create_package');
+				await api.packages.create(input);
+
+				return { success: true };
+			},
+			inputSchema: PackageCreateOptionsSchema,
+			name: 'create_package',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Apply one Moxfield package to a deck by their public ids.',
+			handler: async (input: { deckPublicId: string; publicId: string }) => {
+				AuthGuard.require(hasAuth, 'apply_package');
+				await api.packages.apply(input.publicId, input.deckPublicId);
+
+				return { success: true };
+			},
+			inputSchema: z.object({
+				deckPublicId: packagePublicIdField.describe('Public deck id that receives the package.'),
+				publicId: packagePublicIdField.describe('Package public id to apply.'),
+			}),
+			name: 'apply_package',
+		});
+
+		ToolRegistrar.register(server, {
+			description: 'Pin one package in the signed-in account by public id.',
+			handler: async (input: { packageId: string }) => {
+				AuthGuard.require(hasAuth, 'pin_package');
+				await api.packages.pin(input.packageId);
+
+				return { success: true };
+			},
+			inputSchema: z.object({ packageId: packagePublicIdField }),
+			name: 'pin_package',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Unpin one package in the signed-in account by public id.',
+			handler: async (input: { packageId: string }) => {
+				AuthGuard.require(hasAuth, 'unpin_package');
+				await api.packages.unpin(input.packageId);
+
+				return { success: true };
+			},
+			inputSchema: z.object({ packageId: packagePublicIdField }),
+			name: 'unpin_package',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { destructiveHint: true },
+			description: 'Rewrite the order of pinned packages using package public ids.',
+			handler: async (input: { packageIds: string[] }) => {
+				AuthGuard.require(hasAuth, 'reorder_pinned_packages');
+				await api.packages.reorderPins(input.packageIds);
+
+				return { success: true };
+			},
+			inputSchema: z.object({
+				packageIds: z.array(packagePublicIdField).describe('Package public ids in pinned order.'),
+			}),
+			name: 'reorder_pinned_packages',
 		});
 
 		ToolRegistrar.register(server, {

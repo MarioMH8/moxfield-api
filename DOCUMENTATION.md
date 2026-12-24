@@ -2503,6 +2503,38 @@ const dashboard = await moxfield.packages.list();
 console.log(dashboard.owned.length, dashboard.pinnedPackageIds);
 ```
 
+### `create(options: PackageCreateOptions): Promise<void>`
+
+Creates a package (`POST /v2/packages`) with `name`, `visibility` and the optional `description`, `mainboard`/`sideboard` decklist text and `pricingProvider`. Needs `auth`; Moxfield answers without a body, so call `list()` or `search()` to read the result.
+
+```typescript
+await moxfield.packages.create({
+  description: 'Mana ramp package',
+  mainboard: '1 Sol Ring\n1 Arcane Signet',
+  name: 'Ramp',
+  pricingProvider: 'cardkingdom',
+  visibility: 'public',
+});
+```
+
+### `apply(publicId: string, deckPublicId: string): Promise<void>`
+
+Applies one package to a deck (`POST /v2/packages/{publicId}/apply-to/{deckPublicId}`). Both identifiers are trimmed, encoded and required; needs `auth` and answers without a body.
+
+```typescript
+await moxfield.packages.apply('pkg-public-id', 'deck-public-id');
+```
+
+### `pin(packageId: string)` / `unpin(packageId: string)` / `reorderPins(packageIds: string[])`
+
+Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). Every call needs `auth`, rejects blank ids and answers without a body.
+
+```typescript
+await moxfield.packages.pin('pkg-public-id');
+await moxfield.packages.reorderPins(['pkg-2', 'pkg-1']);
+await moxfield.packages.unpin('pkg-public-id');
+```
+
 ## Commander
 
 Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
@@ -2633,6 +2665,17 @@ private views and `list_packages` require a session):
 |---|---|
 | `search_packages` | `packages.search` |
 | `list_packages` | `packages.list` |
+
+Package write tools (every call needs a session; `apply_package` changes the
+target deck and `unpin_package`/`reorder_pinned_packages` rewrite pins):
+
+| Tool | Library method |
+|---|---|
+| `create_package` | `packages.create` |
+| `apply_package` | `packages.apply` |
+| `pin_package` | `packages.pin` |
+| `unpin_package` | `packages.unpin` |
+| `reorder_pinned_packages` | `packages.reorderPins` |
 
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`

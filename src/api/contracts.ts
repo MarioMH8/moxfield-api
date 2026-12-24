@@ -207,8 +207,13 @@ interface ContractMap {
 	notificationsMarkAllRead: undefined;
 	notificationsSetPreferences: undefined;
 	notificationsUnreadCount: UnreadNotificationCountType;
+	packagesApply: undefined;
+	packagesCreate: undefined;
 	packagesList: PackageListType;
+	packagesPin: undefined;
+	packagesReorderPins: undefined;
 	packagesSearch: PackageSearchType;
+	packagesUnpin: undefined;
 	setsGet: { cards: CardType[]; set: SetType };
 	setsList: SetType[];
 	setsUpcoming: SetType[];
