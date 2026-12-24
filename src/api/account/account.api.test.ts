@@ -273,6 +273,45 @@ describe('AccountApi profile images', () => {
 	});
 });
 
+describe('AccountApi account preferences writes', () => {
+	it('writes birth date, visibility, content preferences, view settings and user preferences', async () => {
+		const api = createApi({ auth: TEST_AUTH }).account;
+
+		await api.setDateOfBirth('1990-01-01');
+		await api.setCollectionVisibility('public');
+		await api.setContentPreferences('mature');
+		await api.setViewSettings({ isDarkModeEnabled: true });
+		await api.setUserPreferences({ collectionStyle: 'visual' });
+
+		expect(requests.map(request => `${request.method} ${request.url.replace(BASE, '')}`)).toEqual([
+			'POST /v1/users/date-of-birth',
+			'PUT /v1/users/collection-visibility',
+			'PUT /v1/users/content-preferences',
+			'PUT /v1/users/view-settings',
+			'PUT /v1/user-preferences',
+		]);
+		expect(await requests.at(0)?.json()).toEqual({ dateOfBirth: '1990-01-01' });
+		expect(await requests.at(1)?.json()).toEqual({ visibility: 'public' });
+		expect(await requests.at(2)?.json()).toEqual({ matureContentPreference: 'mature' });
+		expect(await requests.at(3)?.json()).toEqual({ isDarkModeEnabled: true });
+		expect(await requests.at(4)?.json()).toEqual({ collectionStyle: 'visual' });
+	});
+
+	it('requires a session, rejects blank values and validates strict inputs', async () => {
+		const anonymous = createApi().account;
+		const strict = createStrictApi({ auth: TEST_AUTH }).account;
+
+		expect(await captureError(() => anonymous.setDateOfBirth('1990-01-01'))).toBeInstanceOf(
+			UnauthenticatedMoxfieldError
+		);
+		expect(await captureError(() => strict.setDateOfBirth(' '))).toBeInstanceOf(TypeError);
+		expect(await captureError(() => strict.setContentPreferences(' '))).toBeInstanceOf(TypeError);
+		expect(await captureError(() => strict.setCollectionVisibility('bogus' as never))).toBeInstanceOf(Error);
+		expect(await captureError(() => strict.setUserPreferences({}))).toBeInstanceOf(Error);
+		expect(await captureError(() => strict.setViewSettings({ unknown: true } as never))).toBeInstanceOf(Error);
+	});
+});
+
 describe('account context schema', () => {
 	it('parses a recorded startup answer', () => {
 		const result = AccountContextSchema.safeParse(accountContext);

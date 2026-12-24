@@ -95,11 +95,11 @@ sensitive, admin or niche.
 | `DELETE` | `/user-devices/{deviceId}` | out of scope | auth | Revoke one device. |
 | `POST` | `/user-browsers` | out of scope | auth | Register a web-push subscription (`endpoint`, `auth`, `p256dh`). |
 | `DELETE` | `/user-browsers` | out of scope | auth | Remove a web-push subscription. |
-| `PUT` | `/v1/user-preferences` | pending | auth | Save one or many preferences (`{ key: value }`). `GET` answers `405`; preferences come from startup. |
-| `PUT` | `/v1/users/view-settings` | pending | auth | Save the deck view settings. |
-| `PUT` | `/v1/users/collection-visibility` | pending | auth | Set collection visibility. |
-| `PUT` | `/v1/users/content-preferences` | pending | auth | Set the mature-content preference. |
-| `POST` | `/v1/users/date-of-birth` | pending | auth | Set the date of birth. |
+| `PUT` | `/v1/user-preferences` | implemented | auth | Save one or many preferences (`account.setUserPreferences()`). |
+| `PUT` | `/v1/users/view-settings` | implemented | auth | Save the deck view settings (`account.setViewSettings()`). |
+| `PUT` | `/v1/users/collection-visibility` | implemented | auth | Set collection visibility (`account.setCollectionVisibility()`). |
+| `PUT` | `/v1/users/content-preferences` | implemented | auth | Set the mature-content preference (`account.setContentPreferences()`). |
+| `POST` | `/v1/users/date-of-birth` | implemented | auth | Set the date of birth (`account.setDateOfBirth()`). |
 | `GET`/`PUT` | `/v1/notifications/preferences` | pending | auth | Read/write notification preferences (`access_token` query). |
 | `POST` | `/promos/check?promoId=` | out of scope | auth | Check a promo code. |
 | `POST` | `/v2/collectables/{id}` | out of scope | auth | Claim a collectible. |

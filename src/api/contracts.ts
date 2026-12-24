@@ -84,7 +84,12 @@ interface ContractMap {
 	accountLogoutEverywhere: undefined;
 	accountNotificationPreferences: NotificationPreferenceType;
 	accountSetBanner: undefined;
+	accountSetCollectionVisibility: undefined;
+	accountSetContentPreferences: undefined;
+	accountSetDateOfBirth: undefined;
 	accountSetProfileImage: undefined;
+	accountSetUserPreferences: undefined;
+	accountSetViewSettings: undefined;
 	accountStartup: AccountContextType;
 	accountUpdateProfile: undefined;
 	cardsById: { card: CardType };
