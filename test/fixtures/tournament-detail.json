@@ -87,81 +87,15 @@
 				"bracket": 3,
 				"autoBracket": 3,
 				"ignoreBrackets": false
-			}
+			},
+			"draws": 0
 		},
 		{
 			"playerName": "Yawgmoth_87",
 			"rank": 2,
 			"wins": 5,
 			"losses": 5,
-			"deck": {
-				"id": "xlpxpP",
-				"name": "Blue-White-Black Control",
-				"hasPrimer": false,
-				"format": "vintage",
-				"areCommentsEnabled": true,
-				"visibility": "unlisted",
-				"publicUrl": "https://moxfield.com/decks/6N0g3lkr8ECrWoxELy00Pw",
-				"publicId": "6N0g3lkr8ECrWoxELy00Pw",
-				"likeCount": 0,
-				"viewCount": 0,
-				"commentCount": 0,
-				"sfwCommentCount": 0,
-				"bookmarkCount": 0,
-				"isLegal": true,
-				"authorsCanEdit": false,
-				"isShared": false,
-				"mainCardId": "Y8PNW",
-				"mainCardIdIsCardFace": false,
-				"mainCardIdIsBackFace": false,
-				"createdByUser": {
-					"userName": "MoxfieldTournaments",
-					"displayName": "MoxfieldTournaments",
-					"badges": []
-				},
-				"authors": [
-					{
-						"userName": "MoxfieldTournaments",
-						"displayName": "MoxfieldTournaments",
-						"badges": []
-					}
-				],
-				"createdAtUtc": "2025-09-07T14:27:53.82Z",
-				"lastUpdatedAtUtc": "2025-09-07T14:27:53.86Z",
-				"mainboardCount": 60,
-				"sideboardCount": 15,
-				"maybeboardCount": 0,
-				"hubNames": [],
-				"colors": [
-					"W",
-					"U",
-					"B"
-				],
-				"colorPercentages": {
-					"white": 0.1,
-					"blue": 0.76,
-					"black": 0.14,
-					"red": 0,
-					"green": 0
-				},
-				"colorIdentity": [
-					"W",
-					"U",
-					"B"
-				],
-				"colorIdentityPercentages": {
-					"white": 0.13,
-					"blue": 0.67,
-					"black": 0.2,
-					"red": 0,
-					"green": 0
-				},
-				"commanders": [],
-				"signatureSpells": [],
-				"bracket": 3,
-				"autoBracket": 3,
-				"ignoreBrackets": false
-			}
+			"draws": 0
 		}
 	]
 }

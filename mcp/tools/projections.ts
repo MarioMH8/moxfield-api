@@ -403,7 +403,11 @@ class Projections {
 		return {
 			...this.projectTournamentSummary(tournament),
 			decks: tournament.decks.map(participant => ({
-				deck: this.projectDeckSearchItem(participant.deck),
+				deck:
+					participant.deck === undefined || participant.deck === null
+						? participant.deck
+						: this.projectDeckSearchItem(participant.deck),
+				draws: participant.draws,
 				losses: participant.losses,
 				playerName: participant.playerName,
 				rank: participant.rank,
