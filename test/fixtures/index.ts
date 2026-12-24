@@ -63,6 +63,7 @@ import hubsFilteredByCommander from './hubs-filter-commander.json';
 import hubsUnfiltered from './hubs-unfiltered.json';
 import librarySearch from './library-search.json';
 import likeCount from './like-count.json';
+import notificationPage from './notification-page.json';
 import notificationPreferences from './notification-preferences.json';
 import personalSearch from './personal-search.json';
 import preferredPrinting from './preferred-printing.json';
@@ -80,6 +81,7 @@ import userFollowers from './user-followers.json';
 import userFollowing from './user-following.json';
 import userFollows from './user-follows.json';
 import userMuted from './user-muted.json';
+import unreadCount from './unread-count.json';
 import userProfile from './user-profile.json';
 import userSearch from './user-search.json';
 import userTop from './user-top.json';
@@ -166,6 +168,7 @@ export {
 	hubsUnfiltered,
 	librarySearch,
 	likeCount,
+	notificationPage,
 	notificationPreferences,
 	personalSearch,
 	preferredPrinting,
@@ -184,6 +187,7 @@ export {
 	userFollowing,
 	userFollows,
 	userMuted,
+	unreadCount,
 	userProfile,
 	userSearch,
 	userTop,

@@ -1912,6 +1912,27 @@ await moxfield.account.logoutEverywhere();
 
 Both logout calls resolve with nothing: Moxfield answers `204 No Content`, so there is no body to read.
 
+## Notifications
+
+Methods on `moxfield.notifications` (served by `api2.moxfield.com`).
+
+### `list(options?: NotificationFeedOptions): Promise<NotificationPage>`
+
+Reads one page of the signed-in account notifications with optional `limit`, `action` and `timestamp` cursors. Each entry carries its `type`, `notificationType`, `createdAtUtc`, `isRead` and optional `deck`/`items`/`itemCount`. Needs `auth`.
+
+- **Endpoint**: `GET /notifications?limit=&action=&timestamp=`
+
+### `unreadCount(): Promise<UnreadNotificationCountType>`
+
+Reads the unread notification badge count. Needs `auth`.
+
+- **Endpoint**: `GET /notifications/unread-count`
+
+```typescript
+const { data, unreadCount } = await moxfield.notifications.list();
+const badge = await moxfield.notifications.unreadCount();
+```
+
 ## Cards
 
 Methods on `moxfield.cards`.

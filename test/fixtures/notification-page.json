@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "version": 1,
+      "type": "notification-group",
+      "timestamp": 1797420260717,
+      "id": "notification_deck:sanitized",
+      "notificationType": "deckLiked",
+      "createdAtUtc": "2026-12-16T11:24:20.717Z",
+      "isRead": true,
+      "deck": {
+        "type": "deck",
+        "id": "deck-01",
+        "version": 0,
+        "name": "",
+        "url": "",
+        "noLongerAvailable": true,
+        "mainCardIdIsCardFace": false,
+        "mainCardIdIsBackFace": false,
+        "authors": [],
+        "format": "none"
+      },
+      "content": "",
+      "items": [
+        {
+          "version": 1,
+          "type": "notification",
+          "timestamp": 1797420260717,
+          "id": "notification-1",
+          "createdAtUtc": "2026-12-16T11:24:20.717Z",
+          "user": {
+            "userName": "sanitized-user",
+            "displayName": "Sanitized User",
+            "badges": []
+          }
+        }
+      ],
+      "itemCount": 1
+    }
+  ],
+  "unreadCount": 0
+}

@@ -135,6 +135,9 @@ import LibrarySearchOptionsSchema from './input/decks/library-search-options.sch
 import LikeCountTypeSchema from './output/like-count/like-count.schema';
 import MeldPartTypeSchema from './output/meld-part/meld-part.schema';
 import MeldResultTypeSchema from './output/meld-result/meld-result.schema';
+import NotificationSchema from './output/notification/notification.schema';
+import NotificationFeedOptionsSchema from './input/notifications/notification-feed-options.schema';
+import NotificationPageSchema from './output/notification-page/notification-page.schema';
 import NotificationPreferenceTypeSchema from './output/notification-preferences/notification-preferences.schema';
 import OriginalDeckTypeSchema from './output/original-deck/original-deck.schema';
 import PaginationOptionsSchema from './input/pagination/pagination-options.schema';
@@ -160,6 +163,7 @@ import TradeBinderDeleteOptionsSchema from './input/trade-binders/trade-binder-d
 import TradeBinderSearchTypeSchema from './output/trade-binder-search/trade-binder-search.schema';
 import TradeBinderTypeSchema from './output/trade-binder/trade-binder.schema';
 import TradeBinderUpdateOptionsSchema from './input/trade-binders/trade-binder-update-options.schema';
+import UnreadNotificationCountTypeSchema from './output/unread-notification-count/unread-notification-count.schema';
 import UserBlockedEntryTypeSchema from './output/user-blocked-entry/user-blocked-entry.schema';
 import UserDashboardOptionsSchema from './input/users/user-dashboard-options.schema';
 import UserDashboardTypeSchema from './output/user-dashboard/user-dashboard.schema';
@@ -309,6 +313,9 @@ import type { LibrarySearchOptions } from './input/decks/library-search-options.
 import type { LikeCountType } from './output/like-count/like-count.types';
 import type { MeldPartType } from './output/meld-part/meld-part.types';
 import type { MeldResultType } from './output/meld-result/meld-result.types';
+import type { Notification } from './output/notification/notification.types';
+import type { NotificationFeedOptions } from './input/notifications/notification-feed-options.types';
+import type { NotificationPage } from './output/notification-page/notification-page.types';
 import type { NotificationPreferenceType } from './output/notification-preferences/notification-preferences.types';
 import type { OriginalDeckType } from './output/original-deck/original-deck.types';
 import type { PaginationOptions } from './input/pagination/pagination-options.types';
@@ -334,6 +341,7 @@ import type { TradeBinderDeleteOptions } from './input/trade-binders/trade-binde
 import type { TradeBinderSearchType } from './output/trade-binder-search/trade-binder-search.types';
 import type { TradeBinderType } from './output/trade-binder/trade-binder.types';
 import type { TradeBinderUpdateOptions } from './input/trade-binders/trade-binder-update-options.types';
+import type { UnreadNotificationCountType } from './output/unread-notification-count/unread-notification-count.types';
 import type { UserBlockedEntryType } from './output/user-blocked-entry/user-blocked-entry.types';
 import type { UserDashboardOptions } from './input/users/user-dashboard-options.types';
 import type { UserDashboardType } from './output/user-dashboard/user-dashboard.types';
@@ -486,6 +494,9 @@ export type LibrarySearchOptionsParity = Assert<Equal<ReturnType<typeof LibraryS
 export type LikeCountTypeParity = Assert<Equal<ReturnType<typeof LikeCountTypeSchema.parse>, LikeCountType>>;
 export type MeldPartTypeParity = Assert<Equal<ReturnType<typeof MeldPartTypeSchema.parse>, MeldPartType>>;
 export type MeldResultTypeParity = Assert<Equal<ReturnType<typeof MeldResultTypeSchema.parse>, MeldResultType>>;
+export type NotificationParity = Assert<Equal<ReturnType<typeof NotificationSchema.parse>, Notification>>;
+export type NotificationFeedOptionsParity = Assert<Equal<ReturnType<typeof NotificationFeedOptionsSchema.parse>, NotificationFeedOptions>>;
+export type NotificationPageParity = Assert<Equal<ReturnType<typeof NotificationPageSchema.parse>, NotificationPage>>;
 export type NotificationPreferenceTypeParity = Assert<Equal<ReturnType<typeof NotificationPreferenceTypeSchema.parse>, NotificationPreferenceType>>;
 export type OriginalDeckTypeParity = Assert<Equal<ReturnType<typeof OriginalDeckTypeSchema.parse>, OriginalDeckType>>;
 export type PaginationOptionsParity = Assert<Equal<ReturnType<typeof PaginationOptionsSchema.parse>, PaginationOptions>>;
@@ -511,6 +522,7 @@ export type TradeBinderDeleteOptionsParity = Assert<Equal<ReturnType<typeof Trad
 export type TradeBinderSearchTypeParity = Assert<Equal<ReturnType<typeof TradeBinderSearchTypeSchema.parse>, TradeBinderSearchType>>;
 export type TradeBinderTypeParity = Assert<Equal<ReturnType<typeof TradeBinderTypeSchema.parse>, TradeBinderType>>;
 export type TradeBinderUpdateOptionsParity = Assert<Equal<ReturnType<typeof TradeBinderUpdateOptionsSchema.parse>, TradeBinderUpdateOptions>>;
+export type UnreadNotificationCountTypeParity = Assert<Equal<ReturnType<typeof UnreadNotificationCountTypeSchema.parse>, UnreadNotificationCountType>>;
 export type UserBlockedEntryTypeParity = Assert<Equal<ReturnType<typeof UserBlockedEntryTypeSchema.parse>, UserBlockedEntryType>>;
 export type UserDashboardOptionsParity = Assert<Equal<ReturnType<typeof UserDashboardOptionsSchema.parse>, UserDashboardOptions>>;
 export type UserDashboardTypeParity = Assert<Equal<ReturnType<typeof UserDashboardTypeSchema.parse>, UserDashboardType>>;
