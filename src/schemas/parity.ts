@@ -65,6 +65,7 @@ import ColorPercentagesTypeSchema from './output/color-percentages/color-percent
 import CommanderBracketsTypeSchema from './output/commander-brackets/commander-brackets.schema';
 import CommanderCardsTypeSchema from './output/commander-cards/commander-cards.schema';
 import CommentDeleteOptionsSchema from './input/comments/comment-delete-options.schema';
+import CuratedDeckAddDeckOptionsSchema from './input/curated-decks/curated-deck-add-deck-options.schema';
 import CuratedDeckCreatedTypeSchema from './output/curated-deck-created/curated-deck-created.schema';
 import CuratedDeckCreateOptionsSchema from './input/curated-decks/curated-deck-create-options.schema';
 import CuratedDeckDecksPageTypeSchema from './output/curated-deck-decks-page/curated-deck-decks-page.schema';
@@ -267,6 +268,7 @@ import type { ColorPercentagesType } from './output/color-percentages/color-perc
 import type { CommanderBracketsType } from './output/commander-brackets/commander-brackets.types';
 import type { CommanderCardsType } from './output/commander-cards/commander-cards.types';
 import type { CommentDeleteOptions } from './input/comments/comment-delete-options.types';
+import type { CuratedDeckAddDeckOptions } from './input/curated-decks/curated-deck-add-deck-options.types';
 import type { CuratedDeckCreatedType } from './output/curated-deck-created/curated-deck-created.types';
 import type { CuratedDeckCreateOptions } from './input/curated-decks/curated-deck-create-options.types';
 import type { CuratedDeckDecksPageType } from './output/curated-deck-decks-page/curated-deck-decks-page.types';
@@ -472,6 +474,7 @@ export type ColorPercentagesTypeParity = Assert<Equal<ReturnType<typeof ColorPer
 export type CommanderBracketsTypeParity = Assert<Equal<ReturnType<typeof CommanderBracketsTypeSchema.parse>, CommanderBracketsType>>;
 export type CommanderCardsTypeParity = Assert<Equal<ReturnType<typeof CommanderCardsTypeSchema.parse>, CommanderCardsType>>;
 export type CommentDeleteOptionsParity = Assert<Equal<ReturnType<typeof CommentDeleteOptionsSchema.parse>, CommentDeleteOptions>>;
+export type CuratedDeckAddDeckOptionsParity = Assert<Equal<ReturnType<typeof CuratedDeckAddDeckOptionsSchema.parse>, CuratedDeckAddDeckOptions>>;
 export type CuratedDeckCreatedTypeParity = Assert<Equal<ReturnType<typeof CuratedDeckCreatedTypeSchema.parse>, CuratedDeckCreatedType>>;
 export type CuratedDeckCreateOptionsParity = Assert<Equal<ReturnType<typeof CuratedDeckCreateOptionsSchema.parse>, CuratedDeckCreateOptions>>;
 export type CuratedDeckDecksPageTypeParity = Assert<Equal<ReturnType<typeof CuratedDeckDecksPageTypeSchema.parse>, CuratedDeckDecksPageType>>;

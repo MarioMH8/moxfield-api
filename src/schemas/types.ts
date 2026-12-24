@@ -16,6 +16,7 @@ export type * from './input/collections/collection-import-options.types';
 export type * from './input/collections/collection-search-options.types';
 export type * from './input/collections/collection-update-options.types';
 export type * from './input/comments/comment-delete-options.types';
+export type * from './input/curated-decks/curated-deck-add-deck-options.types';
 export type * from './input/curated-decks/curated-deck-create-options.types';
 export type * from './input/curated-decks/curated-deck-list-options.types';
 export type * from './input/curated-decks/curated-deck-update-options.types';
