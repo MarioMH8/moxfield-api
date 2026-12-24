@@ -9,6 +9,7 @@ interface McpRequestSettings {
 	clientVersion: string;
 	maxConcurrency: number;
 	minIntervalMs: number;
+	proxyUrl?: string | undefined;
 	tlsProfile: string;
 	userAgent: string;
 }
@@ -35,6 +36,7 @@ class McpEnvironment {
 				this.DEFAULT_MIN_INTERVAL_MS,
 				'MOXFIELD_RATE_LIMIT_MS'
 			),
+			proxyUrl: this.optionalString(env['MOXFIELD_PROXY_URL']),
 			tlsProfile: this.nonEmpty(env['MOXFIELD_TLS_PROFILE'], this.DEFAULT_TLS_PROFILE),
 			userAgent: this.nonEmpty(env['MOXFIELD_USER_AGENT'], MOXFIELD_USER_AGENT),
 		};
@@ -64,6 +66,12 @@ class McpEnvironment {
 		}
 
 		return parsed;
+	}
+
+	private static optionalString(value: string | undefined): string | undefined {
+		const trimmed = value?.trim();
+
+		return trimmed === undefined || trimmed === '' ? undefined : trimmed;
 	}
 
 	private static positiveInteger(value: string | undefined, fallback: number, name: string): number {

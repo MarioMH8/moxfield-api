@@ -65,7 +65,8 @@ Both API entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#e
 
 The package also ships the `moxfield-api-mcp` binary, an MCP server over stdio
 built on `@modelcontextprotocol/server` and the optional `node-tls-client` peer
-(Node `>=20`). The MCP binary uses `node-tls-client` because Cloudflare rejects
+(Node `>=20`). It rate-limits requests by default; pass `--auth-file` for a
+session and `--proxy` (or `MOXFIELD_PROXY_URL`) when a proxy is required. The MCP binary uses `node-tls-client` because Cloudflare rejects
 the Node `fetch` TLS fingerprint; if the peer is missing it exits with an
 actionable message instead of falling back to `fetch`. Both packages are
 optional peers so library consumers do not pay for the MCP SDK:

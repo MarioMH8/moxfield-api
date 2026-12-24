@@ -27,7 +27,7 @@ interface TlsSession {
 
 interface TlsClientModule {
 	ClientIdentifier: Record<string, string>;
-	Session: new (options: { clientIdentifier: string }) => TlsSession;
+	Session: new (options: { clientIdentifier: string; proxy?: string }) => TlsSession;
 	initTLS(): Promise<void>;
 }
 
@@ -36,6 +36,7 @@ type ModuleLoader = () => Promise<unknown>;
 interface CreateNodeTlsFetcherOptions {
 	clientIdentifier?: string | undefined;
 	load?: ModuleLoader | undefined;
+	proxyUrl?: string | undefined;
 }
 
 const MODULE_NAME = 'node-tls-client';
@@ -69,7 +70,10 @@ class NodeTlsFetcher {
 			throw new Error(`Unknown node-tls-client profile: ${identifier}`);
 		}
 		await client.initTLS();
-		const session = new client.Session({ clientIdentifier: profile });
+		const session = new client.Session({
+			clientIdentifier: profile,
+			...(options.proxyUrl !== undefined && options.proxyUrl !== '' && { proxy: options.proxyUrl }),
+		});
 
 		return new NodeTlsFetcher(session);
 	}

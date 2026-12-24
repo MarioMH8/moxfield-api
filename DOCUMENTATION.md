@@ -2662,6 +2662,19 @@ const moxfield = new MoxfieldApi({
 
 The MCP server enables this by default (`MOXFIELD_RATE_LIMIT_MS=250`, `MOXFIELD_MAX_CONCURRENCY=2`). The TLS transports use the `chrome_150` profile and matching User-Agent by default; in MCP/e2e override them with `MOXFIELD_TLS_PROFILE` and `MOXFIELD_USER_AGENT`. `RetryFetcher` retries `429` with `Retry-After` or exponential backoff with jitter, and never retries a `403`.
 
+When the IP is blocked by Cloudflare, configure a proxy for the MCP server with `--proxy <url>` or `MOXFIELD_PROXY_URL` (HTTP/SOCKS5, also honored by the e2e fetchers). For a custom library transport, pass `proxy` to `node-tls-client`:
+
+```typescript
+import process from 'node:process';
+
+const session = new Session({
+  clientIdentifier: ClientIdentifier.chrome_150,
+  proxy: process.env.MOXFIELD_PROXY_URL,
+});
+```
+
+A Cloudflare `403 text/html` block page now throws `CloudflareBlockedError` (status `403`, exported by both method entrypoints) instead of being reported as an invalid session; the MCP tool error includes the status and the cooldown/proxy hint. Browser cookies such as `cf_clearance` are intentionally not read or stored.
+
 ## MCP Phase 5 tools
 
 Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`); the moderator-only `account.details()` endpoint is not exposed.

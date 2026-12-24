@@ -1,4 +1,9 @@
-import { MoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '@lib/moxfield-api';
+import {
+	CloudflareBlockedError,
+	MoxfieldError,
+	RateLimitedMoxfieldError,
+	UnauthenticatedMoxfieldError,
+} from '@lib/moxfield-api';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 
 /**
@@ -14,6 +19,9 @@ class ToolResult {
 		}
 		if (error instanceof UnauthenticatedMoxfieldError) {
 			return `Moxfield authentication required (status 401): ${this.textOf(error.message, 'no usable session')}`;
+		}
+		if (error instanceof CloudflareBlockedError) {
+			return `Cloudflare blocked the Moxfield request (status 403): ${this.textOf(error.message, 'wait for the block to clear or configure a proxy')}`;
 		}
 		if (error instanceof MoxfieldError) {
 			const status = error.status === undefined ? '' : ` (status ${String(error.status)})`;

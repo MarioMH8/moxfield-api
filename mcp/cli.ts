@@ -21,7 +21,11 @@ class McpCli {
 		const authFile = AuthFile.resolvePath({ file: cliArguments.authFile });
 		const authState = await AuthFile.load(authFile);
 		const settings = McpEnvironment.parse(process.env);
-		const transport = await NodeTlsFetcher.create({ clientIdentifier: settings.tlsProfile });
+		const proxyUrl = cliArguments.proxy ?? settings.proxyUrl;
+		const transport = await NodeTlsFetcher.create({
+			clientIdentifier: settings.tlsProfile,
+			...(proxyUrl !== undefined && { proxyUrl }),
+		});
 		const auth =
 			authState === undefined ? undefined : new AuthFileManager(authFile, authState).toMoxfieldAuthOptions();
 

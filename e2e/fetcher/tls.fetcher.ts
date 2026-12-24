@@ -27,7 +27,7 @@ interface TlsSession {
 
 interface TlsClientModule {
 	ClientIdentifier: Record<string, string>;
-	Session: new (options: { clientIdentifier: string }) => TlsSession;
+	Session: new (options: { clientIdentifier: string; proxy?: string }) => TlsSession;
 	initTLS(): Promise<void>;
 }
 
@@ -87,8 +87,12 @@ export default async function createTlsFetcher(): Promise<FetcherType | undefine
 	if (identifier === undefined) {
 		throw new Error(`Unknown MOXFIELD_TLS_PROFILE: ${profile}`);
 	}
+	const proxyUrl = process.env['MOXFIELD_PROXY_URL']?.trim();
 	await client.initTLS();
-	const session = new client.Session({ clientIdentifier: identifier });
+	const session = new client.Session({
+		clientIdentifier: identifier,
+		...(proxyUrl !== undefined && proxyUrl !== '' && { proxy: proxyUrl }),
+	});
 
 	return (async (input: Request | string | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
