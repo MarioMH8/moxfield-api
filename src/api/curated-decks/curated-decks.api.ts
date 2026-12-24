@@ -2,10 +2,13 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	CuratedDeckCreatedType,
+	CuratedDeckCreateOptions,
 	CuratedDeckDecksPageType,
 	CuratedDeckDetailType,
 	CuratedDeckListOptions,
 	CuratedDeckListPageType,
+	CuratedDeckUpdateOptions,
 	CuratedDeckViewerType,
 	PaginationOptions,
 } from '../../schemas/types';
@@ -42,6 +45,35 @@ class CuratedDecksApi {
 	}
 
 	/**
+	 * Creates a curated list (`POST /v1/curated-decks`) with a required name and
+	 * optional description, notes, visibility and initial deck. Returns the new
+	 * list id. Needs `auth`.
+	 */
+	async create(options: CuratedDeckCreateOptions): Promise<CuratedDeckCreatedType> {
+		this.requireSession('create');
+		const payload: Record<string, unknown> = { name: Input.required(options.name, 'name') };
+		if (options.description !== undefined) {
+			payload['description'] = options.description;
+		}
+		if (options.notes !== undefined) {
+			payload['notes'] = options.notes;
+		}
+		if (options.visibility !== undefined) {
+			payload['visibility'] = options.visibility;
+		}
+		if (options.deckId !== undefined) {
+			payload['deckId'] = options.deckId;
+		}
+		this.reader.validateInput('curatedDecksCreate', { options });
+
+		return this.reader.json('curatedDecksCreate', `${API_BASE_URL}/v1/curated-decks`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Lists one page of the decks in a curated list
 	 * (`GET /v1/curated-decks/{id}/decks`). Needs `auth`.
 	 */
@@ -58,6 +90,20 @@ class CuratedDecksApi {
 		);
 
 		return response.decks;
+	}
+
+	/**
+	 * Deletes one curated list (`DELETE /v1/curated-decks/{id}`). Needs `auth`
+	 * and answers without a body.
+	 */
+	async delete(id: string): Promise<void> {
+		this.requireSession('delete');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('curatedDecksDelete', { id });
+
+		await this.reader.empty('curatedDecksDelete', `${API_BASE_URL}/v1/curated-decks/${path}`, {
+			method: 'DELETE',
+		});
 	}
 
 	/**
@@ -93,6 +139,35 @@ class CuratedDecksApi {
 		);
 
 		return response.curatedDeckLists;
+	}
+
+	/**
+	 * Updates one curated list (`PUT /v1/curated-decks/{id}`). Only defined
+	 * fields are sent; needs `auth` and answers without a body.
+	 */
+	async update(id: string, options: CuratedDeckUpdateOptions): Promise<void> {
+		this.requireSession('update');
+		const path = Input.path(id, 'id');
+		const payload: Record<string, unknown> = {};
+		if (options.name !== undefined) {
+			payload['name'] = Input.required(options.name, 'name');
+		}
+		if (options.description !== undefined) {
+			payload['description'] = options.description;
+		}
+		if (options.notes !== undefined) {
+			payload['notes'] = options.notes;
+		}
+		if (options.visibility !== undefined) {
+			payload['visibility'] = options.visibility;
+		}
+		this.reader.validateInput('curatedDecksUpdate', { id, options });
+
+		await this.reader.empty('curatedDecksUpdate', `${API_BASE_URL}/v1/curated-decks/${path}`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'PUT',
+		});
 	}
 
 	/**
