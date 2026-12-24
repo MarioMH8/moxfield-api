@@ -16,6 +16,7 @@ import { describe, expect, it } from 'bun:test';
 import { http, HttpResponse } from 'msw';
 
 import { UnauthenticatedMoxfieldError } from '../../error';
+import type { AccountPreferencesType, AccountViewSettingsType, VisibilityType } from '../../schemas/output';
 import { AccountContextSchema, NotificationPreferencesSchema } from '../../schemas/output';
 
 function authenticated(rotated: string[] = []) {
@@ -258,6 +259,42 @@ describe('account context schema', () => {
 		const refresh = { ...accountContext.refresh, check_promos: true };
 
 		expect(AccountContextSchema.safeParse({ ...accountContext, refresh }).success).toBe(false);
+	});
+
+	it('types preferences, view settings, collectionVisibility and matureContentPref', () => {
+		const result = AccountContextSchema.safeParse(accountContext);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			const { refresh } = result.data;
+			const preferences: AccountPreferencesType = refresh.preferences;
+			const viewSettings: AccountViewSettingsType = refresh.view_settings;
+			const collectionVisibility: VisibilityType = refresh.collectionVisibility;
+			const matureContentPref: string = refresh.mature_content_pref;
+
+			expect(preferences.collectionStyle).toBe('visual');
+			expect(viewSettings.viewMode).toBe('table');
+			expect(collectionVisibility).toBe('unlisted');
+			expect(matureContentPref).toBe('noMatureContent');
+		}
+	});
+
+	it('rejects unknown preference and view setting flags', () => {
+		const preferences = { ...accountContext.refresh.preferences, newPreference: true };
+		const viewSettings = { ...accountContext.refresh.view_settings, newViewSetting: true };
+
+		expect(
+			AccountContextSchema.safeParse({
+				...accountContext,
+				refresh: { ...accountContext.refresh, preferences },
+			}).success
+		).toBe(false);
+		expect(
+			AccountContextSchema.safeParse({
+				...accountContext,
+				refresh: { ...accountContext.refresh, view_settings: viewSettings },
+			}).success
+		).toBe(false);
 	});
 
 	it('parses a muted user entry', () => {
