@@ -1,4 +1,4 @@
-import { browserHeaderOrder } from '@lib/fetcher/browser-headers';
+import BrowserHeaders from '@lib/fetcher/browser-headers';
 
 import RequestBodySerializer from './body';
 
@@ -27,7 +27,7 @@ interface TlsSession {
 
 interface TlsClientModule {
 	ClientIdentifier: Record<string, string>;
-	Session: new (options: { clientIdentifier: string }) => TlsSession;
+	Session: new (options: { clientIdentifier: string; proxy?: string }) => TlsSession;
 	initTLS(): Promise<void>;
 }
 
@@ -36,6 +36,7 @@ type ModuleLoader = () => Promise<unknown>;
 interface CreateNodeTlsFetcherOptions {
 	clientIdentifier?: string | undefined;
 	load?: ModuleLoader | undefined;
+	proxyUrl?: string | undefined;
 }
 
 const MODULE_NAME = 'node-tls-client';
@@ -69,7 +70,10 @@ class NodeTlsFetcher {
 			throw new Error(`Unknown node-tls-client profile: ${identifier}`);
 		}
 		await client.initTLS();
-		const session = new client.Session({ clientIdentifier: profile });
+		const session = new client.Session({
+			clientIdentifier: profile,
+			...(options.proxyUrl !== undefined && options.proxyUrl !== '' && { proxy: options.proxyUrl }),
+		});
 
 		return new NodeTlsFetcher(session);
 	}
@@ -116,7 +120,7 @@ class NodeTlsFetcher {
 		const serialized = await RequestBodySerializer.serialize(init?.body, headers);
 		const response = await this.send(session, method, url, {
 			body: serialized.body,
-			headerOrder: browserHeaderOrder(headers),
+			headerOrder: BrowserHeaders.order(headers),
 			headers: Object.fromEntries(headers),
 		});
 		const isBodyless = response.status === 204 || response.status === 205 || response.status === 304;

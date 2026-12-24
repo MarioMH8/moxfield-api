@@ -1,6 +1,7 @@
 import { REFRESH_URL, USER_ID } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
+import CloudflareBlockedError from '../error/cloudflare-blocked.error';
 import MoxfieldError from '../error/moxfield.error';
 import RateLimitedMoxfieldError from '../error/rate-limited.error';
 import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
@@ -179,6 +180,22 @@ describe('MoxfieldSession', () => {
 
 		expect(await rejection(() => session.refresh())).toBeInstanceOf(UnauthenticatedMoxfieldError);
 		expect(await rejection(() => session.headers())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('maps a Cloudflare HTML 403 refresh to CloudflareBlockedError', async () => {
+		const { fetcher } = scriptedFetcher(
+			() =>
+				new Response('<!DOCTYPE html><title>Attention Required! | Cloudflare</title>', {
+					headers: { 'content-type': 'text/html; charset=UTF-8' },
+					status: 403,
+				})
+		);
+		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });
+
+		const error = await rejection(() => session.refresh());
+
+		expect(error).toBeInstanceOf(CloudflareBlockedError);
+		expect(error).not.toBeInstanceOf(UnauthenticatedMoxfieldError);
 	});
 
 	it('maps a rate-limited refresh to RateLimitedMoxfieldError', async () => {

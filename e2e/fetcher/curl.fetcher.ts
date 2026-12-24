@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import process from 'node:process';
 
 import serializeRequestBody from './body';
 
@@ -29,6 +30,10 @@ export const curlFetcher = (async (input: Request | string | URL, init?: Request
 		'-X',
 		method,
 	];
+	const proxyUrl = process.env['MOXFIELD_PROXY_URL']?.trim();
+	if (proxyUrl !== undefined && proxyUrl !== '') {
+		curlArguments.push('-x', proxyUrl);
+	}
 	const headers = new Headers(init?.headers);
 	const { body } = await serializeRequestBody(init?.body, headers);
 

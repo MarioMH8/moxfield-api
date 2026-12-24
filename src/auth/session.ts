@@ -1,7 +1,13 @@
 import API_BASE_URL from '../api/base-url';
-import { MoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
+import {
+	CloudflareBlockedError,
+	MoxfieldError,
+	RateLimitedMoxfieldError,
+	UnauthenticatedMoxfieldError,
+} from '../error';
 import type { FetcherType } from '../fetcher';
-import { browserHeaders, mergeHeaderRecords } from '../fetcher/browser-headers';
+import BrowserHeaders from '../fetcher/browser-headers';
+import Cloudflare from '../fetcher/cloudflare';
 import type { MoxfieldAuthOptions, RequestAuthenticator, SessionStarter } from './auth.type';
 
 /**
@@ -52,7 +58,7 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		this.accessToken = options.accessToken;
 		this.refreshToken = options.refreshToken;
 		this.expiration = options.expiration?.getTime();
-		this.defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
+		this.defaultHeaders = BrowserHeaders.merge(BrowserHeaders.defaults(), headers);
 	}
 
 	get canRefresh(): boolean {
@@ -265,9 +271,15 @@ export default class MoxfieldSession implements RequestAuthenticator, SessionSta
 		if (response.ok) {
 			return response;
 		}
-
+		const body = await response.text();
+		const contentType = response.headers.get('content-type');
+		if (Cloudflare.isBlock(response.status, contentType, body)) {
+			throw new CloudflareBlockedError(
+				Cloudflare.blockedMessage(contentType, body),
+				response.headers.get('cf-ray') ?? undefined
+			);
+		}
 		const message = `Moxfield rejected the session with ${String(response.status)} ${response.statusText}`.trim();
-
 		if (response.status === 429) {
 			const retryAfterHeader = response.headers.get('Retry-After');
 			const retryAfter = retryAfterHeader === null ? undefined : Number.parseInt(retryAfterHeader, 10);

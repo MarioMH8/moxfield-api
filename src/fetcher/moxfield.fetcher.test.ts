@@ -5,7 +5,13 @@ import type { JsonBodyType } from 'msw';
 import { http, HttpResponse } from 'msw';
 
 import MoxfieldSession from '../auth/session';
-import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
+import {
+	CloudflareBlockedError,
+	MoxfieldError,
+	NotFoundMoxfieldError,
+	RateLimitedMoxfieldError,
+	UnauthenticatedMoxfieldError,
+} from '../error';
 import MoxfieldFetcher, { MOXFIELD_USER_AGENT } from './moxfield.fetcher';
 
 const DECK_URL = `${BASE}/v3/decks/all/abc`;
@@ -54,7 +60,11 @@ describe('createMoxfieldFetcher', () => {
 		const fetcher = MoxfieldFetcher.json();
 		network.use(
 			http.get(DECK_URL, () =>
-				htmlResponse('<!DOCTYPE html><html><body>cloudflare</body></html>', 403, 'Forbidden')
+				htmlResponse(
+					'<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title><body>Sorry, you have been blocked</body></html>',
+					403,
+					'Forbidden'
+				)
 			)
 		);
 
@@ -62,10 +72,26 @@ describe('createMoxfieldFetcher', () => {
 		const moxfieldError = expectMoxfieldError(error);
 
 		expect(error).not.toBeInstanceOf(SyntaxError);
+		expect(error).toBeInstanceOf(CloudflareBlockedError);
 		expect(moxfieldError.status).toBe(403);
-		expect(moxfieldError.message).toContain('403 Forbidden');
+		expect(moxfieldError.message).toContain('403');
 		expect(moxfieldError.message).toContain('text/html');
-		expect(moxfieldError.message).toContain('cloudflare');
+		expect(moxfieldError.message).toContain('Cloudflare');
+		expect(moxfieldError.message).toContain('MOXFIELD_PROXY_URL');
+	});
+
+	it('does not treat a JSON 403 as a Cloudflare HTML block', async () => {
+		const fetcher = MoxfieldFetcher.json();
+		network.use(
+			http.get(DECK_URL, () =>
+				HttpResponse.json({ error: 'forbidden' }, { status: 403, statusText: 'Forbidden' })
+			)
+		);
+
+		const error = await captureError(() => fetcher(DECK_URL));
+
+		expect(error).toBeInstanceOf(MoxfieldError);
+		expect(error).not.toBeInstanceOf(CloudflareBlockedError);
 	});
 
 	it('returns the parsed object for a JSON response', async () => {

@@ -1,6 +1,7 @@
 import { STARTUP_URL, USER_ID } from '@test/support';
 import { describe, expect, it } from 'bun:test';
 
+import CloudflareBlockedError from '../error/cloudflare-blocked.error';
 import MoxfieldError from '../error/moxfield.error';
 import RateLimitedMoxfieldError from '../error/rate-limited.error';
 import UnauthenticatedMoxfieldError from '../error/unauthenticated.error';
@@ -145,6 +146,23 @@ describe('MoxfieldSession.startup', () => {
 		const session = new MoxfieldSession(fetcher, { refreshToken: 'stale', userId: USER_ID });
 
 		expect(await rejection(() => session.startup())).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('maps a Cloudflare HTML 403 startup to CloudflareBlockedError, not an auth error', async () => {
+		const { fetcher } = scriptedFetcher(
+			() =>
+				new Response('<!DOCTYPE html><title>Attention Required! | Cloudflare</title>', {
+					headers: { 'content-type': 'text/html; charset=UTF-8' },
+					status: 403,
+				})
+		);
+		const session = new MoxfieldSession(fetcher, { refreshToken: 'refresh', userId: USER_ID });
+
+		const error = await rejection(() => session.startup());
+
+		expect(error).toBeInstanceOf(CloudflareBlockedError);
+		expect(error).not.toBeInstanceOf(UnauthenticatedMoxfieldError);
+		expect((error as Error).message).toContain('MOXFIELD_PROXY_URL');
 	});
 
 	it('maps a rate-limited startup to RateLimitedMoxfieldError', async () => {

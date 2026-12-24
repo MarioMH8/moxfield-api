@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import process from 'node:process';
 
-import { browserHeaders } from '@lib/fetcher/browser-headers';
+import BrowserHeaders from '@lib/fetcher/browser-headers';
 import MoxfieldApi from '@lib/moxfield-api';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
@@ -21,14 +21,21 @@ class McpCli {
 		const authFile = AuthFile.resolvePath({ file: cliArguments.authFile });
 		const authState = await AuthFile.load(authFile);
 		const settings = McpEnvironment.parse(process.env);
-		const transport = await NodeTlsFetcher.create({ clientIdentifier: settings.tlsProfile });
+		const proxyUrl = cliArguments.proxy ?? settings.proxyUrl;
+		const transport = await NodeTlsFetcher.create({
+			clientIdentifier: settings.tlsProfile,
+			...(proxyUrl !== undefined && { proxyUrl }),
+		});
 		const auth =
 			authState === undefined ? undefined : new AuthFileManager(authFile, authState).toMoxfieldAuthOptions();
 
 		const api = new MoxfieldApi({
 			...(auth !== undefined && { auth }),
 			fetcher: transport.fetcher,
-			headers: browserHeaders({ clientVersion: settings.clientVersion, userAgent: settings.userAgent }),
+			headers: BrowserHeaders.defaults({
+				clientVersion: settings.clientVersion,
+				userAgent: settings.userAgent,
+			}),
 			throttle: McpEnvironment.throttle(settings),
 		});
 		const handle = serveStdio(() => McpServerFactory.create({ api, hasAuth: auth !== undefined }), {

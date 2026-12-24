@@ -1,4 +1,9 @@
-import { NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '@lib/moxfield-api';
+import {
+	CloudflareBlockedError,
+	NotFoundMoxfieldError,
+	RateLimitedMoxfieldError,
+	UnauthenticatedMoxfieldError,
+} from '@lib/moxfield-api';
 import { describe, expect, it } from 'bun:test';
 
 import ToolResult from './result';
@@ -16,6 +21,10 @@ describe('MCP tool results', () => {
 			'authentication required'
 		);
 		expect(ToolResult.describeError(new RateLimitedMoxfieldError(30))).toContain('retry after 30s');
+		const blocked = ToolResult.describeError(new CloudflareBlockedError('blocked, configure MOXFIELD_PROXY_URL'));
+		expect(blocked).toContain('Cloudflare blocked');
+		expect(blocked).toContain('status 403');
+		expect(blocked).toContain('MOXFIELD_PROXY_URL');
 		expect(ToolResult.error(new Error('boom'))).toEqual({
 			content: [{ text: 'boom', type: 'text' }],
 			isError: true,

@@ -1,6 +1,6 @@
 import process from 'node:process';
 
-import { MOXFIELD_CLIENT_VERSION, MOXFIELD_USER_AGENT } from '@lib/fetcher/browser-headers';
+import BrowserHeaders from '@lib/fetcher/browser-headers';
 import type { MoxfieldThrottleOptions } from '@lib/moxfield-api';
 
 type Environment = Record<string, string | undefined>;
@@ -9,6 +9,7 @@ interface McpRequestSettings {
 	clientVersion: string;
 	maxConcurrency: number;
 	minIntervalMs: number;
+	proxyUrl?: string | undefined;
 	tlsProfile: string;
 	userAgent: string;
 }
@@ -24,7 +25,7 @@ class McpEnvironment {
 
 	static parse(env: Environment = process.env): McpRequestSettings {
 		return {
-			clientVersion: this.nonEmpty(env['MOXFIELD_CLIENT_VERSION'], MOXFIELD_CLIENT_VERSION),
+			clientVersion: this.nonEmpty(env['MOXFIELD_CLIENT_VERSION'], BrowserHeaders.CLIENT_VERSION),
 			maxConcurrency: this.positiveInteger(
 				env['MOXFIELD_MAX_CONCURRENCY'],
 				this.DEFAULT_MAX_CONCURRENCY,
@@ -35,8 +36,9 @@ class McpEnvironment {
 				this.DEFAULT_MIN_INTERVAL_MS,
 				'MOXFIELD_RATE_LIMIT_MS'
 			),
+			proxyUrl: this.optionalString(env['MOXFIELD_PROXY_URL']),
 			tlsProfile: this.nonEmpty(env['MOXFIELD_TLS_PROFILE'], this.DEFAULT_TLS_PROFILE),
-			userAgent: this.nonEmpty(env['MOXFIELD_USER_AGENT'], MOXFIELD_USER_AGENT),
+			userAgent: this.nonEmpty(env['MOXFIELD_USER_AGENT'], BrowserHeaders.USER_AGENT),
 		};
 	}
 
@@ -64,6 +66,12 @@ class McpEnvironment {
 		}
 
 		return parsed;
+	}
+
+	private static optionalString(value: string | undefined): string | undefined {
+		const trimmed = value?.trim();
+
+		return trimmed === undefined || trimmed === '' ? undefined : trimmed;
 	}
 
 	private static positiveInteger(value: string | undefined, fallback: number, name: string): number {

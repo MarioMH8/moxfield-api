@@ -143,6 +143,17 @@ describe('node-tls MCP transport', () => {
 		expect(tls.closed).toBe(true);
 	});
 
+	it('passes the configured proxy to the TLS session', async () => {
+		const tls = fakeTlsClient();
+		const transport = await NodeTlsFetcher.create({
+			load: () => Promise.resolve(tls.module),
+			proxyUrl: 'socks5://127.0.0.1:1080',
+		});
+
+		expect(tls.calls[0]?.options).toEqual({ clientIdentifier: 'chrome_150', proxy: 'socks5://127.0.0.1:1080' });
+		await transport.close();
+	});
+
 	it('supports a custom TLS profile and rejects unknown profiles', async () => {
 		const tls = fakeTlsClient();
 		const transport = await NodeTlsFetcher.create({

@@ -1,6 +1,13 @@
 import type { RequestAuthenticator } from '../auth/auth.type';
-import { MoxfieldError, NotFoundMoxfieldError, RateLimitedMoxfieldError, UnauthenticatedMoxfieldError } from '../error';
-import { browserHeaders, mergeHeaderRecords } from './browser-headers';
+import {
+	CloudflareBlockedError,
+	MoxfieldError,
+	NotFoundMoxfieldError,
+	RateLimitedMoxfieldError,
+	UnauthenticatedMoxfieldError,
+} from '../error';
+import BrowserHeaders from './browser-headers';
+import Cloudflare from './cloudflare';
 import type { FetcherType, TextResponseOptions } from './fetcher.type';
 import type { JsonReviver, MoxfieldFetcherOptions } from './moxfield-fetcher.options';
 import RetryFetcher from './retry.fetcher';
@@ -99,7 +106,7 @@ class MoxfieldFetcher {
 		headers?: Record<string, string>
 	) {
 		const retryFetcher = RetryFetcher.create(fetcher);
-		const defaultHeaders = mergeHeaderRecords(browserHeaders(), headers);
+		const defaultHeaders = BrowserHeaders.merge(BrowserHeaders.defaults(), headers);
 
 		return async <T>(
 			read: BodyReader<T>,
@@ -162,6 +169,13 @@ class MoxfieldFetcher {
 				const retryAfterHeader = response.headers.get('Retry-After');
 				const retryAfter = retryAfterHeader === null ? undefined : Number.parseInt(retryAfterHeader, 10);
 				throw new RateLimitedMoxfieldError(retryAfter);
+			}
+			const contentType = response.headers.get('content-type');
+			if (Cloudflare.isBlock(response.status, contentType, body)) {
+				throw new CloudflareBlockedError(
+					Cloudflare.blockedMessage(contentType, body),
+					response.headers.get('cf-ray') ?? undefined
+				);
 			}
 
 			const status = typeof payload?.['status'] === 'number' ? payload['status'] : response.status;
