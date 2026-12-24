@@ -108,6 +108,7 @@ type InputContractKey =
 	| 'decksViewer'
 	| 'hubsList'
 	| 'notificationsList'
+	| 'notificationsMarkAllRead'
 	| 'setsGet'
 	| 'tagsDelete'
 	| 'tagsDeleteDeck'

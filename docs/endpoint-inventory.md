@@ -303,7 +303,7 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 |---|---|---|---|---|
 | `GET` | `/notifications?limit=&action=&timestamp=` | implemented | auth | Notification feed (`notifications.list()`). |
 | `GET` | `/notifications/unread-count` | implemented | auth | Unread badge count (`notifications.unreadCount()`). |
-| `POST` | `/notifications/mark-as-read/all` | pending | auth | Mark everything read. |
+| `POST` | `/notifications/mark-as-read/all` | implemented | auth | Mark everything read (`notifications.markAllRead()`). |
 | `GET` | `/feeds/timeline?limit=&timestamp=&action=` | pending | auth | Home timeline. |
 | `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | pending | public | Deck comment/post feed. |
 | `GET` | `/posts/{postId}?limit=` | pending | public | One post. |

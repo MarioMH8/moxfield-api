@@ -33,6 +33,19 @@ class NotificationsApi {
 	}
 
 	/**
+	 * Marks every notification as read (`POST /notifications/mark-as-read/all`).
+	 * Requires `auth`.
+	 */
+	async markAllRead(): Promise<void> {
+		this.requireSession('markAllRead');
+		this.reader.validateInput('notificationsMarkAllRead', {});
+
+		await this.reader.empty('notificationsMarkAllRead', `${API_BASE_URL}/notifications/mark-as-read/all`, {
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Reads the unread notification count (`GET /notifications/unread-count`).
 	 * Requires `auth`.
 	 */
