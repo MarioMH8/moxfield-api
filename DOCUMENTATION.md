@@ -2760,3 +2760,8 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
 - Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
+
+### MCP profile write tools
+
+- `update_profile`, `set_profile_image`, `delete_profile_image`, `set_profile_banner`, `delete_profile_banner`, `set_date_of_birth`, `set_collection_visibility`, `set_content_preferences`, `set_view_settings` and `set_user_preferences`.
+- Image uploads accept base64 content and a filename; every tool requires the MCP auth file and validates its input.
