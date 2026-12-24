@@ -254,3 +254,7 @@ Run `bun run lint:fix`. Pre-push hooks run `bun run test`, `bun run lint:fix`, a
 ## User relations coverage
 
 The relation reads (`users.follows()`, `blocked()`, `muted()`, `followers()`, `following()` and `dashboard()`) run against their fixtures on `moxfield-api/strict` in `users.relations.coverage.test.ts`: authenticated reads throw `UnauthenticatedMoxfieldError` without a session and invalid pagination stops before any request.
+
+## User relation write coverage
+
+The relation mutations (`users.follow()`, `unfollow()`, `block()`, `unblock()`, `mute()` and `unmute()`) run on `moxfield-api/strict` in `users.relation-writes.coverage.test.ts`: they assert method, URL, empty answers, the authenticated error without a session and blank-id rejection before any request.
