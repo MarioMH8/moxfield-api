@@ -25,6 +25,11 @@ import collectionItem from './collection-item.json';
 import collectionSearch from './collection-search.json';
 import collectionSearchPublic from './collection-search-public.json';
 import commentReplies from './comment-replies.json';
+import curatedDeckDecks from './curated-deck-decks.json';
+import curatedDeckDetail from './curated-deck-detail.json';
+import curatedDeckLists from './curated-deck-lists.json';
+import curatedDeckViewer from './curated-deck-viewer.json';
+import curatedDecksByUser from './curated-decks-by-user.json';
 import commanderExtraTurns from './commander-extra-turns.json';
 import commanderGameChangers from './commander-game-changers.json';
 import commanderMassLandDenial from './commander-mass-land-denial.json';
@@ -133,6 +138,11 @@ export {
 	collectionSearch,
 	collectionSearchPublic,
 	commentReplies,
+	curatedDeckDecks,
+	curatedDeckDetail,
+	curatedDeckLists,
+	curatedDeckViewer,
+	curatedDecksByUser,
 	commanderExtraTurns,
 	commanderGameChangers,
 	commanderMassLandDenial,

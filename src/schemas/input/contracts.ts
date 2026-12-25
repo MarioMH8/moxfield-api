@@ -22,6 +22,7 @@ import CollectionSearchOptionsSchema from './collections/collection-search-optio
 import CollectionUpdateOptionsSchema from './collections/collection-update-options.schema';
 import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
 import type { InputContractKey } from './contract-names';
+import CuratedDeckListOptionsSchema from './curated-decks/curated-deck-list-options.schema';
 import DeckCommentRepliesOptionsSchema from './deck-list/deck-comment-replies-options.schema';
 import DeckCommentsOptionsSchema from './deck-list/deck-comments-options.schema';
 import DeckExportFormatSchema from './deck-list/deck-export-format.schema';
@@ -120,6 +121,11 @@ const INPUT_CONTRACTS = {
 	commentsLike: z.strictObject({ commentId: identifier }),
 	commentsReply: z.strictObject({ commentId: identifier, text: identifier }),
 	commentsUnlike: z.strictObject({ commentId: identifier }),
+	curatedDecksByUser: z.strictObject({ options: CuratedDeckListOptionsSchema, username: identifier }),
+	curatedDecksDecks: z.strictObject({ id: identifier, options: PaginationOptionsSchema }),
+	curatedDecksGet: z.strictObject({ id: identifier }),
+	curatedDecksList: z.strictObject({ options: CuratedDeckListOptionsSchema }),
+	curatedDecksViewer: z.strictObject({ id: identifier }),
 	deckListComments: z.strictObject({ idOrUrl, options: DeckCommentsOptionsSchema }),
 	deckListExport: z.strictObject({ format: DeckExportFormatSchema, idOrUrl }),
 	deckListFilter: z.strictObject({ idOrUrl, query: identifier }),

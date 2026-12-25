@@ -1832,6 +1832,41 @@ for (const item of page.data) {
 }
 ```
 
+## Curated Lists
+
+Methods on `moxfield.curatedDecks`. Curated lists (formerly bookmarks) are shareable lists of decks. Every method needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
+
+### `list(options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`
+
+Lists the signed-in account's curated lists (`GET /v1/curated-decks`) with pagination and optional `sortType`/`sortDirection`. Each `CuratedDeckSummaryType` carries `id`, `name`, `description`, `likeCount`, `deckCount`, `visibility`, `createdByUser`, `createdAtUtc` and `lastUpdatedAtUtc`.
+
+```typescript
+const page = await moxfield.curatedDecks.list({ pageNumber: 1, pageSize: 25 });
+for (const list of page.data) {
+  console.log(list.id, list.name, list.deckCount);
+}
+```
+
+### `byUser(username: string, options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`
+
+Lists one page of curated lists by a user (`GET /v1/curated-decks/by-user/{userName}/all`). Supports `pageNumber`, `pageSize`, `sortType` (`name`, …) and `sortDirection` (`ascending`/`descending`).
+
+```typescript
+const page = await moxfield.curatedDecks.byUser('Moxfield', { sortDirection: 'ascending', sortType: 'name' });
+```
+
+### `get(id: string): Promise<CuratedDeckDetailType>`
+
+Reads one curated list (`GET /v1/curated-decks/{id}`). The `CuratedDeckDetailType` adds `hashtags` and the first page of `decks` (`CuratedDeckEntryType`: `createdAtUtc`, optional `folder`, and the `DeckSearchItemType` under `deck`).
+
+### `decks(id: string, options?: PaginationOptions): Promise<CuratedDeckDecksPageType>`
+
+Lists one page of the decks in a curated list (`GET /v1/curated-decks/{id}/decks`).
+
+### `viewer(id: string): Promise<CuratedDeckViewerType>`
+
+Reads the signed-in viewer state for a list (`GET /v1/curated-decks/{id}/viewer`): `notes`, `isLiked` and `isPinned`.
+
 ## Anonymous startup
 
 Methods on `moxfield.startup`. The anonymous bootstrap is public and needs no session.

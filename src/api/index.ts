@@ -12,6 +12,7 @@ import CardsNamedApi from './cards-named';
 import CollectionApi from './collection';
 import CommanderApi from './commander';
 import CommentsApi from './comments';
+import CuratedDecksApi from './curated-decks';
 import DeckListApi from './deck-list';
 import DeckSearchApi from './deck-search';
 import DecksApi from './decks';
@@ -32,6 +33,7 @@ class MoxfieldApi {
 	readonly collection: CollectionApi;
 	readonly commander: CommanderApi;
 	readonly comments: CommentsApi;
+	readonly curatedDecks: CuratedDecksApi;
 	readonly deckList: DeckListApi;
 	readonly deckSearch: DeckSearchApi;
 	readonly decks: DecksApi;
@@ -61,6 +63,7 @@ class MoxfieldApi {
 		this.tags = new CardTagsApi(reader, authenticator);
 		this.commander = new CommanderApi(reader);
 		this.comments = new CommentsApi(reader, authenticator);
+		this.curatedDecks = new CuratedDecksApi(reader, authenticator);
 		this.deckList = new DeckListApi(reader);
 		this.deckSearch = new DeckSearchApi(reader);
 		this.decks = new DecksApi(reader, authenticator);
