@@ -1,0 +1,101 @@
+{
+	"id": "L4Mwr",
+	"name": "Vintage League",
+	"when": "2025-08-31T00:00:00Z",
+	"tournamentSourceUrl": "https://www.mtgo.com/decklist/vintage-league-2025-08-319551",
+	"playerCount": 4,
+	"format": "vintage",
+	"mtgoTournamentType": "league",
+	"createdAtUtc": "2025-09-07T14:25:19.64Z",
+	"lastUpdatedAtUtc": "2025-09-07T14:25:19.64Z",
+	"source": {
+		"id": "LD58x",
+		"name": "MTGO",
+		"url": "https://www.mtgo.com/"
+	},
+	"decks": [
+		{
+			"playerName": "DethFrmAbove",
+			"rank": 1,
+			"wins": 5,
+			"losses": 5,
+			"deck": {
+				"id": "WNVwVD",
+				"name": "Blue-Black Tempo",
+				"hasPrimer": false,
+				"format": "vintage",
+				"areCommentsEnabled": true,
+				"visibility": "unlisted",
+				"publicUrl": "https://moxfield.com/decks/2ttJdikrsUa7iuJcvpiAXg",
+				"publicId": "2ttJdikrsUa7iuJcvpiAXg",
+				"likeCount": 0,
+				"viewCount": 0,
+				"commentCount": 0,
+				"sfwCommentCount": 0,
+				"bookmarkCount": 0,
+				"isLegal": true,
+				"authorsCanEdit": false,
+				"isShared": false,
+				"mainCardId": "Y8PNW",
+				"mainCardIdIsCardFace": false,
+				"mainCardIdIsBackFace": false,
+				"createdByUser": {
+					"userName": "MoxfieldTournaments",
+					"displayName": "MoxfieldTournaments",
+					"badges": []
+				},
+				"authors": [
+					{
+						"userName": "MoxfieldTournaments",
+						"displayName": "MoxfieldTournaments",
+						"badges": []
+					}
+				],
+				"createdAtUtc": "2025-09-07T14:27:52.257Z",
+				"lastUpdatedAtUtc": "2025-09-07T14:27:52.287Z",
+				"mainboardCount": 60,
+				"sideboardCount": 15,
+				"maybeboardCount": 0,
+				"hubNames": [],
+				"colors": [
+					"U",
+					"B"
+				],
+				"colorPercentages": {
+					"white": 0,
+					"blue": 0.68,
+					"black": 0.32,
+					"red": 0,
+					"green": 0
+				},
+				"colorIdentity": [
+					"W",
+					"U",
+					"B",
+					"R",
+					"G"
+				],
+				"colorIdentityPercentages": {
+					"white": 0.03,
+					"blue": 0.57,
+					"black": 0.33,
+					"red": 0.03,
+					"green": 0.03
+				},
+				"commanders": [],
+				"signatureSpells": [],
+				"bracket": 3,
+				"autoBracket": 3,
+				"ignoreBrackets": false
+			},
+			"draws": 0
+		},
+		{
+			"playerName": "Yawgmoth_87",
+			"rank": 2,
+			"wins": 5,
+			"losses": 5,
+			"draws": 0
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+	"mcp": {
+		"servers": {
+			"moxfield": {
+				"type": "local",
+				"command": ["node", "dist/mcp.mjs", "--auth-file", "test/auth.json"],
+				"cwd": ".",
+				"timeout": {
+					"startup": 45000
+				}
+			},
+			"scryfall": {
+				"type": "local",
+				"command": ["npx", "scryfall-mcp-server"]
+			}
+		}
+	}
+}

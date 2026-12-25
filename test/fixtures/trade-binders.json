@@ -1,0 +1,32 @@
+[
+	{
+		"createdBy": {
+			"badges": [],
+			"displayName": "Au57inC",
+			"userName": "Au57inC"
+		},
+		"description": "Commander staples I keep for trading.",
+		"id": "binder-1",
+		"name": "Trade binder",
+		"publicId": "binder-1-public",
+		"visibility": "public",
+		"createdAtUtc": "2026-12-01T10:00:00Z",
+		"lastUpdatedAtUtc": "2026-12-02T10:00:00Z",
+		"isPinned": false
+	},
+	{
+		"createdBy": {
+			"badges": [],
+			"displayName": "Au57inC",
+			"userName": "Au57inC"
+		},
+		"description": null,
+		"id": "binder-2",
+		"name": "Bulk rares",
+		"publicId": "binder-2-public",
+		"visibility": "unlisted",
+		"createdAtUtc": "2026-12-01T10:00:00Z",
+		"lastUpdatedAtUtc": "2026-12-02T10:00:00Z",
+		"isPinned": false
+	}
+]

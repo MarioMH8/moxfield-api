@@ -1,8 +1,17 @@
 {
 	"extends": "@hexadrop/tsconfig",
 	"compilerOptions": {
+		"paths": {
+			"@lib/*": [
+				"./src/*"
+			],
+			"@test/*": [
+				"./test/*"
+			]
+		},
 		"types": [
 			"bun"
 		]
-	}
+	},
+	"exclude": ["**/dist", "**/node_modules"]
 }

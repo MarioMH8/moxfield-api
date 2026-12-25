@@ -1,0 +1,22 @@
+export type {
+	DeckBracketOptions,
+	DeckCardAddOptions,
+	DeckCardEditionOptions,
+	DeckCardMoveOptions,
+	DeckCardPrintingData,
+	DeckCardUpdateOptions,
+	DeckCheapestOptions,
+	DeckCloneOptions,
+	DeckCommandersOptions,
+	DeckCreateOptions,
+	DeckEdhrecOptions,
+	DeckFoldersOptions,
+	DeckImportOptions,
+	DeckReference,
+	DeckRemotePreviewOptions,
+	DeckSaveBoardsOptions,
+	DeckUpdateOptions,
+	DeckViewSettingsOptions,
+	LibrarySearchOptions,
+} from '../../schemas/types';
+export { default } from './decks.api';

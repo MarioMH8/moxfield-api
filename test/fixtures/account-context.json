@@ -1,0 +1,146 @@
+{
+	"allLists": {
+		"massLandDenial": {
+			"card-01": true,
+			"card-02": false
+		},
+		"gameChangers": {
+			"card-03": true
+		},
+		"extraTurns": {
+			"card-04": true
+		},
+		"tutors": {}
+	},
+	"commanderBrackets": {
+		"gameChangerCategories": {
+			"b5Xg6": "comboPieces",
+			"rAwXo": "disruption"
+		},
+		"rulesVersion": 2
+	},
+	"follows": {
+		"following": {
+			"friendone": true,
+			"friendtwo": false
+		},
+		"followers": {
+			"followerone": true
+		}
+	},
+	"muted": [],
+	"refresh": {
+		"access_token": "sanitized-access-token",
+		"collectionPublicId": "collection-public-id",
+		"collectionVisibility": "unlisted",
+		"date_of_birth": "1990-01-01",
+		"email_address": "user@example.test",
+		"expiration": "2099-01-01T00:00:00.000Z",
+		"expires_in_minutes": 15,
+		"is_email_confirmed": true,
+		"mature_content_pref": "noMatureContent",
+		"nolt_token": null,
+		"permissions": [
+			"adult"
+		],
+		"preferences": {
+			"collectionStyle": "visual",
+			"hasConfirmedCardTraderModal": "false",
+			"isFirstMoxleComplete": "false"
+		},
+		"profile_image_url": "https://assets.moxfield.net/profile/default.png",
+		"refresh_token": "sanitized-refresh-token",
+		"token_type": "Bearer",
+		"user_id": "APbWA",
+		"user_name": "MoxfieldTester",
+		"view_settings": {
+			"allowMultiplePrintings": false,
+			"collectionStyle": "visual",
+			"columns": "three",
+			"foilMode": "animated",
+			"groupBy": "type",
+			"ignoreAuthorOverrides": false,
+			"isDarkModeEnabled": false,
+			"isHighlightBarEnabled": true,
+			"personalDeckListMode": "list",
+			"playStyle": "paperDollars",
+			"primerTheme": "default",
+			"showLegalOnly": false,
+			"sortBy": "name",
+			"splitPrimerWidth": 2,
+			"useMana": true,
+			"usePrice": false,
+			"useSet": false,
+			"useTiers": false,
+			"viewAsAuthorIntends": true,
+			"viewMode": "table"
+		}
+	},
+	"wishList": {
+		"deck": {
+			"affiliates": {
+				"ch": "",
+				"ck": "",
+				"cm": "",
+				"csi": "",
+				"ct": "",
+				"scg": "",
+				"tcg": ""
+			},
+			"allowPrimerClone": false,
+			"areCommentsEnabled": true,
+			"authorTags": {},
+			"authors": [],
+			"authorsCanEdit": false,
+			"boards": {},
+			"cardsToTokens": {},
+			"colorIdentity": [],
+			"colors": [],
+			"commentCount": 0,
+			"createdAtUtc": "2025-01-02T03:04:05.000Z",
+			"createdByUser": {
+				"badges": [],
+				"displayName": "Au57inC",
+				"userName": "Au57inC"
+			},
+			"description": "",
+			"enableMultiplePrintings": false,
+			"exportId": "11111111-2222-4333-8444-555555555555",
+			"format": "wishList",
+			"hubs": [],
+			"id": "wish-01",
+			"ignoreBrackets": false,
+			"includeBasicLandsInPrice": true,
+			"includeCommandersInPrice": true,
+			"includeSignatureSpellsInPrice": true,
+			"isShared": false,
+			"isTooBeaucoup": false,
+			"lastUpdatedAtUtc": "2025-06-07T08:09:10.000Z",
+			"likeCount": 0,
+			"mainCardIdIsBackFace": false,
+			"media": [],
+			"name": "Wish List",
+			"ownerUserId": "126536",
+			"publicId": "wish-list-public-id",
+			"publicUrl": "https://moxfield.com/decks/wish-list-public-id",
+			"requestedAuthors": [],
+			"sfwCommentCount": 0,
+			"tokenMappings": {},
+			"tokens": [],
+			"tokensToCards": {},
+			"version": 1,
+			"viewCount": 0,
+			"visibility": "unlisted",
+			"tags": {}
+		},
+		"viewerInfo": {
+			"collection": {},
+			"isBookmarked": true,
+			"isLiked": false,
+			"isOwner": true,
+			"isPinned": false,
+			"preferredPrintings": {},
+			"tags": {}
+		}
+	}
+}

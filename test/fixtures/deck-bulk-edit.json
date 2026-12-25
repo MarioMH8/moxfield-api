@@ -1,0 +1,18 @@
+{
+	"allowMultiplePrintings": false,
+	"boards": {
+		"attractions": "",
+		"companions": "",
+		"contraptions": "",
+		"mainboard": "1 Island\n1 Forest\n1 Counterspell\n",
+		"maybeboard": "1 Brainstorm\n",
+		"planes": "",
+		"schemes": "",
+		"sideboard": "1 Negate\n",
+		"stickers": "",
+		"tokens": ""
+	},
+	"ignoreFlavorNames": false,
+	"pricingProvider": "cardMarket",
+	"usePrefPrintings": false
+}

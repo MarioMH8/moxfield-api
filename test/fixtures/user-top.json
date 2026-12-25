@@ -1,0 +1,53 @@
+{
+	"spotlightUser": {
+		"backgroundImageType": "userUploaded",
+		"badges": [
+			{
+				"createdAtUtc": "2024-09-24T04:43:29.47Z",
+				"description": "This is a Patreon supporter at the $1 tier.",
+				"key": "level-1",
+				"name": "Level 1 Supporter"
+			}
+		],
+		"collectionVisibility": "private",
+		"deckCount": 0,
+		"externalSites": {},
+		"followerCount": 84,
+		"followingCount": 9,
+		"profile": "Am i supposed to put something here?",
+		"profileImageType": "userUploaded",
+		"profileImageUrl": "",
+		"userName": "WizardsOfTheCoast",
+		"userSinceUtc": "2022-02-18T00:06:22.02Z",
+		"wishListVisibility": "private",
+		"backgroundImageUrl": "https://assets.moxfield.net/profile/profile-bg-1025.jpg",
+		"displayName": "Wizards of the Coast (by Moxfield)",
+		"preferredPronouns": ""
+	},
+	"topFollowedUsers": [
+		{
+			"badges": [
+				"creator",
+				"pro"
+			],
+			"displayName": "Aspiringspike",
+			"profileImageUrl": "https://assets.moxfield.net/profile/profile-373203-23cb036f",
+			"userName": "aspiringspike"
+		}
+	],
+	"topNewestUsers": [
+		{
+			"badges": [],
+			"displayName": "LIDHOGG",
+			"userName": "LIDHOGG"
+		}
+	],
+	"topViewedUsers": [
+		{
+			"badges": [],
+			"displayName": "Wizards of the Coast (by Moxfield)",
+			"profileImageUrl": "https://assets.moxfield.net/profile/profile-1025-303d0610",
+			"userName": "WizardsOfTheCoast"
+		}
+	]
+}

@@ -1,0 +1,33 @@
+{
+	"allLists": {
+		"massLandDenial": {
+			"EgDOp": true,
+			"E14pz": true,
+			"E0qab": true
+		},
+		"gameChangers": {
+			"kqAAx": true,
+			"E533P": true,
+			"YjnbR": true
+		},
+		"extraTurns": {
+			"Lw1eG": true,
+			"YelyO": true,
+			"E0qqv": true
+		},
+		"tutors": {
+			"E1dre": true,
+			"YeyP2": true,
+			"Lm6pR": true
+		}
+	},
+	"commanderBrackets": {
+		"rulesVersion": 2,
+		"gameChangerCategories": {
+			"kqAAx": "comboPieces",
+			"E533P": "comboPieces",
+			"YjnbR": "disruption",
+			"E1dre": "tutors"
+		}
+	}
+}

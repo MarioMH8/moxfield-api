@@ -1,0 +1,110 @@
+{
+	"curatedDeckList": {
+		"id": "JoXWA",
+		"name": "List test",
+		"description": "asldkjndfcaswl;jkd",
+		"likeCount": 0,
+		"deckCount": 1,
+		"createdAtUtc": "2026-12-14T16:34:59.37Z",
+		"visibility": "public",
+		"hashtags": [],
+		"createdByUser": {
+			"userName": "01M9SZTDVDFAPFQFK8XFS9A1",
+			"displayName": "01M9SZTDVDFAPFQFK8XFS9A1",
+			"badges": []
+		},
+		"decks": {
+			"pageNumber": 1,
+			"pageSize": 25,
+			"totalResults": 1,
+			"totalPages": 1,
+			"data": [
+				{
+					"createdAtUtc": "2026-12-14T16:35:14.54Z",
+					"deck": {
+						"id": "owMN9j",
+						"name": "[TUF] Thrasios & his emotional support Kobold",
+						"hasPrimer": true,
+						"format": "commander",
+						"areCommentsEnabled": true,
+						"visibility": "unlisted",
+						"publicUrl": "https://moxfield.com/decks/Z3WiAQVA4XaJDTiHudDxJQ",
+						"publicId": "Z3WiAQVA4XaJDTiHudDxJQ",
+						"likeCount": 0,
+						"viewCount": 5,
+						"commentCount": 0,
+						"sfwCommentCount": 0,
+						"bookmarkCount": 1,
+						"isLegal": true,
+						"authorsCanEdit": false,
+						"isShared": false,
+						"mainCardIdIsCardFace": false,
+						"mainCardIdIsBackFace": false,
+						"createdByUser": {
+							"userName": "01M9SZTDVDFAPFQFK8XFS9A1",
+							"displayName": "01M9SZTDVDFAPFQFK8XFS9A1",
+							"badges": []
+						},
+						"authors": [
+							{
+								"userName": "01M9SZTDVDFAPFQFK8XFS9A1",
+								"displayName": "01M9SZTDVDFAPFQFK8XFS9A1",
+								"badges": []
+							}
+						],
+						"createdAtUtc": "2026-12-14T16:33:50.597Z",
+						"lastUpdatedAtUtc": "2026-12-23T14:14:03.95Z",
+						"mainboardCount": 100,
+						"sideboardCount": 0,
+						"maybeboardCount": 112,
+						"hubNames": [],
+						"colors": [
+							"U",
+							"R",
+							"G"
+						],
+						"colorPercentages": {
+							"white": 0,
+							"blue": 0.44,
+							"black": 0,
+							"red": 0.08,
+							"green": 0.48
+						},
+						"colorIdentity": [
+							"U",
+							"R",
+							"G"
+						],
+						"colorIdentityPercentages": {
+							"white": 0,
+							"blue": 0.43,
+							"black": 0,
+							"red": 0.1,
+							"green": 0.48
+						},
+						"commanders": [
+							{
+								"id": "rAwXo",
+								"uniqueCardId": "Erzxb",
+								"name": "Thrasios, Triton Hero",
+								"imageCardId": "rAwXo",
+								"imageCardIdIsCardFace": false
+							},
+							{
+								"id": "YMXJd",
+								"uniqueCardId": "YdlZG",
+								"name": "Rograkh, Son of Rohgahh",
+								"imageCardId": "YMXJd",
+								"imageCardIdIsCardFace": false
+							}
+						],
+						"signatureSpells": [],
+						"bracket": 5,
+						"autoBracket": 5,
+						"ignoreBrackets": false
+					}
+				}
+			]
+		}
+	}
+}

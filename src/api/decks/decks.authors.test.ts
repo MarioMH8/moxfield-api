@@ -1,0 +1,135 @@
+import { author, deckAuthorRequests } from '@test/fixtures';
+import network from '@test/setup';
+import {
+	BASE,
+	captureError,
+	createApi,
+	createStrictApi,
+	PUBLIC_ID,
+	requestedUrl,
+	requests,
+	TEST_AUTH,
+} from '@test/support';
+import { describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
+
+import { UnauthenticatedMoxfieldError } from '../../error';
+import { AuthorSchema, DeckAuthorRequestsSchema } from '../../schemas/output';
+
+const DECK = { id: 'GoaeQ', publicId: PUBLIC_ID, version: 1 };
+const api = createApi().decks;
+const authenticated = createApi({ auth: TEST_AUTH }).decks;
+
+describe('DecksApi co-authors', () => {
+	it('lists the pending author requests', async () => {
+		const pending = await authenticated.authorRequests();
+
+		expect(requests).toHaveLength(1);
+		expect(requests.at(0)?.method).toBe('GET');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/author-requests`);
+		expect(pending).toHaveLength(1);
+		expect(pending.at(0)?.deck.id).toBe('GoaeQ');
+		expect(pending.at(0)?.user.userName).toBe('friend');
+	});
+
+	it('requests, accepts and rejects co-authors with the deck id', async () => {
+		const invited = await authenticated.requestAuthor(DECK, 'friend');
+		await authenticated.acceptAuthorRequest('GoaeQ');
+		await authenticated.rejectAuthorRequest('GoaeQ');
+
+		expect(requests).toHaveLength(3);
+		expect(requests.at(0)?.method).toBe('POST');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/GoaeQ/authors/friend/request`);
+		expect(requests.at(0)?.headers.get('x-public-deck-id')).toBe('oEWXWHM5eEGMmopExLWRCA');
+		expect(requests.at(0)?.headers.get('x-deck-version')).toBe('1');
+		expect(requests.at(1)?.method).toBe('POST');
+		expect(requestedUrl(1).href).toBe(`${BASE}/v2/decks/GoaeQ/authors/requests/accept`);
+		expect(requests.at(2)?.method).toBe('POST');
+		expect(requestedUrl(2).href).toBe(`${BASE}/v2/decks/GoaeQ/authors/requests/reject`);
+		expect(invited.userName).toBe('friend');
+	});
+
+	it('removes a co-author and allows editing with the deck headers', async () => {
+		await authenticated.removeAuthor(DECK, 'friend');
+		await authenticated.allowEditing(DECK);
+
+		expect(requests).toHaveLength(2);
+		expect(requests.at(0)?.method).toBe('DELETE');
+		expect(requestedUrl(0).href).toBe(`${BASE}/v2/decks/GoaeQ/authors/friend`);
+		expect(requests.at(0)?.headers.get('x-public-deck-id')).toBe('oEWXWHM5eEGMmopExLWRCA');
+		expect(requests.at(1)?.method).toBe('POST');
+		expect(requestedUrl(1).href).toBe(`${BASE}/v2/decks/GoaeQ/authors-editing-opt-in`);
+		expect(requests.at(1)?.headers.get('x-deck-version')).toBe('1');
+	});
+
+	it('rejects blank ids and names before sending the request', async () => {
+		const accept = await captureError(() => authenticated.acceptAuthorRequest(' '));
+		expect(accept).toBeInstanceOf(TypeError);
+		expect((accept as TypeError).message).toBe('internalId must not be empty');
+
+		const reject = await captureError(() => authenticated.rejectAuthorRequest(''));
+		expect(reject).toBeInstanceOf(TypeError);
+
+		const remove = await captureError(() => authenticated.removeAuthor(DECK, ' '));
+		expect(remove).toBeInstanceOf(TypeError);
+		expect((remove as TypeError).message).toBe('username must not be empty');
+
+		const invite = await captureError(() => authenticated.requestAuthor(DECK, ''));
+		expect(invite).toBeInstanceOf(TypeError);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError without a session', async () => {
+		const errors = await Promise.all([
+			captureError(() => api.requestAuthor(DECK, 'friend')),
+			captureError(() => api.acceptAuthorRequest('GoaeQ')),
+			captureError(() => api.rejectAuthorRequest('GoaeQ')),
+			captureError(() => api.removeAuthor(DECK, 'friend')),
+			captureError(() => api.allowEditing(DECK)),
+		]);
+
+		for (const error of errors) {
+			expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+		}
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws UnauthenticatedMoxfieldError when the requests read answers 401', async () => {
+		network.use(
+			http.get(`${BASE}/v2/decks/author-requests`, () => new HttpResponse('unauthorized', { status: 401 }))
+		);
+
+		const error = await captureError(() => api.authorRequests());
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('throws UnauthenticatedMoxfieldError when the endpoint answers 401', async () => {
+		network.use(
+			http.post(
+				`${BASE}/v2/decks/GoaeQ/authors/friend/request`,
+				() => new HttpResponse('unauthorized', { status: 401 })
+			)
+		);
+
+		const error = await captureError(() => authenticated.requestAuthor(DECK, 'friend'));
+
+		expect(error).toBeInstanceOf(UnauthenticatedMoxfieldError);
+	});
+
+	it('validates the fixtures on the strict entrypoint', async () => {
+		const strict = createStrictApi({ auth: TEST_AUTH }).decks;
+
+		const pending = await strict.authorRequests();
+		const invited = await strict.requestAuthor(DECK, 'friend');
+		await strict.acceptAuthorRequest('GoaeQ');
+		await strict.rejectAuthorRequest('GoaeQ');
+		await strict.removeAuthor(DECK, 'friend');
+		await strict.allowEditing(DECK);
+
+		expect(DeckAuthorRequestsSchema.safeParse(deckAuthorRequests).success).toBe(true);
+		expect(AuthorSchema.safeParse(author).success).toBe(true);
+		expect(pending).toHaveLength(1);
+		expect(invited.userName).toBe('friend');
+	});
+});

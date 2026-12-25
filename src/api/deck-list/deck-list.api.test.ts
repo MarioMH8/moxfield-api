@@ -1,0 +1,398 @@
+import { commentReplies, deckComments, deckFilter, deckHistory, deckPrimer } from '@test/fixtures';
+import network from '@test/setup';
+import {
+	BASE,
+	captureError,
+	COMMENT_ID,
+	createApi,
+	createStrictApi,
+	first,
+	PUBLIC_ID,
+	requestedUrl,
+	requests,
+	without,
+} from '@test/support';
+import { describe, expect, it } from 'bun:test';
+import { http, HttpResponse } from 'msw';
+
+import { NotFoundMoxfieldError, RateLimitedMoxfieldError } from '../../error';
+import type { DeckCardFilterType, DeckCommentsType, DeckHistoryType, DeckPrimerType } from '../../schemas/output';
+import {
+	DeckCardFilterSchema,
+	DeckCommentSchema,
+	DeckCommentsSchema,
+	DeckHistoryItemSchema,
+	DeckHistorySchema,
+	DeckPrimerSchema,
+} from '../../schemas/output';
+import type { DeckExportFormat } from '../../schemas/types';
+
+const EXPORT_ID = '0f7b6d9a-2c4e-4b1a-9f3d-8e5c7a1b2d4f';
+const INTERNAL_ID = 'GoaeQ';
+
+const EXPORT_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/export`;
+const COMMENTS_URL = `${BASE}/v1/decks/all/${PUBLIC_ID}/comments`;
+const HISTORY_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/history`;
+const FILTER_URL = `${BASE}/v2/decks/all/${PUBLIC_ID}/filter`;
+
+const api = createApi().deckList;
+
+function textResponse(body: string): Response {
+	return new HttpResponse(body, {
+		headers: { 'content-type': 'text/plain; charset=utf-8' },
+		status: 200,
+	});
+}
+
+/*
+ *Overrides the default export handler with a specific text body.
+ */
+function serveExport(response: () => Response): void {
+	network.use(
+		http.get(EXPORT_URL, ({ request }) => {
+			requests.push(request);
+
+			return response();
+		})
+	);
+}
+
+describe('DeckListApi.export', () => {
+	it('returns the raw text body verbatim', async () => {
+		const body = '1 Aang, at the Crossroads (TLA) 1\n\nDeck\n1 Island\n\nSideboard\n';
+		serveExport(() => textResponse(body));
+
+		const result = await api.export(PUBLIC_ID, 'plaintext');
+
+		expect(result).toBe(body);
+		expect(typeof result).toBe('string');
+		expect(requests).toHaveLength(2);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+	});
+
+	it('returns the text body through the strict entrypoint as well', async () => {
+		const strict = createStrictApi().deckList;
+		const result = await strict.export(PUBLIC_ID, 'plaintext');
+
+		expect(result).toContain('1 Aang, at the Crossroads');
+	});
+
+	it('takes the exportId from the resolved deck and sends it with the format', async () => {
+		await api.export(PUBLIC_ID, 'mtga');
+
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		const exported = requestedUrl(1);
+		expect(exported.pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+		expect(exported.searchParams.get('exportId')).toBe(EXPORT_ID);
+		expect(exported.searchParams.get('format')).toBe('mtga');
+	});
+
+	it('extracts the public id from a deck URL', async () => {
+		await api.export(`https://moxfield.com/decks/${PUBLIC_ID}`, 'full');
+
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+		expect(requestedUrl(1).searchParams.get('format')).toBe('full');
+	});
+
+	it('extracts the public id from a www deck URL with a trailing slug', async () => {
+		await api.export(`https://www.moxfield.com/decks/${PUBLIC_ID}/my-deck-name`, 'mtgo');
+
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/export`);
+	});
+
+	it('rejects an unsupported format before making any request', async () => {
+		const error = await captureError(() => api.export(PUBLIC_ID, 'text' as unknown as DeckExportFormat));
+
+		expect(error).toBeInstanceOf(Error);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('keeps NotFoundMoxfieldError on 404', async () => {
+		serveExport(() => new HttpResponse('not found', { status: 404 }));
+
+		const error = await captureError(() => api.export(PUBLIC_ID, 'plaintext'));
+
+		expect(error).toBeInstanceOf(NotFoundMoxfieldError);
+		expect(error instanceof NotFoundMoxfieldError ? error.status : undefined).toBe(404);
+	});
+
+	it('keeps RateLimitedMoxfieldError on 429', async () => {
+		serveExport(() => new HttpResponse('rate limited', { headers: { 'Retry-After': '0' }, status: 429 }));
+
+		const error = await captureError(() => api.export(PUBLIC_ID, 'plaintext'));
+
+		expect(error).toBeInstanceOf(RateLimitedMoxfieldError);
+		expect(error instanceof RateLimitedMoxfieldError ? error.retryAfter : undefined).toBe(0);
+	}, 10_000);
+});
+
+describe('DeckListApi.comments', () => {
+	it('builds the comments URL with every option and parses the page', async () => {
+		const page: DeckCommentsType = await api.comments(PUBLIC_ID, {
+			pageNumber: 1,
+			pageSize: 2,
+			replyCount: 2,
+			sortDirection: 'descending',
+		});
+
+		expect(requests).toHaveLength(1);
+		expect(requestedUrl(0).href).toBe(
+			`${COMMENTS_URL}?pageNumber=1&pageSize=2&replyCount=2&sortDirection=descending`
+		);
+		expect(page.pageNumber).toBe(1);
+		expect(page.pageSize).toBe(2);
+		expect(page.totalResults).toBe(304);
+		expect(page.totalPages).toBe(152);
+
+		const comment = first(page.data);
+		expect(comment.id).toBe('rKGXb');
+		expect(comment.isEdited).toBe(true);
+		expect(comment.replyCount).toBe(5);
+		expect(comment.createdAtUtc).toBeInstanceOf(Date);
+		expect(comment.lastUpdatedAtUtc).toBeInstanceOf(Date);
+		expect(comment.createdByUser.userName).toBe('305bloka');
+		expect(comment.replies).toHaveLength(2);
+		expect(comment.replies?.[0]?.id).toBe('XQ01A');
+		expect(comment.replies?.[0]?.createdAtUtc).toBeInstanceOf(Date);
+	});
+
+	it('models inline replies without their own replies array', async () => {
+		const page = await api.comments(PUBLIC_ID);
+
+		const reply = first(first(page.data).replies ?? []);
+		expect(reply.replyCount).toBe(0);
+		expect(reply.replies).toBeUndefined();
+	});
+
+	it('omits every optional parameter by default', async () => {
+		await api.comments(PUBLIC_ID);
+
+		expect(requestedUrl(0).href).toBe(COMMENTS_URL);
+	});
+
+	it('accepts a deck URL', async () => {
+		await api.comments(`https://moxfield.com/decks/${PUBLIC_ID}/my-deck`);
+
+		expect(requestedUrl(0).pathname).toBe(`/v1/decks/all/${PUBLIC_ID}/comments`);
+	});
+
+	it('rejects an unknown sort direction without making a request', async () => {
+		const error = await captureError(() =>
+			api.comments(PUBLIC_ID, { sortDirection: 'newest' as unknown as 'ascending' })
+		);
+
+		expect(error).toBeInstanceOf(Error);
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('DeckListApi.replies', () => {
+	it('requests a comment page of replies and parses it', async () => {
+		const page: DeckCommentsType = await api.replies(COMMENT_ID, { pageNumber: 1, pageSize: 2 });
+
+		expect(requestedUrl(0).href).toBe(`${BASE}/v1/comments/${COMMENT_ID}/replies?pageNumber=1&pageSize=2`);
+		expect(page.totalResults).toBe(5);
+		expect(page.totalPages).toBe(3);
+
+		const reply = first(page.data);
+		expect(reply.id).toBe('58ag2');
+		expect(reply.text.startsWith(`Haven't had a real update`)).toBe(true);
+		expect(reply.createdAtUtc).toBeInstanceOf(Date);
+		expect(reply.replies).toEqual([]);
+		expect(reply.lastUpdatedAtUtc).toBeInstanceOf(Date);
+	});
+
+	it('encodes the comment id in the URL', async () => {
+		await api.replies('a b');
+
+		expect(requestedUrl(0).pathname).toBe('/v1/comments/a%20b/replies');
+	});
+
+	it('rejects an empty comment id without making a request', async () => {
+		const error = await captureError(() => api.replies(' '.repeat(3)));
+
+		expect(error).toBeInstanceOf(Error);
+		expect(String(error)).toContain('comment id must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('DeckListApi.history', () => {
+	it('builds the history URL with pagination and board filter, and parses cards', async () => {
+		const page: DeckHistoryType = await api.history(PUBLIC_ID, {
+			boardFilter: 'mainboard',
+			pageNumber: 1,
+			pageSize: 2,
+		});
+
+		expect(requestedUrl(0).href).toBe(`${HISTORY_URL}?pageNumber=1&pageSize=2&boardFilter=mainboard`);
+		expect(page.totalResults).toBe(898);
+		expect(page.totalPages).toBe(300);
+
+		const entry = first(page.data);
+		expect(entry.boardType).toBe('mainboard');
+		expect(entry.cardType).toBe('normal');
+		expect(entry.quantityDelta).toBe(-1);
+		expect(entry.updatedAtUtc).toBeInstanceOf(Date);
+		expect(entry.card.name).toBe('Tinybones, Bauble Burglar');
+		expect(entry.card.cmc).toBe(2);
+		expect(entry.card.scryfall_id).toBe('daf8d5d4-b52d-42c7-aa56-c104a539133c');
+		expect(entry.card.prices.usd).toBe(5.6);
+	});
+
+	it('omits pagination and board filter by default', async () => {
+		await api.history(PUBLIC_ID);
+
+		expect(requestedUrl(0).href).toBe(HISTORY_URL);
+	});
+
+	it('accepts a deck URL', async () => {
+		await api.history(`https://moxfield.com/decks/${PUBLIC_ID}`);
+
+		expect(requestedUrl(0).pathname).toBe(`/v2/decks/all/${PUBLIC_ID}/history`);
+	});
+});
+
+describe('DeckListApi.filter', () => {
+	it('returns the bare array of card ids', async () => {
+		const ids: DeckCardFilterType = await api.filter(PUBLIC_ID, 't:creature');
+
+		expect(requestedUrl(0).href).toBe(`${FILTER_URL}?q=t%3Acreature`);
+		expect(Array.isArray(ids)).toBe(true);
+		expect(ids).toHaveLength(10);
+		expect(ids).toEqual(deckFilter);
+	});
+
+	it('trims the query before sending it', async () => {
+		await api.filter(PUBLIC_ID, '  t:creature  ');
+
+		expect(requestedUrl(0).searchParams.get('q')).toBe('t:creature');
+	});
+
+	it('rejects an empty query without making a request', async () => {
+		const error = await captureError(() => api.filter(PUBLIC_ID, ' '.repeat(3)));
+
+		expect(error).toBeInstanceOf(Error);
+		expect(String(error)).toContain('query must not be empty');
+		expect(requests).toHaveLength(0);
+	});
+});
+
+describe('DeckListApi.primer', () => {
+	it('resolves the deck and requests the primer with the internal id', async () => {
+		const primer: DeckPrimerType = await api.primer(PUBLIC_ID);
+
+		expect(requests).toHaveLength(2);
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
+		expect(requestedUrl(1).pathname).not.toContain(PUBLIC_ID);
+		expect(primer.content.startsWith('Balance change is done.')).toBe(true);
+		expect(primer.lastUpdatedAtUtc).toBeInstanceOf(Date);
+		expect(primer.lastUpdatedByUser.userName).toBe('Au57inC');
+		expect(primer.lastUpdatedByUser.badges).toEqual(['level-1']);
+	});
+
+	it('extracts the public id from a deck URL before resolving it', async () => {
+		await api.primer(`https://www.moxfield.com/decks/${PUBLIC_ID}/my-deck`);
+
+		expect(requestedUrl(0).pathname).toBe(`/v3/decks/all/${PUBLIC_ID}`);
+		expect(requestedUrl(1).pathname).toBe(`/v1/decks/${INTERNAL_ID}/primer`);
+	});
+});
+
+describe('deck extras schemas', () => {
+	it('parses a recorded comments page, including inline replies', () => {
+		const result = DeckCommentsSchema.safeParse(deckComments);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			const comment = first(result.data.data);
+			expect(comment.replies).toHaveLength(2);
+			expect(comment.replies?.[1]?.isLiked).toBe(false);
+		}
+	});
+
+	it('accepts a reply carrying its own replies', () => {
+		const comment = first(deckComments.data);
+		const reply = first(comment.replies);
+
+		const result = DeckCommentSchema.safeParse({ ...comment, replies: [{ ...reply, replies: [reply] }] });
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.replies?.[0]?.replies).toHaveLength(1);
+		}
+	});
+
+	it('rejects a comment missing a required field', () => {
+		const comment = first(deckComments.data);
+		expect(DeckCommentSchema.safeParse(without(comment, 'text')).success).toBe(false);
+	});
+
+	it('rejects a comments page missing a required field', () => {
+		expect(DeckCommentsSchema.safeParse(without(deckComments, 'totalPages')).success).toBe(false);
+	});
+
+	it('parses a recorded replies page', () => {
+		const result = DeckCommentsSchema.safeParse(commentReplies);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(first(result.data.data).replies).toEqual([]);
+		}
+	});
+
+	it('rejects a reply missing a required field', () => {
+		const reply = first(commentReplies.data);
+		expect(DeckCommentSchema.safeParse(without(reply, 'createdAtUtc')).success).toBe(false);
+	});
+
+	it('parses a recorded history page with full cards', () => {
+		const result = DeckHistorySchema.safeParse(deckHistory);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			const entry = first(result.data.data);
+			expect(entry.card.rarity).toBe('rare');
+			expect(entry.card.uniqueCardId).toBe('YM4ZX');
+		}
+	});
+
+	it('rejects a history item missing a required field', () => {
+		const entry = first(deckHistory.data);
+		expect(DeckHistoryItemSchema.safeParse(without(entry, 'quantityDelta')).success).toBe(false);
+	});
+
+	it('rejects a history page missing a required field', () => {
+		expect(DeckHistorySchema.safeParse(without(deckHistory, 'data')).success).toBe(false);
+	});
+
+	it('parses the filter response as a string array', () => {
+		const result = DeckCardFilterSchema.safeParse(deckFilter);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(first(result.data)).toBe('0vOWe');
+		}
+	});
+
+	it('rejects a filter response with a non-string element', () => {
+		expect(DeckCardFilterSchema.safeParse(['0vOWe', 1]).success).toBe(false);
+	});
+
+	it('parses a recorded primer', () => {
+		const result = DeckPrimerSchema.safeParse(deckPrimer);
+
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.content.length).toBeGreaterThan(0);
+			expect(result.data.lastUpdatedByUser.displayName).toBe('Au57inC');
+		}
+	});
+
+	it('rejects a primer missing a required field', () => {
+		expect(DeckPrimerSchema.safeParse(without(deckPrimer, 'content')).success).toBe(false);
+	});
+});
