@@ -2,6 +2,7 @@ import type { RequestAuthenticator } from '../../auth/auth.type';
 import { UnauthenticatedMoxfieldError } from '../../error';
 import type { ResponseReader } from '../../reader/response-reader.type';
 import type {
+	CuratedDeckAddDeckOptions,
 	CuratedDeckCreatedType,
 	CuratedDeckCreateOptions,
 	CuratedDeckDecksPageType,
@@ -22,6 +23,27 @@ class CuratedDecksApi {
 		private readonly reader: ResponseReader,
 		private readonly session?: RequestAuthenticator
 	) {}
+
+	/**
+	 * Adds one deck to a curated list (`POST /v1/curated-decks/{id}/decks`).
+	 * `deckId` is the internal deck id; `folder` is an optional label inside the
+	 * list. Needs `auth` and answers without a body.
+	 */
+	async addDeck(id: string, options: CuratedDeckAddDeckOptions): Promise<void> {
+		this.requireSession('addDeck');
+		const path = Input.path(id, 'id');
+		const payload: Record<string, unknown> = { deckId: Input.required(options.deckId, 'deckId') };
+		if (options.folder !== undefined) {
+			payload['folder'] = options.folder;
+		}
+		this.reader.validateInput('curatedDecksAddDeck', { id, options });
+
+		await this.reader.empty('curatedDecksAddDeck', `${API_BASE_URL}/v1/curated-decks/${path}/decks`, {
+			body: JSON.stringify(payload),
+			headers: { 'Content-Type': 'application/json' },
+			method: 'POST',
+		});
+	}
 
 	/**
 	 * Lists one page of curated lists by a user (`GET /v1/curated-decks/by-user/{userName}/all`).
@@ -122,6 +144,20 @@ class CuratedDecksApi {
 	}
 
 	/**
+	 * Likes one curated list (`POST /v1/curated-decks/{id}/like`). Needs `auth`
+	 * and answers without a body; liking your own list is rejected by Moxfield.
+	 */
+	async like(id: string): Promise<void> {
+		this.requireSession('like');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('curatedDecksLike', { id });
+
+		await this.reader.empty('curatedDecksLike', `${API_BASE_URL}/v1/curated-decks/${path}/like`, {
+			method: 'POST',
+		});
+	}
+
+	/**
 	 * Lists the curated deck lists (formerly bookmarks) owned by the signed-in
 	 * account (`GET /v1/curated-decks`). Needs `auth`.
 	 */
@@ -139,6 +175,39 @@ class CuratedDecksApi {
 		);
 
 		return response.curatedDeckLists;
+	}
+
+	/**
+	 * Removes one deck from a curated list
+	 * (`DELETE /v1/curated-decks/{id}/decks/{deckId}`). Both ids are encoded and
+	 * required; needs `auth` and answers without a body.
+	 */
+	async removeDeck(id: string, deckId: string): Promise<void> {
+		this.requireSession('removeDeck');
+		const path = Input.path(id, 'id');
+		const deckPath = Input.path(deckId, 'deckId');
+		this.reader.validateInput('curatedDecksRemoveDeck', { deckId, id });
+
+		await this.reader.empty(
+			'curatedDecksRemoveDeck',
+			`${API_BASE_URL}/v1/curated-decks/${path}/decks/${deckPath}`,
+			{ method: 'DELETE' }
+		);
+	}
+
+	/**
+	 * Removes the like from one curated list
+	 * (`POST /v1/curated-decks/{id}/unlike`). Needs `auth` and answers without
+	 * a body.
+	 */
+	async unlike(id: string): Promise<void> {
+		this.requireSession('unlike');
+		const path = Input.path(id, 'id');
+		this.reader.validateInput('curatedDecksUnlike', { id });
+
+		await this.reader.empty('curatedDecksUnlike', `${API_BASE_URL}/v1/curated-decks/${path}/unlike`, {
+			method: 'POST',
+		});
 	}
 
 	/**

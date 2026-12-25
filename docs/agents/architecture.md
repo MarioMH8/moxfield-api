@@ -94,6 +94,7 @@ The two API entrypoints expose the same class, methods and types (`moxfield-api/
 | `startup.anonymous()`                                         | Reads the public bootstrap (`GET /v1/startup/anonymous`) with `allLists` and `commanderBrackets`; no session needed |
 | `curatedDecks.list` / `byUser` / `get` / `decks` / `viewer`   | Reads the signed-in account curated lists (former bookmarks), a user's lists, one list with its decks and the viewer state; all need `auth` |
 | `curatedDecks.create` / `update` / `delete`                   | Creates, edits and deletes curated lists (`/v1/curated-decks`); every mutation needs `auth` |
+| `curatedDecks.addDeck` / `removeDeck` / `like` / `unlike`     | Manages the decks inside a curated list and its likes (`/v1/curated-decks/{id}/decks`, `/like`); all need `auth` |
 | `commander.gameChangers()` / `extraTurns()` / `massLandDenial()` | Fetches the Commander bracket card lists; each is unwrapped from its `uniqueCardId` record into a `CardType[]`          |
 | `new MoxfieldApi({ fetcher })`                                | Optional base transport for every request (defaults to the global `fetch`); required outside a browser because Cloudflare rejects the Node/Bun TLS fingerprint |
 | `new MoxfieldApi({ auth })`                                   | Optional session: `Authorization` + `X-Session-User` on every request; with a refresh token it renews before `expiration`, again on `401`, and reports the rotated cookie |

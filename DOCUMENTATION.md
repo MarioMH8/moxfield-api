@@ -1867,6 +1867,18 @@ Lists one page of the decks in a curated list (`GET /v1/curated-decks/{id}/decks
 
 Reads the signed-in viewer state for a list (`GET /v1/curated-decks/{id}/viewer`): `notes`, `isLiked` and `isPinned`.
 
+### `addDeck(id: string, options: CuratedDeckAddDeckOptions): Promise<void>`
+
+Adds one deck to a curated list (`POST /v1/curated-decks/{id}/decks`). `deckId` is the internal deck id (`decks[].id`); `folder` is an optional label inside the list. Answers without a body.
+
+### `removeDeck(id: string, deckId: string): Promise<void>`
+
+Removes one deck from a curated list (`DELETE /v1/curated-decks/{id}/decks/{deckId}`). Answers without a body.
+
+### `like(id: string)` / `unlike(id: string): Promise<void>`
+
+Likes or unlikes one curated list (`POST /v1/curated-decks/{id}/like` / `unlike`). Both answer without a body; Moxfield rejects liking your own list with a `400`.
+
 ### `create(options: CuratedDeckCreateOptions): Promise<CuratedDeckCreatedType>`
 
 Creates a curated list (`POST /v1/curated-decks`). `name` is required and trimmed; `description`, `notes`, `visibility` and an initial `deckId` are optional and only sent when defined. Returns `{ id }` of the new list.

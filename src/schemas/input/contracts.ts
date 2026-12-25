@@ -22,6 +22,7 @@ import CollectionSearchOptionsSchema from './collections/collection-search-optio
 import CollectionUpdateOptionsSchema from './collections/collection-update-options.schema';
 import CommentDeleteOptionsSchema from './comments/comment-delete-options.schema';
 import type { InputContractKey } from './contract-names';
+import CuratedDeckAddDeckOptionsSchema from './curated-decks/curated-deck-add-deck-options.schema';
 import CuratedDeckCreateOptionsSchema from './curated-decks/curated-deck-create-options.schema';
 import CuratedDeckListOptionsSchema from './curated-decks/curated-deck-list-options.schema';
 import CuratedDeckUpdateOptionsSchema from './curated-decks/curated-deck-update-options.schema';
@@ -123,12 +124,16 @@ const INPUT_CONTRACTS = {
 	commentsLike: z.strictObject({ commentId: identifier }),
 	commentsReply: z.strictObject({ commentId: identifier, text: identifier }),
 	commentsUnlike: z.strictObject({ commentId: identifier }),
+	curatedDecksAddDeck: z.strictObject({ id: identifier, options: CuratedDeckAddDeckOptionsSchema }),
 	curatedDecksByUser: z.strictObject({ options: CuratedDeckListOptionsSchema, username: identifier }),
 	curatedDecksCreate: z.strictObject({ options: CuratedDeckCreateOptionsSchema }),
 	curatedDecksDecks: z.strictObject({ id: identifier, options: PaginationOptionsSchema }),
 	curatedDecksDelete: z.strictObject({ id: identifier }),
 	curatedDecksGet: z.strictObject({ id: identifier }),
+	curatedDecksLike: z.strictObject({ id: identifier }),
 	curatedDecksList: z.strictObject({ options: CuratedDeckListOptionsSchema }),
+	curatedDecksRemoveDeck: z.strictObject({ deckId: identifier, id: identifier }),
+	curatedDecksUnlike: z.strictObject({ id: identifier }),
 	curatedDecksUpdate: z.strictObject({ id: identifier, options: CuratedDeckUpdateOptionsSchema }),
 	curatedDecksViewer: z.strictObject({ id: identifier }),
 	deckListComments: z.strictObject({ idOrUrl, options: DeckCommentsOptionsSchema }),
