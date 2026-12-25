@@ -1,4 +1,5 @@
 import {
+	curatedDeckCreated,
 	curatedDeckDecks,
 	curatedDeckDetail,
 	curatedDeckLists,
@@ -9,6 +10,7 @@ import { createStrictApi, requestedUrl, TEST_AUTH, without } from '@test/support
 import { describe, expect, it } from 'bun:test';
 
 import {
+	CuratedDeckCreatedSchema,
 	CuratedDeckDecksPageSchema,
 	CuratedDeckDetailSchema,
 	CuratedDeckEntrySchema,
@@ -43,6 +45,10 @@ describe('curated list schemas and fixtures', () => {
 		expect(CuratedDeckDetailSchema.safeParse(curatedDeckDetail.curatedDeckList).success).toBe(true);
 		expect(CuratedDeckDecksPageSchema.safeParse(curatedDeckDecks.decks).success).toBe(true);
 		expect(CuratedDeckEntrySchema.safeParse(curatedDeckDecks.decks.data[0]).success).toBe(true);
+		expect(
+			CuratedDeckEntrySchema.safeParse({ ...curatedDeckDecks.decks.data[0], folder: 'Sideboard' }).success
+		).toBe(true);
+		expect(CuratedDeckCreatedSchema.safeParse(curatedDeckCreated).success).toBe(true);
 		expect(CuratedDeckViewerSchema.safeParse(curatedDeckViewer).success).toBe(true);
 	});
 

@@ -100,8 +100,12 @@ const deck = await api.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
 ```
 
 Read the [full documentation](./DOCUMENTATION.md) for every module, the
-authenticated session flow, the deck library and the custom transport for
-running outside a browser.
+authenticated session flow, the deck library, curated lists and the custom
+transport for running outside a browser.
+
+Curated lists (formerly bookmarks) are available through `api.curatedDecks`:
+`list()`, `byUser()`, `get()`, `decks()`, `viewer()`, `create()`, `update()`,
+`delete()`, `addDeck()`, `removeDeck()`, `like()` and `unlike()`.
 
 ## Contributing
 
