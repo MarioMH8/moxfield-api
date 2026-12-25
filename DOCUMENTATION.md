@@ -2792,6 +2792,8 @@ also returns `commanders` and `partners` decklist lines from the full deck):
 |---|---|
 | `get_account_context` | `account.startup` |
 | `get_notification_preferences` | `account.notificationPreferences` |
+| `list_notifications` | `notifications.list` |
+| `get_unread_notifications_count` | `notifications.unreadCount` |
 | `logout_account` | `account.logout` |
 | `logout_account_everywhere` | `account.logoutEverywhere` |
 | `get_deck_bookmarks` | `decks.bookmarks` |
@@ -2985,7 +2987,7 @@ A Cloudflare `403 text/html` block page now throws `CloudflareBlockedError` (sta
 
 ## MCP Phase 5 tools
 
-Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`); the moderator-only `account.details()` endpoint is not exposed.
+Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`), `list_notifications` (`notifications.list()`) and `get_unread_notifications_count` (`notifications.unreadCount()`); the moderator-only `account.details()` endpoint is not exposed.
 
 ### MCP user relation tools
 

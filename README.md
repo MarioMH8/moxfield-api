@@ -105,7 +105,8 @@ transport for running outside a browser.
 
 Curated lists (formerly bookmarks) are available through `api.curatedDecks`:
 `list()`, `byUser()`, `get()`, `decks()`, `viewer()`, `create()`, `update()`,
-`delete()`, `addDeck()`, `removeDeck()`, `like()` and `unlike()`.
+`delete()`, `addDeck()`, `removeDeck()`, `like()` and `unlike()`. Episodes and
+other creator/editorial or admin surfaces remain out of scope.
 
 ## Contributing
 
