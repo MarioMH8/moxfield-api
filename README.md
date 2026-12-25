@@ -20,6 +20,7 @@
 ## Table of Contents
 
 - [Installation](#installation)
+- [MCP server](#mcp-server)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 
@@ -100,13 +101,8 @@ const deck = await api.deckList.findById('oEWXWHM5eEGMmopExLWRCA');
 ```
 
 Read the [full documentation](./DOCUMENTATION.md) for every module, the
-authenticated session flow, the deck library, curated lists and the custom
-transport for running outside a browser.
-
-Curated lists (formerly bookmarks) are available through `api.curatedDecks`:
-`list()`, `byUser()`, `get()`, `decks()`, `viewer()`, `create()`, `update()`,
-`delete()`, `addDeck()`, `removeDeck()`, `like()` and `unlike()`. Episodes and
-other creator/editorial or admin surfaces remain out of scope.
+authenticated session flow, the MCP server and the custom transports for running
+outside a browser.
 
 ## Contributing
 
@@ -117,7 +113,7 @@ Thanks for wanting to help out! Here's the setup you'll have to do:
 Clone the project
 
 ```bash
-git clone [EMAIL]:MarioMH8/moxfield-api.git
+git clone https://github.com/MarioMH8/moxfield-api.git
 ```
 
 Go to the project directory

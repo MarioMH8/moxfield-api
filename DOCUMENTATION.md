@@ -3,7 +3,6 @@
 - [Entrypoints](#entrypoints)
 - [Authenticated sessions](#authenticated-sessions)
     - [Using the file](#using-the-file)
-- [MCP server](#mcp-server)
 - [Decklist](#decklist)
     - [`findById(id: string): Promise<DeckListType>`](#findbyidid-string-promisedecklisttype)
     - [`export(idOrUrl: string, format: DeckExportFormat): Promise<string>`](#exportidorurl-string-format-deckexportformat-promisestring)
@@ -27,15 +26,19 @@
     - [`importText(internalId: string, importText: string, options?: DeckImportOptions): Promise<DeckImportType>`](#importtextinternalid-string-importtext-string-options-deckimportoptions-promisedeckimporttype)
     - [`importFile(internalId: string, file: Blob, options?: DeckImportOptions): Promise<DeckImportType>`](#importfileinternalid-string-file-blob-options-deckimportoptions-promisedeckimporttype)
     - [`list(): Promise<DeckOverviewType>`](#list-promisedeckoverviewtype)
-    - [`like(publicId: string): Promise<LikeCountType>` / `unlike(publicId: string): Promise<LikeCountType>`](#likepublicid-string-promiselikecounttype--unlikepublicid-string-promiselikecounttype)
+    - [`like(publicId: string): Promise<LikeCountType>`](#likepublicid-string-promiselikecounttype)
+    - [`unlike(publicId: string): Promise<LikeCountType>`](#unlikepublicid-string-promiselikecounttype)
     - [`addComment(publicId: string, text: string): Promise<DeckCommentType>`](#addcommentpublicid-string-text-string-promisedeckcommenttype)
     - [`authorRequests(): Promise<DeckAuthorRequestsType>`](#authorrequests-promisedeckauthorrequeststype)
     - [`requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`](#requestauthordeck-deckreference-username-string-promiseauthortype)
-    - [`acceptAuthorRequest(internalId: string): Promise<void>` / `rejectAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid--rejectauthorrequestinternalid-string-promisevoid)
+    - [`acceptAuthorRequest(internalId: string): Promise<void>`](#acceptauthorrequestinternalid-string-promisevoid)
+    - [`rejectAuthorRequest(internalId: string): Promise<void>`](#rejectauthorrequestinternalid-string-promisevoid)
     - [`removeAuthor(deck: DeckReference, username: string): Promise<void>`](#removeauthordeck-deckreference-username-string-promisevoid)
     - [`allowEditing(deck: DeckReference): Promise<void>`](#alloweditingdeck-deckreference-promisevoid)
-    - [`bookmark(internalId: string): Promise<void>` / `unbookmark(internalId: string): Promise<void>`](#bookmarkinternalid-string-promisevoid--unbookmarkinternalid-string-promisevoid)
-    - [`pin(internalId: string): Promise<void>` / `unpin(internalId: string): Promise<void>`](#pininternalid-string-promisevoid--unpininternalid-string-promisevoid)
+    - [`bookmark(internalId: string): Promise<void>`](#bookmarkinternalid-string-promisevoid)
+    - [`unbookmark(internalId: string): Promise<void>`](#unbookmarkinternalid-string-promisevoid)
+    - [`pin(internalId: string): Promise<void>`](#pininternalid-string-promisevoid)
+    - [`unpin(internalId: string): Promise<void>`](#unpininternalid-string-promisevoid)
     - [`reorderPins(deckIds: string[]): Promise<void>`](#reorderpinsdeckids-string-promisevoid)
     - [`delete(internalId: string): Promise<void>`](#deleteinternalid-string-promisevoid)
     - [`bookmarks(internalId: string): Promise<BookmarksType>`](#bookmarksinternalid-string-promisebookmarkstype)
@@ -70,34 +73,95 @@
     - [`useCheapestCard(deck: DeckReference, cardId: string, options?: DeckCheapestOptions): Promise<CardType>`](#usecheapestcarddeck-deckreference-cardid-string-options-deckcheapestoptions-promisecardtype)
     - [`usePreferred(deck: DeckReference): Promise<void>`](#usepreferreddeck-deckreference-promisevoid)
     - [`edhrec(publicDeckId: string, options?: DeckEdhrecOptions): Promise<DeckEdhrecType>`](#edhrecpublicdeckid-string-options-deckedhrecoptions-promisedeckedhrectype)
-    - [`includeColor(deck: DeckReference, uniqueCardId: string): Promise<void>` / `excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`](#includecolordeck-deckreference-uniquecardid-string-promisevoid--excludecolordeck-deckreference-uniquecardid-string-promisevoid)
+    - [`includeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`](#includecolordeck-deckreference-uniquecardid-string-promisevoid)
+    - [`excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`](#excludecolordeck-deckreference-uniquecardid-string-promisevoid)
+    - [`setCmcOverride(deck: DeckReference, cardId: string): Promise<void>`](#setcmcoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`unsetCmcOverride(deck: DeckReference, cardId: string): Promise<void>`](#unsetcmcoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`setManaCostOverride(deck: DeckReference, cardId: string): Promise<void>`](#setmanacostoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`unsetManaCostOverride(deck: DeckReference, cardId: string): Promise<void>`](#unsetmanacostoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`setPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void>`](#setprimarytypeoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`unsetPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void>`](#unsetprimarytypeoverridedeck-deckreference-cardid-string-promisevoid)
+    - [`setColorIdentityOverride(deck: DeckReference, cardId: string, colors: ColorIdentityType[]): Promise<void>`](#setcoloridentityoverridedeck-deckreference-cardid-string-colors-coloridentitytype-promisevoid)
+    - [`unsetColorIdentityOverride(deck: DeckReference, cardId: string): Promise<void>`](#unsetcoloridentityoverridedeck-deckreference-cardid-string-promisevoid)
 - [Comments](#comments)
     - [`edit(commentId: string, text: string): Promise<void>`](#editcommentid-string-text-string-promisevoid)
     - [`delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`](#deletecommentid-string-options-commentdeleteoptions-promisevoid)
     - [`reply(commentId: string, text: string): Promise<DeckCommentType>`](#replycommentid-string-text-string-promisedeckcommenttype)
-    - [`like(commentId: string): Promise<LikeCountType>` / `unlike(commentId: string): Promise<LikeCountType>`](#likecommentid-string-promiselikecounttype--unlikecommentid-string-promiselikecounttype)
+    - [`like(commentId: string): Promise<LikeCountType>`](#likecommentid-string-promiselikecounttype)
+    - [`unlike(commentId: string): Promise<LikeCountType>`](#unlikecommentid-string-promiselikecounttype)
 - [Card Tags](#card-tags)
     - [`list(options?: CardTagsOptions): Promise<CardTagPageType>`](#listoptions-cardtagsoptions-promisecardtagpagetype)
     - [`update(id: string, options: CardTagUpdateOptions): Promise<void>`](#updateid-string-options-cardtagupdateoptions-promisevoid)
     - [`delete(id: string, options?: CardTagDeleteOptions): Promise<CardTagPageType>`](#deleteid-string-options-cardtagdeleteoptions-promisecardtagpagetype)
-    - [`rename(oldName: string, newName: string): Promise<CardTagRenameResultType>`](#renameoldname-string-newname-string-promisedeckcardtagnameresulttype)
-    - [`deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`](#deleteall--deleteglobal--deletedeckinternalid)
+    - [`rename(oldName: string, newName: string): Promise<CardTagRenameResultType>`](#renameoldname-string-newname-string-promisecardtagrenameresulttype)
+    - [`deleteAll(): Promise<void>`](#deleteall-promisevoid)
+    - [`deleteGlobal(): Promise<void>`](#deleteglobal-promisevoid)
+    - [`deleteDeck(internalId: string): Promise<void>`](#deletedeckinternalid-string-promisevoid)
     - [`recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`](#recentcardtagsoptions-paginationoptions-promiserecenttagstype)
     - [`recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`](#recentdecktagsinternalid-string-options-paginationoptions-promiserecenttagstype)
 - [My Collection](#my-collection)
+    - [`add(options: CollectionAddOptions): Promise<CollectionItemType>`](#addoptions-collectionaddoptions-promisecollectionitemtype)
+    - [`bulkMoveToTradeBinder(options: CollectionBulkMoveOptions): Promise<void>`](#bulkmovetotradebinderoptions-collectionbulkmoveoptions-promisevoid)
+    - [`bulkRemove(options: CollectionBulkOptions): Promise<void>`](#bulkremoveoptions-collectionbulkoptions-promisevoid)
+    - [`bulkRemoveFromTradeBinder(options: CollectionBulkOptions): Promise<void>`](#bulkremovefromtradebinderoptions-collectionbulkoptions-promisevoid)
+    - [`clear(): Promise<void>`](#clear-promisevoid)
+    - [`download(): Promise<string>`](#download-promisestring)
+    - [`importDeck(publicDeckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`](#importdeckpublicdeckid-string-options-collectionimportoptions-promisecollectionimporttype)
+    - [`importFile(file: Blob, options?: CollectionImportOptions): Promise<CollectionImportType>`](#importfilefile-blob-options-collectionimportoptions-promisecollectionimporttype)
+    - [`importProfile(userName: string, options?: CollectionImportOptions): Promise<CollectionImportType>`](#importprofileusername-string-options-collectionimportoptions-promisecollectionimporttype)
+    - [`remove(id: string): Promise<void>`](#removeid-string-promisevoid)
     - [`search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`](#searchoptions-collectionsearchoptions-promisecollectionsearchtype)
     - [`searchPublic(publicId: string, options?: CollectionSearchOptions): Promise<PublicCollectionSearchType>`](#searchpublicpublicid-string-options-collectionsearchoptions-promisepubliccollectionsearchtype)
+    - [`update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType>`](#updateid-string-options-collectionupdateoptions-promisecollectionitemtype)
 - [My Wishlist](#my-wishlist)
+    - [`clearPreferredPrintings(): Promise<void>`](#clearpreferredprintings-promisevoid)
     - [`get(): Promise<AccountWishListType>`](#get-promiseaccountwishlisttype)
+    - [`importFromCollection(options?: PreferredPrintingsImportOptions): Promise<void>`](#importfromcollectionoptions-preferredprintingsimportoptions-promisevoid)
     - [`preferredPrinting(uniqueCardId: string): Promise<PreferredPrintingType>`](#preferredprintinguniquecardid-string-promisepreferredprintingtype)
+    - [`removePreferredPrinting(uniqueCardId: string): Promise<void>`](#removepreferredprintinguniquecardid-string-promisevoid)
+    - [`setPreferredPrinting(uniqueCardId: string, options: PreferredPrintingSetOptions): Promise<void>`](#setpreferredprintinguniquecardid-string-options-preferredprintingsetoptions-promisevoid)
     - [`preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`](#preferredprintingsoptions-preferredprintingsoptions-promisepreferredprintingpagetype)
 - [My Trade Binders](#my-trade-binders)
+    - [`create(options: TradeBinderCreateOptions): Promise<TradeBinderType>`](#createoptions-tradebindercreateoptions-promisetradebindertype)
+    - [`update(id: string, options: TradeBinderUpdateOptions): Promise<TradeBinderType>`](#updateid-string-options-tradebinderupdateoptions-promisetradebindertype)
+    - [`delete(id: string, options?: TradeBinderDeleteOptions): Promise<void>`](#deleteid-string-options-tradebinderdeleteoptions-promisevoid)
     - [`list(): Promise<TradeBinderType[]>`](#list-promisetradebindertype)
     - [`get(publicId: string, options?: CollectionSearchOptions): Promise<TradeBinderSearchType>`](#getpublicid-string-options-collectionsearchoptions-promisetradebindersearchtype)
+- [Curated Lists](#curated-lists)
+    - [`list(options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`](#listoptions-curateddecklistoptions-promisecurateddecklistpagetype)
+    - [`byUser(username: string, options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`](#byuserusername-string-options-curateddecklistoptions-promisecurateddecklistpagetype)
+    - [`get(id: string): Promise<CuratedDeckDetailType>`](#getid-string-promisecurateddeckdetailtype)
+    - [`decks(id: string, options?: PaginationOptions): Promise<CuratedDeckDecksPageType>`](#decksid-string-options-paginationoptions-promisecurateddeckdeckspagetype)
+    - [`viewer(id: string): Promise<CuratedDeckViewerType>`](#viewerid-string-promisecurateddeckviewertype)
+    - [`addDeck(id: string, options: CuratedDeckAddDeckOptions): Promise<void>`](#adddeckid-string-options-curateddeckadddeckoptions-promisevoid)
+    - [`removeDeck(id: string, deckId: string): Promise<void>`](#removedeckid-string-deckid-string-promisevoid)
+    - [`like(id: string): Promise<void>`](#likeid-string-promisevoid)
+    - [`unlike(id: string): Promise<void>`](#unlikeid-string-promisevoid)
+    - [`create(options: CuratedDeckCreateOptions): Promise<CuratedDeckCreatedType>`](#createoptions-curateddeckcreateoptions-promisecurateddeckcreatedtype)
+    - [`update(id: string, options: CuratedDeckUpdateOptions): Promise<void>`](#updateid-string-options-curateddeckupdateoptions-promisevoid)
+    - [`delete(id: string): Promise<void>`](#deleteid-string-promisevoid)
+- [Anonymous startup](#anonymous-startup)
+    - [`anonymous(): Promise<AnonymousStartupType>`](#anonymous-promiseanonymousstartuptype)
 - [My Account](#my-account)
     - [`startup(): Promise<AccountContextType>`](#startup-promiseaccountcontexttype)
+    - [`notificationPreferences(): Promise<NotificationPreferencesType[]>`](#notificationpreferences-promisenotificationpreferencestype)
+    - [`setProfileImage(file: Blob): Promise<void>`](#setprofileimagefile-blob-promisevoid)
+    - [`deleteProfileImage(): Promise<void>`](#deleteprofileimage-promisevoid)
+    - [`setBanner(file: Blob): Promise<void>`](#setbannerfile-blob-promisevoid)
+    - [`deleteBanner(): Promise<void>`](#deletebanner-promisevoid)
+    - [`setDateOfBirth(dateOfBirth: string): Promise<void>`](#setdateofbirthdateofbirth-string-promisevoid)
+    - [`setCollectionVisibility(collectionVisibility: VisibilityType): Promise<void>`](#setcollectionvisibilitycollectionvisibility-visibilitytype-promisevoid)
+    - [`setContentPreferences(matureContentPref: string): Promise<void>`](#setcontentpreferencesmaturecontentpref-string-promisevoid)
+    - [`setViewSettings(settings: AccountViewSettingsType): Promise<void>`](#setviewsettingssettings-accountviewsettingstype-promisevoid)
+    - [`setUserPreferences(preferences: Record<string, boolean | number | string>): Promise<void>`](#setuserpreferencespreferences-recordstring-boolean--number--string-promisevoid)
+    - [`updateProfile(options: ProfileUpdateOptions): Promise<void>`](#updateprofileoptions-profileupdateoptions-promisevoid)
     - [`logout(): Promise<void>`](#logout-promisevoid)
     - [`logoutEverywhere(): Promise<void>`](#logouteverywhere-promisevoid)
+- [Notifications](#notifications)
+    - [`list(options?: NotificationFeedOptions): Promise<NotificationPage>`](#listoptions-notificationfeedoptions-promisenotificationpage)
+    - [`markAllRead(): Promise<void>`](#markallread-promisevoid)
+    - [`setPreferences(preferences: NotificationPreferenceType): Promise<void>`](#setpreferencespreferences-notificationpreferencetype-promisevoid)
+    - [`unreadCount(): Promise<UnreadNotificationCountType>`](#unreadcount-promiseunreadnotificationcounttype)
 - [Cards](#cards)
     - [`byId(id: string): Promise<CardType>`](#byidid-string-promisecardtype)
     - [`bySet(set: string, collectorNumber: string | number): Promise<CardType>`](#bysetset-string-collectornumber-string--number-promisecardtype)
@@ -108,12 +172,24 @@
     - [`named(fuzzy: string, options?: CardNamedOptions): Promise<CardType>`](#namedfuzzy-string-options-cardnamedoptions-promisecardtype)
     - [`prices(id: string): Promise<CardPricePointType[]>`](#pricesid-string-promisecardpricepointtype)
     - [`rulings(uniqueCardId: string): Promise<CardRulingType[]>`](#rulingsuniquecardid-string-promisecardrulingtype)
-    - [`scan(name: string, options?: CardScanOptions): Promise<CardScanType>`](#scanname-string-options-cardscanoptions-promisescantype)
+    - [`scan(name: string, options?: CardScanOptions): Promise<CardScanType>`](#scanname-string-options-cardscanoptions-promisecardscantype)
     - [`search(query: string, options?: CardSearchOptions): Promise<CardSearchType>`](#searchquery-string-options-cardsearchoptions-promisecardsearchtype)
 - [Cards Named](#cards-named)
     - [`findByName(q: string, count?: number): Promise<{ cards: CardType[] }>`](#findbynameq-string-count-number-promise-cards-cardtype)
     - [`findFirstByName(q: string): Promise<CardType | undefined>`](#findfirstbynameq-string-promisecardtype--undefined)
 - [Users](#users)
+    - [`blocked(): Promise<UserBlockedEntryType[]>`](#blocked-promiseuserblockedentrytype)
+    - [`muted(): Promise<UserMutedEntryType[]>`](#muted-promiseusermutedentrytype)
+    - [`block(username: string): Promise<void>`](#blockusername-string-promisevoid)
+    - [`unblock(id: string): Promise<void>`](#unblockid-string-promisevoid)
+    - [`mute(username: string): Promise<void>`](#muteusername-string-promisevoid)
+    - [`unmute(username: string): Promise<void>`](#unmuteusername-string-promisevoid)
+    - [`follow(username: string): Promise<UserSummaryType>`](#followusername-string-promiseusersummarytype)
+    - [`unfollow(username: string): Promise<void>`](#unfollowusername-string-promisevoid)
+    - [`followers(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`](#followersusername-string-options-paginationoptions-promiseuserrelationpagetype)
+    - [`following(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`](#followingusername-string-options-paginationoptions-promiseuserrelationpagetype)
+    - [`dashboard(options?: UserDashboardOptions): Promise<UserDashboardType>`](#dashboardoptions-userdashboardoptions-promiseuserdashboardtype)
+    - [`follows(): Promise<UserFollowsMapType>`](#follows-promiseuserfollowsmaptype)
     - [`findById(username: string): Promise<UserProfileType>`](#findbyidusername-string-promiseuserprofiletype)
     - [`search(filter: string, options?: UserSearchOptions): Promise<UserSearchType>`](#searchfilter-string-options-usersearchoptions-promiseusersearchtype)
     - [`top(): Promise<UserTopType>`](#top-promiseusertoptype)
@@ -123,11 +199,29 @@
     - [`get(code: string): Promise<{ set: SetType; cards: CardType[] }>`](#getcode-string-promise-set-settype-cards-cardtype)
     - [`list(): Promise<SetType[]>`](#list-promisesettype)
     - [`upcoming(): Promise<SetType[]>`](#upcoming-promisesettype)
+- [Tournaments](#tournaments)
+    - [`get(id: string): Promise<TournamentDetailType>`](#getid-string-promisetournamentdetailtype)
+    - [`list(options?: TournamentListOptions): Promise<TournamentPageType>`](#listoptions-tournamentlistoptions-promisetournamentpagetype)
+- [Packages](#packages)
+    - [`search(view?: PackageSearchView, options?: PackageSearchOptions): Promise<PackageSearchType>`](#searchview-packagesearchview-options-packagesearchoptions-promisepackagesearchtype)
+    - [`list(): Promise<PackageListType>`](#list-promisepackagelisttype)
+    - [`create(options: PackageCreateOptions): Promise<void>`](#createoptions-packagecreateoptions-promisevoid)
+    - [`apply(publicId: string, deckPublicId: string): Promise<void>`](#applypublicid-string-deckpublicid-string-promisevoid)
+    - [`pin(packageId: string): Promise<void>`](#pinpackageid-string-promisevoid)
+    - [`unpin(packageId: string): Promise<void>`](#unpinpackageid-string-promisevoid)
+    - [`reorderPins(packageIds: string[]): Promise<void>`](#reorderpinspackageids-string-promisevoid)
 - [Commander](#commander)
     - [`gameChangers(): Promise<CardType[]>`](#gamechangers-promisecardtype)
     - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
     - [`massLandDenial(): Promise<CardType[]>`](#masslanddenial-promisecardtype)
+- [MCP server](#mcp-server)
 - [Running outside a browser](#running-outside-a-browser)
+    - [Cloudflare-friendly defaults](#cloudflare-friendly-defaults)
+- [MCP Phase 5 tools](#mcp-phase-5-tools)
+    - [MCP user relation tools](#mcp-user-relation-tools)
+    - [MCP user relation write tools](#mcp-user-relation-write-tools)
+    - [MCP notification write tools](#mcp-notification-write-tools)
+    - [MCP profile write tools](#mcp-profile-write-tools)
 
 ## Entrypoints
 
@@ -138,19 +232,16 @@
 | `moxfield-api` | none | Parses JSON and casts it to the published types; a field Moxfield changes or renames reaches you with a type that no longer matches the payload. |
 | `moxfield-api/strict` | optional peer `zod` | Validates inputs and every response against the schema for its endpoint, throwing `ZodError` when they do not match. |
 | `moxfield-api/schemas` | optional peer `zod` | Exports the input and output Zod schemas and their generated types; it does not create an API client. |
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
 const api = new MoxfieldApi();
 ```
-
 ```typescript
 import MoxfieldApi from 'moxfield-api/strict';
 
 const api = new MoxfieldApi();
 ```
-
 ```typescript
 import { DeckCreateOptionsSchema, DeckListSchema } from 'moxfield-api/schemas';
 
@@ -171,7 +262,6 @@ All entrypoints also export every API option type (`MoxfieldApiOptions`, `Pagina
 The endpoints that need an account (the deck library via `decks.list()`, private
 decks, and the private surfaces that follow) answer `401` to an anonymous request.
 Pass the session captured from a real sign-in:
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -226,7 +316,6 @@ CLI; capture the session once from your browser's DevTools:
 4. Write the JSON below to `$XDG_CONFIG_HOME/moxfield-api/auth.json`
    (`~/.config/moxfield-api/auth.json` by default; on Windows
    `%APPDATA%\moxfield-api\auth.json`) with mode `600`:
-
 ```json
 {
   "refreshToken": "b42ef10a-…",
@@ -244,7 +333,6 @@ Do not paste these values into issues, logs or fixtures.
 
 Read it once at startup and let `onRefresh` write the rotated token back, or the
 session dies at the first renewal:
-
 ```typescript
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -294,7 +382,6 @@ deck URL is forwarded unchanged. An unknown deck throws a `MoxfieldError` with
 status `404`.
 
 - **Endpoint**: `GET /v3/decks/all/{publicId}`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -310,7 +397,6 @@ Returns a deck in one of the text formats Moxfield generates for its export/impo
 The deck is resolved first because the export endpoint needs the deck's `exportId`, so each call costs two requests.
 
 - **Endpoint**: `GET /v2/decks/all/{publicId}/export`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -336,7 +422,6 @@ Fetches one page of a deck's comments. Accepts a public deck id or a deck URL, l
 `replyCount` controls how many replies each comment carries inline. Replies are comments themselves and are typed recursively (`DeckCommentType.replies`), but Moxfield omits the `replies` array on replies embedded this way; it is present (possibly empty) on top-level comments and on replies fetched with `replies()`.
 
 - **Endpoint**: `GET /v1/decks/all/{publicId}/comments`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -358,6 +443,7 @@ for (const comment of page.data) {
   }
 }
 ```
+```
 
 | Option | Type | Description |
 |---|---|---|
@@ -371,7 +457,6 @@ for (const comment of page.data) {
 Fetches one page of every reply to a single comment, with the same paginated shape as `comments`.
 
 - **Endpoint**: `GET /v1/comments/{commentId}/replies`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -390,7 +475,6 @@ const replies = await moxfield.deckList.replies('rKGXb', { pageNumber: 1, pageSi
 Fetches one page of the deck's change history. Each entry has `boardType`, `quantityDelta` (signed: negative means removed), `cardType`, `updatedAtUtc` and a full `card` (`CardType`).
 
 - **Endpoint**: `GET /v2/decks/all/{publicId}/history`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -418,7 +502,6 @@ for (const entry of history.data) {
 Runs a Scryfall-style query inside a deck and returns the matching card ids as a bare `string[]`; there is no pagination. An empty (or blank) query is rejected client-side because Moxfield answers it with `400`.
 
 - **Endpoint**: `GET /v2/decks/all/{publicId}/filter`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -437,7 +520,6 @@ Fetches the deck primer: the author's long-form markdown plus `lastUpdatedAtUtc`
 Accepts a public deck id or deck URL, like `findById`, but the primer endpoint is keyed by the deck's **internal** id (`DeckListType.id`). The deck is resolved first to read that id, so each call costs two requests.
 
 - **Endpoint**: `GET /v1/decks/{internalId}/primer`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -460,7 +542,6 @@ Single-page wrapper around the Moxfield deck search endpoint. Returns the API re
 `q` is an alias for `deckName` (the API does not support free-text `q`), and `deckName` wins when both are given. `sfw` selects the safe-for-work endpoint; it defaults to `true`.
 
 - **Endpoint**: `GET /v2/decks/search-sfw` (`GET /v2/decks/search` when `sfw: false`)
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -503,7 +584,6 @@ Aggregates up to `limit` results across multiple pages of the search endpoint. T
 Accepts every filter of `search()` except `pageNumber`, plus `limit` and `pageSize`.
 
 - **Endpoint**: `GET /v2/decks/search-sfw` (`GET /v2/decks/search` when `sfw: false`), one request per page
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -537,7 +617,6 @@ Methods on `moxfield.decks`. Every read needs a session and throws `Unauthentica
 Creates a deck for the signed-in account. `name`, `format` and `visibility` are required; every other field the deck editor sends is optional and an `undefined` one is left out of the body instead of serialized as `null`. The answer carries the `publicId` of the new deck, how many cards it imported (`totalImportedCount`), the cards per board (`boardSummary.boardCounts`, omitting the boards Moxfield does not include) and the lines Moxfield could not resolve (`errors`). When the request includes `importText` (or board text), it also carries the full new deck under `deck`; an empty deck omits it.
 
 - **Endpoint**: `POST /v3/decks`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -577,7 +656,6 @@ const deck = await moxfield.deckList.findById(created.publicId);
 Clones a public deck into the signed-in account. `publicId` is the id in the deck URL — the same one `deckList.findById()` takes — and the clone gets the `name` you pass. The answer carries the new deck's internal `id` and `publicId`; read the full deck with `deckList.findById(clone.publicId)`.
 
 - **Endpoint**: `POST /v2/decks/{publicId}/clone`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -604,7 +682,6 @@ const deck = await moxfield.deckList.findById(clone.publicId);
 Lists the folders of the signed-in account with the same pagination metadata as the other paginated helpers (`pageNumber`, `pageSize`, `totalPages`, `totalResults`). Each folder carries its `id`, the full path in `name` (`Commander/Precons`) and its timestamps (`createdAtUtc`, `lastUpdatedAtUtc`).
 
 - **Endpoint**: `GET /v1/deck-folders`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -627,22 +704,43 @@ const precons = folders.data.find(folder => folder.name === 'Commander/Precons')
 
 Creates a folder (`POST /v1/deck-folders`). `name` is the full path (`Commander/Precons` for a nested folder), trimmed and required; Moxfield returns the created folder.
 
+- **Endpoint**: `POST /v1/deck-folders`
+```typescript
+const folder = await moxfield.decks.createFolder('Commander/Precons');
+```
+
 ### `updateFolder(folderId: string, name: string): Promise<DeckFolderType>`
 
 Renames a folder (`PUT /v1/deck-folders/{folderId}`) and returns the updated folder.
+
+- **Endpoint**: `PUT /v1/deck-folders/{folderId}`
+```typescript
+const renamed = await moxfield.decks.updateFolder(folder.id, 'Commander/Precons 2026');
+```
 
 ### `deleteFolder(folderId: string): Promise<void>`
 
 Deletes a folder (`DELETE /v1/deck-folders/{folderId}`). Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /v1/deck-folders/{folderId}`
+```typescript
+await moxfield.decks.deleteFolder(folder.id);
+```
+
 ### `addDeckToFolder(folderId: string, deckId: string): Promise<void>`
 
 Adds a deck to a folder (`POST /v1/deck-folders/{folderId}/decks/{deckId}`). `folderId` is a folder `id` from `decks.folders()` and `deckId` the internal deck id from `decks.list()`.
+
+- **Endpoint**: `POST /v1/deck-folders/{folderId}/decks/{deckId}`
+```typescript
+await moxfield.decks.addDeckToFolder(folder.id, deck.id);
+```
 
 ### `removeDeckFromFolder(folderId: string, deckId: string): Promise<void>`
 
 Removes a deck from a folder (`DELETE /v1/deck-folders/{folderId}/decks/{deckId}`), with `folderId` and `deckId` from `decks.folders()` and `decks.list()` respectively.
 
+- **Endpoint**: `DELETE /v1/deck-folders/{folderId}/decks/{deckId}`
 ```typescript
 const folder = await moxfield.decks.createFolder('Commander/Precons');
 await moxfield.decks.addDeckToFolder(folder.id, deck.id);
@@ -655,7 +753,6 @@ await moxfield.decks.deleteFolder(folder.id);
 Imports decklist text into an existing deck: the same text the bulk edit textarea holds, one card per line. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The answer is the deck as it is after the import, plus `isSuccessful`, `totalImportedCount`, `errors`, `boardSummary.boardCounts` and the deck's `publicId`, so a second read is unnecessary; a partial import still answers `isSuccessful: true`.
 
 - **Endpoint**: `POST /v3/decks/{internalId}/import`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -681,7 +778,6 @@ const cards = Object.keys(deck.boards.mainboard?.cards ?? {}).length;
 Imports a decklist file (`.txt`, `.dek`, …) into an existing deck. The body is `multipart/form-data` with the file under the `file` field and the options travel as query parameters; the library sends the file with its `File.name` when it has one and falls back to `deck.txt` for a bare `Blob`, and does not set the `Content-Type` header so `fetch` can write the multipart boundary itself. `internalId` is the internal `decks[].id` from `decks.list()`.
 
 - **Endpoint**: `POST /v3/decks/{internalId}/import-file`
-
 ```typescript
 import { readFile } from 'node:fs/promises';
 
@@ -697,12 +793,17 @@ const { deck } = await moxfield.decks.importFile('GoaeQ', file, { pricingProvide
 
 The options are the same as `importText()`.
 
+| Option | Type | Description |
+|---|---|---|
+| `pricingProvider` | `string` | Affiliate used to price the imported cards |
+| `replaceAll` | `boolean` | Replace every board instead of appending (default: `false`) |
+| `usePrefPrintings` | `boolean` | Resolve cards with preferred printings (default: `true`) |
+
 ### `list(): Promise<DeckOverviewType>`
 
 Fetches every deck of the signed-in account in one request, **including private and unlisted decks** that an anonymous request cannot see.
 
 - **Endpoint**: `GET /v3/decks`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -717,19 +818,33 @@ const pinned = pinnedDeckIds.map(id => decks.find(deck => deck.id === id)).filte
 
 `pinnedDeckIds` references `decks[].id` (the deck's internal id), not `decks[].publicId`, and keeps the order Moxfield returns them in; `isPinned` is the same fact per deck. Each deck carries its `folder` (`id` and the full path in `name`), its `visibility` and the same summary fields the deck search returns. To read the cards of one of those decks, pass its `publicId` to `deckList.findById`.
 
-### `like(publicId: string): Promise<LikeCountType>` / `unlike(publicId: string): Promise<LikeCountType>`
+### `like(publicId: string): Promise<LikeCountType>`
 
-Likes or unlikes one public deck (`POST /v1/decks/all/{publicId}/like` and `/unlike`). `publicId` is the id in the deck URL, the same one `deckList.findById()` takes; the answer is `{ likeCount }`. Both need `auth` and throw `UnauthenticatedMoxfieldError` before sending the request without a session.
+Likes one public deck (`POST /v1/decks/all/{publicId}/like`). `publicId` is the id in the deck URL, the same one `deckList.findById()` takes; the answer is `{ likeCount }`. Needs `auth`.
 
+- **Endpoint**: `POST /v1/decks/all/{publicId}/like`
+- **Auth**: required
 ```typescript
 const liked = await moxfield.decks.like('oEWXWHM5eEGMmopExLWRCA');
 console.log(liked.likeCount);
+```
+
+### `unlike(publicId: string): Promise<LikeCountType>`
+
+Removes the like from one public deck (`POST /v1/decks/all/{publicId}/unlike`); the answer is `{ likeCount }`. Needs `auth`.
+
+- **Endpoint**: `POST /v1/decks/all/{publicId}/unlike`
+- **Auth**: required
+```typescript
+const unliked = await moxfield.decks.unlike('oEWXWHM5eEGMmopExLWRCA');
+console.log(unliked.likeCount);
 ```
 
 ### `addComment(publicId: string, text: string): Promise<DeckCommentType>`
 
 Adds a comment to one public deck (`POST /v1/decks/all/{publicId}/comments`). `publicId` is the id in the deck URL; the text is trimmed and required; the answer is the new comment. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
+- **Endpoint**: `POST /v1/decks/all/{publicId}/comments`
 ```typescript
 await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
 ```
@@ -738,41 +853,111 @@ await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
 
 Lists the pending co-author requests of the signed-in account (`GET /v2/decks/author-requests`). Each item carries the `deck` and the `user` who asked to become an author. Needs `auth`; without a session Moxfield answers `401` and this throws `UnauthenticatedMoxfieldError`.
 
+- **Endpoint**: `GET /v2/decks/author-requests`
+```typescript
+const requests = await moxfield.decks.authorRequests();
+console.log(requests.length);
+```
+
 ### `requestAuthor(deck: DeckReference, username: string): Promise<AuthorType>`
 
 Sends a co-author request (`POST /v2/decks/{id}/authors/{username}/request`) with the deck's `X-Public-Deck-ID` and `X-Deck-Version`. The answer is the invited user's `AuthorType`.
 
-### `acceptAuthorRequest(internalId: string): Promise<void>` / `rejectAuthorRequest(internalId: string): Promise<void>`
+- **Endpoint**: `POST /v2/decks/{id}/authors/{username}/request`
+```typescript
+const invited = await moxfield.decks.requestAuthor(handle, 'friend');
+console.log(invited.userName);
+```
 
-Accepts or rejects the pending request of one deck (`POST /v2/decks/{id}/authors/requests/accept` and `.../reject`). Moxfield answers without a body.
+### `acceptAuthorRequest(internalId: string): Promise<void>`
+
+Accepts the pending co-author request of one deck (`POST /v2/decks/{id}/authors/requests/accept`). Moxfield answers without a body and the request needs `auth`.
+
+- **Endpoint**: `POST /v2/decks/{id}/authors/requests/accept`
+- **Auth**: required
+```typescript
+await moxfield.decks.acceptAuthorRequest('GoaeQ');
+```
+
+### `rejectAuthorRequest(internalId: string): Promise<void>`
+
+Rejects the pending co-author request of one deck (`POST /v2/decks/{id}/authors/requests/reject`). Moxfield answers without a body and the request needs `auth`.
+
+- **Endpoint**: `POST /v2/decks/{id}/authors/requests/reject`
+- **Auth**: required
+```typescript
+await moxfield.decks.rejectAuthorRequest('GoaeQ');
+```
 
 ### `removeAuthor(deck: DeckReference, username: string): Promise<void>`
 
 Removes one co-author (`DELETE /v2/decks/{id}/authors/{username}`) with the deck headers.
 
+- **Endpoint**: `DELETE /v2/decks/{id}/authors/{username}`
+```typescript
+await moxfield.decks.removeAuthor(handle, 'friend');
+```
+
 ### `allowEditing(deck: DeckReference): Promise<void>`
 
 Lets the other authors edit the deck (`POST /v2/decks/{id}/authors-editing-opt-in`) with the deck headers.
 
+- **Endpoint**: `POST /v2/decks/{id}/authors-editing-opt-in`
 ```typescript
 const pending = await moxfield.decks.authorRequests();
 await moxfield.decks.acceptAuthorRequest(pending[0].deck.id);
 await moxfield.decks.requestAuthor(handle, 'friend');
 await moxfield.decks.allowEditing(handle);
 ```
+```typescript
+await moxfield.decks.allowEditing(handle);
+```
 
-### `bookmark(internalId: string): Promise<void>` / `unbookmark(internalId: string): Promise<void>`
+### `bookmark(internalId: string): Promise<void>`
 
-Adds or removes the bookmark of one deck (`POST`/`DELETE /v1/deck-bookmarks/{id}`). `internalId` is the internal `decks[].id` from `decks.list()`; a blank id is rejected before sending. Moxfield answers without a body, so read `decks.viewer()` again to see `isBookmarked`.
+Adds the bookmark of one deck (`POST /v1/deck-bookmarks/{id}`). `internalId` is the internal `decks[].id` from `decks.list()`; a blank id is rejected before sending. Needs `auth` and answers without a body.
 
-### `pin(internalId: string): Promise<void>` / `unpin(internalId: string): Promise<void>`
+- **Endpoint**: `POST /v1/deck-bookmarks/{id}`
+- **Auth**: required
+```typescript
+await moxfield.decks.bookmark('GoaeQ');
+```
 
-Pins or unpins one deck (`POST`/`DELETE /decks/pins/{id}`). `internalId` is the internal `decks[].id`; a blank id is rejected before sending. Moxfield answers without a body, so call `decks.list()` again to see the pinned order.
+### `unbookmark(internalId: string): Promise<void>`
+
+Removes the bookmark of one deck (`DELETE /v1/deck-bookmarks/{id}`). `internalId` is the internal `decks[].id`; a blank id is rejected before sending. Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /v1/deck-bookmarks/{id}`
+- **Auth**: required
+```typescript
+await moxfield.decks.unbookmark('GoaeQ');
+```
+
+### `pin(internalId: string): Promise<void>`
+
+Pins one deck (`POST /decks/pins/{id}`). `internalId` is the internal `decks[].id`; a blank id is rejected before sending. Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /decks/pins/{id}`
+- **Auth**: required
+```typescript
+await moxfield.decks.pin('GoaeQ');
+```
+
+### `unpin(internalId: string): Promise<void>`
+
+Unpins one deck (`DELETE /decks/pins/{id}`). `internalId` is the internal `decks[].id`; a blank id is rejected before sending. Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /decks/pins/{id}`
+- **Auth**: required
+```typescript
+await moxfield.decks.unpin('GoaeQ');
+```
 
 ### `reorderPins(deckIds: string[]): Promise<void>`
 
 Rewrites the pinned order (`PUT /decks/pins/order`) with `{ deckIds }`. Every entry must be a non-empty string; Moxfield answers without a body.
 
+- **Endpoint**: `PUT /decks/pins/order`
 ```typescript
 await moxfield.decks.pin('GoaeQ');
 await moxfield.decks.reorderPins(['GoaeQ', 'deck-02']);
@@ -790,7 +975,6 @@ again to see the deletion. Needs `auth`; without a session it throws
 `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `DELETE /v1/decks/{id}`
-
 ```typescript
 await moxfield.decks.delete('GoaeQ');
 ```
@@ -800,7 +984,6 @@ await moxfield.decks.delete('GoaeQ');
 Lists the bookmark lists (Moxfield calls them "lists") that contain one deck, one page at a time. `internalId` is the internal `decks[].id` from `decks.list()` — not the `publicId`. The page carries the usual pagination metadata, and each list has its `id`, `name`, `description`, `deckCount`, `visibility`, owner and timestamps.
 
 - **Endpoint**: `GET /v2/decks/all/{internalId}/bookmarks`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -822,7 +1005,6 @@ if (deck !== undefined) {
 Reads the signed-in viewer's state for one deck: `isOwner`, `isLiked`, `isPinned` and `isBookmarked`, plus the `tags`, `preferredPrintings` and `collection` maps the deck page reads (passed through as records). `publicId` is the same id `deckList.findById()` takes.
 
 - **Endpoint**: `GET /v2/decks/all/{publicId}/viewer`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -841,7 +1023,6 @@ const alreadySaved = viewer.isBookmarked;
 Reads the bulk edit view of one deck. `boards` maps each board type to its decklist text — exactly what the bulk edit textarea shows — and the flags (`pricingProvider`, `allowMultiplePrintings`, `usePrefPrintings`, `ignoreFlavorNames`) choose how the editor resolves printings. Moxfield omits the commander and partner boards from `boards`, even when deck counters include them; read the full deck for those cards. `publicId` is the `decks[].publicId` from `decks.list()`.
 
 - **Endpoint**: `GET /v2/decks/{publicId}/bulk-edit`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -859,7 +1040,6 @@ const mainboardText = bulk.boards.mainboard ?? '';
 Runs the personal search of the decks the signed-in account liked. It is a normal deck search page: the items and the pagination metadata are the same `deckSearch.search()` returns.
 
 - **Endpoint**: `GET /v2/decks/liked/search`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -880,7 +1060,6 @@ const liked = await moxfield.decks.searchLiked({ pageSize: 20 });
 Runs the personal search of the decks the signed-in account follows. Returns the same page shape as `searchLiked()`.
 
 - **Endpoint**: `GET /v2/decks/followed/search`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -901,7 +1080,6 @@ const followed = await moxfield.decks.searchFollowed({ pageNumber: 2, pageSize: 
 Searches the decks of the signed-in account itself. Unlike `decks.list()`, which returns the whole library in one payload, this is a paginated search page; unlike the other personal searches, each item also carries the `folder` the deck lives in.
 
 - **Endpoint**: `GET /v2/decks/personal/search`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -924,7 +1102,6 @@ const foldered = mine.data.filter(deck => deck.folder !== undefined);
 Searches the decks the signed-in account bookmarked. Returns the same page shape as `searchLiked()`.
 
 - **Endpoint**: `GET /v1/decks/bookmarked/search`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -945,7 +1122,6 @@ const bookmarked = await moxfield.decks.searchBookmarked();
 Reads a deck hosted on a site Moxfield can import from (Archidekt is the recorded one) and returns it flattened into decklist text per board, so you can review it before creating anything. It does not need a session: nothing is written. Moxfield answers `400` for an unsupported host or for a moxfield.com URL, because those are already Moxfield decks.
 
 - **Endpoint**: `POST /v2/decks/remote-preview`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -976,15 +1152,6 @@ handle's `X-Public-Deck-ID` and `X-Deck-Version`, and the answer carries
 throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v3/decks/{publicId}/bulk-edit`
-
-| Option | Type | Description |
-|---|---|---|
-| `boards` | `Partial<Record<BoardTypeType, string>>` | Decklist text per board |
-| `pricingProvider` | `string` | Affiliate whose prices Moxfield uses (default: `cardMarket`) |
-| `usePrefPrintings` | `boolean` | Resolve with preferred printings (default: `true`) |
-| `ignoreFlavorNames` | `boolean` | Ignore flavor names (default: `false`) |
-| `allowMultiplePrintings` | `boolean` | Allow multiple printings per card (default: `false`) |
-
 ```typescript
 const result = await moxfield.decks.saveBoards(handle, {
   boards: { mainboard: '1 Island\n1 Counterspell\n', sideboard: '1 Negate\n' },
@@ -993,6 +1160,14 @@ if (result.isSuccessful) {
   console.log(result.deck?.version, result.boardSummary.boardCounts);
 }
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `boards` | `Partial<Record<BoardTypeType, string>>` | Decklist text per board |
+| `pricingProvider` | `string` | Affiliate whose prices Moxfield uses (default: `cardMarket`) |
+| `usePrefPrintings` | `boolean` | Resolve with preferred printings (default: `true`) |
+| `ignoreFlavorNames` | `boolean` | Ignore flavor names (default: `false`) |
+| `allowMultiplePrintings` | `boolean` | Allow multiple printings per card (default: `false`) |
 
 ### `update(deck: DeckReference, options: DeckUpdateOptions): Promise<DeckUpdateResultType>`
 
@@ -1007,6 +1182,15 @@ sets them. Needs `auth`; without a session it throws
 `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v2/decks/{id}`
+```typescript
+const updated = await moxfield.decks.update(handle, {
+  description: 'A tuned list',
+  format: 'commander',
+  hubs: ['Commander'],
+  name: 'Tuned Deck',
+  visibility: 'public',
+});
+```
 
 | Option | Type | Description |
 |---|---|---|
@@ -1025,16 +1209,6 @@ sets them. Needs `auth`; without a session it throws
 | `deckFolderId` | `string \| null` | Folder that holds the deck |
 | `setId` | `string \| null` | Set the deck belongs to |
 
-```typescript
-const updated = await moxfield.decks.update(handle, {
-  description: 'A tuned list',
-  format: 'commander',
-  hubs: ['Commander'],
-  name: 'Tuned Deck',
-  visibility: 'public',
-});
-```
-
 ### `setVisibility(deck: DeckReference, visibility: VisibilityType): Promise<void>`
 
 Changes who can see the deck (`PUT /v2/decks/{id}/visibility`). The request
@@ -1044,7 +1218,6 @@ answers without a body, so read the deck again to see its new visibility. Needs
 sending the request.
 
 - **Endpoint**: `PUT /v2/decks/{id}/visibility`
-
 ```typescript
 await moxfield.decks.setVisibility(handle, 'public');
 ```
@@ -1058,6 +1231,7 @@ Moxfield answers without a body. All nine keys of `DeckViewSettingsOptions`
 `useMana`, `usePrice`, `useSet`, `viewMode`) are required. Needs `auth`; without
 a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
+- **Endpoint**: `PUT /v2/decks/all/{id}/view-settings`
 ```typescript
 await moxfield.decks.setViewSettings(handle, {
   collectionStyle: 'arena',
@@ -1072,10 +1246,27 @@ await moxfield.decks.setViewSettings(handle, {
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `collectionStyle` | `string` | Card collection style shown in the editor |
+| `foilMode` | `string` | Foil display mode |
+| `groupBy` | `string` | How cards are grouped |
+| `ignoreAuthorOverrides` | `boolean` | Ignore the author's saved view settings |
+| `sortBy` | `string` | Card sort order |
+| `useMana` | `boolean` | Show mana costs next to cards |
+| `usePrice` | `boolean` | Show prices next to cards |
+| `useSet` | `boolean` | Show set names next to cards |
+| `viewMode` | `string` | Editor layout mode (for example `table`) |
+
 ### `resetViewSettings(deck: DeckReference): Promise<void>`
 
 Clears the deck's saved view settings
 (`DELETE /v2/decks/all/{id}/view-settings`). Moxfield answers without a body.
+
+- **Endpoint**: `DELETE /v2/decks/all/{id}/view-settings`
+```typescript
+await moxfield.decks.resetViewSettings(handle);
+```
 
 ### `setMyViewSettings(deck: DeckReference, options: DeckViewSettingsOptions): Promise<void>`
 
@@ -1083,16 +1274,37 @@ Saves the signed-in viewer's own view settings for one deck
 (`PUT /v2/decks/{id}/view-settings`), with the same nine keys as
 `setViewSettings()`.
 
+- **Endpoint**: `PUT /v2/decks/{id}/view-settings`
+```typescript
+await moxfield.decks.setMyViewSettings(handle, view);
+```
+| Option | Type | Description |
+|---|---|---|
+| `collectionStyle` | `string` | Card collection style shown in the editor |
+| `foilMode` | `string` | Foil display mode |
+| `groupBy` | `string` | How cards are grouped |
+| `ignoreAuthorOverrides` | `boolean` | Ignore the author's saved view settings |
+| `sortBy` | `string` | Card sort order |
+| `useMana` | `boolean` | Show mana costs next to cards |
+| `usePrice` | `boolean` | Show prices next to cards |
+| `useSet` | `boolean` | Show set names next to cards |
+| `viewMode` | `string` | Editor layout mode (for example `table`) |
+
 ### `resetMyViewSettings(deck: DeckReference): Promise<void>`
 
 Clears the signed-in viewer's own view settings for one deck
 (`DELETE /v2/decks/{id}/view-settings`).
+
+- **Endpoint**: `DELETE /v2/decks/{id}/view-settings`
+```typescript
+await moxfield.decks.resetMyViewSettings(handle);
+```
+
 ### `setPrimer(deck: DeckReference, content: string): Promise<void>`
 
 Writes the long-form markdown primer of a deck. No separate enable flag is needed: `content` travels verbatim, including an empty string, which is how a primer is cleared. `deck` is the handle `deckList.findById()` returns; the route uses its internal `id` and the request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Moxfield answers without a body, so read `deckList.primer()` again (or the deck summary's `hasPrimer` flag) to see the new timestamp. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v1/decks/{id}/primer`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1110,7 +1322,6 @@ await moxfield.decks.setPrimer(deck, '## Introduction\n\nPlay the commander earl
 Sets the Commander bracket of a deck (`userBracket`, 1–5) and/or the flag that makes Moxfield ignore brackets (`ignoreBrackets`). At least one of the two options is required; an `undefined` option is left out of the payload. The answer carries the recalculated `autoBracket`, the `bracket` the deck now carries, the owner `userBracket` and its `ignoreBrackets` flag. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v1/decks/{id}/bracket`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1139,7 +1350,6 @@ headers the Moxfield editor sends: `X-Public-Deck-ID` names the deck and
 Moxfield reject the change instead of overwriting a newer revision, so read the
 deck again when you need the new one. Every method needs `auth` and throws
 `UnauthenticatedMoxfieldError` before sending the request without a session.
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1167,7 +1377,6 @@ editor keeps next to it (`tokens`, `tokenMappings`, `cardsToTokens`,
 `tokensToCards`, `tags`, `preferredPrinting`, `collection`).
 
 - **Endpoint**: `POST /v2/decks/{id}/cards/{board}`
-
 ```typescript
 const { card } = await moxfield.decks.addCard(handle, 'mainboard', {
   cardId: 'LGNXZ',
@@ -1193,7 +1402,6 @@ deck again to see the updated board card. Override flags and values are handled
 by the separate override methods below.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/{board}/{cardId}`
-
 ```typescript
 await moxfield.decks.updateCard(handle, 'mainboard', 'LGNXZ', {
   finish: 'nonFoil',
@@ -1214,7 +1422,6 @@ carries, not its `uniqueCardId`. The answer is only the bracket Moxfield
 recalculated, so read the deck again when you need the new decklist.
 
 - **Endpoint**: `DELETE /v2/decks/{id}/cards/{board}/{cardId}`
-
 ```typescript
 const { autoBracket } = await moxfield.decks.removeCard(handle, 'mainboard', 'EgDRZ');
 ```
@@ -1224,7 +1431,6 @@ const { autoBracket } = await moxfield.decks.removeCard(handle, 'mainboard', 'Eg
 Replaces the tags of one board card (`PUT /v2/decks/{id}/cards/{cardId}/tags`). `cardId` is the printing id the board card carries. Each tag travels in the form Moxfield stores it: `#tag` for a deck tag and `#!tag` for a global one; an empty list clears every tag. The answer is the list of tags the card now carries. The request sends `X-Public-Deck-ID` and `X-Deck-Version` from the deck handle. Needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` before sending the request.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/tags`
-
 ```typescript
 const handle = { id: deck.id, publicId: deck.publicId, version: deck.version };
 const tags = await moxfield.decks.setCardTags(handle, 'LGNXZ', ['#ramp', '#!removal']);
@@ -1241,7 +1447,6 @@ quantity (`destinationQuantity`), `newMainCardId`, `companionIsMissing` and the
 bracket Moxfield recalculated.
 
 - **Endpoint**: `POST /v4/decks/{id}/{board}/cards/{cardId}/move-to/{targetBoard}?quantity={n}`
-
 ```typescript
 const moved = await moxfield.decks.moveCard(handle, 'mainboard', 'EgDRZ', 'commanders', {
   quantity: 1,
@@ -1265,7 +1470,6 @@ required. Moxfield moves the new commanders out of their other boards
 (`removeNewFromOtherBoards`) and returns the deck in full under `deck`.
 
 - **Endpoint**: `PUT /v4/decks/{id}/commanders`
-
 ```typescript
 const { deck: updated } = await moxfield.decks.setCommanders(handle, {
   commanderCardId: 'L39zN',
@@ -1286,7 +1490,6 @@ Fixes the companion of a deck. `cardId` is the printing id of the companion.
 The answer is the companion as a board card on the `companions` board.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/companions`
-
 ```typescript
 const companion = await moxfield.decks.setCompanion(handle, 'LGNXZ');
 
@@ -1299,7 +1502,6 @@ Clears the companion of a deck. Moxfield answers without a body, so read the
 deck again when you need the decklist.
 
 - **Endpoint**: `DELETE /v2/decks/{id}/cards/companions`
-
 ```typescript
 await moxfield.decks.unsetCompanion(handle);
 ```
@@ -1312,7 +1514,6 @@ carries, not its `uniqueCardId`. The answer carries the `cardId`, the new
 request.
 
 - **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/finish`
-
 ```typescript
 const card = await moxfield.decks.setFinish(handle, 'LGNXZ', 'foil');
 ```
@@ -1326,7 +1527,6 @@ theirs. The answer carries the new printing under `card` and its `finish`,
 `isFoil`, `isAlter` and `isProxy` flags.
 
 - **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/edition`
-
 ```typescript
 const card = await moxfield.decks.setEdition(handle, 'LGNXZ', {
   finish: 'etched',
@@ -1348,10 +1548,13 @@ default. Moxfield answers without a body, so read the deck again to see the new
 printings.
 
 - **Endpoint**: `POST /v3/decks/{id}/use-cheapest`
-
 ```typescript
 await moxfield.decks.useCheapest(handle, { pricingProvider: 'cardkingdom' });
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `pricingProvider` | `string` | Affiliate whose prices Moxfield compares |
 
 ### `useCheapestCard(deck: DeckReference, cardId: string, options?: DeckCheapestOptions): Promise<CardType>`
 
@@ -1360,12 +1563,15 @@ printing id the board card carries, not its `uniqueCardId`. The answer is the
 printing the card now carries.
 
 - **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/use-cheapest`
-
 ```typescript
 const card = await moxfield.decks.useCheapestCard(handle, 'EgDRZ', {
   pricingProvider: 'cardmarket',
 });
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `pricingProvider` | `string` | Affiliate whose prices Moxfield compares |
 
 ### `usePreferred(deck: DeckReference): Promise<void>`
 
@@ -1373,7 +1579,6 @@ Repoints every card of the deck to your preferred printing. Moxfield answers
 without a body, so read the deck again to see the new printings.
 
 - **Endpoint**: `POST /v3/decks/{id}/use-preferred`
-
 ```typescript
 await moxfield.decks.usePreferred(handle);
 ```
@@ -1388,7 +1593,6 @@ groups it under. `options.forUser` asks for your own list
 (`/edhrec/for-user`) instead of the deck's.
 
 - **Endpoint**: `POST /v2/decks/{publicId}/edhrec`, `POST /v2/decks/{publicId}/edhrec/for-user`
-
 ```typescript
 const { recs } = await moxfield.decks.edhrec('oEWXWHM5eEGMmopExLWRCA', {
   excludeLands: true,
@@ -1404,42 +1608,105 @@ console.log(recs[0]?.card.name, recs[0]?.score);
 | `excludeLands` | `boolean` | Leave the land recommendations out |
 | `pricingProvider` | `string` | Affiliate whose prices Moxfield shows next to each suggestion |
 
-### `includeColor(deck: DeckReference, uniqueCardId: string): Promise<void>` / `excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`
+### `includeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`
 
-Counts one card towards the deck's colour identity, or leaves it out so it stops
-counting. `uniqueCardId` is the `uniqueCardId` of the board card, not its
-printing id. Moxfield answers without a body, so read the deck again to see the
-new colours.
+Counts one card towards the deck's colour identity (`POST /v1/decks/{id}/colors/include/{uniqueCardId}`). `uniqueCardId` is the `uniqueCardId` of the board card, not its printing id. Moxfield answers without a body.
 
-- **Endpoint**: `POST /v1/decks/{id}/colors/include/{uniqueCardId}`, `POST /v1/decks/{id}/colors/exclude/{uniqueCardId}`
-
+- **Endpoint**: `POST /v1/decks/{id}/colors/include/{uniqueCardId}`
+- **Auth**: required
 ```typescript
-await moxfield.decks.excludeColor(handle, 'EgDRZ');
 await moxfield.decks.includeColor(handle, 'EgDRZ');
 ```
 
-### The override toggles
+### `excludeColor(deck: DeckReference, uniqueCardId: string): Promise<void>`
 
-Each pair turns one board-card override on and off. `cardId` is the printing id
-the board card carries, not its `uniqueCardId`. All of them need `auth` and send
-`X-Public-Deck-ID` and `X-Deck-Version`; Moxfield answers without a body, so read
-the deck again to see the new card.
+Leaves one card out of the deck's colour identity (`POST /v1/decks/{id}/colors/exclude/{uniqueCardId}`). `uniqueCardId` is the `uniqueCardId` of the board card, not its printing id. Moxfield answers without a body.
 
-| Method | Endpoint |
-|---|---|
-| `setCmcOverride(deck, cardId)` / `unsetCmcOverride(deck, cardId)` | `POST` / `DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override` |
-| `setManaCostOverride(deck, cardId)` / `unsetManaCostOverride(deck, cardId)` | `POST` / `DELETE /v2/decks/{id}/cards/{cardId}/use-mana-cost-override` |
-| `setPrimaryTypeOverride(deck, cardId)` / `unsetPrimaryTypeOverride(deck, cardId)` | `POST` / `DELETE /v1/decks/{id}/cards/{cardId}/use-primary-type-override` |
-| `setColorIdentityOverride(deck, cardId, colors)` / `unsetColorIdentityOverride(deck, cardId)` | `PUT` / `DELETE /v2/decks/{id}/cards/{cardId}/color-id-override` |
-
+- **Endpoint**: `POST /v1/decks/{id}/colors/exclude/{uniqueCardId}`
+- **Auth**: required
 ```typescript
-await moxfield.decks.setCmcOverride(handle, 'EgDRZ');
-await moxfield.decks.setColorIdentityOverride(handle, 'EgDRZ', ['B', 'R']);
-await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
+await moxfield.decks.excludeColor(handle, 'EgDRZ');
 ```
 
-`setColorIdentityOverride()` takes the identity the deck should count
-(`('W' | 'U' | 'B' | 'R' | 'G')[]`), which can differ from the printed one.
+### `setCmcOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the CMC override of one board card on (`POST /v2/decks/{id}/cards/{cardId}/use-cmc-override`). `cardId` is the printing id of the board card, not its `uniqueCardId`. Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/use-cmc-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.setCmcOverride(handle, 'EgDRZ');
+```
+
+### `unsetCmcOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the CMC override of one board card off (`DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /v2/decks/{id}/cards/{cardId}/use-cmc-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.unsetCmcOverride(handle, 'EgDRZ');
+```
+
+### `setManaCostOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the mana-cost override of one board card on (`POST /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.setManaCostOverride(handle, 'EgDRZ');
+```
+
+### `unsetManaCostOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the mana-cost override of one board card off (`DELETE /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /v2/decks/{id}/cards/{cardId}/use-mana-cost-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.unsetManaCostOverride(handle, 'EgDRZ');
+```
+
+### `setPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the primary-type override of one board card on (`POST /v1/decks/{id}/cards/{cardId}/use-primary-type-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /v1/decks/{id}/cards/{cardId}/use-primary-type-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.setPrimaryTypeOverride(handle, 'EgDRZ');
+```
+
+### `unsetPrimaryTypeOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the primary-type override of one board card off (`DELETE /v1/decks/{id}/cards/{cardId}/use-primary-type-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /v1/decks/{id}/cards/{cardId}/use-primary-type-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.unsetPrimaryTypeOverride(handle, 'EgDRZ');
+```
+
+### `setColorIdentityOverride(deck: DeckReference, cardId: string, colors: ColorIdentityType[]): Promise<void>`
+
+Rewrites the colour identity override of one board card and turns it on (`PUT /v2/decks/{id}/cards/{cardId}/color-id-override`). `colors` is the identity the deck should count (`('W' | 'U' | 'B' | 'R' | 'G')[]`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `PUT /v2/decks/{id}/cards/{cardId}/color-id-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.setColorIdentityOverride(handle, 'EgDRZ', ['B', 'R']);
+```
+
+### `unsetColorIdentityOverride(deck: DeckReference, cardId: string): Promise<void>`
+
+Turns the colour identity override of one board card off (`DELETE /v2/decks/{id}/cards/{cardId}/color-id-override`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /v2/decks/{id}/cards/{cardId}/color-id-override`
+- **Auth**: required
+```typescript
+await moxfield.decks.unsetColorIdentityOverride(handle, 'EgDRZ');
+```
 
 ## Comments
 
@@ -1449,24 +1716,53 @@ Methods on `moxfield.comments` that edit, delete, reply to and react to comments
 
 Edits the text of one comment (`PUT /v1/comments/{commentId}`). Moxfield answers without a body.
 
+- **Endpoint**: `PUT /v1/comments/{commentId}`
+```typescript
+await moxfield.comments.edit('rKGXb', 'Updated text');
+```
+
 ### `delete(commentId: string, options?: CommentDeleteOptions): Promise<void>`
 
 Deletes one comment (`DELETE /v1/comments/{commentId}`). `options.remove` travels as the `remove` query parameter when set; Moxfield answers without a body.
+
+- **Endpoint**: `DELETE /v1/comments/{commentId}`
+```typescript
+await moxfield.comments.delete('rKGXb', { remove: true });
+```
+| Option | Type | Description |
+|---|---|---|
+| `remove` | `boolean` | Send the `remove` query flag when defined |
 
 ### `reply(commentId: string, text: string): Promise<DeckCommentType>`
 
 Replies to one comment (`POST /v1/comments/{commentId}/replies`) and returns the new reply comment.
 
-### `like(commentId: string): Promise<LikeCountType>` / `unlike(commentId: string): Promise<LikeCountType>`
-
-Likes or unlikes one comment (`POST /v1/comments/{commentId}/like` and `/unlike`) and returns `{ likeCount }`.
-
+- **Endpoint**: `POST /v1/comments/{commentId}/replies`
 ```typescript
-const comment = await moxfield.decks.addComment('oEWXWHM5eEGMmopExLWRCA', 'Great deck');
-const reply = await moxfield.comments.reply(comment.id, 'Thanks!');
-const liked = await moxfield.comments.like(reply.id);
-await moxfield.comments.edit(reply.id, 'Thanks again!');
-await moxfield.comments.delete(reply.id);
+const reply = await moxfield.comments.reply('rKGXb', 'Thanks!');
+console.log(reply.id);
+```
+
+### `like(commentId: string): Promise<LikeCountType>`
+
+Likes one comment (`POST /v1/comments/{commentId}/like`) and returns `{ likeCount }`. Needs `auth`.
+
+- **Endpoint**: `POST /v1/comments/{commentId}/like`
+- **Auth**: required
+```typescript
+const liked = await moxfield.comments.like('rKGXb');
+console.log(liked.likeCount);
+```
+
+### `unlike(commentId: string): Promise<LikeCountType>`
+
+Removes the like from one comment (`POST /v1/comments/{commentId}/unlike`) and returns `{ likeCount }`. Needs `auth`.
+
+- **Endpoint**: `POST /v1/comments/{commentId}/unlike`
+- **Auth**: required
+```typescript
+const unliked = await moxfield.comments.unlike('rKGXb');
+console.log(unliked.likeCount);
 ```
 
 ## Card Tags
@@ -1484,6 +1780,12 @@ its `id`, `name`, the `card` it is attached to and the `deck` that owns it
 (`null` for a global tag). The page has the usual pagination metadata and the
 optional `isEmpty` flag.
 
+- **Endpoint**: `GET /card-tags`
+```typescript
+const tags = await moxfield.tags.list({ deckId: deck.id, pageSize: 25 });
+const ramp = tags.data.find(tag => tag.name === 'ramp');
+```
+
 | Option | Type | Description |
 |---|---|---|
 | `deckId` | `string` | Internal id of the deck to narrow the tags to |
@@ -1492,16 +1794,16 @@ optional `isEmpty` flag.
 | `pageNumber` | `number` | Page to fetch (default: `1`) |
 | `pageSize` | `number` | Tags per page, 1–100 |
 
-```typescript
-const tags = await moxfield.tags.list({ deckId: deck.id, pageSize: 25 });
-const ramp = tags.data.find(tag => tag.name === 'ramp');
-```
-
 ### `update(id: string, options: CardTagUpdateOptions): Promise<void>`
 
 Renames one card tag (`PUT /card-tags/{id}`). `name` is trimmed and required; a
 tag that belongs to a deck sends its `deck.id` as `deckId` in the query, and a
 global tag omits it. Moxfield answers without a body.
+
+- **Endpoint**: `PUT /card-tags/{id}`
+```typescript
+await moxfield.tags.update('tag-1', { deckId: deck.id, name: 'ramp' });
+```
 
 | Option | Type | Description |
 |---|---|---|
@@ -1515,6 +1817,20 @@ the list the caller was looking at (`deckId`, `filterDeckId`, `filter`,
 `pricingProvider`, `pageNumber`, `pageSize`) and the answer is the page that
 replaces it.
 
+- **Endpoint**: `DELETE /card-tags/{id}`
+```typescript
+const page = await moxfield.tags.delete('tag-1', { deckId: deck.id, pageSize: 25 });
+console.log(page.data.length);
+```
+| Option | Type | Description |
+|---|---|---|
+| `deckId` | `string` | Internal id of the deck whose tag is deleted |
+| `filterDeckId` | `string` | Internal deck id the caller was filtering by |
+| `filter` | `string` | Substring match on the tag name |
+| `pricingProvider` | `string` | Affiliate used to price the tagged cards |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
+
 ### `rename(oldName: string, newName: string): Promise<CardTagRenameResultType>`
 
 Renames every tag called `oldName` into `newName` (`PUT /card-tags/rename`),
@@ -1522,28 +1838,75 @@ across the global and deck tags. Both names are trimmed and required. The
 answer carries the `renamedGlobalTagCount`, `removedGlobalTagCount`,
 `renamedDeckTagCount` and `removedDeckTagCount`.
 
-### `deleteAll()` / `deleteGlobal()` / `deleteDeck(internalId)`
+- **Endpoint**: `PUT /card-tags/rename`
+```typescript
+const renamed = await moxfield.tags.rename('ramp', 'mana ramp');
+console.log(renamed.renamedDeckTagCount);
+```
 
-- `deleteAll()` deletes every global and per-deck tag of the account (`DELETE /card-tags/all`).
-- `deleteGlobal()` deletes every global tag without touching the deck tags (`DELETE /card-tags`).
-- `deleteDeck(internalId)` deletes every deck-specific tag of one deck without touching its global tags (`DELETE /decks/{id}/card-tags`); `internalId` is the internal `decks[].id` from `decks.list()`.
+### `deleteAll(): Promise<void>`
 
-All three answer without a body and need `auth`.
+Deletes every global and per-deck tag of the account (`DELETE /card-tags/all`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /card-tags/all`
+- **Auth**: required
+```typescript
+await moxfield.tags.deleteAll();
+```
+
+### `deleteGlobal(): Promise<void>`
+
+Deletes every global tag without touching the deck tags (`DELETE /card-tags`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /card-tags`
+- **Auth**: required
+```typescript
+await moxfield.tags.deleteGlobal();
+```
+
+### `deleteDeck(internalId: string): Promise<void>`
+
+Deletes every deck-specific tag of one deck without touching its global tags (`DELETE /decks/{id}/card-tags`). `internalId` is the internal `decks[].id` from `decks.list()`; needs `auth` and answers without a body.
+
+- **Endpoint**: `DELETE /decks/{id}/card-tags`
+- **Auth**: required
+```typescript
+await moxfield.tags.deleteDeck('GoaeQ');
+```
 
 ### `recentCardTags(options?: PaginationOptions): Promise<RecentTagsType>`
 
 Lists the most recent global tag names of the account (`GET /v1/cards/tags`),
 one page at a time. `data` holds the tag names.
 
+- **Endpoint**: `GET /v1/cards/tags`
+```typescript
+const recent = await moxfield.tags.recentCardTags({ pageSize: 10 });
+console.log(recent.data);
+```
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
+
 ### `recentDeckTags(internalId: string, options?: PaginationOptions): Promise<RecentTagsType>`
 
 Lists the most recent tag names of one deck (`GET /v1/decks/{id}/tags`), one
 page at a time. `internalId` is the internal `decks[].id` from `decks.list()`.
 
+- **Endpoint**: `GET /v1/decks/{id}/tags`
 ```typescript
 const suggestions = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
 console.log(suggestions.data);
 ```
+```typescript
+const recent = await moxfield.tags.recentDeckTags(deck.id, { pageSize: 10 });
+console.log(recent.data);
+```
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
 
 ## My Collection
 
@@ -1557,7 +1920,6 @@ The answer is the new collection item, including its `id`, which `update()` and 
 
 - **Endpoint**: `POST /v1/collections`
 - **Auth**: required
-
 ```typescript
 const item = await moxfield.collection.add({
   cardId: '6gveR',
@@ -1569,36 +1931,95 @@ const item = await moxfield.collection.add({
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `cardId` | `string` | Printing id of the card, not its `uniqueCardId` |
+| `cardLanguageId` | `string` | Language id, for example `LD58x` for English |
+| `quantity` | `number` | Copies to add, 1–99 |
+| `condition` | `CollectionConditionType` | Condition of the copies |
+| `finish` | `FinishType` | Finish of the copies |
+| `game` | `CollectionGameType` | Collection the copies live in |
+| `deckId` | `string` | Internal id of the deck the copies belong to |
+| `tradeBinderId` | `string` | Internal id of the trade binder |
+| `isAlter` | `boolean` | Whether the copies are alters |
+| `isProxy` | `boolean` | Whether the copies are playtest proxies |
+| `purchasePrice` | `number` | Purchase price per copy |
+| `notes` | `string` | Free-text notes |
+| `setPrefPrinting` | `boolean` | Also store the printing as the preferred printing |
+
 ### `bulkMoveToTradeBinder(options: CollectionBulkMoveOptions): Promise<void>`
 
 Moves many collection items into one trade binder (`POST /v1/collections/bulk/move-to-trade-binder`). `options.collectionCardIds` is a non-empty list of collection card ids from `collection.search()`, and `options.tradeBinderId` is the internal id from `tradeBinders.list()`, not its `publicId`. A blank id or an empty list throws before any request; Moxfield answers without a body.
 
+- **Endpoint**: `POST /v1/collections/bulk/move-to-trade-binder`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.collection.bulkMoveToTradeBinder({ collectionCardIds: ['item-1'], tradeBinderId: 'binder-1' });
+```
+| Option | Type | Description |
+|---|---|---|
+| `collectionCardIds` | `string[]` | Non-empty list of collection item ids |
+| `tradeBinderId` | `string` | Internal trade binder id from `tradeBinders.list()` |
 
-### `bulkRemove(options: CollectionBulkOptions): Promise<void>` / `bulkRemoveFromTradeBinder(options: CollectionBulkOptions): Promise<void>`
+### `bulkRemove(options: CollectionBulkOptions): Promise<void>`
 
-Removes many collection items (`POST /v1/collections/bulk/remove`) or moves them out of their trade binder while keeping them in the collection (`POST /v1/collections/bulk/remove-from-trade-binder`). Both take a non-empty `collectionCardIds` list and answer without a body.
+Removes many collection items (`POST /v1/collections/bulk/remove`). `options.collectionCardIds` is a non-empty list of collection card ids from `collection.search()`; needs `auth` and answers without a body.
 
+- **Endpoint**: `POST /v1/collections/bulk/remove`
 - **Auth**: required
+```typescript
+await moxfield.collection.bulkRemove({ collectionCardIds: ['item-1', 'item-2'] });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `collectionCardIds` | `string[]` | Non-empty list of collection item ids to remove |
+
+### `bulkRemoveFromTradeBinder(options: CollectionBulkOptions): Promise<void>`
+
+Removes many collection items from their trade binder while keeping them in the collection (`POST /v1/collections/bulk/remove-from-trade-binder`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /v1/collections/bulk/remove-from-trade-binder`
+- **Auth**: required
+```typescript
+await moxfield.collection.bulkRemoveFromTradeBinder({ collectionCardIds: ['item-1', 'item-2'] });
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `collectionCardIds` | `string[]` | Non-empty list of collection item ids to detach from their binder |
 
 ### `clear(): Promise<void>`
 
 Clears the whole signed-in collection (`DELETE /v1/collections`). This is a destructive call with no item filter; Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /v1/collections`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.collection.clear();
+```
 
 ### `download(): Promise<string>`
 
 Downloads the signed-in collection from `GET https://api.moxfield.com/v1/collections/download` and returns the body verbatim. The method first requests a short-lived download token from `POST /v1/account/token/download`, then passes it in the `access_token` query parameter with `sortColumn=cardName` and `sortDirection=ascending`; the session bearer alone is not accepted by that host. The different host is validated (`api.moxfield.com`), and only `text/plain`, `text/csv` or `application/octet-stream` responses are accepted so a Cloudflare HTML challenge is rejected as a `MoxfieldError` instead of being returned as collection data.
 
+- **Endpoints**: `GET https://api.moxfield.com/v1/collections/download`, `POST /v1/account/token/download`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+const csv = await moxfield.collection.download();
+console.log(csv.split('\n').length);
+```
 
 ### `importDeck(publicDeckId: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
 Imports one deck into the signed-in collection (`POST /v1/collections/import-deck`). `publicDeckId` is the deck's `publicId` from `decks.list()`, sent as Moxfield's `publicDeckId` query parameter. The shared import options travel in the query mapped to Moxfield's names: `game`, `notes`, `defaultCondition` (`condition`), `defaultLanguageId` (`cardLanguageId`), `tradeBinderId` (the internal binder id) and `pricingProvider`. The answer reports `isSuccessful`, `totalImportedCount` and the per-line `errors` Moxfield could not resolve. A blank id throws before sending; without a session it throws `UnauthenticatedMoxfieldError`.
 
-- **Auth**: required
+- **Endpoint**: `POST /v1/collections/import-deck`
 
+- **Auth**: required
 ```typescript
 const result = await moxfield.collection.importDeck('deck-01-public', {
   condition: 'nearMint',
@@ -1606,12 +2027,24 @@ const result = await moxfield.collection.importDeck('deck-01-public', {
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `game` | `CollectionGameType` | Collection the imported copies live in |
+| `notes` | `string` | Free-text notes attached to the copies |
+| `condition` | `CollectionConditionType` | Condition assigned to imported copies |
+| `cardLanguageId` | `string` | Language id, for example `LD58x` |
+| `quantity` | `number` | Default copies per imported line, 1–99 |
+| `tradeBinderId` | `string` | Internal trade binder id |
+| `pricingProvider` | `string` | Provider code used to price cards |
+| `format` | `CollectionImportFormat` | Import format (`moxfield`, `archidekt`, …), or `tappedOut` for profiles |
+
 ### `importFile(file: Blob, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
 Imports a collection file (`POST /v1/collections/import-file`) as multipart form data: the blob goes in the `file` field and keeps its filename when it is a `File`, otherwise `collection.txt` is used. The shared import options travel in the query mapped to `defaultCondition`, `defaultCardLanguageId`, `defaultQuantity`, `game`, `notes`, `tradeBinderId`, `pricingProvider` and `format`; `format` selects the parser (`moxfield`, `archidekt`, `cardsphere`, `deckBox`, `deckedBuilder`, `deckStats`, `helvault`, `manaBox` or `tappedOut`) and Moxfield defaults to `moxfield` CSV. The answer has the same `isSuccessful`/`totalImportedCount`/`errors` shape as `importDeck()`. Without a session it throws `UnauthenticatedMoxfieldError`; the strict entrypoint rejects a non-blob `file`.
 
-- **Auth**: required
+- **Endpoint**: `POST /v1/collections/import-file`
 
+- **Auth**: required
 ```typescript
 const file = new File(['"Count","Name",...\n'], 'collection.csv', { type: 'text/csv' });
 const result = await moxfield.collection.importFile(file, {
@@ -1620,17 +2053,49 @@ const result = await moxfield.collection.importFile(file, {
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `game` | `CollectionGameType` | Collection the imported copies live in |
+| `notes` | `string` | Free-text notes attached to the copies |
+| `condition` | `CollectionConditionType` | Condition assigned to imported copies |
+| `cardLanguageId` | `string` | Language id, for example `LD58x` |
+| `quantity` | `number` | Default copies per imported line, 1–99 |
+| `tradeBinderId` | `string` | Internal trade binder id |
+| `pricingProvider` | `string` | Provider code used to price cards |
+| `format` | `CollectionImportFormat` | Import format (`moxfield`, `archidekt`, …), or `tappedOut` for profiles |
+
 ### `importProfile(userName: string, options?: CollectionImportOptions): Promise<CollectionImportType>`
 
 Imports a public profile into the signed-in collection (`POST /v1/collections/import-profile`). The options and `userName` travel in a JSON body with the same mapped fields as `importFile()`; Moxfield only supports TappedOut profiles here, so `format` defaults to `tappedOut`.
 
+- **Endpoint**: `POST /v1/collections/import-profile`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+const result = await moxfield.collection.importProfile('MoxfieldTester', { format: 'tappedOut', game: 'paper' });
+console.log(result.totalImportedCount);
+```
+| Option | Type | Description |
+|---|---|---|
+| `game` | `CollectionGameType` | Collection the imported copies live in |
+| `notes` | `string` | Free-text notes attached to the copies |
+| `condition` | `CollectionConditionType` | Condition assigned to imported copies |
+| `cardLanguageId` | `string` | Language id, for example `LD58x` |
+| `quantity` | `number` | Default copies per imported line, 1–99 |
+| `tradeBinderId` | `string` | Internal trade binder id |
+| `pricingProvider` | `string` | Provider code used to price cards |
+| `format` | `CollectionImportFormat` | Import format (`moxfield`, `archidekt`, …), or `tappedOut` for profiles |
 
 ### `remove(id: string): Promise<void>`
 
 Removes one collection item (`DELETE /v1/collections/{id}`). `id` is the collection card id from `collection.search()`, not the card or printing id; a blank id is rejected before sending and the value is encoded once. Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /v1/collections/{id}`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.collection.remove('item-1');
+```
 
 ### `search(options?: CollectionSearchOptions): Promise<CollectionSearchType>`
 
@@ -1640,7 +2105,6 @@ The answer is the page plus the totals the collection page shows: `totalOverall`
 
 - **Endpoint**: `GET /v1/collections/search`
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1684,11 +2148,33 @@ Searches a public collection (`GET /v1/collections/search/{publicId}`) with the 
 
 The public answer carries the same items, totals and the owner the public collection page shows (`user`). It needs no session.
 
+- **Endpoint**: `GET /v1/collections/search/{publicId}`
 ```typescript
 const page = await moxfield.collection.searchPublic('oEWXWHM5eEGMmopExLWRCA', { pageSize: 25 });
 
 console.log(page.user.userName, page.data.length, page.totalOverall);
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `q` | `string` | Scryfall-style card query |
+| `condition` | `'mint' \| 'nearMint' \| 'slightlyPlayed' \| 'moderatelyPlayed' \| 'heavilyPlayed' \| 'damaged'` | Only the copies in that condition |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Only the copies with that finish |
+| `game` | `'paper' \| 'mtgo' \| 'arena'` | Only the copies in that game |
+| `rarity` | `RarityType` | Only the cards of that rarity |
+| `setId` | `string` | Only the cards of that set |
+| `deckId` | `string` | Only the copies assigned to that deck |
+| `tradeBinderId` | `string` | Only the copies inside that trade binder |
+| `cardLanguageId` | `string` | Only the copies in that language (`LD58x` is English) |
+| `notes` | `string` | Free-text match on the copy notes |
+| `isAlter` / `isProxy` | `boolean` | Filter by the alter and playtest flags; `false` is a filter, `undefined` sends nothing |
+| `priceMinimum` / `priceMaximum` | `number` | Price range of the copies |
+| `pricingProvider` | `string` | Provider code the prices and totals are quoted for |
+| `sortColumn` | `string` | Column to sort by; the collection page defaults to `cardName` |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+| `searchSessionId` | `string` | Search session from a previous page, to keep paging the same search |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Items per page, 1–100 |
 
 ### `update(id: string, options: CollectionUpdateOptions): Promise<CollectionItemType>`
 
@@ -1698,7 +2184,6 @@ The answer is the updated collection item. A blank id, missing required field or
 
 - **Endpoint**: `PUT /v1/collections/{id}`
 - **Auth**: required
-
 ```typescript
 const updated = await moxfield.collection.update(item.id, {
   cardId: '6gveR',
@@ -1708,6 +2193,21 @@ const updated = await moxfield.collection.update(item.id, {
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `cardId` | `string` | Printing id of the card |
+| `cardLanguageId` | `string` | Language id, for example `LD58x` |
+| `quantity` | `number` | Copies left, 1–99 |
+| `condition` | `CollectionConditionType` | New condition |
+| `finish` | `FinishType` | New finish |
+| `game` | `CollectionGameType` | Collection the copies live in |
+| `deckId` | `string \| null` | Internal deck id; `null` clears the link |
+| `tradeBinderId` | `string \| null` | Internal binder id; `null` clears the link |
+| `isAlter` | `boolean` | Whether the copies are alters |
+| `isProxy` | `boolean` | Whether the copies are playtest proxies |
+| `purchasePrice` | `number \| null` | Price per copy; `null` clears it |
+| `notes` | `string \| null` | Notes; `null` clears them |
+
 ## My Wishlist
 
 Methods on `moxfield.wishlist`.
@@ -1716,7 +2216,12 @@ Methods on `moxfield.wishlist`.
 
 Clears every preferred printing of the account (`DELETE /preferred-printings`). This is a destructive call with no item filter; Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /preferred-printings`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.wishlist.clearPreferredPrintings();
+```
 
 ### `get(): Promise<AccountWishListType>`
 
@@ -1724,7 +2229,6 @@ Reads the account's wish list (`GET /v3/wishlist`): the deck Moxfield keeps for 
 
 - **Endpoint**: `GET /v3/wishlist`
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
-
 ```typescript
 const { deck, viewerInfo } = await moxfield.wishlist.get();
 
@@ -1735,32 +2239,58 @@ console.log(deck.name, viewerInfo.isOwner);
 
 Derives the account's preferred printings from the cards already in its collection (`POST /preferred-printings/import-from-collection`). When `options.clearExisting` is `true`, the current preferred printings are replaced; the flag is sent as the `clearExisting` query parameter. Moxfield answers without a body.
 
+- **Endpoint**: `POST /preferred-printings/import-from-collection`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.wishlist.importFromCollection({ clearExisting: true });
+```
+| Option | Type | Description |
+|---|---|---|
+| `clearExisting` | `boolean` | Replace the current preferred printings when `true` |
 
 ### `preferredPrinting(uniqueCardId: string): Promise<PreferredPrintingType>`
 
 Reads the preferred printing of one card (`GET /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, not a printing id; a blank id is rejected before sending and the value is encoded once. The answer is the preferred printing entry: `uniqueCardId`, `cardId` (printing id), `finish`, `createdAtUtc`, `lastUpdatedAtUtc` and the full `card`.
 
+- **Endpoint**: `GET /preferred-printings/{uniqueCardId}`
+```typescript
+const preferred = await moxfield.wishlist.preferredPrinting('LK7Nd');
+console.log(preferred.card.name);
+```
+
 ### `removePreferredPrinting(uniqueCardId: string): Promise<void>`
 
 Removes the preferred printing of one card (`DELETE /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id; a blank id is rejected before sending and Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /preferred-printings/{uniqueCardId}`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+await moxfield.wishlist.removePreferredPrinting('LK7Nd');
+```
 
 ### `setPreferredPrinting(uniqueCardId: string, options: PreferredPrintingSetOptions): Promise<void>`
 
 Sets the preferred printing of one card (`PUT /preferred-printings/{uniqueCardId}`). `uniqueCardId` is the card id, `options.cardId` is the printing id and `options.finish` is `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'`. Moxfield answers without a body; read `preferredPrinting()` again to verify the change.
 
-- **Auth**: required
+- **Endpoint**: `PUT /preferred-printings/{uniqueCardId}`
 
+- **Auth**: required
 ```typescript
 await moxfield.wishlist.setPreferredPrinting('LK7Nd', { cardId: '6gveR', finish: 'foil' });
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `cardId` | `string` | Printing id of the preferred printing |
+| `finish` | `FinishType` | Finish the account prefers |
 
 ### `preferredPrintings(options?: PreferredPrintingsOptions): Promise<PreferredPrintingPageType>`
 
 Lists the account's preferred printings (`GET /preferred-printings`), one page at a time. Each entry has the same `uniqueCardId`, `cardId`, `finish`, `createdAtUtc`, `lastUpdatedAtUtc` and `card` shape as `preferredPrinting()`.
 
+- **Endpoint**: `GET /preferred-printings`
 ```typescript
 const page = await moxfield.wishlist.preferredPrintings({ filter: 'Searing', pageSize: 50 });
 
@@ -1783,8 +2313,9 @@ Methods on `moxfield.tradeBinders`.
 
 Creates a trade binder (`POST /v1/trade-binders`). `name` is required and trimmed; `visibility` is `'public' | 'unlisted' | 'private' | 'deleted'`; `description` is optional and may be `null` for an empty description. The answer is the new binder with its internal `id` and public `publicId`.
 
-- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+- **Endpoint**: `POST /v1/trade-binders`
 
+- **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
 ```typescript
 const binder = await moxfield.tradeBinders.create({
   description: 'Commander staples',
@@ -1793,17 +2324,42 @@ const binder = await moxfield.tradeBinders.create({
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Binder name; trimmed and required |
+| `visibility` | `VisibilityType` | Who can see the binder |
+| `description` | `string \| null` | Optional description; `null` keeps it empty |
+
 ### `update(id: string, options: TradeBinderUpdateOptions): Promise<TradeBinderType>`
 
 Edits one trade binder (`PUT /v1/trade-binders/{id}`). `id` is the internal binder id from `list()`, not its `publicId`. At least one of `name`, `description` or `visibility` is required; `description: null` clears it and omitting a field keeps the current value. The answer is the updated binder.
 
+- **Endpoint**: `PUT /v1/trade-binders/{id}`
+
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
+```typescript
+const binder = await moxfield.tradeBinders.update('binder-1', { name: 'Staples', visibility: 'public' });
+console.log(binder.publicId);
+```
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | New binder name |
+| `description` | `string \| null` | New description; `null` clears it |
+| `visibility` | `VisibilityType` | New visibility |
 
 ### `delete(id: string, options?: TradeBinderDeleteOptions): Promise<void>`
 
 Deletes one trade binder (`DELETE /v1/trade-binders/{id}`). Pass `deleteCards: true` to delete the cards stored in the binder too; otherwise they stay in the collection. A blank id throws before sending and Moxfield answers without a body.
 
+- **Endpoint**: `DELETE /v1/trade-binders/{id}`
+
 - **Auth**: required
+```typescript
+await moxfield.tradeBinders.delete('binder-1', { deleteCards: true });
+```
+| Option | Type | Description |
+|---|---|---|
+| `deleteCards` | `boolean` | Also delete cards stored in the binder |
 
 ### `list(): Promise<TradeBinderType[]>`
 
@@ -1811,7 +2367,6 @@ Lists every trade binder of the signed-in account (`GET /v1/trade-binders`). The
 
 - **Endpoint**: `GET /v1/trade-binders`
 - **Auth**: required; without a session it throws `UnauthenticatedMoxfieldError` before sending
-
 ```typescript
 const binders = await moxfield.tradeBinders.list();
 
@@ -1824,6 +2379,7 @@ Searches one trade binder (`GET /v1/trade-binders/{publicId}/search`), one page 
 
 The answer carries the binder itself in `tradeBinder` and its cards in `data`, as collection items: the same shape `collection.search()` returns, so a binder entry and a collection entry are interchangeable.
 
+- **Endpoint**: `GET /v1/trade-binders/{publicId}/search`
 ```typescript
 const page = await moxfield.tradeBinders.get('oEWXWHM5eEGMmopExLWRCA', { pageSize: 50 });
 
@@ -1831,6 +2387,27 @@ for (const item of page.data) {
   console.log(item.quantity, item.card.name);
 }
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `q` | `string` | Scryfall-style card query |
+| `condition` | `'mint' \| 'nearMint' \| 'slightlyPlayed' \| 'moderatelyPlayed' \| 'heavilyPlayed' \| 'damaged'` | Only the copies in that condition |
+| `finish` | `'nonFoil' \| 'foil' \| 'etched' \| 'glossy'` | Only the copies with that finish |
+| `game` | `'paper' \| 'mtgo' \| 'arena'` | Only the copies in that game |
+| `rarity` | `RarityType` | Only the cards of that rarity |
+| `setId` | `string` | Only the cards of that set |
+| `deckId` | `string` | Only the copies assigned to that deck |
+| `tradeBinderId` | `string` | Only the copies inside that trade binder |
+| `cardLanguageId` | `string` | Only the copies in that language (`LD58x` is English) |
+| `notes` | `string` | Free-text match on the copy notes |
+| `isAlter` / `isProxy` | `boolean` | Filter by the alter and playtest flags; `false` is a filter, `undefined` sends nothing |
+| `priceMinimum` / `priceMaximum` | `number` | Price range of the copies |
+| `pricingProvider` | `string` | Provider code the prices and totals are quoted for |
+| `sortColumn` | `string` | Column to sort by; the collection page defaults to `cardName` |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+| `searchSessionId` | `string` | Search session from a previous page, to keep paging the same search |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Items per page, 1–100 |
 
 ## Curated Lists
 
@@ -1840,6 +2417,7 @@ Methods on `moxfield.curatedDecks`. Curated lists (formerly bookmarks) are share
 
 Lists the signed-in account's curated lists (`GET /v1/curated-decks`) with pagination and optional `sortType`/`sortDirection`. Each `CuratedDeckSummaryType` carries `id`, `name`, `description`, `likeCount`, `deckCount`, `visibility`, `createdByUser`, `createdAtUtc` and `lastUpdatedAtUtc`.
 
+- **Endpoint**: `GET /v1/curated-decks`
 ```typescript
 const page = await moxfield.curatedDecks.list({ pageNumber: 1, pageSize: 25 });
 for (const list of page.data) {
@@ -1847,42 +2425,110 @@ for (const list of page.data) {
 }
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
+| `sortType` | `string` | Sort field for `byUser()`, for example `name` |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+
 ### `byUser(username: string, options?: CuratedDeckListOptions): Promise<CuratedDeckListPageType>`
 
 Lists one page of curated lists by a user (`GET /v1/curated-decks/by-user/{userName}/all`). Supports `pageNumber`, `pageSize`, `sortType` (`name`, …) and `sortDirection` (`ascending`/`descending`).
 
+- **Endpoint**: `GET /v1/curated-decks/by-user/{userName}/all`
 ```typescript
 const page = await moxfield.curatedDecks.byUser('Moxfield', { sortDirection: 'ascending', sortType: 'name' });
 ```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
+| `sortType` | `string` | Sort field for `byUser()`, for example `name` |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
 
 ### `get(id: string): Promise<CuratedDeckDetailType>`
 
 Reads one curated list (`GET /v1/curated-decks/{id}`). The `CuratedDeckDetailType` adds `hashtags` and the first page of `decks` (`CuratedDeckEntryType`: `createdAtUtc`, optional `folder`, and the `DeckSearchItemType` under `deck`).
 
+- **Endpoint**: `GET /v1/curated-decks/{id}`
+```typescript
+const list = await moxfield.curatedDecks.get('JoXWA');
+console.log(list.name, list.decks.totalResults);
+```
+
 ### `decks(id: string, options?: PaginationOptions): Promise<CuratedDeckDecksPageType>`
 
 Lists one page of the decks in a curated list (`GET /v1/curated-decks/{id}/decks`).
+
+- **Endpoint**: `GET /v1/curated-decks/{id}/decks`
+```typescript
+const decks = await moxfield.curatedDecks.decks('JoXWA', { pageNumber: 1, pageSize: 25 });
+console.log(decks.data.length);
+```
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
 
 ### `viewer(id: string): Promise<CuratedDeckViewerType>`
 
 Reads the signed-in viewer state for a list (`GET /v1/curated-decks/{id}/viewer`): `notes`, `isLiked` and `isPinned`.
 
+- **Endpoint**: `GET /v1/curated-decks/{id}/viewer`
+```typescript
+const viewer = await moxfield.curatedDecks.viewer('JoXWA');
+console.log(viewer.isLiked, viewer.isPinned);
+```
+
 ### `addDeck(id: string, options: CuratedDeckAddDeckOptions): Promise<void>`
 
 Adds one deck to a curated list (`POST /v1/curated-decks/{id}/decks`). `deckId` is the internal deck id (`decks[].id`); `folder` is an optional label inside the list. Answers without a body.
+
+- **Endpoint**: `POST /v1/curated-decks/{id}/decks`
+```typescript
+await moxfield.curatedDecks.addDeck('JoXWA', { deckId: 'owMN9j', folder: 'Ramp' });
+```
+| Option | Type | Description |
+|---|---|---|
+| `deckId` | `string` | Internal deck id (`decks[].id`) to add |
+| `folder` | `string` | Optional folder label inside the list |
 
 ### `removeDeck(id: string, deckId: string): Promise<void>`
 
 Removes one deck from a curated list (`DELETE /v1/curated-decks/{id}/decks/{deckId}`). Answers without a body.
 
-### `like(id: string)` / `unlike(id: string): Promise<void>`
+- **Endpoint**: `DELETE /v1/curated-decks/{id}/decks/{deckId}`
+```typescript
+await moxfield.curatedDecks.removeDeck('JoXWA', 'owMN9j');
+```
 
-Likes or unlikes one curated list (`POST /v1/curated-decks/{id}/like` / `unlike`). Both answer without a body; Moxfield rejects liking your own list with a `400`.
+### `like(id: string): Promise<void>`
+
+Likes one curated list (`POST /v1/curated-decks/{id}/like`). Needs `auth` and answers without a body; liking your own list is rejected by Moxfield with `400`.
+
+- **Endpoint**: `POST /v1/curated-decks/{id}/like`
+- **Auth**: required
+```typescript
+await moxfield.curatedDecks.like('JoXWA');
+```
+
+### `unlike(id: string): Promise<void>`
+
+Removes the like from one curated list (`POST /v1/curated-decks/{id}/unlike`). Needs `auth` and answers without a body.
+
+- **Endpoint**: `POST /v1/curated-decks/{id}/unlike`
+- **Auth**: required
+```typescript
+await moxfield.curatedDecks.unlike('JoXWA');
+```
 
 ### `create(options: CuratedDeckCreateOptions): Promise<CuratedDeckCreatedType>`
 
 Creates a curated list (`POST /v1/curated-decks`). `name` is required and trimmed; `description`, `notes`, `visibility` and an initial `deckId` are optional and only sent when defined. Returns `{ id }` of the new list.
 
+- **Endpoint**: `POST /v1/curated-decks`
 ```typescript
 const created = await moxfield.curatedDecks.create({
   description: 'Ramp decks',
@@ -1892,13 +2538,37 @@ const created = await moxfield.curatedDecks.create({
 console.log(created.id);
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | List name; trimmed and required |
+| `description` | `string` | Optional description |
+| `notes` | `string` | Optional private notes |
+| `visibility` | `VisibilityType` | List visibility |
+| `deckId` | `string` | Optional deck id to seed the list with |
+
 ### `update(id: string, options: CuratedDeckUpdateOptions): Promise<void>`
 
 Edits one curated list (`PUT /v1/curated-decks/{id}`). `name` is required; `description`, `notes` and `visibility` are optional and only defined fields are sent. The response has no body.
 
+- **Endpoint**: `PUT /v1/curated-decks/{id}`
+```typescript
+await moxfield.curatedDecks.update('JoXWA', { description: 'Updated', name: 'List test' });
+```
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | List name; trimmed and required |
+| `description` | `string` | Optional description |
+| `notes` | `string` | Optional private notes |
+| `visibility` | `VisibilityType` | List visibility |
+
 ### `delete(id: string): Promise<void>`
 
 Deletes one curated list (`DELETE /v1/curated-decks/{id}`). Answers without a body.
+
+- **Endpoint**: `DELETE /v1/curated-decks/{id}`
+```typescript
+await moxfield.curatedDecks.delete('JoXWA');
+```
 
 ## Anonymous startup
 
@@ -1908,6 +2578,7 @@ Methods on `moxfield.startup`. The anonymous bootstrap is public and needs no se
 
 Reads the public Moxfield bootstrap (`GET /v1/startup/anonymous`). It returns `allLists` (`gameChangers`, `extraTurns`, `massLandDenial` and `tutors`, each a map from `uniqueCardId` to `true`) and `commanderBrackets` (`rulesVersion` and `gameChangerCategories`).
 
+- **Endpoint**: `GET /v1/startup/anonymous`
 ```typescript
 const startup = await moxfield.startup.anonymous();
 
@@ -1923,7 +2594,6 @@ Methods on `moxfield.account`.
 Bootstraps the whole context of the signed-in account in one request: the session credentials, the profile, the users it follows, the muted users, the wish list with its viewer state, the Commander card lists and the Commander bracket categories. It authenticates with the refresh cookie, like a renewal does, so the session needs `refreshToken`; without one the call throws `UnauthenticatedMoxfieldError` before making any request.
 
 - **Endpoint**: `POST /v1/startup/authenticated`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1951,7 +2621,6 @@ The context has one schema per section, and each one is exported as a type of it
 Reads the notification delivery preferences of the signed-in account: one entry per notification type and subscription channel with its email, browser-push and device-push booleans. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session. The private `GET /v1/users/details/{userName}` endpoint is moderator/support-only (it answers `401` to a normal session), so `account.details()` is intentionally not exposed; the account's own profile and preferences come from `account.startup()`.
 
 - **Endpoint**: `GET /v1/notifications/preferences`
-
 ```typescript
 const preferences = await moxfield.account.notificationPreferences();
 
@@ -1960,26 +2629,126 @@ const emailTypes = preferences
   .map(preference => preference.notificationType);
 ```
 
-### `setProfileImage(file: Blob)` / `deleteProfileImage()` / `setBanner(file: Blob)` / `deleteBanner()`
+### `setProfileImage(file: Blob): Promise<void>`
 
-Uploads or removes the avatar (`/v1/users/profile/image`) and the banner (`/v1/users/profile/background-image`). Uploads send multipart form data with a `file` field preserving the boundary; deletes resolve with nothing. All four require `auth`.
+Uploads the profile avatar (`POST /v1/users/profile/image`) as multipart form data with a `file` field. Needs `auth` and resolves with nothing.
 
-### `setDateOfBirth(dateOfBirth: string)` / `setCollectionVisibility(visibility)` / `setContentPreferences(matureContentPref: string)` / `setViewSettings(settings)` / `setUserPreferences(preferences)`
+- **Endpoint**: `POST /v1/users/profile/image`
+- **Auth**: required
+```typescript
+await moxfield.account.setProfileImage(new Blob(['avatar'], { type: 'image/png' }));
+```
 
-Writes account preferences: birth date (`POST /v1/users/date-of-birth` with `{ dateOfBirth }`), collection visibility (`PUT /v1/users/collection-visibility` with `{ visibility }`), mature-content pref (`PUT /v1/users/content-preferences` with `{ matureContentPreference }`), deck view settings (`PUT /v1/users/view-settings`) and per-user preferences (`PUT /v1/user-preferences`). All need `auth`, validate inputs on `/strict` and resolve with nothing.
+### `deleteProfileImage(): Promise<void>`
+
+Deletes the profile avatar (`DELETE /v1/users/profile/image`). Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `DELETE /v1/users/profile/image`
+- **Auth**: required
+```typescript
+await moxfield.account.deleteProfileImage();
+```
+
+### `setBanner(file: Blob): Promise<void>`
+
+Uploads the profile banner (`POST /v1/users/profile/background-image`) as multipart form data with a `file` field. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `POST /v1/users/profile/background-image`
+- **Auth**: required
+```typescript
+await moxfield.account.setBanner(new Blob(['banner'], { type: 'image/png' }));
+```
+
+### `deleteBanner(): Promise<void>`
+
+Deletes the profile banner (`DELETE /v1/users/profile/background-image`). Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `DELETE /v1/users/profile/background-image`
+- **Auth**: required
+```typescript
+await moxfield.account.deleteBanner();
+```
+
+### `setDateOfBirth(dateOfBirth: string): Promise<void>`
+
+Sets the date of birth (`POST /v1/users/date-of-birth`) with a JSON body `{ dateOfBirth }`. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `POST /v1/users/date-of-birth`
+- **Auth**: required
+```typescript
+await moxfield.account.setDateOfBirth('1990-01-01');
+```
+
+### `setCollectionVisibility(collectionVisibility: VisibilityType): Promise<void>`
+
+Sets the collection visibility (`PUT /v1/users/collection-visibility`) with a JSON body `{ visibility }`. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/users/collection-visibility`
+- **Auth**: required
+```typescript
+await moxfield.account.setCollectionVisibility('public');
+```
+
+### `setContentPreferences(matureContentPref: string): Promise<void>`
+
+Saves the mature-content preference (`PUT /v1/users/content-preferences`). Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/users/content-preferences`
+- **Auth**: required
+```typescript
+await moxfield.account.setContentPreferences('noMatureContent');
+```
+
+### `setViewSettings(settings: AccountViewSettingsType): Promise<void>`
+
+Saves the account deck view settings (`PUT /v1/users/view-settings`) with the `AccountViewSettingsType` object as the JSON body. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/users/view-settings`
+- **Auth**: required
+```typescript
+await moxfield.account.setViewSettings({
+  collectionStyle: 'arena',
+  foilMode: 'animated',
+  groupBy: 'type',
+  ignoreAuthorOverrides: false,
+  sortBy: 'name',
+  useMana: true,
+  usePrice: false,
+  useSet: false,
+  viewMode: 'table',
+});
+```
+
+### `setUserPreferences(preferences: Record<string, boolean | number | string>): Promise<void>`
+
+Saves one or more per-user preferences (`PUT /v1/user-preferences`) with the preferences object as the JSON body. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/user-preferences`
+- **Auth**: required
+```typescript
+await moxfield.account.setUserPreferences({ defaultPageSize: 50, useOldDeckEditor: false });
+```
 
 ### `updateProfile(options: ProfileUpdateOptions): Promise<void>`
 
 Updates the public profile (`displayName`, `location`, `preferredPronouns`, `profile`) with a JSON body. Needs `auth` and resolves with nothing.
 
 - **Endpoint**: `PUT /v1/users/profile`
+```typescript
+await moxfield.account.updateProfile({ displayName: 'MoxfieldTester', location: 'Spain' });
+```
+| Option | Type | Description |
+|---|---|---|
+| `displayName` | `string` | Public display name |
+| `location` | `string` | Public location |
+| `preferredPronouns` | `string` | Preferred pronouns |
+| `profile` | `string` | Public profile text |
 
 ### `logout(): Promise<void>`
 
 Closes the current session. The refresh cookie it invalidates stops working, so the caller has to sign in again to get a new one. It needs `auth`; without a session it throws `UnauthenticatedMoxfieldError` instead of sending an anonymous request.
 
 - **Endpoint**: `POST /v2/account/logout`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -1995,7 +2764,6 @@ await moxfield.account.logout();
 Revokes every session of the account, including the ones opened on other devices, so every stored refresh cookie stops working. It needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
 
 - **Endpoint**: `POST /v1/account/logout-everywhere`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2017,21 +2785,39 @@ Methods on `moxfield.notifications` (served by `api2.moxfield.com`).
 Reads one page of the signed-in account notifications with optional `limit`, `action` and `timestamp` cursors. Each entry carries its `type`, `notificationType`, `createdAtUtc`, `isRead` and optional `deck`/`items`/`itemCount`. Needs `auth`.
 
 - **Endpoint**: `GET /notifications?limit=&action=&timestamp=`
+```typescript
+const page = await moxfield.notifications.list({ limit: 25 });
+console.log(page.unreadCount, page.data.length);
+```
+| Option | Type | Description |
+|---|---|---|
+| `limit` | `number` | Page size, 1–100 |
+| `action` | `string` | Optional cursor action |
+| `timestamp` | `string` | Optional cursor timestamp |
 
 ### `markAllRead(): Promise<void>`
 
 Marks every notification of the signed-in account as read (`POST /notifications/mark-as-read/all`). Needs `auth` and resolves with nothing.
 
+- **Endpoint**: `POST /notifications/mark-as-read/all`
+```typescript
+await moxfield.notifications.markAllRead();
+```
+
 ### `setPreferences(preferences: NotificationPreferenceType): Promise<void>`
 
 Replaces the account notification delivery preferences (`PUT /v1/notifications/preferences`). On `moxfield-api/strict` each entry is validated against the shared preference schema before sending. Needs `auth` and resolves with nothing.
+
+- **Endpoint**: `PUT /v1/notifications/preferences`
+```typescript
+await moxfield.notifications.setPreferences(preferences);
+```
 
 ### `unreadCount(): Promise<UnreadNotificationCountType>`
 
 Reads the unread notification badge count. Needs `auth`.
 
 - **Endpoint**: `GET /notifications/unread-count`
-
 ```typescript
 const { data, unreadCount } = await moxfield.notifications.list();
 const badge = await moxfield.notifications.unreadCount();
@@ -2053,7 +2839,6 @@ pass the printing `id` when the printing matters and use `editions()` when you
 have an oracle identity.
 
 - **Endpoint**: `GET /v1/cards/{id}`
-
 ```typescript
 const card = await moxfield.cards.byId('6gveR');
 ```
@@ -2065,7 +2850,6 @@ itself. A blank set code or collector number is rejected with a `TypeError`; an
 unknown pair throws a `MoxfieldError` with status `404`.
 
 - **Endpoint**: `GET /v1/cards/{setCode}/{collectorNumber}`
-
 ```typescript
 const card = await moxfield.cards.bySet('mh1', 254);
 ```
@@ -2082,7 +2866,6 @@ single request. An empty list, or one with a blank id, is rejected with a
 `TypeError` before any request.
 
 - **Endpoint**: `GET /v1/cards/cheapest-printings`
-
 ```typescript
 const cheapest = await moxfield.cards.cheapestPrintings(['EZyKV', 'LK7Nd']);
 
@@ -2105,7 +2888,6 @@ also a printing id, while `editions('EZyKV')` answers the 149 printings of Sol
 Ring. Read the `id` field of the card and pass that.
 
 - **Endpoint**: `GET /v2/cards/details/{id}`
-
 ```typescript
 const { card, editions } = await moxfield.cards.details('6gveR');
 ```
@@ -2125,7 +2907,6 @@ prefer that one when the card is needed as well. A blank id is rejected with a
 `TypeError`.
 
 - **Endpoint**: `GET /v3/cards/editions/{uniqueCardId}`
-
 ```typescript
 const editions = await moxfield.cards.editions('EZyKV');
 ```
@@ -2142,7 +2923,6 @@ printing matters. A blank name is rejected with a `TypeError` before any request
 an unknown name and set pair throws a `MoxfieldError` with status `404`.
 
 - **Endpoint**: `GET /v2/cards/lookup`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2168,7 +2948,6 @@ payload (an ambiguous or unmatched name), `named()` throws
 `NotFoundMoxfieldError`.
 
 - **Endpoint**: `GET /v2/cards/named`
-
 ```typescript
 const card = await moxfield.cards.named('sol rin');
 ```
@@ -2185,7 +2964,6 @@ provider is an absent value, not a zero. The id is the printing id (`id`), not
 the `uniqueCardId`; a blank id is rejected with a `TypeError`.
 
 - **Endpoint**: `GET /v2/cards/{id}/prices`
-
 ```typescript
 const history = await moxfield.cards.prices('LK7Nd');
 
@@ -2210,7 +2988,6 @@ ruling carries its `source` (`wotc` today), the date it was `publishedAt` and th
 is not an error; a blank id is rejected with a `TypeError`.
 
 - **Endpoint**: `GET /v3/cards/rulings/{uniqueCardId}`
-
 ```typescript
 const rulings = await moxfield.cards.rulings('kpxN0');
 
@@ -2242,7 +3019,6 @@ the card with `match: 'fallback'`. Only a name that does not resolve throws a
 stay the same.
 
 - **Endpoint**: `GET /v1/card-scanning/lookup`
-
 ```typescript
 const { card, match } = await moxfield.cards.scan('Sol Ring', { collectorNumber: 57, set: 'ecc' });
 
@@ -2270,7 +3046,6 @@ there is no page size to configure; `hasMore` tells whether another page exists.
 `totalCards` is the size of the whole result set, not of the page.
 
 - **Endpoint**: `GET /v2/cards/search`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2302,7 +3077,6 @@ Methods on `moxfield.cardsNamed`.
 Fuzzy card name search. Returns up to `count` matching cards (default: `10`).
 
 - **Endpoint**: `GET /v3/cards/named`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2321,7 +3095,6 @@ const results = await moxfield.cardsNamed.findByName('Ozai', 5);
 Returns the single best match for a card name, or `undefined` if none found. It is `findByName(q, 1)` taking the first card.
 
 - **Endpoint**: `GET /v3/cards/named` (with `count=1`)
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2334,48 +3107,144 @@ const card = await moxfield.cardsNamed.findFirstByName('Ozai, the Phoenix King')
 
 Methods on `moxfield.users`.
 
-### `blocked(): Promise<UserBlockedEntryType[]>` / `muted(): Promise<UserMutedEntryType[]>`
+### `blocked(): Promise<UserBlockedEntryType[]>`
 
-Lists the users blocked or muted by the signed-in account, with the timestamp and the user summary of each entry. Both need `auth` and throw `UnauthenticatedMoxfieldError` without a session.
+Lists the users blocked by the signed-in account (`GET /v1/users/blocked`) with the timestamp and user summary of each entry. Needs `auth`.
 
-- **Endpoints**: `GET /v1/users/blocked`, `GET /v1/users/muted`
+- **Endpoint**: `GET /v1/users/blocked`
+- **Auth**: required
+```typescript
+const blocked = await moxfield.users.blocked();
+console.log(blocked.map(entry => entry.user.userName));
+```
 
-### `block(username: string)` / `unblock(id: string)` / `mute(username: string)` / `unmute(username: string)`
+### `muted(): Promise<UserMutedEntryType[]>`
 
-Blocks or unblocks a user (by entry id returned from `blocked()`) and mutes or unmutes a user by name. All four need `auth`, reject blank values before sending and resolve with nothing.
+Lists the users muted by the signed-in account (`GET /v1/users/muted`) with the timestamp and user summary of each entry. Needs `auth`.
 
-- **Endpoints**: `POST /v1/users/{userName}/block`, `DELETE /v1/users/blocked/{id}`, `POST /v1/users/{userName}/mute`, `DELETE /v1/users/muted/{userName}`
+- **Endpoint**: `GET /v1/users/muted`
+- **Auth**: required
+```typescript
+const muted = await moxfield.users.muted();
+console.log(muted.map(entry => entry.user.userName));
+```
+### `block(username: string): Promise<void>`
 
-### `follow(username: string): Promise<UserSummaryType>` / `unfollow(username: string): Promise<void>`
+Blocks one user (`POST /v1/users/{userName}/block`). Needs `auth`, rejects a blank user name before sending and resolves with nothing.
 
-Follows or unfollows one Moxfield user. Follow returns the followed user summary; unfollow answers without a body. Both need `auth` and reject a blank user name before sending.
+- **Endpoint**: `POST /v1/users/{userName}/block`
+- **Auth**: required
+```typescript
+await moxfield.users.block('friend');
+```
 
-- **Endpoints**: `POST /v1/users/follow/{userName}`, `POST /v1/users/unfollow/{userName}`
+### `unblock(id: string): Promise<void>`
 
-### `followers(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>` / `following(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`
+Removes one block by entry id returned from `blocked()` (`DELETE /v1/users/blocked/{id}`). Needs `auth`, rejects a blank id before sending and resolves with nothing.
 
-Reads one page of a user's public followers or following list. No session is needed; the user name is encoded in the path and pagination follows the shared options.
+- **Endpoint**: `DELETE /v1/users/blocked/{id}`
+- **Auth**: required
+```typescript
+await moxfield.users.unblock(blocked[0].id);
+```
 
-- **Endpoints**: `GET /v1/users/{userName}/followers`, `GET /v1/users/{userName}/following`
+### `mute(username: string): Promise<void>`
 
+Mutes one user (`POST /v1/users/{userName}/mute`). Needs `auth`, rejects a blank user name before sending and resolves with nothing.
+
+- **Endpoint**: `POST /v1/users/{userName}/mute`
+- **Auth**: required
+```typescript
+await moxfield.users.mute('friend');
+```
+
+### `unmute(username: string): Promise<void>`
+
+Unmutes one user (`DELETE /v1/users/muted/{userName}`). Needs `auth`, rejects a blank user name before sending and resolves with nothing.
+
+- **Endpoint**: `DELETE /v1/users/muted/{userName}`
+- **Auth**: required
+```typescript
+await moxfield.users.unmute('friend');
+```
+### `follow(username: string): Promise<UserSummaryType>`
+
+Follows one Moxfield user (`POST /v1/users/follow/{userName}`) and returns the followed user summary. Needs `auth` and rejects a blank user name before sending.
+
+- **Endpoint**: `POST /v1/users/follow/{userName}`
+- **Auth**: required
+```typescript
+const followed = await moxfield.users.follow('Au57inC');
+console.log(followed.userName);
+```
+
+### `unfollow(username: string): Promise<void>`
+
+Unfollows one Moxfield user (`POST /v1/users/unfollow/{userName}`). Needs `auth`, rejects a blank user name before sending and answers without a body.
+
+- **Endpoint**: `POST /v1/users/unfollow/{userName}`
+- **Auth**: required
+```typescript
+await moxfield.users.unfollow('Au57inC');
+```
+### `followers(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`
+
+Reads one page of a user's public followers list (`GET /v1/users/{userName}/followers`). No session is needed; the user name is encoded in the path.
+
+- **Endpoint**: `GET /v1/users/{userName}/followers`
+```typescript
+const followers = await moxfield.users.followers('MoxfieldTester', { pageNumber: 1, pageSize: 25 });
+console.log(followers.data.length);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
+
+### `following(userName: string, options?: PaginationOptions): Promise<UserRelationPageType>`
+
+Reads one page of the users a user follows (`GET /v1/users/{userName}/following`). No session is needed; the user name is encoded in the path.
+
+- **Endpoint**: `GET /v1/users/{userName}/following`
+```typescript
+const following = await moxfield.users.following('MoxfieldTester', { pageNumber: 1, pageSize: 25 });
+console.log(following.data.length);
+```
+
+| Option | Type | Description |
+|---|---|---|
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Results per page, 1–100 |
 ### `dashboard(options?: UserDashboardOptions): Promise<UserDashboardType>`
 
 Reads the dashboard feed with the requested page sizes (`followingPageSize`, `allPageSize`), returned as `followingDecks` pages.
 
 - **Endpoint**: `GET /v2/dashboards/user`
+```typescript
+const dashboard = await moxfield.users.dashboard({ allPageSize: 10, followingPageSize: 10 });
+console.log(dashboard.followingDecks.totalResults);
+```
+| Option | Type | Description |
+|---|---|---|
+| `followingPageSize` | `number` | Page size of the following-decks feed, 1–100 |
+| `allPageSize` | `number` | Page size of the all-decks feed, 1–100 |
 
 ### `follows(): Promise<UserFollowsMapType>`
 
 Reads the follow maps of the signed-in account (`following` and `followers`, each user name to a boolean). Needs `auth` and throws `UnauthenticatedMoxfieldError` without a session.
 
 - **Endpoint**: `GET /v1/users/follows`
+```typescript
+const follows = await moxfield.users.follows();
+console.log(Object.keys(follows.following).length);
+```
 
 ### `findById(username: string): Promise<UserProfileType>`
 
 Fetches a public user profile by its exact Moxfield user name. The profile includes follower/following/deck counts, the "user since" date, visibility settings, external sites and the full badge objects. An empty user name is rejected with a `TypeError` before any request; unknown users throw a `MoxfieldError` with status `404`.
 
 - **Endpoint**: `GET /v1/users/{username}`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2389,7 +3258,6 @@ const profile = await moxfield.users.findById('Au57inC');
 Single-page wrapper around the user search endpoint, with the same pagination metadata as deck search (`pageNumber`, `pageSize`, `totalPages`, `totalResults`, `data`). `filter` is a free-text user name filter of at least 3 characters; Moxfield rejects shorter filters with a `400`, so the filter is validated client-side and a `TypeError` is thrown before any request is made.
 
 - **Endpoint**: `GET /v2/users/search-sfw`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2408,7 +3276,6 @@ const page = await moxfield.users.search('aur', { pageNumber: 1, pageSize: 20 })
 Fetches the public top-users payload: `topNewestUsers`, `topViewedUsers`, `topFollowedUsers` and `spotlightUser`. The first three are user summaries (`userName`, `displayName`, `profileImageUrl` when available, `badges`); the spotlight is a full profile.
 
 - **Endpoint**: `GET /v2/users/top`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2422,7 +3289,6 @@ for (const user of top.topViewedUsers) {
 ```
 
 > **Decks by user:** the users API has no dedicated decks endpoint; Moxfield's own profile page uses the public deck search with the `authorUserNames` filter. It only returns public decks. For the signed-in account's whole library, including private and unlisted decks, use `decks.list()`.
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2447,7 +3313,6 @@ Lists the named categories a deck can belong to (`cEDH`, `Casual`, `Combo`, …)
 Listing is the only hub read — there is no endpoint to fetch a single hub (`GET /v1/hubs/{id}` answers `405`). Once you have a hub name, pass it to the deck search:
 
 - **Endpoint**: `GET /v1/hubs`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2474,7 +3339,6 @@ Methods on `moxfield.sets`. All three set reads are public and need no session.
 Reads one set and the cards it contains (`GET /sets/{code}`). `code` is the set code (`abbreviation`), for example `lea`; a blank code is rejected with a `TypeError` before sending and the value is encoded once. An unknown code throws a `MoxfieldError` with status `404`. `set` has the same `SetType` shape as `list()` and `cards` carries full card payloads, the same `CardType` shape `cards.byId()` returns.
 
 - **Endpoint**: `GET /sets/{code}`
-
 ```typescript
 const { cards, set } = await moxfield.sets.get('lea');
 
@@ -2486,7 +3350,6 @@ console.log(set.name, cards.length);
 Lists every set Moxfield knows (`GET /sets`). The answer is the whole array, not a page; each `SetType` carries its `id`, `name`, `abbreviation` (the set code), `setType`, `cardCount`, `isDigital`, `isFoilOnly`, `releasedAt`, `lastUpdatedAtUtc` and `imageSequence`. `releasedAt` and `lastUpdatedAtUtc` are `Date` values.
 
 - **Endpoint**: `GET /sets`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2501,7 +3364,6 @@ const alpha = sets.find(set => set.abbreviation === 'lea');
 Lists the sets Moxfield has announced but not released yet (`GET /sets/upcoming`). Each entry has the same `SetType` shape as `list()`, with `releasedAt` carrying the announced date.
 
 - **Endpoint**: `GET /sets/upcoming`
-
 ```typescript
 const upcoming = await moxfield.sets.upcoming();
 
@@ -2519,7 +3381,6 @@ Methods on `moxfield.tournaments`. Both reads are public and need no session.
 Reads one tournament and the decks that finished in it (`GET /tournaments/{id}`). The response carries the tournament metadata plus `decks`, one entry per player with `playerName`, `rank`, `wins`, `losses` and the `DeckSearchItemType` of their deck. A blank id is rejected with a `TypeError`; an unknown id throws a `MoxfieldError` with status `404`.
 
 - **Endpoint**: `GET /tournaments/{id}`
-
 ```typescript
 const tournament = await moxfield.tournaments.get('L4Mwr');
 
@@ -2531,7 +3392,6 @@ console.log(tournament.name, tournament.decks[0]?.deck.name);
 Lists tournaments page by page (`GET /tournaments`). Filters by `format`, `minDate`, `maxDate`, `minPlayers` and `maxPlayers`; pagination uses `pageNumber`/`pageSize`. Dates are returned as `Date` values in `when`, `createdAtUtc` and `lastUpdatedAtUtc`.
 
 - **Endpoint**: `GET /tournaments`
-
 ```typescript
 const page = await moxfield.tournaments.list({ format: 'modern', minPlayers: 8, pageSize: 20 });
 
@@ -2567,6 +3427,7 @@ Searches packages in one view:
 
 `q` is an alias for `deckName`; `filter`, pagination and sorting accept the same shorthands as deck search. Each result is a `PackageType`, the deck-search shape with `format: "package"`.
 
+- **Endpoints**: `GET /v1/packages/search-sfw`, `GET /v1/packages/search`, `GET /v1/packages/liked/search`, `GET /v1/packages/followed/search`, `GET /v1/packages/bookmarked/search`, `GET /v1/packages/personal/search`
 ```typescript
 const page = await moxfield.packages.search('sfw', { filter: 'combo', pageSize: 10 });
 
@@ -2575,10 +3436,22 @@ for (const item of page.data) {
 }
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `deckName` | `string` | Package name filter |
+| `filter` | `string` | Free-text filter forwarded to Moxfield |
+| `q` | `string` | Alias for `deckName` |
+| `sort` | `'mostLiked' \| 'mostViewed' \| 'recent'` | Convenience sort shorthand |
+| `sortType` | `DeckSearchSortType` | Sort field |
+| `sortDirection` | `'ascending' \| 'descending'` | Sort direction |
+| `pageNumber` | `number` | Page to fetch (default: `1`) |
+| `pageSize` | `number` | Page size, 1–100 |
+
 ### `list(): Promise<PackageListType>`
 
 Reads the signed-in package dashboard (`GET /v1/packages`): `owned` and `liked` package arrays plus `pinnedPackageIds`. Needs `auth`.
 
+- **Endpoint**: `GET /v1/packages`
 ```typescript
 const dashboard = await moxfield.packages.list();
 
@@ -2589,6 +3462,7 @@ console.log(dashboard.owned.length, dashboard.pinnedPackageIds);
 
 Creates a package (`POST /v2/packages`) with `name`, `visibility` and the optional `description`, `mainboard`/`sideboard` decklist text and `pricingProvider`. Needs `auth`; Moxfield answers without a body, so call `list()` or `search()` to read the result.
 
+- **Endpoint**: `POST /v2/packages`
 ```typescript
 await moxfield.packages.create({
   description: 'Mana ramp package',
@@ -2599,24 +3473,53 @@ await moxfield.packages.create({
 });
 ```
 
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Package name; trimmed and required |
+| `visibility` | `VisibilityType` | Package visibility |
+| `description` | `string` | Optional description |
+| `mainboard` | `string` | Optional mainboard decklist text |
+| `sideboard` | `string` | Optional sideboard decklist text |
+| `pricingProvider` | `string` | Affiliate pricing provider |
+
 ### `apply(publicId: string, deckPublicId: string): Promise<void>`
 
 Applies one package to a deck (`POST /v2/packages/{publicId}/apply-to/{deckPublicId}`). Both identifiers are trimmed, encoded and required; needs `auth` and answers without a body.
 
+- **Endpoint**: `POST /v2/packages/{publicId}/apply-to/{deckPublicId}`
 ```typescript
 await moxfield.packages.apply('pkg-public-id', 'deck-public-id');
 ```
 
-### `pin(packageId: string)` / `unpin(packageId: string)` / `reorderPins(packageIds: string[])`
+### `pin(packageId: string): Promise<void>`
 
-Pins or unpins one package (`POST`/`DELETE /packages/pins/{id}`) and rewrites the pinned order (`PUT /packages/pins/order`, body `{ packageIds }`). `packageId` and every `packageIds` entry are the **internal** package `id` from `search()`/`list()` (not `publicId`; `apply()` uses `publicId`). Every call needs `auth`, rejects blank ids and answers without a body.
+Pins one package (`POST /packages/pins/{id}`). `packageId` is the **internal** package `id` from `search()`/`list()` (not `publicId`). Needs `auth`, rejects a blank id and answers without a body.
 
+- **Endpoint**: `POST /packages/pins/{id}`
+- **Auth**: required
 ```typescript
-await moxfield.packages.pin('pkg-public-id');
-await moxfield.packages.reorderPins(['pkg-2', 'pkg-1']);
-await moxfield.packages.unpin('pkg-public-id');
+await moxfield.packages.pin('rQGGgR');
 ```
 
+### `unpin(packageId: string): Promise<void>`
+
+Unpins one package (`DELETE /packages/pins/{id}`). `packageId` is the internal package `id`, not `publicId`. Needs `auth`, rejects a blank id and answers without a body.
+
+- **Endpoint**: `DELETE /packages/pins/{id}`
+- **Auth**: required
+```typescript
+await moxfield.packages.unpin('rQGGgR');
+```
+
+### `reorderPins(packageIds: string[]): Promise<void>`
+
+Rewrites the pinned package order (`PUT /packages/pins/order`, body `{ packageIds }`). Every entry must be an internal package `id`, not `publicId`. Needs `auth`, rejects blank ids and answers without a body.
+
+- **Endpoint**: `PUT /packages/pins/order`
+- **Auth**: required
+```typescript
+await moxfield.packages.reorderPins(['rQGGgR', 'pkg-2']);
+```
 ## Commander
 
 Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [uniqueCardId]: Card } }`; the helpers unwrap that record and return a plain `CardType[]`, so callers never handle the map. Each card keeps its own `id`, `uniqueCardId`, name, set and the rest of the card metadata.
@@ -2626,7 +3529,6 @@ Methods on `moxfield.commander`. All three endpoints answer with `{ cards: { [un
 Fetches the Commander bracket game changer list.
 
 - **Endpoint**: `GET /v1/commander/game-changers`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2643,7 +3545,6 @@ for (const card of gameChangers) {
 Fetches the Commander bracket extra turn list.
 
 - **Endpoint**: `GET /v1/commander/extra-turns`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2657,7 +3558,6 @@ const extraTurns = await moxfield.commander.extraTurns();
 Fetches the Commander bracket mass land denial list.
 
 - **Endpoint**: `GET /v1/commander/mass-land-denial`
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 
@@ -2931,7 +3831,6 @@ Authenticated social, comment and card-tag tools:
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
 
 Inject a transport that passes Cloudflare:
-
 ```typescript
 import MoxfieldApi from 'moxfield-api';
 import { ClientIdentifier, initTLS, Session } from 'node-tls-client';
@@ -2955,7 +3854,6 @@ const moxfield = new MoxfieldApi({
 ### Cloudflare-friendly defaults
 
 Every request (including `account.startup()` and the session refresh) carries the web client's browser headers by default: `User-Agent` (Chrome 150), `x-moxfield-version`, `Accept`, `Accept-Language`, `Origin`, `Referer`, `Sec-Fetch-*` and `sec-ch-ua`. Override any of them per API instance with `headers`:
-
 ```typescript
 const moxfield = new MoxfieldApi({
   headers: { 'x-moxfield-version': '2026.12.20.1' },
@@ -2963,7 +3861,6 @@ const moxfield = new MoxfieldApi({
 ```
 
 `MoxfieldApi` can throttle every request of an instance, including session startup and refresh, to avoid bursty traffic:
-
 ```typescript
 const moxfield = new MoxfieldApi({
   throttle: { maxConcurrency: 2, minIntervalMs: 250 },
@@ -2973,7 +3870,6 @@ const moxfield = new MoxfieldApi({
 The MCP server enables this by default (`MOXFIELD_RATE_LIMIT_MS=250`, `MOXFIELD_MAX_CONCURRENCY=2`). The TLS transports use the `chrome_150` profile and matching User-Agent by default; in MCP/e2e override them with `MOXFIELD_TLS_PROFILE` and `MOXFIELD_USER_AGENT`. `RetryFetcher` retries `429` with `Retry-After` or exponential backoff with jitter, and never retries a `403`.
 
 When the IP is blocked by Cloudflare, configure a proxy for the MCP server with `--proxy <url>` or `MOXFIELD_PROXY_URL` (HTTP/SOCKS5, also honored by the e2e fetchers). For a custom library transport, pass `proxy` to `node-tls-client`:
-
 ```typescript
 import process from 'node:process';
 
@@ -2993,18 +3889,29 @@ Authenticated MCP tools added with the account phase include `get_notification_p
 
 - `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
 - Follower and following tools are public; the account relation tools require the MCP auth file.
+```typescript
+await client.callTool({ arguments: {}, name: 'list_following_users' });
+```
 
 ### MCP user relation write tools
 
 - `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
 - All require the MCP auth file, validate non-empty inputs and report their destructive effect.
+```typescript
+await client.callTool({ arguments: { username: 'friend' }, name: 'follow_user' });
+```
 
 ### MCP notification write tools
 
 - `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
 - Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
+```typescript
+await client.callTool({ arguments: {}, name: 'mark_all_notifications_read' });
+```
 
 ### MCP profile write tools
 
 - `update_profile`, `set_profile_image`, `delete_profile_image`, `set_profile_banner`, `delete_profile_banner`, `set_date_of_birth`, `set_collection_visibility`, `set_content_preferences`, `set_view_settings` and `set_user_preferences`.
 - Image uploads accept base64 content and a filename; every tool requires the MCP auth file and validates its input.
+```typescript
+await client.callTool({ arguments: { displayName: 'MoxfieldTester' }, name: 'update_profile' });
