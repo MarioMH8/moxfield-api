@@ -211,16 +211,14 @@ class CuratedDecksApi {
 	}
 
 	/**
-	 * Updates one curated list (`PUT /v1/curated-decks/{id}`). Only defined
-	 * fields are sent; needs `auth` and answers without a body.
+	 * Updates one curated list (`PUT /v1/curated-decks/{id}`). `name` is
+	 * required; the other defined fields are sent when present. Needs `auth`
+	 * and answers without a body.
 	 */
 	async update(id: string, options: CuratedDeckUpdateOptions): Promise<void> {
 		this.requireSession('update');
 		const path = Input.path(id, 'id');
-		const payload: Record<string, unknown> = {};
-		if (options.name !== undefined) {
-			payload['name'] = Input.required(options.name, 'name');
-		}
+		const payload: Record<string, unknown> = { name: Input.required(options.name, 'name') };
 		if (options.description !== undefined) {
 			payload['description'] = options.description;
 		}

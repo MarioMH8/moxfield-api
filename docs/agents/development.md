@@ -28,6 +28,14 @@ the zod schemas. Never edit them by hand: change the schema, run
 `bun run types:generate`, and commit the result. CI runs `types:check`, which
 regenerates in place and fails on any difference.
 
+## Curated lists coverage
+
+The curated list reads and lifecycle run against MSW fixtures in
+`src/api/curated-decks/`, and the authenticated lifecycle in
+`e2e/authenticated.e2e.ts` creates a temporary curated list, checks own/by-user
+reads, updates it, adds/removes a deck, reads the viewer and deletes it. The
+moderation endpoint `/v1/curated-decks/{id}/moderate` is out of scope.
+
 ## MCP parity guard
 
 `mcp/tools/parity.test.ts` walks the public methods of every API class, invokes every registered MCP tool against a proxy API with schema-generated inputs, and fails if a public method has no tool or a tool calls a method that no longer exists. The explicit `EXCLUSIONS` set documents any intentional exceptions.

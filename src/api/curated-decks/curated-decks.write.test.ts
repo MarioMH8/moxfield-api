@@ -65,8 +65,8 @@ describe('CuratedDecksApi.update and delete', () => {
 			visibility: 'unlisted',
 		});
 
-		await strict.update('id-1', { notes: 'Only notes' });
-		expect(await lastRequest().json()).toEqual({ notes: 'Only notes' });
+		await strict.update('id-1', { name: 'Renamed', notes: 'Only notes' });
+		expect(await lastRequest().json()).toEqual({ name: 'Renamed', notes: 'Only notes' });
 
 		await api.delete('a/b');
 		expect(requestedUrl(2).pathname).toBe('/v1/curated-decks/a%2Fb');
