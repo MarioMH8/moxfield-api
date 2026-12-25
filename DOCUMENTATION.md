@@ -2766,6 +2766,24 @@ opt into the raw lists and categories):
 |---|---|
 | `get_anonymous_startup` | `startup.anonymous` |
 
+Curated list tools (every call needs a session; reads project compactly by
+default and accept `detail`/`fields`):
+
+| Tool | Library method |
+|---|---|
+| `list_curated_decks` | `curatedDecks.list` |
+| `list_curated_decks_by_user` | `curatedDecks.byUser` |
+| `get_curated_deck` | `curatedDecks.get` |
+| `list_curated_deck_decks` | `curatedDecks.decks` |
+| `get_curated_deck_viewer` | `curatedDecks.viewer` |
+| `create_curated_deck` | `curatedDecks.create` |
+| `update_curated_deck` | `curatedDecks.update` |
+| `delete_curated_deck` | `curatedDecks.delete` |
+| `add_deck_to_curated_deck` | `curatedDecks.addDeck` |
+| `remove_deck_from_curated_deck` | `curatedDecks.removeDeck` |
+| `like_curated_deck` | `curatedDecks.like` |
+| `unlike_curated_deck` | `curatedDecks.unlike` |
+
 Authenticated account and library read tools (require a session; account
 context responses never include access/refresh tokens; `get_deck_bulk_edit`
 also returns `commanders` and `partners` decklist lines from the full deck):

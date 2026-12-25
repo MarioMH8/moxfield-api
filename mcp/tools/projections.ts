@@ -7,6 +7,11 @@ import type {
 	CardType,
 	CollectionItemType,
 	CollectionSearchType,
+	CuratedDeckDecksPageType,
+	CuratedDeckDetailType,
+	CuratedDeckEntryType,
+	CuratedDeckListPageType,
+	CuratedDeckSummaryType,
 	DeckCommentType,
 	DeckEdhrecType,
 	DeckFolderType,
@@ -189,6 +194,50 @@ class Projections {
 			replies: comment.replies?.map(reply => this.projectComment(reply)),
 			replyCount: comment.replyCount,
 			text: comment.text,
+		};
+	}
+
+	static projectCuratedDeckDecksPage(page: CuratedDeckDecksPageType, options?: ProjectionOptions): unknown {
+		return this.projectPage(page, options, entry => this.projectCuratedDeckEntry(entry));
+	}
+
+	static projectCuratedDeckDetail(detail: CuratedDeckDetailType, options?: ProjectionOptions): unknown {
+		if (options?.detail === 'full') {
+			return detail;
+		}
+		if (options?.fields !== undefined && options.fields.length > 0) {
+			return this.pickFields(detail, options.fields);
+		}
+
+		return {
+			...this.projectCuratedDeckSummary(detail),
+			decks: this.projectCuratedDeckDecksPage(detail.decks, {}),
+			hashtags: detail.hashtags,
+		};
+	}
+
+	static projectCuratedDeckEntry(entry: CuratedDeckEntryType): unknown {
+		return {
+			createdAtUtc: entry.createdAtUtc,
+			deck: this.projectDeckSearchItem(entry.deck),
+			folder: entry.folder,
+		};
+	}
+
+	static projectCuratedDeckListPage(page: CuratedDeckListPageType, options?: ProjectionOptions): unknown {
+		return this.projectPage(page, options, entry => this.projectCuratedDeckSummary(entry));
+	}
+
+	static projectCuratedDeckSummary(list: CuratedDeckDetailType | CuratedDeckSummaryType): Record<string, unknown> {
+		return {
+			createdAtUtc: list.createdAtUtc,
+			createdByUser: this.projectAuthor(list.createdByUser),
+			deckCount: list.deckCount,
+			description: list.description,
+			id: list.id,
+			likeCount: list.likeCount,
+			name: list.name,
+			visibility: list.visibility,
 		};
 	}
 
