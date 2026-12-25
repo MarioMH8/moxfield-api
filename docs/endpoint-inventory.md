@@ -415,6 +415,15 @@ Other public discovery:
 
 ### Out of scope (sensitive, admin or unrelated)
 
+Decision recorded by H36 (#305, task #350): this surface is documented here and
+in #191 but is intentionally not implemented and generates no implementation
+tasks. It covers credentials and account lifecycle, account data writes and
+support search, devices and web push, API keys, moderation and administration,
+admin catalogs, card/set maintenance, social feed and posts retired as wont-fix,
+creator/editorial episodes, mature `-alt`/unfiltered variants, unverified client
+helpers, niche features (End Step, Moxle, promos, collectables, Patreon and
+affiliates), Storyblok CMS content and debug tests.
+
 - Account credentials and lifecycle: `POST /v2/account/register`,
   `/v1/account/forgot-password`, `/reset-password`, `/resend-welcome-email`,
   `/confirm-email`, `/change-password`, `/change-email`, `/change-email/request`,
