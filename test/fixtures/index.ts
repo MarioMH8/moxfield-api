@@ -25,6 +25,7 @@ import collectionItem from './collection-item.json';
 import collectionSearch from './collection-search.json';
 import collectionSearchPublic from './collection-search-public.json';
 import commentReplies from './comment-replies.json';
+import curatedDeckCreated from './curated-deck-created.json';
 import curatedDeckDecks from './curated-deck-decks.json';
 import curatedDeckDetail from './curated-deck-detail.json';
 import curatedDeckLists from './curated-deck-lists.json';
@@ -138,6 +139,7 @@ export {
 	collectionSearch,
 	collectionSearchPublic,
 	commentReplies,
+	curatedDeckCreated,
 	curatedDeckDecks,
 	curatedDeckDetail,
 	curatedDeckLists,

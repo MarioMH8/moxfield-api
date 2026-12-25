@@ -21,6 +21,7 @@ import type {
 	CollectionItemType,
 	CollectionSearchType,
 	CommanderCardsType,
+	CuratedDeckCreatedType,
 	CuratedDeckDecksPageType,
 	CuratedDeckDetailType,
 	CuratedDeckListPageType,
@@ -133,9 +134,12 @@ interface ContractMap {
 	commentsReply: DeckCommentType;
 	commentsUnlike: LikeCountType;
 	curatedDecksByUser: { curatedDeckLists: CuratedDeckListPageType };
+	curatedDecksCreate: CuratedDeckCreatedType;
 	curatedDecksDecks: { decks: CuratedDeckDecksPageType };
+	curatedDecksDelete: undefined;
 	curatedDecksGet: { curatedDeckList: CuratedDeckDetailType };
 	curatedDecksList: { curatedDeckLists: CuratedDeckListPageType };
+	curatedDecksUpdate: undefined;
 	curatedDecksViewer: CuratedDeckViewerType;
 	deckListComments: DeckCommentsType;
 	deckListFilter: DeckCardFilterType;
