@@ -1,6 +1,7 @@
 import type { BoardCardType, default as MoxfieldApi } from '@lib/moxfield-api';
 import DeckFoldersOptionsSchema from '@lib/schemas/input/decks/deck-folders-options.schema';
 import LibrarySearchOptionsSchema from '@lib/schemas/input/decks/library-search-options.schema';
+import NotificationFeedOptionsSchema from '@lib/schemas/input/notifications/notification-feed-options.schema';
 import NotificationPreferencesSchema from '@lib/schemas/output/notification-preferences/notification-preferences.schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -161,6 +162,31 @@ class AuthReadTools {
 			},
 			inputSchema: z.object({ id: z.string().trim().min(1) }),
 			name: 'unblock_user',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description:
+				'List the signed-in account notifications with pagination and optional action/timestamp cursors.',
+			handler: async (input: Parameters<typeof api.notifications.list>[0]) => {
+				AuthGuard.require(hasAuth, 'list_notifications');
+
+				return await api.notifications.list(input);
+			},
+			inputSchema: NotificationFeedOptionsSchema,
+			name: 'list_notifications',
+		});
+
+		ToolRegistrar.register(server, {
+			annotations: { readOnlyHint: true },
+			description: 'Read the unread notification count of the signed-in account.',
+			handler: async () => {
+				AuthGuard.require(hasAuth, 'get_unread_notifications_count');
+
+				return await api.notifications.unreadCount();
+			},
+			inputSchema: z.object({}),
+			name: 'get_unread_notifications_count',
 		});
 
 		ToolRegistrar.register(server, {

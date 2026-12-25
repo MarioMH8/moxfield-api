@@ -28,6 +28,10 @@ the zod schemas. Never edit them by hand: change the schema, run
 `bun run types:generate`, and commit the result. CI runs `types:check`, which
 regenerates in place and fails on any difference.
 
+## MCP parity guard
+
+`mcp/tools/parity.test.ts` walks the public methods of every API class, invokes every registered MCP tool against a proxy API with schema-generated inputs, and fails if a public method has no tool or a tool calls a method that no longer exists. The explicit `EXCLUSIONS` set documents any intentional exceptions.
+
 ## Test layout
 
 - **Unit and contract tests** live next to the source in `src/` (`*.test.ts`) and run in CI with
