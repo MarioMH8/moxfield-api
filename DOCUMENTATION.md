@@ -454,7 +454,6 @@ for (const comment of page.data) {
   }
 }
 ```
-```
 
 | Option | Type | Description |
 |---|---|---|
