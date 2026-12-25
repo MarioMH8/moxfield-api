@@ -215,13 +215,13 @@
     - [`extraTurns(): Promise<CardType[]>`](#extraturns-promisecardtype)
     - [`massLandDenial(): Promise<CardType[]>`](#masslanddenial-promisecardtype)
 - [MCP server](#mcp-server)
-- [Running outside a browser](#running-outside-a-browser)
-    - [Cloudflare-friendly defaults](#cloudflare-friendly-defaults)
-- [MCP Phase 5 tools](#mcp-phase-5-tools)
+    - [MCP account tools](#mcp-account-tools)
     - [MCP user relation tools](#mcp-user-relation-tools)
     - [MCP user relation write tools](#mcp-user-relation-write-tools)
     - [MCP notification write tools](#mcp-notification-write-tools)
     - [MCP profile write tools](#mcp-profile-write-tools)
+- [Running outside a browser](#running-outside-a-browser)
+    - [Cloudflare-friendly defaults](#cloudflare-friendly-defaults)
 
 ## Entrypoints
 
@@ -4128,8 +4128,8 @@ collection items, preferred printings and binder pages compactly by default):
 | `list_trade_binders` | `tradeBinders.list` |
 | `get_trade_binder` | `tradeBinders.get` |
 
-Authenticated trade binder write tools (`search_trade_binder_cards` is the
-task-named alias of `get_trade_binder` for `tradeBinders.get`):
+Authenticated trade binder write tools (`search_trade_binder_cards` is an
+alias of `get_trade_binder` for `tradeBinders.get`):
 
 | Tool | Library method |
 |---|---|
@@ -4235,6 +4235,46 @@ Authenticated social, comment and card-tag tools:
 | `delete_all_card_tags` / `delete_global_card_tags` / `delete_deck_card_tags` | `tags.deleteAll` / `tags.deleteGlobal` / `tags.deleteDeck` |
 | `recent_card_tags` / `recent_deck_tags` | `tags.recentCardTags` / `tags.recentDeckTags` |
 
+### MCP account tools
+
+Account tools include `get_notification_preferences` (`account.notificationPreferences()`), `list_notifications` (`notifications.list()`) and `get_unread_notifications_count` (`notifications.unreadCount()`); the moderator-only `account.details()` endpoint is not exposed.
+
+### MCP user relation tools
+
+- `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
+- Follower and following tools are public; the account relation tools require the MCP auth file.
+
+```typescript
+await client.callTool({ arguments: {}, name: 'list_following_users' });
+```
+
+### MCP user relation write tools
+
+- `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
+- All require the MCP auth file, validate non-empty inputs and report their destructive effect.
+
+```typescript
+await client.callTool({ arguments: { username: 'friend' }, name: 'follow_user' });
+```
+
+### MCP notification write tools
+
+- `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
+- Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
+
+```typescript
+await client.callTool({ arguments: {}, name: 'mark_all_notifications_read' });
+```
+
+### MCP profile write tools
+
+- `update_profile`, `set_profile_image`, `delete_profile_image`, `set_profile_banner`, `delete_profile_banner`, `set_date_of_birth`, `set_collection_visibility`, `set_content_preferences`, `set_view_settings` and `set_user_preferences`.
+- Image uploads accept base64 content and a filename; every tool requires the MCP auth file and validates its input.
+
+```typescript
+await client.callTool({ arguments: { displayName: 'MoxfieldTester' }, name: 'update_profile' });
+```
+
 ## Running outside a browser
 
 Moxfield is behind Cloudflare, which rejects non-browser TLS fingerprints with `403 text/html`. The library sends a browser `User-Agent`, but that is not enough: `fetch` in Node and Bun is blocked even from a residential IP, while a browser (or a client with a browser TLS stack) is not.
@@ -4293,42 +4333,3 @@ const session = new Session({
 ```
 
 A Cloudflare `403 text/html` block page now throws `CloudflareBlockedError` (status `403`, exported by both method entrypoints) instead of being reported as an invalid session; the MCP tool error includes the status and the cooldown/proxy hint. Browser cookies such as `cf_clearance` are intentionally not read or stored.
-
-## MCP Phase 5 tools
-
-Authenticated MCP tools added with the account phase include `get_notification_preferences` (`account.notificationPreferences()`), `list_notifications` (`notifications.list()`) and `get_unread_notifications_count` (`notifications.unreadCount()`); the moderator-only `account.details()` endpoint is not exposed.
-
-### MCP user relation tools
-
-- `list_following_users` (`users.follows()`), `list_blocked_users`, `list_muted_users`, `list_user_followers`, `list_user_following` and `get_user_dashboard`.
-- Follower and following tools are public; the account relation tools require the MCP auth file.
-
-```typescript
-await client.callTool({ arguments: {}, name: 'list_following_users' });
-```
-
-### MCP user relation write tools
-
-- `follow_user`, `unfollow_user`, `block_user`, `unblock_user` (by blocked entry id), `mute_user` and `unmute_user`.
-- All require the MCP auth file, validate non-empty inputs and report their destructive effect.
-
-```typescript
-await client.callTool({ arguments: { username: 'friend' }, name: 'follow_user' });
-```
-
-### MCP notification write tools
-
-- `mark_all_notifications_read` marks all notifications read; `set_notification_preferences` replaces the delivery preferences using the shared notification preference schema.
-- Both require the MCP auth file and validate their inputs; mutating tools report their destructive effect.
-
-```typescript
-await client.callTool({ arguments: {}, name: 'mark_all_notifications_read' });
-```
-
-### MCP profile write tools
-
-- `update_profile`, `set_profile_image`, `delete_profile_image`, `set_profile_banner`, `delete_profile_banner`, `set_date_of_birth`, `set_collection_visibility`, `set_content_preferences`, `set_view_settings` and `set_user_preferences`.
-- Image uploads accept base64 content and a filename; every tool requires the MCP auth file and validates its input.
-
-```typescript
-await client.callTool({ arguments: { displayName: 'MoxfieldTester' }, name: 'update_profile' });

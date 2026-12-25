@@ -62,7 +62,7 @@ moderation endpoint `/v1/curated-decks/{id}/moderate` is out of scope.
   `test:e2e*` scripts set `MOXFIELD_E2E=1` so the preload skips MSW. `e2e/public.e2e.ts`
   covers the anonymous endpoints and strict validation; `e2e/authenticated.e2e.ts` needs
   `MOXFIELD_AUTH_FILE` (the JSON session captured manually from browser DevTools; see
-  `DOCUMENTATION.md`) and runs the authenticated library and Phase 1 lifecycle cases. The test creates and cleans up a private deck, a
+  `DOCUMENTATION.md`) and runs the authenticated library lifecycle cases. The test creates and cleans up a private deck, a
   folder and its own tags, and writes the rotated refresh token back, so point it at a copy
   if you do not want the original rotated. The suite keeps the conditional schema strictness
   on purpose: a failure there means Moxfield added or removed a field and the schema needs
@@ -237,10 +237,10 @@ The whole card surface (`search()`, `lookup()`, `named()`, `details()`,
 `prices()`, `editions()`, `rulings()`, `byId()`, `bySet()`, `cheapestPrintings()`
 and `scan()`) is read-only and needs no session, so its fixtures are **recorded
 from the live API** and replayed anonymously: `cards.coverage.test.ts` runs every
-method against them on `moxfield-api/strict`, next to the per-method tests each
-delivery adds. A `/strict` failure on a card fixture therefore means Moxfield
-changed the payload; re-record the endpoint and diff it against the committed
-fixture before touching the schema.
+method against them on `moxfield-api/strict`, next to the per-method tests. A
+`/strict` failure on a card fixture therefore means Moxfield changed the
+payload; re-record the endpoint and diff it against the committed fixture before
+touching the schema.
 
 `cards.search()` pages with `page` and answers a fixed page of cards, so the
 recorded page is small and stable (`q=sol ring`, three cards). The card search is

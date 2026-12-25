@@ -1,22 +1,20 @@
-# Moxfield endpoint inventory
+# Moxfield endpoint reference
 
-Research note for the endpoints exposed by the Moxfield web client, with an
-emphasis on what the session support unlocks. It is not a commitment: it is the
-backlog the library can draw from.
+Reference for the endpoints exposed by the Moxfield web client, with their auth
+requirements and whether this library covers them.
 
-## Status
+## Coverage
 
-Every row in the tables below carries the state of that request in `develop`,
-audited against `src/api/*/*.api.ts`, `src/auth/session.ts`,
+Every row in the tables below carries the coverage of that request, checked
+against `src/api/*/*.api.ts`, `src/auth/session.ts`,
 `src/schemas/input/contracts.ts` and `mcp/tools/*`:
 
 - **implemented** — a public method or the session issues that request.
-- **pending** — in the epic's surface (#191) and not delivered yet.
-- **out of scope** — documented as not planned (see *Out of scope* below).
+- **out of scope** — intentionally not exposed by the library (see *Out of
+  scope* below).
 
-The 329 raw descriptors collapse into 239 rows: **179 implemented, 0 pending
-and 60 out of scope**. The *Suggested roadmap* keeps the original sequencing
-idea; the status column is what counts.
+The 329 raw descriptors collapse into 239 rows: **179 implemented and 60 out of
+scope**.
 
 ## How this list was obtained
 
@@ -38,24 +36,24 @@ idea; the status column is what counts.
   a session and 66 are public. After de-duplicating aliases and grouping
   dynamic suffixes, the tables below are the usable surface.
 
-## Auth model (already implemented unless noted)
+## Auth model
 
 | Concern | Detail |
 |---|---|
 | Sign-in | `POST /v2/account/token` with `{ userName, password, token }`; the browser also solves Turnstile. Returns `access_token`, `user_id`, `user_name`. |
 | Request headers | `Authorization: Bearer <access_token>` and `X-Session-User: <userId>` (the masked id, e.g. `QgOj2`). |
 | Access token | 15 minutes. |
-| Refresh | `POST /v1/account/token/refresh` with the `refresh_token_<userId>` cookie and `{ userId, isAppLogin }`. Rotates the cookie. **Implemented.** |
-| Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. **Implemented** (`account.startup()`). |
+| Refresh | `POST /v1/account/token/refresh` with the `refresh_token_<userId>` cookie and `{ userId, isAppLogin }`. Rotates the cookie. |
+| Full bootstrap | `POST /v1/startup/authenticated` also accepts the refresh cookie and returns the access token plus the whole account context in one call. Exposed as `account.startup()`. |
 | Social host | `/posts` and `/feeds/*` live on `https://social-api.moxfield.com`; `/notifications*` is also served by `https://api2.moxfield.com` (verified live). Same bearer headers. |
 | Deck writes | Several mutations also require `X-Public-Deck-ID` and `X-Deck-Version` (the `version` field of the deck). |
-| Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library now sends it by default alongside browser headers (`Origin`, `Referer`, `Accept`, `Accept-Language`, `Sec-Fetch-*`, `sec-ch-ua`). |
+| Client version | The web client sends `x-moxfield-version: 2026.12.11.2`. The library sends it by default alongside browser headers (`Origin`, `Referer`, `Accept`, `Accept-Language`, `Sec-Fetch-*`, `sec-ch-ua`). |
 | `-sfw` vs `-alt` | `-sfw` is the public safe-for-work variant. `-alt` is the mature-content variant and answers `401` anonymously (`/v2/decks/search-alt`, `/v2/users/search-alt`, `/v3/decks/all/alt/…`, `/v2/decks/all/{id}/history-alt`, `/v1/packages/search-alt`). |
 
-## Implemented methods at a glance
+## Methods at a glance
 
-The per-row *Status* column is authoritative; this table names the methods that
-already existed when the inventory was written.
+The per-row *Status* column is authoritative; this table lists the core methods
+of the library.
 
 | Method | Path | Surface |
 |---|---|---|
@@ -78,11 +76,7 @@ already existed when the inventory was written.
 
 ## Inventory
 
-Priority is a suggestion, not a verdict: **P1** makes the session useful,
-**P2** is the deck-writing core, **P3** is social/collection writing, **P4** is
-sensitive, admin or niche.
-
-### Session and account bootstrap (P1)
+### Session and account bootstrap
 
 | Method | Path | Status | Auth | What it does |
 |---|---|---|---|---|
@@ -107,11 +101,11 @@ sensitive, admin or niche.
 | `GET` | `/v1/connect/patreon/authorize-url` | out of scope | auth | Patreon OAuth URL. |
 | `DELETE` | `/v1/connect/patreon` | out of scope | auth | Unlink Patreon. |
 
-### Profile and users (P1 reads, P3 writes)
+### Profile and users
 
 | Method | Path | Status | Auth | What it does |
 |---|---|---|---|---|
-| `GET` | `/v1/users/{userName}` | implemented | public | Public profile (implemented). |
+| `GET` | `/v1/users/{userName}` | implemented | public | Public profile. |
 | `GET` | `/v1/users/alt/{userName}` | out of scope | auth | Mature-content variant of the profile. |
 | `GET` | `/v2/users/search-sfw` | implemented | public | User search, safe-for-work variant (`users.search()`). |
 | `GET` | `/v2/users/search`, `/search-alt` | out of scope | public / auth | Unfiltered and mature variants; the library exposes only the SFW search and `-alt` is excluded. |
@@ -128,7 +122,7 @@ sensitive, admin or niche.
 | `GET` | `/v1/users/muted` | implemented | auth | Muted users (`users.muted()`). |
 | `POST` | `/v1/users/{userName}/mute` | implemented | auth | Mute (`users.mute()`). |
 | `DELETE` | `/v1/users/muted/{userName}` | implemented | auth | Unmute (`users.unmute()`). |
-| `GET` | `/v1/users/details/{userName}` | out of scope | auth | Moderator/support-only private account details; 401 with a normal session (discarded #219). |
+| `GET` | `/v1/users/details/{userName}` | out of scope | auth | Moderator/support-only private account details; 401 with a normal session. |
 | `PUT` | `/v1/users/details/{userName}` | out of scope | auth | Edit account details. |
 | `GET` | `/v1/users/details/search` | out of scope | auth | Search account details (admin/support). |
 | `PUT` | `/v1/users/profile` | implemented | auth | Update the public profile (`account.updateProfile()`, JSON). |
@@ -142,12 +136,12 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 (`/v1/users/{userName}/badges/{key}`), claims, `/ip-addresses`,
 `/fingerprints`, `POST /v1/fingerprints/{…}`.
 
-### Deck library: reads (P1)
+### Deck library: reads
 
 | Method | Path | Status | Auth | What it does |
 |---|---|---|---|---|
-| `GET` | `/v3/decks` | implemented | auth | Own library with private/unlisted decks, folder and pins (implemented). |
-| `GET` | `/v3/decks/all/{publicId}` | implemented | public | Public deck (implemented). |
+| `GET` | `/v3/decks` | implemented | auth | Own library with private/unlisted decks, folder and pins. |
+| `GET` | `/v3/decks/all/{publicId}` | implemented | public | Public deck. |
 | `GET` | `/v3/decks/all/alt/{publicId}` | out of scope | auth | Mature-content variant of the deck. |
 | `GET` | `/v2/decks/all/{internalId}/bookmarks` | implemented | public* | Users who bookmarked a deck. The client marks it auth, but anonymous `GET` answered `200`; it needs the **internal** id. |
 | `GET` | `/v2/decks/all/{internalId}/bookmarks-alt` | out of scope | auth | Mature-content variant. |
@@ -160,17 +154,17 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `GET` | `/v2/decks/followed/search` | implemented | public | Decks the user follows. |
 | `GET` | `/v2/decks/personal/search` | implemented | auth | The user's private decks. |
 | `GET` | `/v1/decks/bookmarked/search` | implemented | auth | Decks the user bookmarked. |
-| `GET` | `/decks/{userName}/deleted` | out of scope | auth | Moderator/support deleted-decks view of another user (discarded #228). |
-| `GET` | `/v1/decks/{internalId}/primer` | implemented | public | Primer (implemented). |
-| `GET` | `/v1/decks/all/{publicId}/comments` | implemented | public | Comments (implemented). |
-| `GET` | `/v1/comments/{commentId}/replies` | implemented | public | Replies (implemented). |
-| `GET` | `/v1/comments/most-recent` | out of scope | auth | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
-| `GET` | `/v2/decks/all/{publicId}/history` | implemented | public | History (implemented). |
-| `GET` | `/v2/decks/all/{publicId}/filter?q=` | implemented | public | Scryfall filter (implemented). |
-| `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | implemented | public | Text export (implemented). |
+| `GET` | `/decks/{userName}/deleted` | out of scope | auth | Moderator/support deleted-decks view of another user. |
+| `GET` | `/v1/decks/{internalId}/primer` | implemented | public | Primer. |
+| `GET` | `/v1/decks/all/{publicId}/comments` | implemented | public | Comments. |
+| `GET` | `/v1/comments/{commentId}/replies` | implemented | public | Replies. |
+| `GET` | `/v1/comments/most-recent` | out of scope | auth | Moderator/support recent comments; 401 with a normal session. |
+| `GET` | `/v2/decks/all/{publicId}/history` | implemented | public | History. |
+| `GET` | `/v2/decks/all/{publicId}/filter?q=` | implemented | public | Scryfall filter. |
+| `GET` | `/v2/decks/all/{publicId}/export?exportId=&format=` | implemented | public | Text export. |
 | `GET` | `/v2/decks/all/{publicId}/export/arena` | out of scope | public | Arena export? The client calls it; it answered `404` for a deck without the format/export id. |
 
-### Deck library: writes (P2)
+### Deck library: writes
 
 | Method | Path | Status | Notes |
 |---|---|---|---|
@@ -208,7 +202,7 @@ Out of scope unless explicitly requested: `POST /v1/users/{userName}/suspend`,
 | `PUT` | `/v2/decks/{id}/cards/{cardId}/tags` | implemented | Set card tags. |
 | `POST` | `/v2/decks/{id}/clone` | implemented | Clone a deck. |
 | `DELETE` | `/v1/decks/{id}` | implemented | Delete a deck. |
-| `DELETE` | `/decks/deleted/{id}` | out of scope | Restore a deleted deck. Moderator-only: answers `401` to a regular session (`modDeletedDecks`) and is not exposed (#412). |
+| `DELETE` | `/decks/deleted/{id}` | out of scope | Restore a deleted deck. Moderator-only: answers `401` to a regular session (`modDeletedDecks`) and is not exposed. |
 | `POST`/`DELETE` | `/decks/pins/{id}` | implemented | Pin/unpin a deck. |
 | `PUT` | `/decks/pins/order` | implemented | Reorder pins (`{ deckIds }`). |
 | `POST`/`DELETE` | `/v1/deck-bookmarks/{id}` | implemented | Bookmark/unbookmark a deck. |
@@ -231,7 +225,7 @@ Deck folders:
 | `POST` | `/v1/deck-folders/{folderId}/decks/{deckId}` | implemented |
 | `DELETE` | `/v1/deck-folders/{folderId}/decks/{deckId}` | implemented |
 
-### Deck social (P2/P3)
+### Deck social
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
@@ -242,9 +236,9 @@ Deck folders:
 | `DELETE` | `/v1/comments/{commentId}?remove=` | implemented | Delete a comment. |
 | `POST` | `/v1/comments/{commentId}/replies` | implemented | Reply (`{ text }`). |
 | `POST` | `/v1/comments/{commentId}/like` / `unlike` | implemented | React to a comment. |
-| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session. |
 
-### Card and deck tags (P3)
+### Card and deck tags
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
@@ -259,7 +253,7 @@ Deck folders:
 | `GET` | `/v1/decks/{deckId}/tags` | implemented | Recent tags for a deck (auth). |
 | `PUT` | `/v2/decks/{deckId}/cards/{cardId}/tags` | implemented | Set the tags of one card (auth). |
 
-### Collections (P3)
+### Collections
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
@@ -295,7 +289,7 @@ Trade binders:
 | `DELETE` | `/v1/trade-binders/{id}?deleteCards=` | implemented | `tradeBinders.delete()`. *Shape inferred.* |
 | `POST` | `/v1/trade-binders/{id}/moderate` | out of scope |
 
-### Notifications and feed (api2 / social-api, P1/P3)
+### Notifications and feed (api2 / social-api)
 
 Notifications are served by `https://api2.moxfield.com`; feeds and posts use `https://social-api.moxfield.com`.
 
@@ -304,16 +298,16 @@ Notifications are served by `https://api2.moxfield.com`; feeds and posts use `ht
 | `GET` | `/notifications?limit=&action=&timestamp=` | implemented | auth | Notification feed (`notifications.list()`). |
 | `GET` | `/notifications/unread-count` | implemented | auth | Unread badge count (`notifications.unreadCount()`). |
 | `POST` | `/notifications/mark-as-read/all` | implemented | auth | Mark everything read (`notifications.markAllRead()`). |
-| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | out of scope | auth | Home timeline; social host returned 403/525 (wont-fix #237). |
-| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | out of scope | public | Deck comment/post feed; social host returned 403/525 (wont-fix #237). |
-| `GET` | `/posts/{postId}?limit=` | out of scope | public | One post; social host returned 403/525 (wont-fix #212/#283). |
-| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | out of scope | public | Replies; social host returned 403/525 (wont-fix #212/#283). |
-| `POST` | `/posts` | out of scope | auth | Create a post; social host returned 403/525 (wont-fix #212/#282). |
-| `POST` | `/posts/{postId}/like` / `unlike` | out of scope | auth | React; social host returned 403/525 (wont-fix #212/#284). |
-| `POST` | `/posts/{postId}/repost` / `unrepost` | out of scope | auth | Repost; social host returned 403/525 (wont-fix #212/#284). |
-| `DELETE` | `/posts/{postId}` | out of scope | auth | Delete; social host returned 403/525 (wont-fix #212/#284). |
+| `GET` | `/feeds/timeline?limit=&timestamp=&action=` | out of scope | auth | Home timeline; social host returned 403/525. |
+| `GET` | `/feeds/context/decks/{publicId}?timestamp=&limit=&action=` | out of scope | public | Deck comment/post feed; social host returned 403/525. |
+| `GET` | `/posts/{postId}?limit=` | out of scope | public | One post; social host returned 403/525. |
+| `GET` | `/posts/{postId}/replies?limit=&timestamp=&action=` | out of scope | public | Replies; social host returned 403/525. |
+| `POST` | `/posts` | out of scope | auth | Create a post; social host returned 403/525. |
+| `POST` | `/posts/{postId}/like` / `unlike` | out of scope | auth | React; social host returned 403/525. |
+| `POST` | `/posts/{postId}/repost` / `unrepost` | out of scope | auth | Repost; social host returned 403/525. |
+| `DELETE` | `/posts/{postId}` | out of scope | auth | Delete; social host returned 403/525. |
 | `POST` | `/posts/{postId}/moderate` | out of scope | auth | Moderate. |
-| `POST` | `/posts/meta-data` | out of scope | public | Link preview metadata; social host returned 403/525 (wont-fix #212/#284). |
+| `POST` | `/posts/meta-data` | out of scope | public | Link preview metadata; social host returned 403/525. |
 
 ### Public discovery (no session)
 
@@ -323,18 +317,18 @@ Cards. Every read served by `cards.*` is implemented: `/v3/cards/named`,
 `/v3/cards/editions/{uniqueCardId}`, `/v3/cards/rulings/{uniqueCardId}`,
 `/v1/cards/{id}`, `/v1/cards/{setCode}/{collectorNumber}`,
 `/v1/cards/cheapest-printings` and `/v1/card-scanning/lookup`. The legacy
-collection/user search variants and the card resync/global overrides (H29) are
+collection/user search variants and the card resync/global overrides are
 out of scope: the former duplicate `/v1/collections/search` and the latter are
 card-data maintenance.
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `GET` | `/v3/cards/named?q=&count=` | implemented | Name lookup (implemented). |
+| `GET` | `/v3/cards/named?q=&count=` | implemented | Name lookup. |
 | `GET` | `/v2/cards/named?fuzzy=&set=` | implemented | Fuzzy lookup. |
 | `GET` | `/v2/cards/lookup?name=&set=&cn=&pricingProvider=` | implemented | Exact lookup by set + collector number. |
 | `GET` | `/v2/cards/search?q=` | implemented | Full Scryfall-style card search (`{ hasMore, totalCards, data }`). |
 | `GET` | `/v2/cards/search/collection?q=&page=&searchSessionId=` | out of scope | Legacy collection search; duplicates `collection.search()` (`/v1/collections/search`). |
-| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | out of scope | Legacy user collection search; no story and duplicates `/v1/collections/search/{publicId}`. |
+| `GET` | `/v2/cards/search/user?q=&page=&searchSessionId=` | out of scope | Legacy user collection search; duplicates `/v1/collections/search/{publicId}`. |
 | `GET` | `/v2/cards/details/{id}` | implemented | Card detail + editions (`{ card, editions }`). |
 | `GET` | `/v2/cards/{id}/prices?days=` | implemented | Price history (`array(days)`). |
 | `GET` | `/v3/cards/editions/{uniqueCardId}` | implemented | All printings. |
@@ -344,9 +338,9 @@ card-data maintenance.
 | `GET` | `/v1/cards/cheapest-printings?uniqueCardIds=a,b` | implemented | Cheapest printing per card. |
 | `GET` | `/v1/cards/tags?pageNumber=&pageSize=` | implemented | Recent card tags (auth). |
 | `GET` | `/v1/card-scanning/lookup?name=&set=&cn=` | implemented | Scanner lookup (`{ card, match }`). |
-| `POST` | `/cards/{id}/resync` | out of scope | Card-data maintenance; H29 closed as wont-fix. |
-| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | out of scope | Global card CMC override maintenance; H29 closed as wont-fix. |
-| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | out of scope | Global mana-cost override maintenance; H29 closed as wont-fix. |
+| `POST` | `/cards/{id}/resync` | out of scope | Card-data maintenance. |
+| `PUT`/`DELETE` | `/v2/cards/{id}/cmc-override` | out of scope | Global card CMC override maintenance. |
+| `PUT`/`DELETE` | `/v2/cards/{id}/mana-cost-override` | out of scope | Global mana-cost override maintenance. |
 
 Sets and tournaments:
 
@@ -375,7 +369,7 @@ Packages (Moxfield's "packages" feature):
 | `POST`/`DELETE` | `/packages/pins/{id}` | implemented | Pin/unpin (`packages.pin()` / `packages.unpin()`). |
 | `PUT` | `/packages/pins/order` | implemented | Reorder pinned packages (`packages.reorderPins()`). |
 
-Curated lists and episodes (P3):
+Curated lists and episodes:
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
@@ -390,18 +384,18 @@ Curated lists and episodes (P3):
 | `POST` | `/v1/curated-decks/{id}/like` / `unlike` | implemented | Like/unlike (`curatedDecks.like()` / `unlike()`). |
 | `GET` | `/v1/curated-decks/{id}/viewer` | implemented | Viewer state (`curatedDecks.viewer()`). |
 | `GET` | `/v1/curated-decks/by-user/{userName}/all?…` | implemented | Lists by user (`curatedDecks.byUser()`). |
-| `GET` | `/v1/episodes?pageNumber=&pageSize=` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
-| `GET` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface; H32 wont-fix. |
-| `POST` | `/v1/episodes` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
-| `DELETE` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface; H32 wont-fix. |
-| `GET` | `/v1/episodes/{id}/viewer` | out of scope | Creator/editorial surface; 401 with a normal session (H32 wont-fix). |
+| `GET` | `/v1/episodes?pageNumber=&pageSize=` | out of scope | Creator/editorial surface; 401 with a normal session. |
+| `GET` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface. |
+| `POST` | `/v1/episodes` | out of scope | Creator/editorial surface; 401 with a normal session. |
+| `DELETE` | `/v1/episodes/{id}` | out of scope | Creator/editorial surface. |
+| `GET` | `/v1/episodes/{id}/viewer` | out of scope | Creator/editorial surface; 401 with a normal session. |
 
 Other public discovery:
 
 | Method | Path | Status | What it does |
 |---|---|---|---|
-| `GET` | `/v1/hubs` | implemented | Hubs (implemented). |
-| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session (discarded #237/#465). |
+| `GET` | `/v1/hubs` | implemented | Hubs. |
+| `GET` | `/v1/comments/most-recent` | out of scope | Moderator/support recent comments; 401 with a normal session. |
 | `GET` | `/v1/users/{userName}/followers` / `following` | implemented | Public follower lists (`users.followers()` / `users.following()`). |
 | `GET` | `/v2/dashboards/user` | implemented | Dashboard feed (`users.dashboard()`). |
 | `GET` | `/v2/search?q=` | out of scope | Generic search (client helper). |
@@ -415,14 +409,13 @@ Other public discovery:
 
 ### Out of scope (sensitive, admin or unrelated)
 
-Decision recorded by H36 (#305, task #350): this surface is documented here and
-in #191 but is intentionally not implemented and generates no implementation
-tasks. It covers credentials and account lifecycle, account data writes and
-support search, devices and web push, API keys, moderation and administration,
-admin catalogs, card/set maintenance, social feed and posts retired as wont-fix,
-creator/editorial episodes, mature `-alt`/unfiltered variants, unverified client
-helpers, niche features (End Step, Moxle, promos, collectables, Patreon and
-affiliates), Storyblok CMS content and debug tests.
+This surface is intentionally not exposed by the library. It covers credentials
+and account lifecycle, account data writes and support search, devices and web
+push, API keys, moderation and administration, admin catalogs, card/set
+maintenance, social feed and posts, creator/editorial episodes, mature
+`-alt`/unfiltered variants, unverified client helpers, niche features (End Step,
+Moxle, promos, collectables, Patreon and affiliates), Storyblok CMS content and
+debug tests.
 
 - Account credentials and lifecycle: `POST /v2/account/register`,
   `/v1/account/forgot-password`, `/reset-password`, `/resend-welcome-email`,
@@ -441,17 +434,17 @@ affiliates), Storyblok CMS content and debug tests.
   `/v1/trade-binders/{id}/moderate`, `/posts/{postId}/moderate`,
   `GET /v1/packages/mod-search`, `GET /v1/comments/most-recent`,
   `GET /v1/users/details/{userName}`, `GET /decks/{userName}/deleted`, and
-  `DELETE /decks/deleted/{id}` (restore, closed as won't-fix in #412).
+  `DELETE /decks/deleted/{id}` (restore).
 - Card and set maintenance: `POST /cards/{id}/resync`,
   `PUT`/`DELETE /v2/cards/{id}/cmc-override`,
-  `PUT`/`DELETE /v2/cards/{id}/mana-cost-override` (H29 closed as wont-fix) and
+  `PUT`/`DELETE /v2/cards/{id}/mana-cost-override` and
   `POST /sets/{id}` (set resync).
-- Social feed and posts: `/feeds/*` and `/posts*` were retired as wont-fix
-  because `social-api.moxfield.com` returned 403/525 (#212, #237).
+- Social feed and posts: `/feeds/*` and `/posts*` answer 403/525 on
+  `social-api.moxfield.com`.
 - Admin catalogs: `POST`/`PUT`/`DELETE` for `/v1/badges`, `/v1/hubs`,
   `/v1/episodes`, `/sets/{id}`, and `POST /v1/curated-decks/{id}/moderate`.
 - Creator/editorial episodes: `/v1/episodes*` is gated by creator/editorial
-  permissions (401 with a normal session; H32 closed as wont-fix in #301).
+  permissions (401 with a normal session).
 - Mature or unfiltered variants: every `-alt` path and `/v2/users/search`.
 - Unverified client helpers: `/v2/decks/all/{publicId}/export/arena` and
   `/v2/search`.
@@ -460,38 +453,12 @@ affiliates), Storyblok CMS content and debug tests.
 - Draft/CMS: `/v1/content/*` and `/v2/cdn/*` are Storyblok, not Moxfield.
 - Debug: `/v1/tests/*`.
 
-## Suggested roadmap
+## Notes
 
-1. **Session bootstrap (P1).** `account.startup()` is implemented on top of
-   `POST /v1/startup/authenticated`: one request returns the access token, the
-   profile, permissions, preferences, follows, muted users, wishlist, kickbacks
-   and the commander lists, and the session adopts the rotated cookie. The reads
-   it does not cover are collection search, wishlist, trade binders,
-   notifications/feed, followers/following and user details (H2, H3, H5, H6);
-   deck folders are delivered and deleted decks stays out (#412).
-2. **Deck writing (P2).** `decks.create`, `decks.update`,
-   `decks.addCard`, `decks.updateCard`, `decks.removeCard`, `decks.moveCard`,
-   `decks.setCommanders`, `decks.importText`, `decks.importFile`, `decks.clone`,
-   `decks.delete`, plus folders, pins and bookmarks. This is where the session
-   pays off. Capture the `X-Public-Deck-ID`/`X-Deck-Version` requirement in the
-   API class, not in every caller. Restoring a deleted deck stays out (#412).
-3. **Social and collection writing (P3).** Comments, likes, replies, collection
-   CRUD/import, wishlist, preferred printings, trade binders, follow/block/mute,
-   notification read state.
-4. **Public extras (P1/P2, no auth).** Card search/details/editions/rulings/
-   prices, sets, tournaments, packages. They are cheap and useful even to
-   anonymous consumers, and they give the strict entrypoint more fixtures.
-
-## Open questions
-
-- Are all `authenticate: true` endpoints actually account-scoped, or does the
-  client just reuse the flag for "needs the current user"? Live probing with a
-  valid session would settle the `auth*` rows and capture the response shapes.
-- `GET /v1/users/details/{userName}` is moderator/support-only and was
-  discarded in #219; the account's own profile and preferences come from
-  `account.startup()`.
+- `GET /v1/users/details/{userName}` is moderator/support-only; the account's
+  own profile and preferences come from `account.startup()`.
 - `POST /v1/startup/authenticated` needs the refresh cookie, not the bearer
-  token. Implemented as `account.startup()`, which adopts the rotated cookie.
+  token. `account.startup()` adopts the rotated cookie.
 - Some unversioned paths (`/sets`, `/tournaments`, `/preferred-printings`,
   `/decks/pins`, `/decks/{user}/deleted`, `/card-tags`) are real and do not
   mirror a `/v1` prefix. Do not "normalise" them.
