@@ -87,7 +87,7 @@
 		"eslint": "10.17.0",
 		"husky": "9.1.7",
 		"lint-staged": "17.7.1",
-		"msw": "3.0.12",
+		"msw": "3.0.13",
 		"node-tls-client": "2.2.1",
 		"tsdown": "0.23.11",
 		"typescript": "6.0.3",
